@@ -1481,28 +1481,53 @@
       }
     });
 
+    // Independent drag handles: bottom-right changes width + height;
+    // bottom-center changes vertical height only (comfortable on touch screens).
     const handle = document.createElement('button');
     handle.type = 'button';
     handle.className = 'pdk-dt-resize-handle';
-    handle.setAttribute('aria-label', 'Drag to resize Date and Time card');
-    handle.title = 'ဆွဲပြီး အရွယ်အစားချိန်ရန်';
+    handle.setAttribute('aria-label', 'Drag to resize Date and Time card width and height');
+    handle.title = 'ထောင့်ကိုဆွဲပြီး အကျယ်/အမြင့် နှစ်မျိုးလုံးချိန်ရန်';
     card.appendChild(handle);
-    let drag = null;
-    handle.addEventListener('pointerdown', event => {
-      if (currentRole !== 'owner') return;
-      event.preventDefault();
-      const rect = card.getBoundingClientRect();
-      drag = { x: event.clientX, y: event.clientY, width: rect.width, height: rect.height, available: pdkDateTimeAvailableWidth(card) };
-      try { handle.setPointerCapture(event.pointerId); } catch (_) {}
-    });
-    handle.addEventListener('pointermove', event => {
-      if (!drag) return;
-      event.preventDefault();
-      setDraft((drag.width + event.clientX - drag.x) / drag.available * 100, drag.height + event.clientY - drag.y);
-    });
-    const stopDrag = () => { drag = null; };
-    handle.addEventListener('pointerup', stopDrag);
-    handle.addEventListener('pointercancel', stopDrag);
+
+    const heightHandle = document.createElement('button');
+    heightHandle.type = 'button';
+    heightHandle.className = 'pdk-dt-resize-height-handle';
+    heightHandle.setAttribute('aria-label', 'Drag up or down to resize Date and Time card height');
+    heightHandle.title = 'အောက်ဘက်ကို အပေါ်/အောက် ဆွဲပြီး အမြင့်ချိန်ရန်';
+    card.appendChild(heightHandle);
+
+    function bindResizeHandle(target, axes) {
+      let drag = null;
+      target.addEventListener('pointerdown', event => {
+        if (currentRole !== 'owner') return;
+        event.preventDefault();
+        const rect = card.getBoundingClientRect();
+        drag = {
+          x: event.clientX, y: event.clientY,
+          width: rect.width, height: rect.height,
+          available: pdkDateTimeAvailableWidth(card)
+        };
+        try { target.setPointerCapture(event.pointerId); } catch (_) {}
+      });
+      target.addEventListener('pointermove', event => {
+        if (!drag) return;
+        event.preventDefault();
+        const nextWidth = axes.width
+          ? (drag.width + event.clientX - drag.x) / drag.available * 100
+          : pdkDateTimeLayout.width_percent;
+        const nextHeight = axes.height
+          ? Math.max(80, drag.height + event.clientY - drag.y)
+          : pdkDateTimeLayout.height_px;
+        setDraft(nextWidth, nextHeight);
+      });
+      const stopDrag = () => { drag = null; };
+      target.addEventListener('pointerup', stopDrag);
+      target.addEventListener('pointercancel', stopDrag);
+      target.addEventListener('lostpointercapture', stopDrag);
+    }
+    bindResizeHandle(handle, { width: true, height: true });
+    bindResizeHandle(heightHandle, { width: false, height: true });
     pdkSyncDateTimeResizeInputs();
   }
 
@@ -1521,9 +1546,12 @@
       #pdk-date-time-resize-owner .pdk-dt-resize-actions{display:flex;gap:8px;flex-wrap:wrap}
       #pdk-date-time-resize-owner .pdk-dt-resize-actions button:last-child{background:linear-gradient(120deg,#d4a94f,#f4d58c);color:#10243a}
       #pdk-date-time-resize-owner small{color:#c9d6e2;line-height:1.45}
-      #appDateTime .pdk-dt-resize-handle{position:absolute;right:5px;bottom:5px;z-index:2147482000;width:30px;height:30px;border:2px solid #f4d58c;border-radius:8px;background:rgba(7,24,43,.92);touch-action:none;cursor:nwse-resize;display:grid;place-items:center}
+      #appDateTime .pdk-dt-resize-handle{position:absolute;right:5px;bottom:5px;z-index:2147482000;width:30px;height:30px;border:2px solid #f4d58c;border-radius:8px;background:rgba(7,24,43,.94);touch-action:none;cursor:nwse-resize;display:grid;place-items:center}
       #appDateTime .pdk-dt-resize-handle:before{content:'↘';font-size:20px;line-height:1;color:#ffe0a0}
-      @media(max-width:700px){#pdk-date-time-resize-owner{width:calc(100% - 20px)}}
+      #appDateTime .pdk-dt-resize-height-handle{position:absolute;left:50%;bottom:5px;z-index:2147481999;transform:translateX(-50%);width:64px;height:18px;min-height:18px;padding:0;border:1px solid rgba(244,213,140,.95);border-radius:10px;background:rgba(7,24,43,.94);box-shadow:none;touch-action:none;cursor:ns-resize;display:grid;place-items:center}
+      #appDateTime .pdk-dt-resize-height-handle:before{content:'↕';font-size:15px;line-height:1;color:#ffe0a0}
+      #appDateTime .pdk-dt-resize-handle:focus-visible,#appDateTime .pdk-dt-resize-height-handle:focus-visible{outline:2px solid #fff;outline-offset:2px}
+      @media(max-width:700px){#pdk-date-time-resize-owner{width:calc(100% - 20px)}#appDateTime .pdk-dt-resize-height-handle{width:72px;height:22px;min-height:22px}}
     `;
     document.head.appendChild(style);
   }
