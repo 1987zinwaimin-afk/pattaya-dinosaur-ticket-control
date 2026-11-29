@@ -4406,9 +4406,19 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  localStorage.setItem('tctl-staff-department',selectedStaffDepartment);
  page=selectedStaffDepartment==='all'?'dashboard':selectedStaffDepartment;
  document.getElementById('authScreen').style.display='none';
-  // Create the Date/Time DOM only after the Staff profile has been verified.
-  mountStaffDateTimePanel();
+  // Set the verified Staff state BEFORE inserting Date/Time. The fail-closed
+  // observer must not mistake this authenticated insertion for a pre-login one.
   document.body.classList.add('pdk-staff-authenticated');
+  mountStaffDateTimePanel();
+  // Keep the Staff menu control visible and interactive above the Date/Time header.
+  const staffMenuButton=document.getElementById('openMenu');
+  if(staffMenuButton){
+   staffMenuButton.style.setProperty('display','flex','important');
+   staffMenuButton.style.setProperty('visibility','visible','important');
+   staffMenuButton.style.setProperty('opacity','1','important');
+   staffMenuButton.style.setProperty('pointer-events','auto','important');
+   staffMenuButton.style.setProperty('z-index','10080','important');
+  }
  document.getElementById('authError').textContent='';
  navRender();
  // Paint cached tickets immediately so returning staff do not wait for the full cloud download.
