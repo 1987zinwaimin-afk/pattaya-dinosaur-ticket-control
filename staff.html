@@ -3615,10 +3615,15 @@ function removeStaffDateTimePanel(){
  if(panel)panel.remove();
 }
 function mountStaffDateTimePanel(){
- if(document.getElementById('appDateTime'))return;
+ // Reuse an existing live panel if another Staff script inserted it first.
+ // Never return early while that panel is hidden or mounted in the wrong place.
+ let panel=document.getElementById('appDateTime');
  const template=document.getElementById('staffDateTimeTemplate');
- if(!template||!template.parentNode)return;
- const panel=template.content.firstElementChild.cloneNode(true);
+ if(!panel){
+  if(!template||!template.parentNode)return;
+  panel=template.content.firstElementChild?.cloneNode(true);
+  if(!panel)return;
+ }
  panel.hidden=false;
  panel.removeAttribute('hidden');
  panel.style.setProperty('display','block','important');
@@ -3626,11 +3631,21 @@ function mountStaffDateTimePanel(){
  panel.style.setProperty('opacity','1','important');
  panel.style.setProperty('pointer-events','none','important');
  const header=document.querySelector('header.top.brand-header,header.brand-header,.brand-header');
- if(header)header.appendChild(panel);
- else template.parentNode.insertBefore(panel,template);
- // Initialize the clock after cloning the login-only template into the live DOM.
- window.__pdkUpdateStaffDateTime?.();
- window.__pdkSyncFestivalDateTime?.(true);
+ if(header&&panel.parentNode!==header)header.appendChild(panel);
+ else if(!header&&template&&panel.parentNode!==template.parentNode)template.parentNode.insertBefore(panel,template);
+ // Reassert visibility after the festival header observer has processed the insertion.
+ requestAnimationFrame(()=>{
+  const livePanel=document.getElementById('appDateTime');
+  if(!livePanel||!document.body.classList.contains('pdk-staff-authenticated'))return;
+  livePanel.hidden=false;
+  livePanel.removeAttribute('hidden');
+  livePanel.style.setProperty('display','block','important');
+  livePanel.style.setProperty('visibility','visible','important');
+  livePanel.style.setProperty('opacity','1','important');
+  window.__pdkUpdateStaffDateTime?.();
+  window.__pdkSyncFestivalDateTime?.(true);
+  window.dispatchEvent(new Event('resize'));
+ });
 }
 function showStaffLoginScreen(){
  document.body.classList.remove('pdk-staff-authenticated');
