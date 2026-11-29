@@ -4884,6 +4884,10 @@ header.brand-header #appDateTime.app-datetime.has-owner-festival-video .pdk-fest
  }
 }
 </style>
+<style id="pdk-hide-owner-datetime-on-login-v1">
+/* Owner login: remove the Date & Time hero and its header-only menu while the login form is open. */
+body:has(#authScreen[style*="display: grid"]) header.brand-header{display:none!important}
+</style>
 </head>
 <body>
 <header class="top brand-header"><div id="appDateTime" class="app-datetime" aria-label="Thailand date and time"><div class="pdk-festival-art" aria-hidden="true"><video class="pdk-festival-video" aria-hidden="true" muted loop playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" preload="none"></video><svg class="pdk-festival-scene" viewBox="0 0 1536 513" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
