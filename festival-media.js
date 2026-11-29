@@ -1358,6 +1358,214 @@
     document.head.appendChild(style);
   }
 
+
+  // Owner-adjustable, shared Date & Time card layout.
+  let pdkDateTimeLayout = { width_percent: 100, height_px: 0 };
+  let pdkDateTimeResizeUi = null;
+  let pdkDateTimeLayoutChannel = null;
+
+  function pdkDateTimeAvailableWidth(card) {
+    const parent = card && card.parentElement;
+    if (!parent) return Math.max(280, window.innerWidth - 24);
+    const css = getComputedStyle(card);
+    return Math.max(240, parent.clientWidth - (parseFloat(css.marginLeft) || 0) - (parseFloat(css.marginRight) || 0));
+  }
+
+  function pdkApplyDateTimeLayout() {
+    const card = document.getElementById('appDateTime');
+    if (!card) return;
+    const available = pdkDateTimeAvailableWidth(card);
+    const width = Math.max(Math.min(available * pdkDateTimeLayout.width_percent / 100, Math.min(760, available)), Math.min(180, available));
+    card.style.setProperty('width', width + 'px', 'important');
+    card.style.setProperty('max-width', 'none', 'important');
+    card.style.setProperty('box-sizing', 'border-box', 'important');
+    if (pdkDateTimeLayout.height_px > 0) {
+      card.style.setProperty('height', pdkDateTimeLayout.height_px + 'px', 'important');
+      card.style.setProperty('min-height', '0', 'important');
+    } else {
+      card.style.removeProperty('height');
+      card.style.removeProperty('min-height');
+    }
+  }
+
+  async function pdkLoadDateTimeLayout() {
+    if (!sb || !currentUser) return;
+    try {
+      const { data, error } = await sb.from('pdk_datetime_layout')
+        .select('layout_key,width_percent,height_px')
+        .eq('layout_key', 'global').maybeSingle();
+      if (error) throw error;
+      if (data) {
+        pdkDateTimeLayout = {
+          width_percent: Math.max(45, Math.min(100, Number(data.width_percent) || 100)),
+          height_px: Math.max(0, Math.min(520, Number(data.height_px) || 0))
+        };
+      }
+      pdkApplyDateTimeLayout();
+      pdkSyncDateTimeResizeInputs();
+    } catch (error) {
+      console.warn('Date & Time layout could not be loaded:', error?.message || error);
+    }
+  }
+
+  function pdkSyncDateTimeResizeInputs() {
+    if (!pdkDateTimeResizeUi) return;
+    const w = pdkDateTimeResizeUi.querySelector('[data-pdk-dt-width]');
+    const h = pdkDateTimeResizeUi.querySelector('[data-pdk-dt-height]');
+    const wo = pdkDateTimeResizeUi.querySelector('[data-pdk-dt-width-value]');
+    const ho = pdkDateTimeResizeUi.querySelector('[data-pdk-dt-height-value]');
+    if (w) w.value = String(pdkDateTimeLayout.width_percent);
+    if (h) h.value = String(pdkDateTimeLayout.height_px);
+    if (wo) wo.textContent = pdkDateTimeLayout.width_percent + '%';
+    if (ho) ho.textContent = pdkDateTimeLayout.height_px ? pdkDateTimeLayout.height_px + ' px' : 'Auto';
+  }
+
+  function pdkMountDateTimeResizeUi() {
+    const card = document.getElementById('appDateTime');
+    if (!card || pdkDateTimeResizeUi || !document.body) return;
+    const host = document.createElement('section');
+    host.id = 'pdk-date-time-resize-owner';
+    host.innerHTML = `
+      <button type="button" class="pdk-dt-resize-toggle" aria-expanded="false">↔ Date &amp; Time အရွယ်အစားချိန်ရန်</button>
+      <div class="pdk-dt-resize-panel" hidden>
+        <label>အကျယ် <output data-pdk-dt-width-value>100%</output></label>
+        <input data-pdk-dt-width type="range" min="45" max="100" step="1" value="100" aria-label="Date and Time width">
+        <label>အမြင့် <output data-pdk-dt-height-value>Auto</output></label>
+        <input data-pdk-dt-height type="range" min="0" max="520" step="5" value="0" aria-label="Date and Time height">
+        <div class="pdk-dt-resize-actions">
+          <button type="button" data-pdk-dt-reset>မူလအရွယ်အစား</button>
+          <button type="button" data-pdk-dt-save>သိမ်းမည်</button>
+        </div>
+        <small data-pdk-dt-status>ညာဘက်အောက်ထောင့်ကို ဆွဲပြီးလည်း အရွယ်အစားချိန်နိုင်ပါတယ်။</small>
+      </div>`;
+    card.insertAdjacentElement('afterend', host);
+    pdkDateTimeResizeUi = host;
+    const panel = host.querySelector('.pdk-dt-resize-panel');
+    const status = host.querySelector('[data-pdk-dt-status]');
+    const setDraft = (w, h) => {
+      pdkDateTimeLayout.width_percent = Math.max(45, Math.min(100, Math.round(w)));
+      pdkDateTimeLayout.height_px = Math.max(0, Math.min(520, Math.round(h / 5) * 5));
+      pdkApplyDateTimeLayout();
+      pdkSyncDateTimeResizeInputs();
+    };
+    host.querySelector('.pdk-dt-resize-toggle').addEventListener('click', event => {
+      panel.hidden = !panel.hidden;
+      event.currentTarget.setAttribute('aria-expanded', String(!panel.hidden));
+      if (!panel.hidden) pdkSyncDateTimeResizeInputs();
+    });
+    host.querySelector('[data-pdk-dt-width]').addEventListener('input', event => setDraft(Number(event.target.value), pdkDateTimeLayout.height_px));
+    host.querySelector('[data-pdk-dt-height]').addEventListener('input', event => setDraft(pdkDateTimeLayout.width_percent, Number(event.target.value)));
+    host.querySelector('[data-pdk-dt-reset]').addEventListener('click', () => {
+      setDraft(100, 0);
+      status.textContent = 'မူလအရွယ်အစားသို့ ပြန်ထားပြီးပါပြီ။ သိမ်းရန် Save ကိုနှိပ်ပါ။';
+    });
+    host.querySelector('[data-pdk-dt-save]').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      if (!currentUser?.id || currentRole !== 'owner' || button.disabled) return;
+      button.disabled = true;
+      status.textContent = 'သိမ်းဆည်းနေသည်…';
+      try {
+        const { error } = await sb.from('pdk_datetime_layout').upsert({
+          layout_key: 'global',
+          width_percent: pdkDateTimeLayout.width_percent,
+          height_px: pdkDateTimeLayout.height_px,
+          updated_by: currentUser.id,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'layout_key' });
+        if (error) throw error;
+        status.textContent = 'သိမ်းပြီးပါပြီ။ Staff ဘက်မှာလည်း တူညီစွာ ပြောင်းလဲသွားပါမည်။';
+      } catch (error) {
+        status.textContent = 'သိမ်းမရပါ: ' + (error?.message || 'အမှားတစ်ခုဖြစ်နေပါသည်');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    const handle = document.createElement('button');
+    handle.type = 'button';
+    handle.className = 'pdk-dt-resize-handle';
+    handle.setAttribute('aria-label', 'Drag to resize Date and Time card');
+    handle.title = 'ဆွဲပြီး အရွယ်အစားချိန်ရန်';
+    card.appendChild(handle);
+    let drag = null;
+    handle.addEventListener('pointerdown', event => {
+      if (currentRole !== 'owner') return;
+      event.preventDefault();
+      const rect = card.getBoundingClientRect();
+      drag = { x: event.clientX, y: event.clientY, width: rect.width, height: rect.height, available: pdkDateTimeAvailableWidth(card) };
+      try { handle.setPointerCapture(event.pointerId); } catch (_) {}
+    });
+    handle.addEventListener('pointermove', event => {
+      if (!drag) return;
+      event.preventDefault();
+      setDraft((drag.width + event.clientX - drag.x) / drag.available * 100, drag.height + event.clientY - drag.y);
+    });
+    const stopDrag = () => { drag = null; };
+    handle.addEventListener('pointerup', stopDrag);
+    handle.addEventListener('pointercancel', stopDrag);
+    pdkSyncDateTimeResizeInputs();
+  }
+
+  function pdkInstallDateTimeResizeStyles() {
+    if (document.getElementById('pdk-date-time-resize-css')) return;
+    const style = document.createElement('style');
+    style.id = 'pdk-date-time-resize-css';
+    style.textContent = `
+      #pdk-date-time-resize-owner{width:min(760px,calc(100% - 24px));margin:0 auto 14px;color:#f4e6c8;font:500 13px system-ui,sans-serif}
+      #pdk-date-time-resize-owner .pdk-dt-resize-toggle,#pdk-date-time-resize-owner .pdk-dt-resize-actions button{border:1px solid rgba(226,190,112,.48);border-radius:10px;background:linear-gradient(120deg,#10243a,#1b3854);color:#ffe0a0;padding:10px 13px;font-weight:750;min-height:42px}
+      #pdk-date-time-resize-owner .pdk-dt-resize-panel{margin-top:8px;padding:12px;border:1px solid rgba(226,190,112,.35);border-radius:12px;background:#0b1c2d;display:grid;gap:8px}
+      #pdk-date-time-resize-owner .pdk-dt-resize-panel[hidden]{display:none!important}
+      #pdk-date-time-resize-owner label{display:flex;justify-content:space-between;gap:12px;color:#e8edf3}
+      #pdk-date-time-resize-owner output{color:#f2c978;font-weight:800}
+      #pdk-date-time-resize-owner input[type=range]{width:100%;accent-color:#e5bd70;min-height:32px}
+      #pdk-date-time-resize-owner .pdk-dt-resize-actions{display:flex;gap:8px;flex-wrap:wrap}
+      #pdk-date-time-resize-owner .pdk-dt-resize-actions button:last-child{background:linear-gradient(120deg,#d4a94f,#f4d58c);color:#10243a}
+      #pdk-date-time-resize-owner small{color:#c9d6e2;line-height:1.45}
+      #appDateTime .pdk-dt-resize-handle{position:absolute;right:5px;bottom:5px;z-index:2147482000;width:30px;height:30px;border:2px solid #f4d58c;border-radius:8px;background:rgba(7,24,43,.92);touch-action:none;cursor:nwse-resize;display:grid;place-items:center}
+      #appDateTime .pdk-dt-resize-handle:before{content:'↘';font-size:20px;line-height:1;color:#ffe0a0}
+      @media(max-width:700px){#pdk-date-time-resize-owner{width:calc(100% - 20px)}}
+    `;
+    document.head.appendChild(style);
+  }
+
+  function pdkInstallDateTimeLayout() {
+    if (!sb || !document.getElementById('appDateTime')) return;
+    pdkLoadDateTimeLayout();
+    if (!pdkDateTimeLayoutChannel && sb.channel) {
+      pdkDateTimeLayoutChannel = sb.channel('pdk-datetime-layout-shared')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'pdk_datetime_layout' }, payload => {
+          if (payload.new && payload.new.layout_key === 'global') {
+            pdkDateTimeLayout = {
+              width_percent: Math.max(45, Math.min(100, Number(payload.new.width_percent) || 100)),
+              height_px: Math.max(0, Math.min(520, Number(payload.new.height_px) || 0))
+            };
+            pdkApplyDateTimeLayout();
+            pdkSyncDateTimeResizeInputs();
+          } else pdkLoadDateTimeLayout();
+        }).subscribe();
+    }
+    if (currentRole === 'owner') pdkMountDateTimeResizeUi();
+    pdkApplyDateTimeLayout();
+  }
+
+  function pdkStartDateTimeResize() {
+    pdkInstallDateTimeResizeStyles();
+    pdkInstallDateTimeLayout();
+    if (!window.__pdkDateTimeResizeCheck) {
+      window.__pdkDateTimeResizeCheck = window.setInterval(() => {
+        if (!document.getElementById('appDateTime')) return;
+        pdkInstallDateTimeLayout();
+        if (currentRole === 'owner') pdkMountDateTimeResizeUi();
+      }, 1500);
+      window.addEventListener('resize', pdkApplyDateTimeLayout, { passive: true });
+    }
+    if (!window.__pdkDateTimeResizePoll) {
+      window.__pdkDateTimeResizePoll = window.setInterval(() => {
+        if (currentUser && pdkDateTimeLayoutChannel) pdkLoadDateTimeLayout();
+      }, 30000);
+    }
+  }
+
   function boot() {
     installStyles();
     seed2027 = Array.isArray(window.__pdkThailandFestivalEvents) ? window.__pdkThailandFestivalEvents.map(e=>({...e})) : [];
