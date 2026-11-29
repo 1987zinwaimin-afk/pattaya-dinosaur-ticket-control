@@ -9770,6 +9770,30 @@ header.brand-header #ownerEmergencyAlarmHeader{right:8px!important;top:50%!impor
 
 
 
+
+<style id="pdk-owner-menu-always-visible-v1">
+/* Keep the existing functional menu control visible above the dynamic Date/Time media header. */
+@media(max-width:979px){
+ html body header.brand-header #openMenu,
+ html body #openMenu.hamb.header-menu{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:fixed!important;left:12px!important;right:auto!important;
+  top:max(180px,calc(var(--pdk-header-height,122px) - 49px))!important;
+  bottom:auto!important;transform:none!important;
+  width:44px!important;min-width:44px!important;max-width:44px!important;
+  height:40px!important;min-height:40px!important;max-height:40px!important;
+  margin:0!important;padding:0!important;
+  align-items:center!important;justify-content:center!important;
+  color:#fff!important;background:rgba(5,24,37,.96)!important;
+  border:1px solid rgba(238,202,117,.9)!important;border-radius:12px!important;
+  box-shadow:0 4px 16px rgba(0,0,0,.5)!important;
+  font-size:24px!important;line-height:1!important;
+  z-index:2147483000!important;pointer-events:auto!important;
+  clip:auto!important;overflow:visible!important;touch-action:manipulation!important;
+ }
+}
+</style>
+
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
