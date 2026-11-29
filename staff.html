@@ -8050,3 +8050,9 @@ body.theme-light #side #closeMenu{background:#fff!important;color:#344d63!import
   visibility:hidden!important;
 }
 </style>
+
+<style id="pdk-staff-login-datetime-hard-hide">
+/* STAFF LOGIN GUARD: the hero has author-level display:flex!important rules, so the native hidden attribute alone is insufficient. */
+#appDateTime.app-datetime[hidden]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;}
+#appDateTime.app-datetime[hidden] *{visibility:hidden!important;}
+</style>
