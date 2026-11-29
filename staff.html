@@ -3513,48 +3513,11 @@ main.wrap>#stats{margin-top:14px!important}
   main.wrap>#stats{margin:14px 0 12px!important}
 }
 </style>
-<style id="pdk-hide-staff-datetime-on-login-v2">
-/* Staff login: hide only the Date & Time panel; keep the dinosaur banner and Menu visible. */
-body:has(#authScreen[style*="display: grid"]) #appDateTime{display:none!important}
-</style>
-<script>
-/* Hide only the Date & Time panel on Staff sign-in; keep the dinosaur banner and Menu visible. */
-(()=>{const init=()=>{const auth=document.getElementById('authScreen');const panel=document.getElementById('appDateTime');if(!auth||!panel)return;const sync=()=>{const open=auth.style.display!=='none'&&getComputedStyle(auth).display!=='none';if(open)panel.style.setProperty('display','none','important');else panel.style.removeProperty('display')};new MutationObserver(sync).observe(auth,{attributes:true,attributeFilter:['style','class','hidden']});sync()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();
-</script>
-
-<style id="pdk-hide-datetime-during-auth-v4">
-/* Date & Time stays hidden on Staff page until a verified Staff session starts. */
-body:not(.pdk-staff-authenticated) #appDateTime,
-#appDateTime.pdk-auth-hidden{display:none!important}
-</style>
-<script id="pdk-auth-datetime-visibility-v4">
-(()=> {
-  const sync=()=>{
-    const auth=document.getElementById('authScreen');
-    const panel=document.getElementById('appDateTime');
-    if(!auth||!panel)return;
-    const visible=!auth.hidden && auth.getBoundingClientRect().height>0 &&
-      getComputedStyle(auth).display!=='none';
-    panel.classList.toggle('pdk-auth-hidden',visible);
-    if(visible)panel.style.setProperty('display','none','important');
-    else panel.style.removeProperty('display');
-  };
-  const start=()=>{
-    const auth=document.getElementById('authScreen');
-    if(auth)new MutationObserver(sync).observe(auth,{attributes:true,attributeFilter:['style','class','hidden','aria-hidden']});
-    new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});
-    window.addEventListener('resize',sync,{passive:true});
-    sync();
-  };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
-  else start();
-})();
-</script>
 
 </head>
 <body>
 <header class="top brand-header"><img class="brand-banner" src="/file_000000002a408207ab0d9bef49f92c89.png" alt="Pattaya Dinosaur Kingdom" fetchpriority="high"><span class="green-dino-cover" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="none"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b9d35"/><stop offset=".55" stop-color="#245b28"/><stop offset="1" stop-color="#103b25"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bbd45"/><stop offset=".6" stop-color="#3f792d"/><stop offset="1" stop-color="#174629"/></linearGradient></defs><path d="M0 70 Q10 43 26 49 Q34 20 48 37 Q57 5 72 30 Q90 13 94 42 Q112 28 120 55 L120 70Z" fill="#173f27"/><g fill="url(#leafA)" stroke="#163d24" stroke-width="1.2"><path d="M9 70 Q-2 34 17 7 Q31 34 9 70Z"/><path d="M26 70 Q12 30 38 1 Q47 36 26 70Z"/><path d="M48 70 Q32 29 58 4 Q68 38 48 70Z"/><path d="M69 70 Q55 31 82 7 Q91 42 69 70Z"/><path d="M91 70 Q78 39 105 14 Q111 45 91 70Z"/><path d="M109 70 Q96 47 117 28 Q124 52 109 70Z"/></g><g fill="url(#leafB)" stroke="#1b4b29" stroke-width="1"><path d="M4 66 Q17 37 32 40 Q25 62 4 66Z"/><path d="M30 67 Q42 38 59 39 Q51 62 30 67Z"/><path d="M57 68 Q72 38 89 43 Q78 64 57 68Z"/><path d="M83 69 Q99 45 116 49 Q105 67 83 69Z"/></g><g stroke="#b2c96a" stroke-width="1" opacity=".65" fill="none"><path d="M9 68L17 10M26 68L38 4M48 68L58 7M69 68L82 10M91 68L105 17"/></g></svg></span><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="staffAlarmHeaderButton" class="staff-alarm-header-button" aria-label="Alarm settings are in Menu > Settings" aria-expanded="false" hidden>🚨<span class="staff-alarm-dot"></span></button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
-<div id="appDateTime" class="app-datetime pdk-media-pending" aria-label="Thailand date and time"><div class="pdk-festival-art" aria-hidden="true"><video class="pdk-festival-video" aria-hidden="true" muted loop playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" preload="none"></video><svg class="pdk-festival-scene" viewBox="0 0 1536 513" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<div id="appDateTime" class="app-datetime pdk-media-pending" aria-label="Thailand date and time" hidden style="display:none!important"><div class="pdk-festival-art" aria-hidden="true"><video class="pdk-festival-video" aria-hidden="true" muted loop playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" preload="none"></video><svg class="pdk-festival-scene" viewBox="0 0 1536 513" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>
  <linearGradient id="pdkSky" x2="0" y2="1"><stop stop-color="#06132e"/><stop offset=".52" stop-color="#0b2852"/><stop offset="1" stop-color="#123c62"/></linearGradient>
  <linearGradient id="pdkWater" x2="0" y2="1"><stop stop-color="#16466d"/><stop offset=".45" stop-color="#0b315b"/><stop offset="1" stop-color="#061b3b"/></linearGradient>
@@ -4401,6 +4364,8 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  localStorage.setItem('tctl-staff-department',selectedStaffDepartment);
  page=selectedStaffDepartment==='all'?'dashboard':selectedStaffDepartment;
  document.getElementById('authScreen').style.display='none';
+  const staffDateTimePanel=document.getElementById('appDateTime');
+  if(staffDateTimePanel){staffDateTimePanel.hidden=false;staffDateTimePanel.style.removeProperty('display');}
   document.body.classList.add('pdk-staff-authenticated');
  document.getElementById('authError').textContent='';
  navRender();
@@ -4790,7 +4755,7 @@ function navRender(){
  const nav=document.getElementById('nav');
  nav.innerHTML=groups.map(group=>{const items=visiblePages.filter(p=>group.ids.includes(p.id));if(!items.length)return '';return '<section class="pdk-nav-group"><div class="pdk-nav-group-title">'+(group.label[lang]||group.label.en)+'</div>'+items.map(p=>'<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'">'+p.icon+' '+labelFor(p)+'</button>').join('')+'</section>'}).join('')+'<button type="button" id="staffLogout" style="margin-top:12px;border:1px solid #d36b78;color:#ffdce0;background:#54212b">↪ Logout</button>';
  document.querySelectorAll('#nav [data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
- document.getElementById('staffLogout').onclick=async()=>{if(!confirm('Log out of Staff Ticket Control?'))return;try{await recordStaffActivity(false,false)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await sendStaffOwnerNotification('logout')}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await sb.auth.signOut();if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');return}if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;document.body.classList.remove('pdk-staff-authenticated');if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';document.getElementById('authScreen').style.display='grid';document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
+ document.getElementById('staffLogout').onclick=async()=>{if(!confirm('Log out of Staff Ticket Control?'))return;try{await recordStaffActivity(false,false)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await sendStaffOwnerNotification('logout')}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await sb.auth.signOut();if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');return}if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;document.body.classList.remove('pdk-staff-authenticated');const staffDateTimePanel=document.getElementById('appDateTime');if(staffDateTimePanel){staffDateTimePanel.hidden=true;staffDateTimePanel.style.setProperty('display','none','important');}if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';document.getElementById('authScreen').style.display='grid';document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
 }
 function go(p){if(STAFF_MODE&&p==='event')return;if(STAFF_MODE&&!['dashboard','chat','archive','sale','entry','playing','train','monthly','payroll','settings','customer-visits'].includes(p))return;page=p;const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render()}
 
