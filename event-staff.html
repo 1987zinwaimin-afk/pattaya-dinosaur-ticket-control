@@ -1927,6 +1927,8 @@ async function loadCloud(){
  const {data,error}=await sb.from('tickets').select('*').order('sort_order',{ascending:true,nullsFirst:false}).order('created_at',{ascending:true}).order('id',{ascending:true});
  if(error)throw error;
  let cloudRows=data||[];
+ // Reconcile durable offline edits before recovery or replacing the local cache.
+ cloudRows=await reconcileEventStaffPendingWithCloud(cloudRows);
  // One-time recovery: when the cloud table is empty but this browser has tickets, migrate that local copy to Cloud.
  // Never overwrite non-empty Cloud data and never delete local tickets during recovery.
  if(cloudRows.length===0 && localTicketsBeforeCloud.length>0){
