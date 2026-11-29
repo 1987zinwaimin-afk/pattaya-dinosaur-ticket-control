@@ -6563,7 +6563,8 @@ installUILanguageObserver();applyUILanguage();
   const dateEl=document.getElementById('appDateValue'),dayEl=document.getElementById('appWeekdayValue'),timeEl=document.getElementById('appTimeValue'),holidayEl=document.getElementById('appHolidayValue');
   if(!dateEl||!dayEl||!timeEl)return;
   const now=new Date(),key=keyFmt.format(now),weekday=dayFmt.format(now),day=new Date(key+'T00:00:00Z').getUTCDay(),weekend=day===0||day===6,holiday=official[key],observance=special[key];
-  const label=holiday||observance||(weekend?'Weekend':'');
+  // Keep the weekday itself (Saturday/Sunday) but do not add a redundant "Weekend" badge that can overlap the Date area.
+  const label=holiday||observance||'';
   dateEl.textContent=dateFmt.format(now).replace(/\//g,'.');dayEl.textContent=weekday;
   dayEl.classList.toggle('is-holiday',weekend||!!holiday);dayEl.classList.toggle('is-special',!weekend&&!holiday&&!!observance);
   if(holidayEl){holidayEl.textContent=label;holidayEl.hidden=!label;holidayEl.classList.toggle('is-holiday',weekend||!!holiday);holidayEl.classList.toggle('is-special',!weekend&&!holiday&&!!observance);
