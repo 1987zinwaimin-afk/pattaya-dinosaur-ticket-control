@@ -8056,4 +8056,29 @@ body.theme-light #side #closeMenu{background:#fff!important;color:#344d63!import
 #appDateTime.app-datetime{display:none!important;}
 #appDateTime.app-datetime[hidden]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;}
 #appDateTime.app-datetime[hidden] *{visibility:hidden!important;}
+
+/* Collapse the entire Staff Date & Time card on every unauthenticated screen. */
+body:not(.pdk-staff-authenticated) #appDateTime.app-datetime,
+body:not(.pdk-staff-authenticated) #appDateTime.app-datetime[hidden]{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  width:0!important;
+  min-width:0!important;
+  max-width:0!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+}
+body:not(.pdk-staff-authenticated) #appDateTime.app-datetime::before,
+body:not(.pdk-staff-authenticated) #appDateTime.app-datetime::after{
+  display:none!important;
+  content:none!important;
+}
 </style>
