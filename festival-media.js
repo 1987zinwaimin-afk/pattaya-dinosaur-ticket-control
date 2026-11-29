@@ -602,79 +602,127 @@
       const previewEmpty = form?.querySelector('[data-day-video-empty]');
       let previewObjectUrl = '';
       const editorPointers = new Map();
-      let pinchStartDistance = 0, pinchStartZoom = 100, dragStart = null;
-      const readEditor = () => ({
+      let pinchStartDistance=0,pinchStartZoom=100,pinchStartX=0,pinchStartY=0,pinchStartCenter=null,dragStart=null,paintFrame=0;
+      if(previewStage){
+        previewStage.style.setProperty('touch-action','none','important');
+        previewStage.style.setProperty('user-select','none','important');
+        previewStage.style.setProperty('-webkit-user-select','none','important');
+        previewStage.style.setProperty('overscroll-behavior','contain','important');
+      }
+      const readEditor=()=>({
         zoom:Math.max(50,Math.min(200,Number(zoomInput?.value)||100)),
         x:Math.max(-100,Math.min(100,Number(positionXInput?.value)||0)),
         y:Math.max(-100,Math.min(100,Number(positionYInput?.value)||0))
       });
-      const paintEditor = () => {
-        // Match the editor viewport to the live Date & Time card's current aspect ratio.
+      const paintEditor=()=>{
         const liveFrame=document.getElementById('appDateTime');
-        if(previewStage&&liveFrame){const frameRect=liveFrame.getBoundingClientRect();if(frameRect.width>0&&frameRect.height>0){previewStage.style.aspectRatio=frameRect.width+'/'+frameRect.height;previewStage.style.minHeight='0';}}
+        if(previewStage&&liveFrame){
+          const frameRect=liveFrame.getBoundingClientRect();
+          if(frameRect.width>0&&frameRect.height>0){
+            const ratio=frameRect.width+'/'+frameRect.height;
+            if(previewStage.style.aspectRatio!==ratio)previewStage.style.aspectRatio=ratio;
+            if(previewStage.style.minHeight!=='0px')previewStage.style.minHeight='0';
+          }
+        }
         const p=readEditor();
-        if(zoomOutput) zoomOutput.textContent=p.zoom+'%';
-        // Keep editor gestures isolated to this editor preview. The live Date & Time
-        // player must retain its saved framing until the user presses Save.
-        [previewVideo].filter(Boolean).forEach(video=>{
-          video.style.setProperty('position','absolute','important');
-          video.style.setProperty('left',(50+p.x)+'%','important');
-          video.style.setProperty('top',(50+p.y)+'%','important');
-          video.style.setProperty('width',p.zoom+'%','important');
-          video.style.setProperty('height',p.zoom+'%','important');
-          video.style.setProperty('max-width','none','important');
-          video.style.setProperty('max-height','none','important');
-          video.style.setProperty('object-fit','contain','important');
-          video.style.setProperty('object-position','center center','important');
-          video.style.setProperty('transform','translate(-50%, -50%)','important');
-        });
+        if(zoomOutput)zoomOutput.textContent=(Number.isInteger(p.zoom)?p.zoom:p.zoom.toFixed(1))+'%';
+        if(previewVideo){
+          previewVideo.style.setProperty('position','absolute','important');
+          previewVideo.style.setProperty('left',(50+p.x)+'%','important');
+          previewVideo.style.setProperty('top',(50+p.y)+'%','important');
+          previewVideo.style.setProperty('width',p.zoom+'%','important');
+          previewVideo.style.setProperty('height',p.zoom+'%','important');
+          previewVideo.style.setProperty('max-width','none','important');
+          previewVideo.style.setProperty('max-height','none','important');
+          previewVideo.style.setProperty('object-fit','contain','important');
+          previewVideo.style.setProperty('object-position','center center','important');
+          previewVideo.style.setProperty('transform','translate3d(-50%,-50%,0)','important');
+          previewVideo.style.setProperty('transform-origin','center center','important');
+          previewVideo.style.setProperty('will-change','transform,width,height,left,top','important');
+          previewVideo.style.setProperty('backface-visibility','hidden','important');
+        }
       };
-      const setPreviewSource = url => {
+      const schedulePaintEditor=()=>{
+        if(paintFrame)return;
+        paintFrame=requestAnimationFrame(()=>{paintFrame=0;paintEditor();});
+      };
+      const setPreviewSource=url=>{
         if(!previewVideo)return;
         if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl='';}
         previewVideo.pause();
         previewVideo.removeAttribute('src');
         if(url){previewObjectUrl=url.startsWith('blob:')?url:'';previewVideo.src=url;previewVideo.load();previewVideo.play().catch(()=>{});if(previewEmpty)previewEmpty.hidden=true;}
-        else {previewVideo.load();if(previewEmpty)previewEmpty.hidden=false;}
-        paintEditor();
+        else{previewVideo.load();if(previewEmpty)previewEmpty.hidden=false;}
+        schedulePaintEditor();
       };
-      const resetEditorPosition = () => {
+      const resetEditorPosition=()=>{
+        editorPointers.clear();dragStart=null;pinchStartCenter=null;
         if(zoomInput)zoomInput.value='100';
         if(positionXInput)positionXInput.value='0';
         if(positionYInput)positionYInput.value='0';
-        paintEditor();
+        schedulePaintEditor();
       };
+      const pointCenter=points=>({x:(points[0].x+points[1].x)/2,y:(points[0].y+points[1].y)/2});
       previewStage?.addEventListener('pointerdown',event=>{
         if(!previewVideo?.getAttribute('src'))return;
         event.preventDefault();
-        previewStage.setPointerCapture?.(event.pointerId);
+        try{previewStage.setPointerCapture(event.pointerId);}catch(_){}
         editorPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+        const p=readEditor();
         if(editorPointers.size===1){
-          const p=readEditor();dragStart={x:event.clientX,y:event.clientY,px:p.x,py:p.y};
-        } else if(editorPointers.size===2){
+          dragStart={pointerId:event.pointerId,x:event.clientX,y:event.clientY,px:p.x,py:p.y};
+          pinchStartCenter=null;
+        }else if(editorPointers.size===2){
           const pts=[...editorPointers.values()];
-          pinchStartDistance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1;
-          pinchStartZoom=readEditor().zoom;dragStart=null;
+          pinchStartDistance=Math.max(1,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y));
+          pinchStartZoom=p.zoom;pinchStartX=p.x;pinchStartY=p.y;
+          pinchStartCenter=pointCenter(pts);dragStart=null;
         }
       });
       previewStage?.addEventListener('pointermove',event=>{
         if(!editorPointers.has(event.pointerId))return;
+        event.preventDefault();
         editorPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
         const rect=previewStage.getBoundingClientRect();
-        if(editorPointers.size>=2){
-          const pts=[...editorPointers.values()];
-          const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-          if(zoomInput)zoomInput.value=String(Math.round(Math.max(50,Math.min(200,pinchStartZoom*dist/pinchStartDistance))));
-        } else if(dragStart&&rect.width&&rect.height){
-          const p=readEditor();
+        if(editorPointers.size>=2&&pinchStartCenter&&rect.width&&rect.height){
+          const pts=[...editorPointers.values()],center=pointCenter(pts);
+          const distance=Math.max(1,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y));
+          const zoom=Math.max(50,Math.min(200,pinchStartZoom*distance/pinchStartDistance));
+          const anchorStartX=(pinchStartCenter.x-rect.left)/rect.width;
+          const anchorStartY=(pinchStartCenter.y-rect.top)/rect.height;
+          const anchorNowX=(center.x-rect.left)/rect.width;
+          const anchorNowY=(center.y-rect.top)/rect.height;
+          const scale=zoom/pinchStartZoom;
+          const startCenterX=.5+pinchStartX/100,startCenterY=.5+pinchStartY/100;
+          const contentX=(anchorStartX-startCenterX)/(pinchStartZoom/100);
+          const contentY=(anchorStartY-startCenterY)/(pinchStartZoom/100);
+          const nextCenterX=anchorNowX-contentX*(zoom/100);
+          const nextCenterY=anchorNowY-contentY*(zoom/100);
+          if(zoomInput)zoomInput.value=String(Number(zoom.toFixed(1)));
+          if(positionXInput)positionXInput.value=String(Math.max(-100,Math.min(100,(nextCenterX-.5)*100)));
+          if(positionYInput)positionYInput.value=String(Math.max(-100,Math.min(100,(nextCenterY-.5)*100)));
+        }else if(editorPointers.size===1&&dragStart&&rect.width&&rect.height){
           if(positionXInput)positionXInput.value=String(Math.max(-100,Math.min(100,dragStart.px+(event.clientX-dragStart.x)/rect.width*100)));
           if(positionYInput)positionYInput.value=String(Math.max(-100,Math.min(100,dragStart.py+(event.clientY-dragStart.y)/rect.height*100)));
         }
-        paintEditor();
+        schedulePaintEditor();
       });
-      const finishPointer=event=>{editorPointers.delete(event.pointerId);dragStart=null;if(editorPointers.size===1){const p=[...editorPointers.values()][0];dragStart={x:p.x,y:p.y,...readEditor(),px:readEditor().x,py:readEditor().y};}};
+      const finishPointer=event=>{
+        if(!editorPointers.has(event.pointerId))return;
+        editorPointers.delete(event.pointerId);
+        if(editorPointers.size===1){
+          const remaining=[...editorPointers.values()][0],p=readEditor();
+          const remainingId=[...editorPointers.keys()][0];
+          dragStart={pointerId:remainingId,x:remaining.x,y:remaining.y,px:p.x,py:p.y};
+          pinchStartCenter=null;
+        }else{
+          dragStart=null;pinchStartCenter=null;
+        }
+        schedulePaintEditor();
+      };
       previewStage?.addEventListener('pointerup',finishPointer);
       previewStage?.addEventListener('pointercancel',finishPointer);
+      previewStage?.addEventListener('lostpointercapture',finishPointer);
       form?.querySelector('[data-day-video-reset]')?.addEventListener('click',resetEditorPosition);
       videoInput?.addEventListener('change',()=>{
         const file=videoInput.files?.[0];
