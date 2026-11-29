@@ -3629,6 +3629,20 @@ function showStaffLoginScreen(){
  const screen=document.getElementById('authScreen');
  if(screen){screen.style.display='grid';screen.setAttribute('aria-hidden','false');}
 }
+// Fail closed: while the Staff login screen is active, no script may leave or
+// reinsert the Date & Time panel in the live document. The template is inert.
+(function guardStaffDateTimeBeforeLogin(){
+ const enforce=()=>{
+  if(!document.body.classList.contains('pdk-staff-authenticated')){
+   const panel=document.getElementById('appDateTime');
+   if(panel)panel.remove();
+  }
+ };
+ enforce();
+ const observer=new MutationObserver(enforce);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ window.addEventListener('pageshow',enforce);
+})();
 
 let staffSiteAccessOpen=null,staffSiteAccessCheckPromise=null,staffSiteAccessPollTimer=null;
 function renderStaffSiteAccessGate(mode,detail=''){
