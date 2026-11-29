@@ -4892,6 +4892,33 @@ body:has(#authScreen[style*="display: grid"]) header.brand-header{display:none!i
 /* Keep the Date & Time hero completely out of the Owner sign-in viewport. */
 (()=>{const init=()=>{const auth=document.getElementById('authScreen');const panel=document.getElementById('appDateTime');if(!auth||!panel)return;const header=panel.closest('header.brand-header');const sync=()=>{const open=auth.style.display!=='none'&&getComputedStyle(auth).display!=='none';if(open){panel.style.setProperty('display','none','important');if(header)header.style.setProperty('display','none','important')}else{panel.style.removeProperty('display');if(header)header.style.removeProperty('display')}};new MutationObserver(sync).observe(auth,{attributes:true,attributeFilter:['style','class','hidden']});sync()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();
 </script>
+
+<style id="pdk-hide-datetime-during-auth-v3">
+/* Hide only the Date & Time panel while either Owner or Staff login is visible. */
+#appDateTime.pdk-auth-hidden{display:none!important}
+</style>
+<script id="pdk-auth-datetime-visibility-v3">
+(()=> {
+  const sync=()=>{
+    const auth=document.getElementById('authScreen');
+    const panel=document.getElementById('appDateTime');
+    if(!auth||!panel)return;
+    const visible=!auth.hidden &&
+      getComputedStyle(auth).display!=='none' &&
+      auth.getAttribute('aria-hidden')!=='true';
+    panel.classList.toggle('pdk-auth-hidden',visible);
+  };
+  const start=()=>{
+    const auth=document.getElementById('authScreen');
+    if(auth)new MutationObserver(sync).observe(auth,{attributes:true,attributeFilter:['style','class','hidden','aria-hidden']});
+    new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});
+    sync();
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+})();
+</script>
+
 </head>
 <body>
 <header class="top brand-header"><div id="appDateTime" class="app-datetime" aria-label="Thailand date and time"><div class="pdk-festival-art" aria-hidden="true"><video class="pdk-festival-video" aria-hidden="true" muted loop playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" preload="none"></video><svg class="pdk-festival-scene" viewBox="0 0 1536 513" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
