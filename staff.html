@@ -3523,8 +3523,8 @@ body:has(#authScreen[style*="display: grid"]) #appDateTime{display:none!importan
 </script>
 
 <style id="pdk-hide-datetime-during-auth-v4">
-/* Staff sign-in must never show the Date & Time card. */
-body:has(#authScreen[style*="grid"]) #appDateTime,
+/* Date & Time stays hidden on Staff page until a verified Staff session starts. */
+body:not(.pdk-staff-authenticated) #appDateTime,
 #appDateTime.pdk-auth-hidden{display:none!important}
 </style>
 <script id="pdk-auth-datetime-visibility-v4">
@@ -4387,6 +4387,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
   if(profile.role!=='staff'||!profile.staff_id||String(profile.staff_id).toUpperCase()!==enteredStaffId.toUpperCase())throw new Error('Staff ID verification did not finish. Please contact Owner.');
  }
  currentRole=profile.role;currentStaffId=profile.staff_id||null;
+  document.body.classList.add('pdk-staff-authenticated');
  // Start Date & Time media immediately after the verified staff identity is ready.
  setTimeout(()=>window.__pdkSyncFestivalDateTime?.(true),0);
   chatPresenceStart().catch(error=>console.warn('Staff Team Chat presence startup failed:',error?.message||error));
@@ -4789,7 +4790,7 @@ function navRender(){
  const nav=document.getElementById('nav');
  nav.innerHTML=groups.map(group=>{const items=visiblePages.filter(p=>group.ids.includes(p.id));if(!items.length)return '';return '<section class="pdk-nav-group"><div class="pdk-nav-group-title">'+(group.label[lang]||group.label.en)+'</div>'+items.map(p=>'<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'">'+p.icon+' '+labelFor(p)+'</button>').join('')+'</section>'}).join('')+'<button type="button" id="staffLogout" style="margin-top:12px;border:1px solid #d36b78;color:#ffdce0;background:#54212b">↪ Logout</button>';
  document.querySelectorAll('#nav [data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
- document.getElementById('staffLogout').onclick=async()=>{if(!confirm('Log out of Staff Ticket Control?'))return;try{await recordStaffActivity(false,false)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await sendStaffOwnerNotification('logout')}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await sb.auth.signOut();if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');return}if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';document.getElementById('authScreen').style.display='grid';document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
+ document.getElementById('staffLogout').onclick=async()=>{if(!confirm('Log out of Staff Ticket Control?'))return;try{await recordStaffActivity(false,false)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await sendStaffOwnerNotification('logout')}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await sb.auth.signOut();if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');return}if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;document.body.classList.remove('pdk-staff-authenticated');if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';document.getElementById('authScreen').style.display='grid';document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
 }
 function go(p){if(STAFF_MODE&&p==='event')return;if(STAFF_MODE&&!['dashboard','chat','archive','sale','entry','playing','train','monthly','payroll','settings','customer-visits'].includes(p))return;page=p;const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render()}
 
