@@ -170,7 +170,7 @@
 
   async function fetchMedia(force) {
     if (!currentUser || !sb) return [];
-    if (!force && Date.now() - lastMediaFetch < 30000) return mediaRows;
+    if (!force && Date.now() - lastMediaFetch < 60000) return mediaRows;
     if (mediaFetchPromise) return mediaFetchPromise;
     mediaFetchPromise = (async () => {
       const {data,error} = await sb.from('festival_media')
@@ -303,26 +303,39 @@
       return;
     }
     if(holidayLabel){holidayLabel.textContent=event.title;holidayLabel.hidden=selected.date!==today().key;holidayLabel.classList.toggle('is-special',!holidayLabel.hidden);holidayLabel.classList.remove('is-holiday');}
-    // Resolve Owner-uploaded footage first. A built-in festival clip is only a
-    // fallback after the database confirms there is no Owner upload for this date.
+    // Resolve Owner-uploaded footage first. Keep the active source playing when
+    // its database row is unchanged; reloading it on every timer tick caused
+    // visible pauses and repeated network/video decoding on mobile devices.
     const builtIn=builtInVideoForEvent(event);
-    video.pause();video.removeAttribute('autoplay');video.preload='none';
-    if(source)source.removeAttribute('src');else video.removeAttribute('src');
-    video.load();delete video.dataset.festivalManaged;delete video.dataset.festivalMediaId;delete video.dataset.festivalBuiltin;
-    card.classList.remove('has-owner-festival-video','pdk-video-ready','pdk-video-fallback');
     try{
       const rows=await fetchMedia(!!force);
       const latest=activeDateAndTitle();
       if(latest.date!==selected.date||(latest.title&&latest.title!==event.title))return;
       const row=rows.find(x=>x.festival_date===selected.date&&x.festival_name===event.title)||null;
       if(row){
+        if(video.dataset.festivalManaged==='1' &&
+           video.dataset.festivalMediaId===row.id && currentSource()){
+          card.classList.add('has-owner-festival-video');
+          clearFestivalVideoNotice(card);
+          card.classList.remove('pdk-media-pending','pdk-video-fallback');
+          if(video.paused){const play=video.play();if(play&&play.catch)play.catch(()=>{});}
+          return;
+        }
         const url=await signedUrl(row.blob_path);
         const stillLatest=activeDateAndTitle();
         if(stillLatest.date!==selected.date||(stillLatest.title&&stillLatest.title!==event.title))return;
         setSource(url,true,row.id);
       }else if(builtIn){
+        if(video.dataset.festivalBuiltin==='1' && currentSource()===builtIn){
+          if(video.paused){const play=video.play();if(play&&play.catch)play.catch(()=>{});}
+          return;
+        }
         setSource(builtIn,false,null);
       }else{
+        video.pause();video.removeAttribute('autoplay');video.preload='none';
+        if(source)source.removeAttribute('src');else video.removeAttribute('src');
+        video.load();delete video.dataset.festivalManaged;delete video.dataset.festivalMediaId;delete video.dataset.festivalBuiltin;
+        card.classList.remove('has-owner-festival-video','pdk-video-ready','pdk-video-fallback');
         setFestivalVideoNotice(card,'No video has been added for this festival yet.');
         card.classList.remove('pdk-media-pending');
       }
@@ -334,7 +347,7 @@
   }
   async function fetchDayMessages(force) {
     if (!currentUser || !sb) return [];
-    if (!force && Date.now() - lastDayMessageFetch < 15000) return dayMessageRows;
+    if (!force && Date.now() - lastDayMessageFetch < 60000) return dayMessageRows;
     if (dayMessageFetchPromise) return dayMessageFetchPromise;
     dayMessageFetchPromise = (async () => {
       const {data,error} = await sb.from('calendar_day_messages')
@@ -1357,21 +1370,59 @@
     }
     const holidayLabel=document.getElementById('appHolidayValue');
     if(holidayLabel){new MutationObserver(()=>{const selected=activeDateAndTitle();const eventDateIsToday=selected.date===today().key;const events=(window.__pdkThailandFestivalLookup||{})[selected.date]||[];const event=selected.title?events.find(e=>e.title===selected.title):events[0];const row=event&&eventDateIsToday?mediaRows.find(x=>x.festival_date===selected.date&&x.festival_name===event.title):null;if(!eventDateIsToday||!event){holidayLabel.hidden=true;holidayLabel.classList.remove('is-special','is-holiday');return;}if(row&&holidayLabel.textContent!==event.title){holidayLabel.textContent=event.title;}holidayLabel.hidden=false;holidayLabel.classList.add('is-special');holidayLabel.classList.remove('is-holiday');}).observe(holidayLabel,{childList:true,characterData:true,subtree:true});}
+    let mediaRealtimeChannel=null;
+    let realtimeRefreshTimer=0;
+    const scheduleRealtimeRefresh=(table)=>{
+      if(document.hidden)return;
+      if(table==='festival_media')lastMediaFetch=0;
+      if(table==='calendar_day_messages')lastDayMessageFetch=0;
+      if(realtimeRefreshTimer)clearTimeout(realtimeRefreshTimer);
+      realtimeRefreshTimer=setTimeout(async()=>{
+        realtimeRefreshTimer=0;
+        try{
+          if(table==='festival_media'){
+            await fetchMedia(true);
+            if(document.getElementById('pdkFestivalVideoManagerBody') && currentRole==='owner')renderManager();
+            const popup=document.getElementById('pdkThailandFestivalModal');
+            const popupHost=popup?.querySelector('.pdk-fvm-popup-host');
+            if(popupHost)renderPopupEditor(popup,popupHost.dataset.popupDate,popupHost.dataset.popupTitle);
+            await syncDateTimeVideo(true);
+          }else{
+            await fetchDayMessages(true);
+            if(document.getElementById('pdkCalendarDayMessageManager') && currentRole==='owner')renderDayMessageManager(dayMessageRows);
+            await syncNormalDayNotice(true,dayMessageRows);
+          }
+        }catch(error){console.warn('Realtime media refresh failed:',error);}
+      },250);
+    };
+    const connectMediaRealtime=()=>{
+      if(!sb || typeof sb.channel!=='function' || !currentUser)return;
+      if(mediaRealtimeChannel){try{sb.removeChannel(mediaRealtimeChannel);}catch(_){}mediaRealtimeChannel=null;}
+      mediaRealtimeChannel=sb.channel('pdk-shared-media-'+currentUser.id)
+        .on('postgres_changes',{event:'*',schema:'public',table:'festival_media'},()=>scheduleRealtimeRefresh('festival_media'))
+        .on('postgres_changes',{event:'*',schema:'public',table:'calendar_day_messages'},()=>scheduleRealtimeRefresh('calendar_day_messages'))
+        .subscribe(status=>{
+          if(status==='CHANNEL_ERROR' || status==='TIMED_OUT')console.warn('Shared media realtime connection:',status);
+        });
+    };
     if (sb && sb.auth) {
       sb.auth.onAuthStateChange(() => {
         mediaRows=[];lastMediaFetch=0;dayMessageRows=[];lastDayMessageFetch=0;
+        connectMediaRealtime();
         setTimeout(()=>{if(document.getElementById('appDateTime'))syncDateTimeVideo(true);},120);
       });
+      connectMediaRealtime();
     }
     setInterval(()=>{
-      // Android Chrome may background this page while the system file picker is open.
-      // Never run video/database sync work while the document is hidden.
+      // Realtime delivers Owner changes immediately. This slower fallback also
+      // recovers gracefully if a mobile browser temporarily drops its channel.
+      // Never run media/database sync while Android's file picker backgrounds the page.
       if (document.hidden) return;
       syncDateTimeVideo(false);
       const yearNow=today().year;
       const root=document.getElementById('pageContent');
       if(yearNow!==lastCalendarYear){lastCalendarYear=yearNow;if(root&&root.dataset.uiPage==='festivals')renderCalendar();}
-    },15000);
+    },30000);
     // Do not reload/restart Date & Time media on window focus. Android Chrome fires
     // focus when returning from the system file picker; doing network + video work
     // at that moment can crash or close the Preview tab on mobile devices.
