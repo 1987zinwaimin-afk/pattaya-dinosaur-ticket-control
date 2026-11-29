@@ -7620,9 +7620,8 @@ body.pdk-staff-authenticated #appDateTime.app-datetime{
       shade.classList.remove('open');
       button.setAttribute('aria-expanded','false');
     }
-    /* Recover from stale/mismatched overlay state after a page reload. */
-    if(side.classList.contains('open')!==shade.classList.contains('open'))closeMenu();
-    if(window.innerWidth>=980)closeMenu();
+    /* Always start with the drawer closed; this also clears stale BFCache/UI state. */
+    closeMenu();
     if(nav&&!nav.dataset.pdkMenuSafetyBound){
       nav.addEventListener('click',function(event){
         if(event.target.closest('button[data-page]'))closeMenu();
@@ -7633,6 +7632,7 @@ body.pdk-staff-authenticated #appDateTime.app-datetime{
     document.addEventListener('keydown',function(event){if(event.key==='Escape')closeMenu()});
     document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')closeMenu()});
     window.addEventListener('pagehide',closeMenu);
+    window.addEventListener('pageshow',closeMenu);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindMenuSafety,{once:true});
   else bindMenuSafety();
