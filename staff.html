@@ -3658,8 +3658,8 @@ function showStaffLoginScreen(){
 (function guardStaffDateTimeBeforeLogin(){
  const enforce=()=>{
   if(!document.body.classList.contains('pdk-staff-authenticated')){
-   const panel=document.getElementById('appDateTime');
-   if(panel)panel.remove();
+   // Remove every live Date/Time card, including duplicate or legacy copies inserted by older scripts.
+   document.querySelectorAll('#appDateTime,.app-datetime').forEach(panel=>panel.remove());
   }
  };
  enforce();
@@ -7429,7 +7429,7 @@ body.pdk-staff-authenticated main.wrap{
 </style>
 <style id="pdk-staff-login-datetime-visibility-fix-v4">
 /* Never render the Date & Time panel unless a verified Staff session is active. */
-body:not(.pdk-staff-authenticated) #appDateTime.app-datetime{
+body:not(.pdk-staff-authenticated) #appDateTime.app-datetime,body:not(.pdk-staff-authenticated) .app-datetime{
   display:none!important;
   visibility:hidden!important;
   pointer-events:none!important;
