@@ -4963,7 +4963,7 @@ function staffCvRenderTicketPicker(){
  host.querySelectorAll('[data-staff-cv-add]').forEach(button=>button.onclick=()=>adjust(button.dataset.staffCvAdd,1));
  host.querySelectorAll('[data-staff-cv-inc]').forEach(button=>button.onclick=()=>adjust(button.dataset.staffCvInc,1));
  host.querySelectorAll('[data-staff-cv-dec]').forEach(button=>button.onclick=()=>adjust(button.dataset.staffCvDec,-1));
- const totalLabel=document.getElementById('staffCvPickerTotal');if(totalLabel)totalLabel.textContent='Total people: '+staffCvTicketTotal();
+ const totalLabel=document.getElementById('staffCvPickerTotal');if(totalLabel)totalLabel.textContent=staffCvText('Total people: ','รวมจำนวนคน: ','စုစုပေါင်းလူဦးရေ: ')+staffCvTicketTotal();
 }
 
 async function saveStaffCvCustomerGroup(){
@@ -5006,7 +5006,7 @@ function openStaffCvTicketPicker(){
  document.body.appendChild(modal);
  const close=restore=>{if(restore)staffCvSelectedTicketItems=original;modal.remove();staffCvSyncSelectionSummary()};
  modal.querySelector('#staffCvPickerClose').onclick=()=>close(true);modal.querySelector('#staffCvPickerCancel').onclick=()=>close(true);
- modal.querySelector('#staffCvPickerDone').onclick=async()=>{if(staffCvTicketTotal()<1){alert('Select at least one ticket.');return}await saveStaffCvCustomerGroup()};
+ modal.querySelector('#staffCvPickerDone').onclick=async()=>{if(staffCvTicketTotal()<1){alert(staffCvText('Select at least one ticket.','กรุณาเลือกตั๋วอย่างน้อยหนึ่งใบ','အနည်းဆုံး လက်မှတ်တစ်စောင် ရွေးပါ။'));return}await saveStaffCvCustomerGroup()};
  modal.addEventListener('click',event=>{if(event.target===modal)close(true)});
  staffCvRenderTicketPicker();
 }
@@ -5019,7 +5019,7 @@ async function loadEntryPendingGroups(){
   host.innerHTML=rows.map(row=>{
    const entry=row.entry_at?new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(new Date(row.entry_at)):'—',items=Array.isArray(row.ticket_items)?row.ticket_items:[];
    return '<article style="padding:9px;margin:7px 0;border:1px solid #3b617e;border-radius:13px;background:#0a2138"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:var(--gold)">#'+Number(row.group_number||0)+'</b><strong>'+Number(row.total_visitors||0)+' '+staffCvText('people · ● Pending','คน · ● Pending','ဦး · ● Pending')+'</strong></div><div class="subtle" style="font-size:12px;margin:4px 0 7px">'+staffCvText('Entry: ','เวลาเข้า: ','ဝင်ချိန်: ')+entry+'</div>'+
-    (items.length?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">'+items.map(item=>'<div style="display:flex;align-items:center;gap:7px;min-width:0;padding:5px;border-radius:9px;background:#102d49">'+(item.image_url?'<img src="'+esc(item.image_url)+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:7px">':'')+'<span style="min-width:0;font-size:12px;overflow-wrap:anywhere">'+esc(item.ticket_name||'Ticket')+' <b style="color:var(--gold)">× '+Number(item.quantity||0)+'</b></span></div>').join('')+'</div>':'<p class="subtle">No ticket details saved for this group.</p>')+'</article>';
+    (items.length?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">'+items.map(item=>'<div style="display:flex;align-items:center;gap:7px;min-width:0;padding:5px;border-radius:9px;background:#102d49">'+(item.image_url?'<img src="'+esc(item.image_url)+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:7px">':'')+'<span style="min-width:0;font-size:12px;overflow-wrap:anywhere">'+esc(item.ticket_name||'Ticket')+' <b style="color:var(--gold)">× '+Number(item.quantity||0)+'</b></span></div>').join('')+'</div>':'<p class="subtle">'+staffCvText('No ticket details saved for this group.','กลุ่มนี้ไม่มีรายละเอียดตั๋ว','ဤအဖွဲ့အတွက် လက်မှတ်အသေးစိတ် မရှိပါ။')+'</p>')+'</article>';
   }).join('');
  }catch(error){host.innerHTML='<p style="color:#ff9aa9">Could not load pending groups: '+esc(error.message||error)+'</p>'}
 }
