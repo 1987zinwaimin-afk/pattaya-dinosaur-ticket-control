@@ -3522,25 +3522,28 @@ body:has(#authScreen[style*="display: grid"]) #appDateTime{display:none!importan
 (()=>{const init=()=>{const auth=document.getElementById('authScreen');const panel=document.getElementById('appDateTime');if(!auth||!panel)return;const sync=()=>{const open=auth.style.display!=='none'&&getComputedStyle(auth).display!=='none';if(open)panel.style.setProperty('display','none','important');else panel.style.removeProperty('display')};new MutationObserver(sync).observe(auth,{attributes:true,attributeFilter:['style','class','hidden']});sync()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();
 </script>
 
-<style id="pdk-hide-datetime-during-auth-v3">
-/* Hide only the Date & Time panel while either Owner or Staff login is visible. */
+<style id="pdk-hide-datetime-during-auth-v4">
+/* Staff sign-in must never show the Date & Time card. */
+body:has(#authScreen[style*="grid"]) #appDateTime,
 #appDateTime.pdk-auth-hidden{display:none!important}
 </style>
-<script id="pdk-auth-datetime-visibility-v3">
+<script id="pdk-auth-datetime-visibility-v4">
 (()=> {
   const sync=()=>{
     const auth=document.getElementById('authScreen');
     const panel=document.getElementById('appDateTime');
     if(!auth||!panel)return;
-    const visible=!auth.hidden &&
-      getComputedStyle(auth).display!=='none' &&
-      auth.getAttribute('aria-hidden')!=='true';
+    const visible=!auth.hidden && auth.getBoundingClientRect().height>0 &&
+      getComputedStyle(auth).display!=='none';
     panel.classList.toggle('pdk-auth-hidden',visible);
+    if(visible)panel.style.setProperty('display','none','important');
+    else panel.style.removeProperty('display');
   };
   const start=()=>{
     const auth=document.getElementById('authScreen');
     if(auth)new MutationObserver(sync).observe(auth,{attributes:true,attributeFilter:['style','class','hidden','aria-hidden']});
     new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});
+    window.addEventListener('resize',sync,{passive:true});
     sync();
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
