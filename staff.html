@@ -4625,43 +4625,32 @@ document.getElementById('authForm').onsubmit=async e=>{
 let restoringSavedSession=false;
 async function restoreSavedSession(){
  if(restoringSavedSession||currentUser)return;
- // Acquire the restore lock before any asynchronous access check. INITIAL_SESSION,
- // the explicit startup call, and foreground events can otherwise race here.
+ // Staff login must be explicit on every fresh website open.
+ // Do not restore an old anonymous Staff session and reveal the dashboard/Date & Time automatically.
  restoringSavedSession=true;
  try{
   if(!(await checkStaffSiteAccess()))return;
   const {data,error}=await sb.auth.getSession();
   if(error)throw error;
-  if(!data.session){showStaffLoginScreen();return;}
-  let profile=null,lastProfileError=null;
-  // A freshly reopened phone may need a moment for the network/profile query to become available.
-  for(let attempt=0;attempt<3;attempt++){
-   const result=await sb.from('profiles').select('display_name,role,avatar_url,is_archived,staff_id').eq('id',data.session.user.id).maybeSingle();
-   if(!result.error&&result.data){profile=result.data;break}
-   lastProfileError=result.error||new Error('Staff profile is not ready yet.');
-   if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+  if(data.session){
+   const {error:signOutError}=await sb.auth.signOut();
+   if(signOutError)throw signOutError;
   }
-  if(profile?.is_archived){await sb.auth.signOut();showStaffLoginScreen();document.getElementById('authError').textContent='This staff account has been removed by Owner. Please contact Owner.';return}
-  if(profile?.role==='staff'){
-   document.getElementById('authName').value=profile.display_name||'';
-   document.getElementById('authStaffId').value=profile.staff_id||'';
-   // Load the signed-in Staff member's own saved birthday into the login form for next time.
-   try{
-    const {data:birthday,error:birthdayError}=await sb.rpc('get_my_staff_birthday');
-    if(!birthdayError&&birthday)setStaffBirthDateFields(String(birthday).slice(0,10));
-   }catch(birthdayLoadError){console.warn('Staff birthday could not be loaded:',birthdayLoadError)}
-   if(!staffLoginSubmitting){const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';document.getElementById('staffDepartment').value=['all','sale','entry','playing','event'].includes(savedDepartment)?savedDepartment:'';}
-   const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';
-   await startCloudSession(data.session,true,profile,'app_open',['all','sale','entry','playing','event'].includes(savedDepartment)?savedDepartment:'sale');
-  }else if(profile && profile.role!=='staff'){
-   await sb.auth.signOut();
-   showStaffLoginScreen();
-  }else{
-   // Do not destroy a valid persisted session just because the profile request is temporarily unavailable.
-   console.warn('Saved Staff session profile is temporarily unavailable:',lastProfileError?.message||'No profile returned');
-   document.getElementById('authError').textContent='Saved login is kept. Please check your connection and reopen the app.';
-  }
- }catch(e){console.error('Could not restore saved Staff session',e);document.getElementById('authError').textContent='Saved login is kept. Please check your connection and reopen the app.';if(staffSiteAccessOpen===true){showStaffLoginScreen();}}finally{restoringSavedSession=false}
+  currentUser=null;
+  currentRole=null;
+  currentStaffId=null;
+  showStaffLoginScreen();
+ }catch(e){
+  console.error('Could not reset previous Staff session:',e);
+  currentUser=null;
+  currentRole=null;
+  currentStaffId=null;
+  showStaffLoginScreen();
+  const errorNode=document.getElementById('authError');
+  if(errorNode)errorNode.textContent='Please sign in with your Staff ID and name to continue.';
+ }finally{
+  restoringSavedSession=false;
+ }
 }
 let staffForegroundNotificationAt=0;
 async function handleStaffAppForeground(){
