@@ -367,7 +367,7 @@
     return p.key;
   }
 
-  async function syncNormalDayNotice(force) {
+  async function syncNormalDayNotice(force, suppliedRows) {
     const card = document.getElementById('appDateTime');
     const box = document.getElementById('appDateNoticeValue');
     if (!card || !box || !currentUser) return;
@@ -391,7 +391,7 @@
     // Festival dates always keep their own festival label/media; normal-day notices never replace them.
     if (events.length) { hide(); return; }
     try {
-      const rows = await fetchDayMessages(!!force);
+      const rows = Array.isArray(suppliedRows) ? suppliedRows : await fetchDayMessages(!!force);
       const parts = new Intl.DateTimeFormat('en-GB',{
         timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'
       }).formatToParts(new Date());
@@ -552,11 +552,11 @@
     }
   }
 
-  async function renderDayMessageManager() {
+  async function renderDayMessageManager(suppliedRows) {
     const host = document.getElementById('pdkCalendarDayMessageManager');
     if (!host || !currentUser || currentRole !== 'owner') return;
     try {
-      const rows = await fetchDayMessages(true);
+      const rows = Array.isArray(suppliedRows) ? suppliedRows : await fetchDayMessages(true);
       const defaultDate = nextOrdinaryDate();
       host.innerHTML =
         '<form class="pdk-day-message-form" data-pdk-day-message-form>' +
@@ -857,18 +857,32 @@
             updated_at:new Date().toISOString()
           };
           const result = editingId
-            ? await sb.from('calendar_day_messages').update(payload).eq('id',editingId)
-            : await sb.from('calendar_day_messages').insert({...payload,created_by:currentUser.id});
+            ? await sb.from('calendar_day_messages').update(payload).eq('id',editingId).select('*').single()
+            : await sb.from('calendar_day_messages').insert({...payload,created_by:currentUser.id}).select('*').single();
           if (result.error) throw result.error;
+          if (!result.data) throw new Error('The database did not return the saved message.');
           if (previousPath && previousPath !== nextVideoPath && (videoFile || videoUrl || removeVideo)) {
-            await sb.storage.from(BUCKET).remove([previousPath]);
+            const {error:removeError} = await sb.storage.from(BUCKET).remove([previousPath]);
+            if (removeError) console.warn('Previous normal-day video could not be removed:',removeError);
           }
-          dayMessageRows=[];lastDayMessageFetch=0;
+          // Keep the returned saved row locally. Do not issue three sequential
+          // SELECT requests after a successful save; that made the button look
+          // stuck on "Saving…" on slower mobile connections.
+          const savedRow = result.data;
+          dayMessageRows = editingId
+            ? dayMessageRows.map(row => row.id === editingId ? savedRow : row)
+            : [...dayMessageRows,savedRow];
+          dayMessageRows.sort((a,b) =>
+            String(a.message_date).localeCompare(String(b.message_date)) ||
+            String(a.display_from).localeCompare(String(b.display_from))
+          );
+          lastDayMessageFetch = Date.now();
           // Release any local object URL before rebuilding the editor DOM.
           setPreviewSource('');
-          await fetchDayMessages(true);
-          await renderDayMessageManager();
-          await syncNormalDayNotice(true);
+          setStatus(t('Saved successfully.','အောင်မြင်စွာ သိမ်းပြီးပါပြီ။'));
+          dayMessageBusy = false;
+          await renderDayMessageManager(dayMessageRows);
+          await syncNormalDayNotice(true,dayMessageRows);
         } catch(error) {
           if (uploadedPath) await sb.storage.from(BUCKET).remove([uploadedPath]).catch(()=>{});
           setStatus(t('Could not save: ','သိမ်းမရပါ: ')+error.message);
