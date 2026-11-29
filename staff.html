@@ -7344,6 +7344,18 @@ input:focus,select:focus{border-color:#55d6ff!important;box-shadow:0 0 0 3px rgb
 #appDateTime .pdk-auto-festival-canvas{mix-blend-mode:screen;opacity:.72!important}
 </style>
 <script src="/festival-media.js?v=20261128-1"></script>
+<style id="pdk-staff-login-datetime-visibility-fix-v3">
+/* Keep the entire dashboard, including Date & Time, absent from Staff login. */
+body:not(.pdk-staff-authenticated) main.wrap{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+body.pdk-staff-authenticated main.wrap{
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
+</style>
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
@@ -7901,13 +7913,13 @@ body.theme-light #side #closeMenu{background:#fff!important;color:#344d63!import
     min-height:245px!important;
     margin:10px auto 52px!important;
   }
-  main.wrap{
-    position:relative!important;
-    display:flow-root!important;
-    z-index:1!important;
-    clear:both!important;
-    margin-top:24px!important;
-  }
+  body.pdk-staff-authenticated main.wrap{
+     position:relative!important;
+     display:flow-root!important;
+     z-index:1!important;
+     clear:both!important;
+     margin-top:24px!important;
+   }
 }
 </style>
 <style id="pdk-staff-department-actions-one-row-v1">
