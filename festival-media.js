@@ -807,7 +807,8 @@
           return;
         }
         dayMessageBusy = true;
-        if(save){save.disabled=true;save.textContent=t('Saving…','သိမ်းနေသည်…');}
+        if(save){save.disabled=true;save.textContent=t('Saving settings…','သိမ်းနေသည်…');}
+        setStatus(t('Saving settings…','သိမ်းနေသည်…'));
         const overlaps = active && dayMessageRows.some(row => {
           if (row.id === editingId || row.message_date !== date || !row.is_active) return false;
           const existingFrom = String(row.display_from).slice(0,5);
@@ -828,16 +829,57 @@
         let nextVideoSize = existingRow?.video_file_size_bytes || null;
         try {
           if (videoFile) {
-            setStatus(videoFile.size>MAX_BYTES?t('Compressing large video… 0%','Video ဖိုင်ကြီးကို ချုံ့နေသည်… 0%'):t('Preparing video…','Video ပြင်ဆင်နေသည်…'));
-            const uploadFile = await prepareUploadVideo(videoFile,percent=>setStatus(t('Compressing large video… ','Video ဖိုင်ကြီးကို ချုံ့နေသည်… ')+percent+'%'));
+            const preparingLabel=videoFile.size>MAX_BYTES?t('Compressing video… 0%','Video ချုံ့နေသည်… 0%'):t('Preparing video…','Video ပြင်ဆင်နေသည်…');
+            if(save)save.textContent=preparingLabel;
+            setStatus(preparingLabel);
+            const uploadFile = await prepareUploadVideo(videoFile,percent=>{
+              const label=t('Compressing video… ','Video ချုံ့နေသည်… ')+percent+'%';
+              if(save)save.textContent=label;
+              setStatus(label);
+            });
             const ext = uploadFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'webm';
             const finalVideoType = uploadFile.type || uploadVideoType;
             uploadedPath = 'normal-day/'+currentUser.id+'/'+date+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'.'+ext;
-            setStatus(t('Uploading video…','Video တင်နေသည်…'));
-            const {error:uploadError} = await sb.storage.from(BUCKET).upload(uploadedPath,uploadFile,{
-              contentType:finalVideoType,upsert:false,cacheControl:'3600'
+            const uploadingLabel=t('Uploading video…','Video တင်နေသည်…');
+            if(save)save.textContent=uploadingLabel;
+            setStatus(uploadingLabel);
+            const {data:{session},error:sessionError} = await sb.auth.getSession();
+            if(sessionError)throw sessionError;
+            if(!session?.access_token)throw new Error('Your login session expired. Sign in again and retry.');
+            const tus=await loadTusClient();
+            await new Promise((resolve,reject)=>{
+              let tusUpload;
+              let settled=false;
+              const finish=(error)=>{
+                if(settled)return;
+                settled=true;
+                clearTimeout(uploadTimer);
+                if(error)reject(error);else resolve();
+              };
+              const uploadTimer=setTimeout(()=>{
+                try{tusUpload?.abort(true);}catch(_){}
+                finish(new Error(t('Video upload timed out. Check your connection and try again.','Video တင်ချိန်ကျော်သွားပါသည်။ Internet ပြန်စစ်ပြီး ထပ်ကြိုးစားပါ။')));
+              },480000);
+              tusUpload=new tus.Upload(uploadFile,{
+                endpoint:'https://tlefnqzpilajeuyysujb.storage.supabase.co/storage/v1/upload/resumable',
+                headers:{authorization:'Bearer '+session.access_token,apikey:SUPABASE_KEY},
+                retryDelays:[0,3000,5000,10000,20000],
+                uploadDataDuringCreation:true,
+                removeFingerprintOnSuccess:true,
+                storeFingerprintForResuming:false,
+                chunkSize:6*1024*1024,
+                metadata:{bucketName:BUCKET,objectName:uploadedPath,contentType:finalVideoType,cacheControl:'3600'},
+                onError:error=>finish(error),
+                onProgress:(uploaded,total)=>{
+                  const percent=Math.min(100,Math.round(uploaded/total*100));
+                  const label=t('Uploading video… ','Video တင်နေသည်… ')+percent+'%';
+                  if(save)save.textContent=label;
+                  setStatus(label);
+                },
+                onSuccess:()=>finish()
+              });
+              tusUpload.start();
             });
-            if (uploadError) throw uploadError;
             nextVideoPath = uploadedPath; nextVideoUrl = null;
             nextVideoType = finalVideoType; nextVideoSize = uploadFile.size;
           } else if (videoUrl) {
@@ -846,6 +888,8 @@
           } else if (removeVideo) {
             nextVideoPath = null; nextVideoUrl = null; nextVideoType = null; nextVideoSize = null;
           }
+          if(save)save.textContent=t('Saving settings…','သိမ်းဆည်းနေသည်…');
+          setStatus(t('Saving settings…','သိမ်းဆည်းနေသည်…'));
           const payload = {
             message_date:date,title,message,
             display_from:from+':00',display_until:until+':00',
@@ -862,8 +906,11 @@
           if (result.error) throw result.error;
           if (!result.data) throw new Error('The database did not return the saved message.');
           if (previousPath && previousPath !== nextVideoPath && (videoFile || videoUrl || removeVideo)) {
-            const {error:removeError} = await sb.storage.from(BUCKET).remove([previousPath]);
-            if (removeError) console.warn('Previous normal-day video could not be removed:',removeError);
+            // Cleanup the replaced object in the background; it must not delay
+            // the successful database save or leave the Save button spinning.
+            sb.storage.from(BUCKET).remove([previousPath]).then(({error})=>{
+              if(error)console.warn('Previous normal-day video could not be removed:',error);
+            }).catch(error=>console.warn('Previous normal-day video cleanup failed:',error));
           }
           // Keep the returned saved row locally. Do not issue three sequential
           // SELECT requests after a successful save; that made the button look
