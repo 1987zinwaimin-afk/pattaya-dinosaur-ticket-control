@@ -1960,10 +1960,10 @@
       '.pdk-datetime-resize-toolbar [data-pdk-resize-save]{background:linear-gradient(135deg,#ffe8a7,#e8ad43)!important;color:#102039!important}',
       '.pdk-datetime-resize-handle{position:absolute!important;z-index:10096!important;display:none!important;width:30px!important;height:30px!important;border:2px solid #fff0b8!important;border-radius:9px!important;background:#bd8c35!important;box-shadow:0 2px 12px #0009!important;touch-action:none!important;pointer-events:auto!important;user-select:none!important;-webkit-user-select:none!important}',
       '#appDateTime.pdk-datetime-resize-editing .pdk-datetime-resize-handle{display:block!important}',
-      '.pdk-datetime-resize-handle[data-edge="right"]{right:-8px!important;top:50%!important;transform:translate(50%,-50%)!important;cursor:ew-resize!important}',
-      '.pdk-datetime-resize-handle[data-edge="left"]{left:-8px!important;top:50%!important;transform:translate(-50%,-50%)!important;cursor:ew-resize!important}',
-      '.pdk-datetime-resize-handle[data-edge="bottom"]{left:50%!important;bottom:-8px!important;transform:translate(-50%,50%)!important;cursor:ns-resize!important}',
-      '.pdk-datetime-resize-handle[data-edge="corner"]{right:-8px!important;bottom:-8px!important;transform:translate(50%,50%)!important;cursor:nwse-resize!important}',
+      '.pdk-datetime-resize-handle[data-edge="right"]{right:4px!important;top:50%!important;transform:translateY(-50%)!important;cursor:ew-resize!important}',
+      '.pdk-datetime-resize-handle[data-edge="left"]{left:4px!important;top:50%!important;transform:translateY(-50%)!important;cursor:ew-resize!important}',
+      '.pdk-datetime-resize-handle[data-edge="bottom"]{left:50%!important;bottom:4px!important;transform:translateX(-50%)!important;cursor:ns-resize!important}',
+      '.pdk-datetime-resize-handle[data-edge="corner"]{right:4px!important;bottom:4px!important;cursor:nwse-resize!important}',
       '.pdk-datetime-resize-status{position:absolute!important;top:7px!important;left:50%!important;transform:translateX(-50%)!important;z-index:10097!important;padding:4px 8px!important;border-radius:8px!important;background:rgba(3,16,29,.88)!important;color:#ffe6a4!important;font:700 10px/1.2 system-ui,sans-serif!important;pointer-events:none!important;white-space:nowrap!important}',
       '@media(max-width:520px){.pdk-datetime-resize-toolbar button{min-height:32px!important;padding:6px 8px!important;font-size:10px!important}.pdk-datetime-resize-handle{width:32px!important;height:32px!important}}',
       '@media(prefers-reduced-motion:reduce){.pdk-datetime-resize-handle,.pdk-datetime-resize-toolbar button{transition:none!important}}'
@@ -1990,7 +1990,7 @@
     editing=!!on;card.classList.toggle('pdk-datetime-resize-editing',editing);
     const toolbar=card.querySelector('.pdk-datetime-resize-toolbar');if(!toolbar)return;
     toolbar.innerHTML=editing
-      ? '<button type="button" data-pdk-resize-save>Save</button><button type="button" data-pdk-resize-cancel>Cancel</button><button type="button" data-pdk-resize-reset>Reset</button>'
+      ? '<button type="button" data-pdk-resize-save>'+(typeof lang!=='undefined'&&lang==='my'?'သိမ်းမည်':'Save')+'</button><button type="button" data-pdk-resize-cancel>'+(typeof lang!=='undefined'&&lang==='my'?'မလုပ်တော့':'Cancel')+'</button><button type="button" data-pdk-resize-reset>'+(typeof lang!=='undefined'&&lang==='my'?'မူလအတိုင်း':'Reset')+'</button>'
       : '<button type="button" data-pdk-resize-toggle>↗ '+(typeof lang!=='undefined'&&lang==='my'?'အရွယ်အစားချိန်ရန်':'Resize')+'</button>';
     card.querySelectorAll('.pdk-datetime-resize-handle').forEach(h=>h.hidden=!editing);
     const status=card.querySelector('.pdk-datetime-resize-status');if(status)status.hidden=!editing;
