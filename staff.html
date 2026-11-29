@@ -3603,7 +3603,10 @@ body:not(.pdk-staff-authenticated) main.wrap{display:none!important;}
 <script>
 const SUPABASE_URL="https://tlefnqzpilajeuyysujb.supabase.co";
 const SUPABASE_KEY="sb_publishable_7A7k-Dh3I7r3Gxk7EaakOQ_GLDon5wm";
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'ticket-control-staff-auth-v1'}});window.sb=sb;
+// Staff sessions are intentionally memory-only. Clear the legacy persisted session before
+// creating the client so an old anonymous login can never restore the dashboard on page open.
+try{window.localStorage.removeItem('ticket-control-staff-auth-v1')}catch(storageResetError){console.warn('Could not clear legacy Staff session storage:',storageResetError)}
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});window.sb=sb;
 // Ask the browser to preserve this installed app's local session storage where supported.
 try{if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}catch(storageError){console.warn('Persistent storage request unavailable:',storageError)}
 let authMode="signin",currentUser=null,currentRole="staff",currentStaffId=null,cloudReady=false,cloudChannel=null;
@@ -4668,7 +4671,18 @@ async function handleStaffAppForeground(){
  recordStaffActivity(true,false).catch(error=>console.warn('Staff foreground activity update failed:',error));
 }
 document.addEventListener('visibilitychange',handleStaffAppForeground);
-window.addEventListener('pageshow',handleStaffAppForeground);
+window.addEventListener('pageshow',(event)=>{
+ // A page restored from the browser's back-forward cache is a fresh Staff visit too.
+ // Drop its in-memory identity and return to the explicit login screen before syncing.
+ if(event.persisted){
+  currentUser=null;currentRole=null;currentStaffId=null;cloudReady=false;
+  document.body.classList.remove('pdk-staff-authenticated');
+  showStaffLoginScreen();
+  sb.auth.signOut().catch(error=>console.warn('Could not clear restored Staff session:',error));
+  return;
+ }
+ handleStaffAppForeground();
+});
 window.addEventListener('focus',handleStaffAppForeground);
 sb.auth.onAuthStateChange((event,session)=>{
  if(event==='INITIAL_SESSION'&&session)setTimeout(()=>restoreSavedSession(),0);
