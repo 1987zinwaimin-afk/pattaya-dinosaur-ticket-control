@@ -4938,7 +4938,7 @@ header.brand-header #appDateTime.app-datetime.has-owner-festival-video .pdk-fest
 </g>
 <g class="pdk-svg-krathong pdk-svg-krathong-small" transform="translate(310 370) scale(.46)"><ellipse cy="12" rx="96" ry="22" fill="#154c31" stroke="#d8a64e" stroke-width="4"/><path d="M-90 8Q-50-60-22 0Q0-70 26 0Q60-52 90 8" fill="#277344" stroke="#a9bf62" stroke-width="4"/><g fill="url(#pdkPetal)"><path d="M-32 0Q-30-70 0-42Q0-12-32 0Z"/><path d="M0 0Q20-70 45-38Q32-10 0 0Z"/></g><path d="M0-30q-8-28 0-40q8 13 0 40" fill="#fff1b0"/></g>
 <g class="pdk-svg-krathong pdk-svg-krathong-small" transform="translate(1190 374) scale(.4)"><ellipse cy="12" rx="96" ry="22" fill="#154c31" stroke="#d8a64e" stroke-width="4"/><path d="M-90 8Q-50-60-22 0Q0-70 26 0Q60-52 90 8" fill="#277344" stroke="#a9bf62" stroke-width="4"/><g fill="url(#pdkPetal)"><path d="M-32 0Q-30-70 0-42Q0-12-32 0Z"/><path d="M0 0Q20-70 45-38Q32-10 0 0Z"/></g><path d="M0-30q-8-28 0-40q8 13 0 40" fill="#fff1b0"/></g>
-</svg><i class="pdk-sky-lantern pdk-lantern-one"></i><i class="pdk-sky-lantern pdk-lantern-two"></i><i class="pdk-sky-lantern pdk-lantern-three"></i><i class="pdk-water-light pdk-water-one"></i><i class="pdk-water-light pdk-water-two"></i><i class="pdk-krathong pdk-krathong-one"></i><i class="pdk-krathong pdk-krathong-two"></i><i class="pdk-petal pdk-petal-one"></i><i class="pdk-petal pdk-petal-two"></i><i class="pdk-petal pdk-petal-three"></i></div><div class="app-datetime-date"><span class="app-datetime-caption">DATE</span><strong id="appDateValue">--.--.----</strong><span id="appWeekdayValue">---</span><span id="appHolidayValue" class="app-holiday-label" hidden></span><div id="appDateNoticeValue" class="app-date-notice" hidden role="status" aria-live="polite"><strong id="appDateNoticeTitle"></strong><span id="appDateNoticeText"></span></div></div><div class="app-datetime-clock"><span class="app-datetime-caption">THAILAND TIME</span><strong id="appTimeValue">--:--:-- --</strong><span class="app-datetime-zone">Asia/Bangkok · UTC+7</span></div></div><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="ownerEmergencyAlarmHeader" class="owner-emergency-alarm-header" aria-label="Send Emergency Alarm to all Normal Staff" title="Emergency Alarm" hidden>🚨</button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
+</svg><i class="pdk-sky-lantern pdk-lantern-one"></i><i class="pdk-sky-lantern pdk-lantern-two"></i><i class="pdk-sky-lantern pdk-lantern-three"></i><i class="pdk-water-light pdk-water-one"></i><i class="pdk-water-light pdk-water-two"></i><i class="pdk-krathong pdk-krathong-one"></i><i class="pdk-krathong pdk-krathong-two"></i><i class="pdk-petal pdk-petal-one"></i><i class="pdk-petal pdk-petal-two"></i><i class="pdk-petal pdk-petal-three"></i></div><div class="app-datetime-date"><span class="app-datetime-caption">DATE</span><strong id="appDateValue">--.--.----</strong><span id="appWeekdayValue">---</span><span id="appHolidayValue" class="app-holiday-label" hidden></span><div id="appDateNoticeValue" class="app-date-notice" hidden role="status" aria-live="polite"><strong id="appDateNoticeTitle"></strong><span id="appDateNoticeText"></span></div></div><div class="app-datetime-clock"><span class="app-datetime-caption">THAILAND TIME</span><strong id="appTimeValue">--:--:-- --</strong><span class="app-datetime-zone">Asia/Bangkok · UTC+7</span></div><button class="hamb header-menu" id="openMenu" aria-label="Open menu" type="button">☰</button></div><button type="button" id="ownerEmergencyAlarmHeader" class="owner-emergency-alarm-header" aria-label="Send Emergency Alarm to all Normal Staff" title="Emergency Alarm" hidden>🚨</button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
 <script id="pdk-header-height-sync-v2">
 (function(){
  function syncParkHeaderHeight(){
@@ -10496,5 +10496,25 @@ body{padding-top:126px!important}
   box-shadow:0 4px 14px rgba(0,0,0,.48)!important;font-size:23px!important;line-height:1!important;
   cursor:pointer!important;-webkit-tap-highlight-color:transparent!important;
  }
+}
+</style>
+
+
+<style id="pdk-owner-menu-in-datetime-final-v2">
+/* The menu is a child of the Date & Time panel, so it cannot be covered by the panel's own media/overlay layers. */
+@media(max-width:979px){
+  header.brand-header #appDateTime.app-datetime{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+  header.brand-header #appDateTime #openMenu{
+    position:absolute!important;left:10px!important;right:auto!important;top:auto!important;bottom:7px!important;
+    display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+    z-index:2147483000!important;transform:none!important;
+    width:40px!important;min-width:40px!important;max-width:40px!important;
+    height:36px!important;min-height:36px!important;max-height:36px!important;
+    margin:0!important;padding:0!important;align-items:center!important;justify-content:center!important;
+    color:#fff!important;background:rgba(5,24,37,.97)!important;
+    border:1px solid rgba(238,202,117,.95)!important;border-radius:10px!important;
+    box-shadow:0 4px 14px rgba(0,0,0,.48)!important;font-size:23px!important;line-height:1!important;
+    cursor:pointer!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
+  }
 }
 </style>
