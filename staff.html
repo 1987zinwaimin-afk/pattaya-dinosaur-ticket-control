@@ -3489,6 +3489,23 @@ header.brand-header #staffAlarmHeaderButton{position:absolute!important;top:8px!
 #appDateTime.app-datetime{position:sticky!important;top:var(--pdk-sticky-header-height)!important;z-index:999!important;clear:both!important;margin:0 auto 8px!important}
 @media(max-width:520px){header.brand-header .header-menu,header.brand-header #staffAlarmHeaderButton{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}}
 </style>
+<style id="pdk-header-datetime-menu-alarm-v3">
+:root{--pdk-sticky-header-height:clamp(84px,16vw,132px)}
+html,body{overflow-x:clip!important}
+body{padding-top:0!important}
+header.brand-header,.top.brand-header{position:sticky!important;top:0!important;inset-block-start:0!important;z-index:10000!important;width:100%!important;height:var(--pdk-sticky-header-height)!important;min-height:var(--pdk-sticky-header-height)!important;max-height:var(--pdk-sticky-header-height)!important;overflow:visible!important}
+header.brand-header .brand-banner,.top.brand-header .brand-banner{display:block!important;width:100%!important;height:100%!important;min-height:100%!important;max-height:100%!important;object-fit:cover!important}
+header.brand-header .header-menu,.top.brand-header .header-menu{position:absolute!important;top:8px!important;left:8px!important;right:auto!important;bottom:auto!important;transform:none!important;z-index:10002!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;pointer-events:auto!important;touch-action:manipulation!important}
+header.brand-header #ownerEmergencyAlarmHeader,header.brand-header #staffAlarmHeaderButton{position:absolute!important;top:8px!important;right:8px!important;left:auto!important;bottom:auto!important;transform:none!important;z-index:10003!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;pointer-events:auto!important;touch-action:manipulation!important}
+header.brand-header #ownerEmergencyAlarmHeader[hidden],header.brand-header #staffAlarmHeaderButton[hidden]{display:none!important}
+#appDateTime.app-datetime{position:sticky!important;top:var(--pdk-sticky-header-height)!important;z-index:999!important;clear:both!important;margin:0 auto 8px!important;pointer-events:auto!important}
+#side{z-index:10020!important;pointer-events:auto!important}
+#shade{z-index:10019!important;pointer-events:auto!important}
+#side.open{pointer-events:auto!important}
+#side .nav,#side .nav button,#side #ownerLogout,#side #closeMenu{pointer-events:auto!important;touch-action:manipulation!important}
+#side .nav button{position:relative!important;z-index:10021!important}
+@media(max-width:520px){header.brand-header .header-menu,header.brand-header #ownerEmergencyAlarmHeader,header.brand-header #staffAlarmHeaderButton{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}}
+</style>
 </head>
 <body>
 <header class="top brand-header"><img class="brand-banner" src="/file_000000002a408207ab0d9bef49f92c89.png" alt="Pattaya Dinosaur Kingdom" fetchpriority="high"><span class="green-dino-cover" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="none"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b9d35"/><stop offset=".55" stop-color="#245b28"/><stop offset="1" stop-color="#103b25"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bbd45"/><stop offset=".6" stop-color="#3f792d"/><stop offset="1" stop-color="#174629"/></linearGradient></defs><path d="M0 70 Q10 43 26 49 Q34 20 48 37 Q57 5 72 30 Q90 13 94 42 Q112 28 120 55 L120 70Z" fill="#173f27"/><g fill="url(#leafA)" stroke="#163d24" stroke-width="1.2"><path d="M9 70 Q-2 34 17 7 Q31 34 9 70Z"/><path d="M26 70 Q12 30 38 1 Q47 36 26 70Z"/><path d="M48 70 Q32 29 58 4 Q68 38 48 70Z"/><path d="M69 70 Q55 31 82 7 Q91 42 69 70Z"/><path d="M91 70 Q78 39 105 14 Q111 45 91 70Z"/><path d="M109 70 Q96 47 117 28 Q124 52 109 70Z"/></g><g fill="url(#leafB)" stroke="#1b4b29" stroke-width="1"><path d="M4 66 Q17 37 32 40 Q25 62 4 66Z"/><path d="M30 67 Q42 38 59 39 Q51 62 30 67Z"/><path d="M57 68 Q72 38 89 43 Q78 64 57 68Z"/><path d="M83 69 Q99 45 116 49 Q105 67 83 69Z"/></g><g stroke="#b2c96a" stroke-width="1" opacity=".65" fill="none"><path d="M9 68L17 10M26 68L38 4M48 68L58 7M69 68L82 10M91 68L105 17"/></g></svg></span><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="staffAlarmHeaderButton" class="staff-alarm-header-button" aria-label="Alarm settings are in Menu > Settings" aria-expanded="false" hidden>🚨<span class="staff-alarm-dot"></span></button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
@@ -4742,23 +4759,7 @@ function printStaffCvQr(row,qrData){
    ctx.fillStyle='#000';ctx.textAlign='center';ctx.textBaseline='middle';
    ctx.font='bold 25px Arial,Helvetica,sans-serif';ctx.fillText('Please Scan QR at exit again.',224,518,430);
    ctx.font='bold 23px Tahoma,"Noto Sans Thai",sans-serif';ctx.fillText('โปรดสแกน QR Code อีกครั้งที่ทางออกนะครับ',224,555,430);
-   doc.open();doc.write('<!doctype html><html><head><meta charset="utf-8"><title>Customer visit pass</title><style>@page{size:58mm auto;margin:1mm}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;width:56mm}img{display:block;width:56mm;height:auto;margin:0;padding:0}</style><style id="pdk-header-datetime-menu-alarm-v3">
-:root{--pdk-sticky-header-height:clamp(84px,16vw,132px)}
-html,body{overflow-x:clip!important}
-body{padding-top:0!important}
-header.brand-header,.top.brand-header{position:sticky!important;top:0!important;inset-block-start:0!important;z-index:10000!important;width:100%!important;height:var(--pdk-sticky-header-height)!important;min-height:var(--pdk-sticky-header-height)!important;max-height:var(--pdk-sticky-header-height)!important;overflow:visible!important}
-header.brand-header .brand-banner,.top.brand-header .brand-banner{display:block!important;width:100%!important;height:100%!important;min-height:100%!important;max-height:100%!important;object-fit:cover!important}
-header.brand-header .header-menu,.top.brand-header .header-menu{position:absolute!important;top:8px!important;left:8px!important;right:auto!important;bottom:auto!important;transform:none!important;z-index:10002!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;pointer-events:auto!important;touch-action:manipulation!important}
-header.brand-header #ownerEmergencyAlarmHeader,header.brand-header #staffAlarmHeaderButton{position:absolute!important;top:8px!important;right:8px!important;left:auto!important;bottom:auto!important;transform:none!important;z-index:10003!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;pointer-events:auto!important;touch-action:manipulation!important}
-header.brand-header #ownerEmergencyAlarmHeader[hidden],header.brand-header #staffAlarmHeaderButton[hidden]{display:none!important}
-#appDateTime.app-datetime{position:sticky!important;top:var(--pdk-sticky-header-height)!important;z-index:999!important;clear:both!important;margin:0 auto 8px!important;pointer-events:auto!important}
-#side{z-index:10020!important;pointer-events:auto!important}
-#shade{z-index:10019!important;pointer-events:auto!important}
-#side.open{pointer-events:auto!important}
-#side .nav,#side .nav button,#side #ownerLogout,#side #closeMenu{pointer-events:auto!important;touch-action:manipulation!important}
-#side .nav button{position:relative!important;z-index:10021!important}
-@media(max-width:520px){header.brand-header .header-menu,header.brand-header #ownerEmergencyAlarmHeader,header.brand-header #staffAlarmHeaderButton{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}}
-</style>
+   doc.open();doc.write('<!doctype html><html><head><meta charset="utf-8"><title>Customer visit pass</title><style>@page{size:58mm auto;margin:1mm}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;width:56mm}img{display:block;width:56mm;height:auto;margin:0;padding:0}</style>
 </head><body><img id="receipt" alt="Customer visit pass">');doc.close();
    const output=doc.getElementById('receipt');output.onload=()=>setTimeout(()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){const hint=document.querySelector('#staffCvQrModal p:last-child');if(hint)hint.textContent='Print could not start: '+(e.message||e)}},250);
    output.src=canvas.toDataURL('image/png');
