@@ -4584,6 +4584,17 @@ header.brand-header #ownerEmergencyAlarmHeader[hidden],header.brand-header #staf
 #side .nav button{position:relative!important;z-index:10021!important}
 @media(max-width:520px){header.brand-header .header-menu,header.brand-header #ownerEmergencyAlarmHeader,header.brand-header #staffAlarmHeaderButton{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}}
 </style>
+<style id="pdk-header-final-override-v3">
+/* Header-only correction: keep all controls in the action row, overriding legacy absolute alarm rules. */
+header#pdkFixedDateTimeHeader.brand-header{position:sticky!important;top:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;height:auto!important;min-height:0!important;padding:7px 10px 8px!important;gap:6px!important;overflow:visible!important;box-sizing:border-box!important}
+#pdkFixedDateTimeHeader .brand-banner,#pdkFixedDateTimeHeader .green-dino-cover{display:none!important}
+#pdkFixedDateTimeHeader #appDateTime.app-datetime{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;display:flex!important;flex:0 0 auto!important;width:100%!important;height:var(--pdk-datetime-height,116px)!important;min-height:82px!important;max-height:300px!important;margin:0!important;clear:none!important}
+#pdkHeaderActionBar{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;width:100%!important;min-height:40px!important;height:auto!important;gap:10px!important;overflow:visible!important;z-index:10010!important}
+#pdkHeaderActionBar #openMenu,#pdkHeaderActionBar #ownerEmergencyAlarmHeader,#pdkHeaderActionBar #staffAlarmHeaderButton,#pdkHeaderActionBar .owner-emergency-alarm-header{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;transform:none!important;float:none!important;display:inline-flex!important;flex:0 0 40px!important;align-items:center!important;justify-content:center!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;z-index:10011!important;pointer-events:auto!important;touch-action:manipulation!important}
+#pdkHeaderActionBar #ownerEmergencyAlarmHeader[hidden],#pdkHeaderActionBar #staffAlarmHeaderButton[hidden]{display:none!important}
+#pdkFixedDateTimeHeader #appDateTime .pdk-datetime-resize-grip{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:2px!important;transform:translateX(-50%)!important;z-index:10020!important;display:flex!important;touch-action:none!important;pointer-events:auto!important}
+@media(max-width:520px){header#pdkFixedDateTimeHeader.brand-header{padding:6px 7px 7px!important;gap:5px!important}#pdkHeaderActionBar{min-height:38px!important}#pdkHeaderActionBar #openMenu,#pdkHeaderActionBar #ownerEmergencyAlarmHeader,#pdkHeaderActionBar #staffAlarmHeaderButton{flex-basis:38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}}
+</style>
 </head>
 <body>
 <header class="top brand-header" id="pdkFixedDateTimeHeader"><span id="pageTitle" class="visually-hidden">Dashboard</span><div class="pdk-header-action-bar" id="pdkHeaderActionBar"><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="ownerEmergencyAlarmHeader" class="owner-emergency-alarm-header" aria-label="Send Emergency Alarm to all Normal Staff" title="Emergency Alarm" hidden>🚨</button></div></header>
@@ -7375,7 +7386,22 @@ function monthlyReportBuildHtml(data){
  '<h2>Daily ticket details</h2>'+dailySections+
  '<section class="monthly"><h2>Monthly total by ticket type</h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Total tickets</th><th>Total sales (THB)</th></tr></thead><tbody>'+monthlyRows+'</tbody><tfoot><tr><th colspan="3">MONTHLY GRAND TOTAL</th><th class="num">'+data.totalQuantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(data.totalAmount)+'</th></tr></tfoot></table><div class="grand"><strong>MONTHLY GRAND TOTAL</strong><strong>'+data.totalQuantity.toLocaleString('en-US')+' tickets · '+fmtMoney(data.totalAmount)+'</strong></div></section>'+
  '<p class="foot">Generated from saved daily ticket sales records. No ticket or staff data was changed.</p>'+
- '</body></html>';
+ '<script id="pdk-header-final-relocation-v3">
+(function(){
+ if(window.__pdkHeaderFinalRelocationV3)return;
+ window.__pdkHeaderFinalRelocationV3=true;
+ function place(){
+  const header=document.getElementById('pdkFixedDateTimeHeader'),card=document.getElementById('appDateTime'),bar=document.getElementById('pdkHeaderActionBar');
+  if(!header||!card||!bar)return;
+  if(card.parentElement!==header)header.insertBefore(card,bar);
+  ['openMenu','ownerEmergencyAlarmHeader','staffAlarmHeaderButton'].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==bar)bar.appendChild(el)});
+  const grip=card.querySelector('.pdk-datetime-resize-grip');if(grip)grip.style.touchAction='none';
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
+ window.addEventListener('load',place,{once:true});
+})();
+</script>
+</body></html>';
 
 }
 function monthlyReportExcelContent(data){
@@ -9747,83 +9773,5 @@ header#pdkFixedDateTimeHeader .brand-banner,header#pdkFixedDateTimeHeader .green
  const observer=new MutationObserver(scan);
  observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-festival-theme','data-theme','class']});
  scan();
-})();
-</script>
-
-
-
-
-
-<style id="pdk-header-final-override-v2">
-/* Final header cascade: supersedes older banner-era positioning rules. */
-html,body{scroll-padding-top:220px!important}
-body #pdkFixedDateTimeHeader.brand-header{
- position:sticky!important;top:0!important;inset:auto auto auto auto!important;
- display:flex!important;flex-direction:column!important;align-items:stretch!important;
- width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
- padding:7px 10px 8px!important;gap:6px!important;overflow:visible!important;
- background:linear-gradient(145deg,#071a2d 0%,#102f49 55%,#071a2d 100%)!important;
-}
-body #pdkFixedDateTimeHeader .brand-banner,
-body #pdkFixedDateTimeHeader .green-dino-cover{display:none!important;visibility:hidden!important}
-body #pdkFixedDateTimeHeader #appDateTime.app-datetime{
- position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
- inset:auto!important;display:flex!important;flex:0 0 auto!important;
- width:100%!important;height:var(--pdk-datetime-height,116px)!important;
- min-height:82px!important;max-height:300px!important;margin:0!important;
- overflow:hidden!important;z-index:2!important;clear:none!important
-}
-body #pdkHeaderActionBar{
- position:relative!important;display:flex!important;flex:0 0 auto!important;
- align-items:center!important;justify-content:space-between!important;
- width:100%!important;min-height:40px!important;height:auto!important;
- gap:10px!important;z-index:10010!important;overflow:visible!important
-}
-body #pdkHeaderActionBar #openMenu,
-body #pdkHeaderActionBar #ownerEmergencyAlarmHeader,
-body #pdkHeaderActionBar #staffAlarmHeaderButton{
- position:relative!important;inset:auto!important;top:auto!important;right:auto!important;
- bottom:auto!important;left:auto!important;transform:none!important;float:none!important;
- display:inline-flex!important;flex:0 0 40px!important;align-items:center!important;
- justify-content:center!important;width:40px!important;height:40px!important;
- min-width:40px!important;min-height:40px!important;margin:0!important;
- z-index:10011!important;pointer-events:auto!important;touch-action:manipulation!important
-}
-body #pdkHeaderActionBar #ownerEmergencyAlarmHeader[hidden],
-body #pdkHeaderActionBar #staffAlarmHeaderButton[hidden]{display:none!important}
-body #pdkFixedDateTimeHeader #appDateTime .pdk-datetime-resize-grip{
- position:absolute!important;left:50%!important;right:auto!important;top:auto!important;
- bottom:2px!important;transform:translateX(-50%)!important;z-index:10020!important;
- display:flex!important;touch-action:none!important;pointer-events:auto!important
-}
-@media(max-width:520px){
- body #pdkFixedDateTimeHeader.brand-header{padding:6px 7px 7px!important;gap:5px!important}
- body #pdkHeaderActionBar{min-height:38px!important}
- body #pdkHeaderActionBar #openMenu,
- body #pdkHeaderActionBar #ownerEmergencyAlarmHeader,
- body #pdkHeaderActionBar #staffAlarmHeaderButton{flex-basis:38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}
-}
-</style>
-<script id="pdk-header-final-relocation-v2">
-(function(){
- if(window.__pdkHeaderFinalRelocationV2)return;
- window.__pdkHeaderFinalRelocationV2=true;
- function place(){
-  const header=document.getElementById('pdkFixedDateTimeHeader');
-  const card=document.getElementById('appDateTime');
-  const bar=document.getElementById('pdkHeaderActionBar');
-  if(!header||!card||!bar)return;
-  if(card.parentElement!==header)header.insertBefore(card,bar);
-  ['openMenu','ownerEmergencyAlarmHeader','staffAlarmHeaderButton'].forEach(id=>{
-   const el=document.getElementById(id);
-   if(el&&el.parentElement!==bar)bar.appendChild(el);
-  });
-  const grip=card.querySelector('.pdk-datetime-resize-grip');
-  if(grip)grip.style.touchAction='none';
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
- const observer=new MutationObserver(place);
- observer.observe(document.documentElement,{subtree:true,childList:true});
- window.addEventListener('load',place,{once:true});
 })();
 </script>
