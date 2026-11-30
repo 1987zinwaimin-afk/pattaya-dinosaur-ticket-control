@@ -10470,17 +10470,23 @@ header.brand-header #ownerEmergencyAlarmHeader{right:8px!important;top:50%!impor
   if(card){const art=card.querySelector('.pdk-festival-art');if(art)mount(art);}
   document.querySelectorAll('#pdkThailandFestivalModal .pdk-fc-hero').forEach(mount);
  }
- // Only rescan when the date card or festival calendar changes. A document-wide
- // childList observer was rescanning both areas for unrelated ticket/page updates.
+ // Ignore live clock text replacements; only scan when the festival hosts/cards change
+ // or when their festival theme/date attributes change.
  const observer=new MutationObserver(records=>{
   let relevant=false;
   for(const record of records){
    const target=record.target?.nodeType===Node.ELEMENT_NODE?record.target:record.target?.parentElement;
-   if(target?.closest?.('#appDateTime,#pdkThailandFestivalModal')){relevant=true;break;}
+   if(record.type==='attributes'){
+    if(target?.closest?.('#appDateTime,#pdkThailandFestivalModal')){relevant=true;break;}
+    continue;
+   }
    if(record.type==='childList'){
-    for(const node of record.addedNodes){
+    for(const node of [...record.addedNodes,...record.removedNodes]){
      if(node.nodeType!==Node.ELEMENT_NODE)continue;
-     if(node.matches?.('#appDateTime,#pdkThailandFestivalModal,.pdk-fc-hero')||node.querySelector?.('#appDateTime,#pdkThailandFestivalModal,.pdk-fc-hero')){relevant=true;break;}
+     if(node.matches?.('#appDateTime,#pdkThailandFestivalModal,.pdk-festival-art,.pdk-fc-hero')||
+        node.querySelector?.('#appDateTime,#pdkThailandFestivalModal,.pdk-festival-art,.pdk-fc-hero')){
+      relevant=true;break;
+     }
     }
     if(relevant)break;
    }
