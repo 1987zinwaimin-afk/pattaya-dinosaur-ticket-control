@@ -7389,7 +7389,7 @@ async function loadBackdateSales(date){
   (manual||[]).forEach(r=>backdateSalesByTicket[r.ticket_id]=(backdateSalesByTicket[r.ticket_id]||0)+Number(r.quantity||0));
  }
 }
-let eventLocationRows=[],eventLocationArchivedRows=[],eventLocationRefreshBusy=false,eventLocationPollTimer=null,activeEventLocationNo='';
+let eventLocationRows=[],eventLocationArchivedRows=[],eventLocationRefreshBusy=false,eventLocationPollTimer=null,activeEventLocationNo='',lastEventLocationFingerprint='';
 function eventLocationName(n){return reportText('Event '+n,'กิจกรรม '+n)}
 function renderEventLocationsHtml(){
  return '<section class="panel" id="eventLocationsPanel" style="margin:14px 0;padding:14px;border:1px solid rgba(232,185,79,.45)"><h2 style="margin:0 0 8px;color:var(--gold)">📍 Event Locations</h2><p class="subtle">Owner can create unlimited event locations. Event Staff can also create locations from the Event Ticket page.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="newEventLocationName" maxlength="160" placeholder="Enter Event Location name" style="flex:1;min-width:180px"><button type="button" class="gold" id="createEventLocationBtn">＋ Add Location</button></div><div id="eventLocationList" style="display:grid;gap:8px;margin-top:12px"></div><p id="eventLocationStatus" class="subtle" aria-live="polite"></p></section>';
@@ -7409,6 +7409,15 @@ async function refreshEventLocations(force=false){
   eventLocationArchivedRows=archived||[];
   eventLocationRows=(rows||[]).map(x=>({id:x.id,location:String(x.location_name||''),staff_id:x.staff_id||'',created_by:x.created_by,created_at:x.created_at,event_start_date:x.event_start_date,event_end_date:x.event_end_date,event_days:x.event_days}));
   (legacy||[]).filter(x=>String(x.location||'').trim()).forEach(x=>eventLocationRows.push({id:String(x.event_no),location:String(x.location),legacy:true}));
+  // Avoid rebuilding the Owner's Event Location DOM on every focus/resume poll.
+  // Include archived rows and ticket totals so genuine data changes still refresh it.
+  const nextFingerprint=JSON.stringify({
+   active:eventLocationRows,
+   archived:eventLocationArchivedRows,
+   eventTickets:tickets.filter(t=>t.department==='event').map(t=>[t.id,t.quantity,t.price,t.location,t.event_location_id,t.updated_at])
+  });
+  if(!force&&nextFingerprint===lastEventLocationFingerprint)return;
+  lastEventLocationFingerprint=nextFingerprint;
   const status=document.getElementById('eventLocationStatus');
   const list=document.getElementById('eventLocationList');
   if(list)list.innerHTML=eventLocationRows.length?eventLocationRows.map(x=>{const rows=tickets.filter(t=>t.department==='event'&&eventTicketMatchesLocation(t,x.id));const qty=rows.reduce((n,t)=>n+Number(t.quantity||0),0),amount=rows.reduce((n,t)=>n+Number(t.quantity||0)*Number(t.price||0),0);return '<div class="panel" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px"><div style="min-width:0;flex:1 1 170px"><b>📍 '+esc(x.location)+'</b><div class="subtle">'+(x.staff_id?'Event Staff ID: '+esc(x.staff_id):x.legacy?'Existing Event Location':'Owner / Event Staff')+'</div>'+(x.event_start_date?'<div class="subtle">Event: '+esc(x.event_start_date)+' → '+esc(x.event_end_date||'—')+' · '+Number(x.event_days||0)+' days</div>':'')+'<div style="margin-top:5px;color:var(--gold);font-weight:800">'+qty.toLocaleString()+' tickets · ฿'+amount.toLocaleString(undefined,{maximumFractionDigits:2})+'</div></div><div style="display:flex;flex-wrap:wrap;gap:7px"><button type="button" data-open-event-location="'+esc(x.id)+'" class="blue">View Page</button>'+(currentRole==='owner'?'<button type="button" data-edit-event-location="'+esc(x.id)+'" class="gold">✎ Edit</button><button type="button" data-delete-event-location="'+esc(x.id)+'" class="danger">🗑 Delete</button>':'')+'</div></div>'}).join(''):'<p class="subtle">No Event Locations created yet.</p>';
