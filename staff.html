@@ -4988,12 +4988,14 @@ async function saveStaffCvCustomerGroup(){
   localStorage.removeItem('pdk-customer-visits-draft-v1:'+String(currentUser?.id||'staff'));
   staffCvDraftGroupId=null;staffCvSelectedTicketItems=[];staffCvSyncSelectionSummary();
   if(status)status.textContent=staffCvText('✓ Group saved as Pending and Entry Department updated.','✓ บันทึก Pending และอัปเดตแผนกทางเข้าแล้ว','✓ Pending အဖြစ်သိမ်းပြီး Entry Department လက်မှတ်အရေအတွက်ကို အလိုအလျောက်ဖြည့်ပြီးပါပြီ။');
-  if(date===new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())){
-   const {data:rows,error}=await sb.from('tickets').select('*').eq('department','entry');if(error)throw error;
-   (rows||[]).forEach(row=>{const mapped=mapCloud(row),index=tickets.findIndex(ticket=>String(ticket.id)===String(mapped.id));if(index>=0)tickets[index]=mapped;lastCloudRows.set(String(row.id),row)});
-   try{localStorage.setItem('tctl-new-tickets',JSON.stringify(tickets))}catch(cacheError){console.warn('Ticket cache refresh failed:',cacheError)}
-   await captureDailyTicketSales();
-  }
+  try{
+   if(date===new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())){
+    const {data:rows,error}=await sb.from('tickets').select('*').eq('department','entry');if(error)throw error;
+    (rows||[]).forEach(row=>{const mapped=mapCloud(row),index=tickets.findIndex(ticket=>String(ticket.id)===String(mapped.id));if(index>=0)tickets[index]=mapped;lastCloudRows.set(String(row.id),row)});
+    try{localStorage.setItem('tctl-new-tickets',JSON.stringify(tickets))}catch(cacheError){console.warn('Ticket cache refresh failed:',cacheError)}
+    await captureDailyTicketSales();
+   }
+  }catch(refreshError){console.warn('Entry Department count refresh after Customer Visits save failed:',refreshError)}
   try{await showStaffCvQr({id:data.id,group_number:data.group_number,total_visitors:count,entry_at:entryAt.toISOString()})}
   catch(qe){if(status)status.textContent=staffCvText('Group saved as Pending and Entry Department updated. QR display failed: ','บันทึก Pending และอัปเดตแผนกทางเข้าแล้ว แต่ QR แสดงไม่สำเร็จ: ','Pending သိမ်းပြီး Entry Department ဖြည့်ပြီးပါပြီ။ QR မပေါ်ပါ: ')+(qe.message||qe)}
   await loadStaffCustomerVisits();return true;
