@@ -8692,10 +8692,10 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
   btn.setAttribute('aria-controls','side');
   btn.setAttribute('aria-expanded',side.classList.contains('open')?'true':'false');
   btn.addEventListener('click',function(e){
-   e.preventDefault();e.stopPropagation();
+   e.preventDefault();
    if(side.classList.contains('open'))close();else open();
-  },true);
-  shade.addEventListener('click',close,true);
+  },false);
+  shade.addEventListener('click',close,false);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initTicketMenu,{once:true});
