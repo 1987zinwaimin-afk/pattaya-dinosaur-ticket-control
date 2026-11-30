@@ -6493,16 +6493,16 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
  openButton.setAttribute('aria-controls','side');
  openButton.setAttribute('aria-expanded',side.classList.contains('open')?'true':'false');
  openButton.addEventListener('click',event=>{
-  event.preventDefault();event.stopPropagation();
+  event.preventDefault();
   setOpen(!side.classList.contains('open'));
- },true);
+ },false);
  closeButton.type='button';
  closeButton.addEventListener('click',event=>{
-  event.preventDefault();event.stopPropagation();setOpen(false);
- },true);
+  event.preventDefault();setOpen(false);
+ },false);
  shade.addEventListener('click',event=>{
   event.preventDefault();setOpen(false);
- },true);
+ },false);
  document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false)});
 })();document.getElementById('closeAction').onclick=()=>document.getElementById('actionModal').classList.remove('open');applyTheme();render();
 
