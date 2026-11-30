@@ -8673,6 +8673,7 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
 (function(){
  const dateEl=document.getElementById('appDateValue'),dayEl=document.getElementById('appWeekdayValue'),timeEl=document.getElementById('appTimeValue'),holidayEl=document.getElementById('appHolidayValue');
  if(!dateEl||!dayEl||!timeEl)return;
+ const setText=(el,value)=>{const next=String(value??'');if(el.textContent===next)return;if(el.childNodes.length===1&&el.firstChild.nodeType===Node.TEXT_NODE)el.firstChild.nodeValue=next;else el.textContent=next};
  const dateFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',day:'2-digit',month:'2-digit',year:'numeric'});
  const dayFmt=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',weekday:'long'});
  const timeFmt=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
@@ -8689,9 +8690,9 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
   const now=new Date(),previewOverride=window.__pdkFestivalDateTimePreview||null,displayDate=previewOverride?.date?new Date(previewOverride.date+'T12:00:00Z'):now,key=previewOverride?.date||keyFmt.format(now),weekday=dayFmt.format(displayDate),day=new Date(key+'T00:00:00Z').getUTCDay(),weekend=day===0||day===6,holiday=official[key],observance=special[key];
   const events=(window.__pdkThailandFestivalLookup&&window.__pdkThailandFestivalLookup[key])||[],event=events[0]||null;
   const label=previewOverride?.title||holiday||observance||event?.title||(weekend?'Weekend':'');
-  dateEl.textContent=dateFmt.format(displayDate).replace(/\//g,'.');dayEl.textContent=weekday;
+  setText(dateEl,dateFmt.format(displayDate).replace(/\//g,'.'));setText(dayEl,weekday);
   dayEl.classList.toggle('is-holiday',weekend||!!holiday);dayEl.classList.toggle('is-special',!weekend&&!holiday&&!!(observance||event));
-  if(holidayEl){holidayEl.textContent=label;holidayEl.hidden=!label;holidayEl.classList.toggle('is-holiday',weekend||!!holiday);holidayEl.classList.toggle('is-special',!weekend&&!holiday&&!!(observance||event));
+  if(holidayEl){setText(holidayEl,label);holidayEl.hidden=!label;holidayEl.classList.toggle('is-holiday',weekend||!!holiday);holidayEl.classList.toggle('is-special',!weekend&&!holiday&&!!(observance||event));
    const card=document.getElementById('appDateTime'),lower=String(label||'').toLowerCase(),monthDay=key.slice(5);
    let theme='';
    const eventTheme=event?.theme||'';
@@ -8708,7 +8709,7 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
    else if(holiday||observance||event)theme='thai-holiday';
    if(previewOverride?.theme)theme=previewOverride.theme;if(card){const nextTitle=previewOverride?.title||'';if(card.dataset.festivalTheme!==theme)card.dataset.festivalTheme=theme;if(card.dataset.festivalDate!==key)card.dataset.festivalDate=key;if(card.dataset.previewTitle!==nextTitle)card.dataset.previewTitle=nextTitle;card.classList.toggle('is-calendar-preview',!!previewOverride);card.classList.toggle('has-festival-theme',!!theme);}
   }
-  const thailandClock=new Date(now.getTime()+7*60*60*1000),clockHour=thailandClock.getUTCHours(),clockMinute=String(thailandClock.getUTCMinutes()).padStart(2,'0'),clockSecond=String(thailandClock.getUTCSeconds()).padStart(2,'0'),clockPeriod=clockHour>=12?'PM':'AM',clockHour12=clockHour%12||12;timeEl.textContent=String(clockHour12)+':'+clockMinute+':'+clockSecond+' '+clockPeriod;
+  const thailandClock=new Date(now.getTime()+7*60*60*1000),clockHour=thailandClock.getUTCHours(),clockMinute=String(thailandClock.getUTCMinutes()).padStart(2,'0'),clockSecond=String(thailandClock.getUTCSeconds()).padStart(2,'0'),clockPeriod=clockHour>=12?'PM':'AM',clockHour12=clockHour%12||12;setText(timeEl,String(clockHour12)+':'+clockMinute+':'+clockSecond+' '+clockPeriod);
  }
  window.__pdkUpdateThailandDateTime=updateThailandDateTime;updateThailandDateTime();window.setInterval(updateThailandDateTime,1000);
 })();
