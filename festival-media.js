@@ -469,15 +469,23 @@
     });
   }
 
-  async function uploadVideo() {
-    if (busy) return;
-    if (!currentUser || currentRole !== 'owner') { alert(t('Owner access required.','Owner ခွင့်ပြုချက်လိုအပ်ပါသည်။')); return; }
+  async function uploadVideo(fileOverride, choiceOverride) {
+    if (busy) return false;
+    if (!currentUser || currentRole !== 'owner') { alert(t('Owner access required.','Owner ခွင့်ပြုချက်လိုအပ်ပါသည်။')); return false; }
     const host = document.getElementById('pdkFestivalVideoManagerBody');
-    const choice = host?.querySelector('#pdkFestivalChoice')?.value || '';
-    const file = host?.querySelector('#pdkFestivalFile')?.files?.[0];
-    if (!choice || !file) { alert(t('Choose a festival and a video file.','ပွဲတော်နှင့် Video ဖိုင်ကို ရွေးပါ။')); return; }
+    // Normal-day uploads pass the file and date directly from their own modal.
+    // A click listener may pass a MouseEvent here, so only accept a real File-like object.
+    const suppliedFile = fileOverride && typeof fileOverride.size === 'number' && typeof fileOverride.name === 'string';
+    const choice = typeof choiceOverride === 'string'
+      ? choiceOverride
+      : (host?.querySelector('#pdkFestivalChoice')?.value || '');
+    const file = suppliedFile ? fileOverride : host?.querySelector('#pdkFestivalFile')?.files?.[0];
+    if (!choice || !file) {
+      alert(t('Choose a date and a video file.','ရက်စွဲနှင့် Video ဖိုင်ကို ရွေးပါ။'));
+      return false;
+    }
     if (!/^video\/(mp4|webm|quicktime)$/.test(file.type) || file.size > MAX_BYTES) {
-      alert(t('Use MP4, WebM or MOV video up to 50 MB.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အောက်ကိုသာ အသုံးပြုပါ။')); return;
+      alert(t('Use MP4, WebM or MOV video up to 50 MB.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အောက်ကိုသာ အသုံးပြုပါ။')); return false;
     }
     const [date,name] = choice.split('|');
     if (mediaRows.some(r=>r.festival_date===date && r.festival_name===name)) {
