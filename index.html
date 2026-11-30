@@ -7551,7 +7551,8 @@ async function openVisitTicketPicker(initialItems,defaultType,language){
  const {data:rows,error}=await sb.from('tickets').select('id,department,name,price,image_url,image_path,is_archived').eq('department','entry').eq('is_archived',false).order('sort_order',{ascending:true,nullsFirst:false}).order('name',{ascending:true});
  if(error)throw error;
  const available=rows||[],selected=new Map((Array.isArray(initialItems)?initialItems:[]).map(x=>[String(x.ticket_id),{...x,quantity:Math.max(0,Math.floor(Number(x.quantity)||0))}]));
- const activeLanguage=(typeof lang==='string'?lang:language);\n const tr=(en,th,my)=>activeLanguage==='th'?th:activeLanguage==='my'?my:en;
+ const activeLanguage=(typeof lang==='string'?lang:language);
+  const tr=(en,th,my)=>activeLanguage==='th'?th:activeLanguage==='my'?my:en;
  return await new Promise(resolve=>{
   const modal=document.createElement('div');modal.id='visitTicketPickerModal';modal.style.cssText='position:fixed;inset:0;z-index:11050;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:10px';
   const close=value=>{modal.remove();resolve(value)};
