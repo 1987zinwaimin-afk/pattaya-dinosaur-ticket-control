@@ -9232,19 +9232,38 @@ header#pdkFixedDateTimeHeader .brand-banner,header#pdkFixedDateTimeHeader .green
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
 </script>
-<script id="pdk-header-final-relocation-v3">
+<script id="pdk-header-final-relocation-v4">
 (function(){
- if(window.__pdkHeaderFinalRelocationV3)return;
- window.__pdkHeaderFinalRelocationV3=true;
+ if(window.__pdkHeaderFinalRelocationV4)return;
+ window.__pdkHeaderFinalRelocationV4=true;
  function place(){
-  const header=document.getElementById('pdkFixedDateTimeHeader'),card=document.getElementById('appDateTime'),bar=document.getElementById('pdkHeaderActionBar');
+  const header=document.getElementById('pdkFixedDateTimeHeader');
+  const card=document.getElementById('appDateTime');
+  const bar=document.getElementById('pdkHeaderActionBar');
   if(!header||!card||!bar)return;
+  /* Keep the live Date/Time card above the action row without recreating it. */
   if(card.parentElement!==header)header.insertBefore(card,bar);
-  ['openMenu','ownerEmergencyAlarmHeader','staffAlarmHeaderButton'].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==bar)bar.appendChild(el)});
-  const grip=card.querySelector('.pdk-datetime-resize-grip');if(grip)grip.style.touchAction='none';
+  const menu=document.getElementById('openMenu');
+  if(menu&&menu.parentElement!==bar)bar.insertBefore(menu,bar.firstChild);
+  /* Alarm controls can be rendered after login/role detection; relocate them too. */
+  ['ownerEmergencyAlarmHeader','staffAlarmHeaderButton'].forEach(id=>{
+   const control=document.getElementById(id);
+   if(control&&control.parentElement!==bar)bar.appendChild(control);
+  });
+  const grip=card.querySelector('.pdk-datetime-resize-grip');
+  if(grip)grip.style.touchAction='none';
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
- window.addEventListener('load',place,{once:true});
+ function start(){
+  place();
+  if(!window.__pdkHeaderRelocationObserver&&document.documentElement){
+   const observer=new MutationObserver(place);
+   observer.observe(document.documentElement,{childList:true,subtree:true});
+   window.__pdkHeaderRelocationObserver=observer;
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+ else start();
+ window.addEventListener('load',start,{once:true});
 })();
 </script>
 </body></html>
