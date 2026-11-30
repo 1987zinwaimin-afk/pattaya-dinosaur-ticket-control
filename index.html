@@ -10590,3 +10590,28 @@ body{padding-top:126px!important}
 </style>
 
 
+
+
+<style id="pdk-owner-mobile-menu-layer-v2">
+/* Keep the Owner sidebar and shade below the fixed Date/Time header, but above page content. */
+@media(max-width:979px){
+  #shade{
+    top:var(--pdk-header-height,126px)!important;
+    z-index:10061!important;
+    pointer-events:auto!important;
+  }
+  #side{
+    top:var(--pdk-header-height,126px)!important;
+    bottom:auto!important;
+    height:calc(100dvh - var(--pdk-header-height,126px))!important;
+    max-height:calc(100dvh - var(--pdk-header-height,126px))!important;
+    z-index:10062!important;
+    pointer-events:auto!important;
+  }
+  #side.open{transform:translateX(0)!important}
+  #side .nav,#side .nav button,#side #ownerLogout{
+    pointer-events:auto!important;
+    touch-action:manipulation!important;
+  }
+}
+</style>
