@@ -4764,7 +4764,7 @@ function pdkCvOpenTicketPicker(initialItems,onDone,lang='my'){
  draw();document.body.appendChild(modal);
 }
 
-function renderStaffCustomerVisits(){function renderStaffCustomerVisits(){
+function renderStaffCustomerVisits(){
  const root=document.getElementById('pageContent');root.dataset.uiPage='customer-visits';
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
