@@ -8710,9 +8710,12 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
    btn.setAttribute('aria-expanded','false');
   };
   const open=()=>{
+   // Reset the drawer scroll each time; Android may preserve the last scroll offset.
+   side.scrollTop=0;
    side.classList.add('open');
-   shade.classList.add('open');
+   shade.classList.remove('open');
    btn.setAttribute('aria-expanded','true');
+   requestAnimationFrame(()=>{if(side.classList.contains('open'))side.scrollTop=0});
   };
   btn.type='button';
   btn.setAttribute('aria-controls','side');
@@ -10675,6 +10678,9 @@ body{padding-top:126px!important}
   html body #side.open{
     transform:translate3d(0,0,0)!important;
     pointer-events:auto!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
   }
   html body #side .nav,
   html body #side .nav button,
