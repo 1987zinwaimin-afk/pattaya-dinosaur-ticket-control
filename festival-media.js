@@ -460,9 +460,9 @@
   window.__pdkDeleteNormalDayVideo = id => deleteManagedVideo(id);
 
   async function deleteManagedVideo(id) {
-    if (busy) return;
+    if (busy) return false;
     const row = mediaRows.find(r=>r.id===id);
-    if (!row) return;
+    if (!row) return false;
     if (!confirm(t('Permanently delete this video from Cloud Storage and its database record? This cannot be undone.','ဤ Video ကို Cloud Storage နှင့် Database မှ အပြီးတိုင်ဖျက်မလား။ ပြန်ယူ၍မရပါ။'))) return;
     busy = true;
     try {
@@ -491,9 +491,11 @@
       alert(t('Video and database record deleted. You can upload a new video for this festival.','Video နှင့် Database မှတ်တမ်းကို ဖျက်ပြီးပါပြီ။ Video အသစ်ပြန်တင်နိုင်ပါပြီ။'));
       await renderManager();
       await syncDateTimeVideo(true);
+      return true;
     } catch (error) {
       console.error('Festival video delete failed:',error);
       if (error && error.message) console.warn(error.message);
+      return false;
     } finally {
       busy = false;
       renderManager();
