@@ -5398,10 +5398,12 @@ async function startCloudSession(session){
   // Restore the Owner's Festival Calendar after a browser/app refresh, but only after the authenticated profile is verified as Owner. This preference never grants access or changes database records.
   if(currentRole==='owner'){try{if(localStorage.getItem('tctl-owner-last-page-v1')==='festivals')page='festivals'}catch(storageError){console.warn('Owner page preference could not be read:',storageError)}}
   const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader){ownerAlarmHeader.hidden=currentRole!=='owner';ownerAlarmHeader.onclick=()=>sendOwnerEmergencyAlarm(ownerAlarmHeader)}
-  // Customer Visits is independent of ticket loading. Reveal its Owner page as soon as
-  // the authenticated profile role is confirmed, rather than waiting for loadCloud().
+  // Render navigation and the current page as soon as the authenticated role is known.
+  // Optional theme preferences must not block the workspace on a slow Cloud request.
+  render(true);
+  // Customer Visits is independent of ticket loading and remains immediately available.
   if(currentRole==='owner'&&page==='customervisits')renderCustomerVisits();
-  try{const {data:themeRow,error:themeError}=await sb.from('theme_preferences').select('theme').eq('preference_key','owner:'+requestedUserId).maybeSingle();if(themeError)throw themeError;if(themeRow?.theme){theme=themeRow.theme;localStorage.setItem('tctl-theme-owner',theme);applyTheme()}}catch(themeLoadError){console.warn('Owner theme could not be loaded:',themeLoadError)}
+  try{const {data:themeRow,error:themeError}=await withAuthTimeout(sb.from('theme_preferences').select('theme').eq('preference_key','owner:'+requestedUserId).maybeSingle(),'Owner theme preference',5000);if(themeError)throw themeError;if(themeRow?.theme){theme=themeRow.theme;localStorage.setItem('tctl-theme-owner',theme);applyTheme();render(true)}}catch(themeLoadError){console.warn('Owner theme could not be loaded; continuing with current theme:',themeLoadError?.message||themeLoadError)}
   if(currentRole!=='owner'){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error('This account is not marked as Owner. Please use the existing Owner account; do not create another account.')}
    chatPresenceStart().catch(error=>console.warn('Owner Team Chat presence startup failed:',error?.message||error));
   // Refresh the already-authorized push endpoint whenever Owner signs in; never prompt automatically.
