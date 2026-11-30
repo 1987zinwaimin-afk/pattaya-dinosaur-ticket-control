@@ -8704,43 +8704,26 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
   const side=document.getElementById('side');
   const shade=document.getElementById('shade');
   if(!btn||!side)return;
-  // The full-screen shade has repeatedly intercepted taps on Android.
-  // Keep the element for compatibility with older page code, but make it
-  // permanently non-interactive. The drawer itself is the only menu layer.
-  const disableShade=()=>{
-   if(!shade)return;
-   shade.classList.remove('open');
-   shade.style.setProperty('display','none','important');
-   shade.style.setProperty('visibility','hidden','important');
-   shade.style.setProperty('opacity','0','important');
-   shade.style.setProperty('pointer-events','none','important');
-  };
-  disableShade();
   const close=()=>{
    side.classList.remove('open');
-   side.style.setProperty('pointer-events','none','important');
-   disableShade();
    btn.setAttribute('aria-expanded','false');
+   if(shade){shade.classList.remove('open');shade.style.display='none';shade.style.pointerEvents='none'}
   };
   const open=()=>{
-   disableShade();
-   side.scrollTop=0;
+   if(shade){shade.classList.remove('open');shade.style.display='none';shade.style.pointerEvents='none'}
    side.classList.add('open');
-   side.style.setProperty('pointer-events','auto','important');
    btn.setAttribute('aria-expanded','true');
-   requestAnimationFrame(()=>{if(side.classList.contains('open'))side.scrollTop=0});
   };
+  close();
   btn.type='button';
   btn.setAttribute('aria-controls','side');
-  btn.setAttribute('aria-expanded',side.classList.contains('open')?'true':'false');
-  btn.addEventListener('click',function(e){
-   e.preventDefault();
-   const auth=document.getElementById('authScreen');
-   if(auth&&auth.style.display!=='none'&&getComputedStyle(auth).display!=='none'){close();return}
+  btn.addEventListener('click',e=>{
+   e.preventDefault();e.stopPropagation();
    if(side.classList.contains('open'))close();else open();
-  },false);
-  if(shade)shade.addEventListener('click',close,false);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+  },{capture:true});
+  side.addEventListener('click',e=>{if(e.target.closest('#nav button[data-page]'))close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  window.addEventListener('resize',()=>{if(window.innerWidth>=980)close()},{passive:true});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initTicketMenu,{once:true});
  else initTicketMenu();
@@ -9881,43 +9864,30 @@ header.brand-header #ownerEmergencyAlarmHeader{right:8px!important;top:50%!impor
 
 
 
-<style id="pdk-owner-menu-always-visible-v1">
-/* Keep the existing functional menu control visible above the dynamic Date/Time media header. */
+<!-- Removed conflicting legacy menu CSS: pdk-owner-menu-always-visible-v1 -->
+
+
+
+
+
+<!-- Removed conflicting legacy menu CSS: pdk-owner-menu-final-touch-v4 -->
+<style id="pdk-owner-mobile-shell-clean-v1">
 @media(max-width:979px){
- html body header.brand-header #openMenu,
- html body #openMenu.hamb.header-menu{
-  display:flex!important;visibility:visible!important;opacity:1!important;
-  position:fixed!important;left:12px!important;right:auto!important;
-  top:max(180px,calc(var(--pdk-header-height,122px) - 49px))!important;
-  bottom:auto!important;transform:none!important;
-  width:44px!important;min-width:44px!important;max-width:44px!important;
-  height:40px!important;min-height:40px!important;max-height:40px!important;
-  margin:0!important;padding:0!important;
-  align-items:center!important;justify-content:center!important;
-  color:#fff!important;background:rgba(5,24,37,.96)!important;
-  border:1px solid rgba(238,202,117,.9)!important;border-radius:12px!important;
-  box-shadow:0 4px 16px rgba(0,0,0,.5)!important;
-  font-size:24px!important;line-height:1!important;
-  z-index:2147483000!important;pointer-events:auto!important;
-  clip:auto!important;overflow:visible!important;touch-action:manipulation!important;
- }
-}
-</style>
-
-
-
-
-
-<style id="pdk-owner-menu-final-touch-v4">
-@media(max-width:979px){
+ html,body{overflow-x:hidden!important}
+ header.brand-header{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;height:126px!important;min-height:126px!important;max-height:126px!important;padding:0!important;margin:0!important;overflow:visible!important;z-index:10060!important}
+ header.brand-header #appDateTime.app-datetime{position:relative!important;display:flex!important;box-sizing:border-box!important;width:100%!important;height:126px!important;min-height:126px!important;max-height:126px!important;margin:0!important;padding:10px 54px 42px 12px!important;overflow:hidden!important;align-items:flex-start!important;justify-content:space-between!important}
+ header.brand-header #appDateTime .app-datetime-date,header.brand-header #appDateTime .app-datetime-clock{position:relative!important;top:auto!important;left:auto!important;right:auto!important;width:48%!important;max-width:48%!important;min-width:0!important;flex:0 1 48%!important;display:flex!important;flex-direction:column!important;gap:3px!important}
+ header.brand-header #appDateTime .app-datetime-date{align-items:flex-start!important;text-align:left!important}
+ header.brand-header #appDateTime .app-datetime-clock{align-items:flex-end!important;text-align:right!important}
+ header.brand-header #openMenu{display:flex!important;visibility:visible!important;opacity:1!important;position:absolute!important;left:10px!important;right:auto!important;top:auto!important;bottom:7px!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:36px!important;min-height:36px!important;max-height:36px!important;margin:0!important;padding:0!important;z-index:10080!important;align-items:center!important;justify-content:center!important;pointer-events:auto!important;touch-action:manipulation!important}
+ body{padding-top:126px!important}
  #shade{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
- #side{width:min(310px,82vw)!important;max-width:82vw!important;right:auto!important;overflow-x:hidden!important}
- #side:not(.open){pointer-events:none!important}
- #side.open{pointer-events:auto!important}
- header.brand-header #openMenu{position:relative!important;z-index:2147483002!important;pointer-events:auto!important}
+ #side{position:fixed!important;top:126px!important;left:0!important;right:auto!important;bottom:0!important;width:min(310px,82vw)!important;height:calc(100dvh - 126px)!important;max-height:calc(100dvh - 126px)!important;margin:0!important;overflow-x:hidden!important;overflow-y:auto!important;z-index:10070!important;transform:translateX(-105%)!important;transition:transform .2s ease!important;pointer-events:none!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+ #side.open{transform:translateX(0)!important;pointer-events:auto!important}
+ #side .nav,#side .nav button,#side #ownerLogout{pointer-events:auto!important;touch-action:manipulation!important}
 }
-</style>
-</body></html>
+@media(min-width:980px){#shade{display:none!important;pointer-events:none!important}#side{pointer-events:auto!important;transform:none!important}}
+</style></body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
 /* Owner login alerts sit below the sticky dinosaur header, never over the Menu control. */
@@ -10603,123 +10573,17 @@ body{padding-top:126px!important}
 
 
 
-<style id="pdk-owner-menu-visible-final-v1">
-/* Keep the existing Owner Menu button visible at the lower-left of the Date & Time header. */
-@media(max-width:979px){
- html body header.brand-header #openMenu,
- html body #openMenu.hamb.header-menu{
-  display:flex!important;visibility:visible!important;opacity:1!important;
-  position:absolute!important;left:10px!important;right:auto!important;top:auto!important;bottom:7px!important;
-  transform:none!important;z-index:2147482000!important;pointer-events:auto!important;touch-action:manipulation!important;
-  width:40px!important;min-width:40px!important;max-width:40px!important;
-  height:36px!important;min-height:36px!important;max-height:36px!important;
-  margin:0!important;padding:0!important;align-items:center!important;justify-content:center!important;
-  color:#fff!important;background:rgba(5,24,37,.97)!important;
-  border:1px solid rgba(238,202,117,.95)!important;border-radius:10px!important;
-  box-shadow:0 4px 14px rgba(0,0,0,.48)!important;font-size:23px!important;line-height:1!important;
-  cursor:pointer!important;-webkit-tap-highlight-color:transparent!important;
- }
-}
+<!-- Removed conflicting legacy menu CSS: pdk-owner-menu-visible-final-v1 -->
+
+
+<!-- Removed conflicting legacy menu CSS: pdk-owner-menu-in-datetime-final-v2 -->
+
+
+
+
+<!-- Removed conflicting legacy menu CSS: pdk-owner-mobile-menu-layer-v2 -->
 </style>
 
-
-<style id="pdk-owner-menu-in-datetime-final-v2">
-/* The menu is a child of the Date & Time panel, so it cannot be covered by the panel's own media/overlay layers. */
-@media(max-width:979px){
-  header.brand-header #appDateTime.app-datetime{position:relative!important;isolation:isolate!important;overflow:hidden!important}
-  header.brand-header #appDateTime #openMenu{
-    position:absolute!important;left:10px!important;right:auto!important;top:auto!important;bottom:7px!important;
-    display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
-    z-index:2147483000!important;transform:none!important;
-    width:40px!important;min-width:40px!important;max-width:40px!important;
-    height:36px!important;min-height:36px!important;max-height:36px!important;
-    margin:0!important;padding:0!important;align-items:center!important;justify-content:center!important;
-    color:#fff!important;background:rgba(5,24,37,.97)!important;
-    border:1px solid rgba(238,202,117,.95)!important;border-radius:10px!important;
-    box-shadow:0 4px 14px rgba(0,0,0,.48)!important;font-size:23px!important;line-height:1!important;
-    cursor:pointer!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
-  }
-}
-</style>
-
-
-
-
-<style id="pdk-owner-mobile-menu-layer-v2">
-/* Keep the Owner sidebar and shade below the fixed Date/Time header, but above page content. */
-@media(max-width:979px){
-  #shade{
-    top:var(--pdk-header-height,126px)!important;
-    z-index:10061!important;
-    pointer-events:auto!important;
-  }
-  #side{
-    top:var(--pdk-header-height,126px)!important;
-    bottom:auto!important;
-    height:calc(100dvh - var(--pdk-header-height,126px))!important;
-    max-height:calc(100dvh - var(--pdk-header-height,126px))!important;
-    z-index:10062!important;
-    pointer-events:auto!important;
-  }
-  #side.open{transform:translateX(0)!important}
-  #side .nav,#side .nav button,#side #ownerLogout{
-    pointer-events:auto!important;
-    touch-action:manipulation!important;
-  }
-}
-</style>
-</style>
-
-<style id="pdk-owner-menu-no-page-block-v3">
-/* Owner mobile menu: do not place a full-screen click-blocking shade over the app.
-   Keep the drawer itself above the page and let its own controls receive taps. */
-@media(max-width:979px){
-  html body #shade,
-  html body .side-shade#shade{
-    display:none!important;
-    visibility:hidden!important;
-    opacity:0!important;
-    pointer-events:none!important;
-  }
-  html body #side{
-    position:fixed!important;
-    left:0!important;
-    right:auto!important;
-    top:var(--pdk-header-height,126px)!important;
-    bottom:0!important;
-    width:min(310px,82vw)!important;
-    height:calc(100dvh - var(--pdk-header-height,126px))!important;
-    max-height:calc(100dvh - var(--pdk-header-height,126px))!important;
-    overflow-y:auto!important;
-    z-index:2147483001!important;
-    transform:translate3d(-110%,0,0)!important;
-    transition:transform .22s ease!important;
-    pointer-events:none!important;
-    visibility:visible!important;
-  }
-  html body #side.open{
-    transform:translate3d(0,0,0)!important;
-    pointer-events:auto!important;
-    overflow-y:auto!important;
-    overscroll-behavior:contain!important;
-    -webkit-overflow-scrolling:touch!important;
-  }
-  html body #side .nav,
-  html body #side .nav button,
-  html body #side #ownerLogout{
-    pointer-events:auto!important;
-    touch-action:manipulation!important;
-  }
-  html body header.brand-header #openMenu{
-    z-index:2147483002!important;
-    pointer-events:auto!important;
-    touch-action:manipulation!important;
-  }
-}
-@media(min-width:980px){
-  html body #side{pointer-events:auto!important;transform:none!important}
-  html body #shade{display:none!important;pointer-events:none!important}
-}
-</style>
+<!-- Removed conflicting legacy menu CSS: pdk-owner-menu-no-page-block-v3 -->
 
 
