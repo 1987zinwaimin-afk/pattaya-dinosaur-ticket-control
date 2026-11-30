@@ -4586,7 +4586,7 @@ header.brand-header #ownerEmergencyAlarmHeader[hidden],header.brand-header #staf
 </style>
 </head>
 <body>
-<header class="top brand-header"><img class="brand-banner" src="/file_000000002a408207ab0d9bef49f92c89.png" alt="Pattaya Dinosaur Kingdom" fetchpriority="high"><span class="green-dino-cover" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="none"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b9d35"/><stop offset=".55" stop-color="#245b28"/><stop offset="1" stop-color="#103b25"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bbd45"/><stop offset=".6" stop-color="#3f792d"/><stop offset="1" stop-color="#174629"/></linearGradient></defs><path d="M0 70 Q10 43 26 49 Q34 20 48 37 Q57 5 72 30 Q90 13 94 42 Q112 28 120 55 L120 70Z" fill="#173f27"/><g fill="url(#leafA)" stroke="#163d24" stroke-width="1.2"><path d="M9 70 Q-2 34 17 7 Q31 34 9 70Z"/><path d="M26 70 Q12 30 38 1 Q47 36 26 70Z"/><path d="M48 70 Q32 29 58 4 Q68 38 48 70Z"/><path d="M69 70 Q55 31 82 7 Q91 42 69 70Z"/><path d="M91 70 Q78 39 105 14 Q111 45 91 70Z"/><path d="M109 70 Q96 47 117 28 Q124 52 109 70Z"/></g><g fill="url(#leafB)" stroke="#1b4b29" stroke-width="1"><path d="M4 66 Q17 37 32 40 Q25 62 4 66Z"/><path d="M30 67 Q42 38 59 39 Q51 62 30 67Z"/><path d="M57 68 Q72 38 89 43 Q78 64 57 68Z"/><path d="M83 69 Q99 45 116 49 Q105 67 83 69Z"/></g><g stroke="#b2c96a" stroke-width="1" opacity=".65" fill="none"><path d="M9 68L17 10M26 68L38 4M48 68L58 7M69 68L82 10M91 68L105 17"/></g></svg></span><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="ownerEmergencyAlarmHeader" class="owner-emergency-alarm-header" aria-label="Send Emergency Alarm to all Normal Staff" title="Emergency Alarm" hidden>🚨</button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
+<header class="top brand-header" id="pdkFixedDateTimeHeader"><span id="pageTitle" class="visually-hidden">Dashboard</span><div class="pdk-header-action-bar" id="pdkHeaderActionBar"><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="ownerEmergencyAlarmHeader" class="owner-emergency-alarm-header" aria-label="Send Emergency Alarm to all Normal Staff" title="Emergency Alarm" hidden>🚨</button></div></header>
 <script id="pdk-header-height-sync-v2">
 (function(){
  function syncParkHeaderHeight(){
@@ -9104,6 +9104,121 @@ function openThailandFestivalDate(date){
 }
 </style>
 <script src="/festival-media.js?v=20261125-4"></script>
+
+<style id="pdk-fixed-datetime-header-resize-v1">
+/* Header-only layout: remove the old banner image and keep Date/Time fixed above the page. */
+:root{--pdk-datetime-height:116px}
+html,body{scroll-padding-top:190px!important}
+header#pdkFixedDateTimeHeader.brand-header{
+ position:sticky!important;top:0!important;z-index:10000!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ padding:7px 10px 8px!important;gap:6px!important;overflow:visible!important;
+ box-sizing:border-box!important;background:linear-gradient(145deg,#071a2d 0%,#102f49 55%,#071a2d 100%)!important;
+ border-bottom:1px solid rgba(230,194,119,.42)!important;box-shadow:0 5px 18px rgba(0,0,0,.24)!important
+}
+header#pdkFixedDateTimeHeader .brand-banner,header#pdkFixedDateTimeHeader .green-dino-cover{display:none!important}
+#pdkFixedDateTimeHeader #appDateTime.app-datetime{
+ position:relative!important;inset:auto!important;top:auto!important;left:auto!important;
+ flex:0 0 auto!important;width:100%!important;max-width:none!important;
+ height:var(--pdk-datetime-height)!important;min-height:82px!important;max-height:300px!important;
+ aspect-ratio:auto!important;margin:0!important;padding:10px 14px 17px!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;overflow:hidden!important;box-sizing:border-box!important;border-radius:13px!important;
+ border-width:1px!important;z-index:1!important;clear:none!important;resize:none!important
+}
+#pdkFixedDateTimeHeader #appDateTime .app-datetime-date,
+#pdkFixedDateTimeHeader #appDateTime .app-datetime-clock{
+ width:49%!important;min-width:0!important;gap:3px!important;position:relative!important;z-index:5!important
+}
+#pdkFixedDateTimeHeader #appDateTime .app-datetime-caption{font-size:clamp(8px,1.6vw,12px)!important;letter-spacing:.08em!important}
+#pdkFixedDateTimeHeader #appDateTime .app-datetime-date strong{font-size:clamp(17px,3.5vw,27px)!important;line-height:1.12!important}
+#pdkFixedDateTimeHeader #appDateTime .app-datetime-clock strong{font-size:clamp(16px,3.4vw,26px)!important;line-height:1.12!important}
+#pdkFixedDateTimeHeader #appDateTime #appWeekdayValue{font-size:clamp(10px,1.8vw,14px)!important;margin-top:2px!important;padding:3px 8px!important}
+#pdkFixedDateTimeHeader #appDateTime .app-datetime-zone{font-size:clamp(7px,1.35vw,10px)!important;margin-top:2px!important;padding:3px 6px!important}
+#pdkFixedDateTimeHeader #appDateTime .app-holiday-label{font-size:clamp(9px,1.5vw,12px)!important;margin-top:3px!important;padding-top:3px!important}
+#pdkFixedDateTimeHeader #appDateTime .pdk-datetime-resize-grip{
+ position:absolute!important;left:50%!important;bottom:2px!important;transform:translateX(-50%)!important;
+ z-index:20!important;width:58px!important;height:12px!important;border:0!important;border-radius:99px!important;
+ background:rgba(255,255,255,.16)!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ cursor:ns-resize!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important
+}
+#pdkFixedDateTimeHeader #appDateTime .pdk-datetime-resize-grip:after{
+ content:"";width:25px;height:3px;border-radius:99px;background:#f4d18a!important;
+ box-shadow:0 -4px 0 rgba(244,209,138,.48)!important
+}
+#pdkHeaderActionBar{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;min-height:38px!important;width:100%!important;position:relative!important;
+ z-index:10005!important
+}
+#pdkHeaderActionBar .header-menu,#pdkHeaderActionBar #ownerEmergencyAlarmHeader,#pdkHeaderActionBar #staffAlarmHeaderButton{
+ position:relative!important;inset:auto!important;transform:none!important;z-index:10006!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:40px!important;height:38px!important;min-width:40px!important;min-height:38px!important;
+ margin:0!important;pointer-events:auto!important;touch-action:manipulation!important
+}
+#pdkHeaderActionBar #ownerEmergencyAlarmHeader[hidden],#pdkHeaderActionBar #staffAlarmHeaderButton[hidden]{display:none!important}
+@media(max-width:520px){
+ header#pdkFixedDateTimeHeader.brand-header{padding:6px 7px 7px!important;gap:5px!important}
+ #pdkFixedDateTimeHeader #appDateTime.app-datetime{padding:8px 9px 16px!important;border-radius:11px!important}
+ #pdkFixedDateTimeHeader #appDateTime .app-datetime-date strong{font-size:clamp(15px,4.2vw,21px)!important}
+ #pdkFixedDateTimeHeader #appDateTime .app-datetime-clock strong{font-size:clamp(14px,4vw,20px)!important}
+ #pdkFixedDateTimeHeader #appDateTime #appWeekdayValue{font-size:10px!important;padding:2px 6px!important}
+ #pdkHeaderActionBar .header-menu,#pdkHeaderActionBar #ownerEmergencyAlarmHeader,#pdkHeaderActionBar #staffAlarmHeaderButton{width:38px!important;height:36px!important;min-width:38px!important;min-height:36px!important}
+}
+</style>
+<script id="pdk-fixed-datetime-header-resize-v1-js">
+(function(){
+ if(window.__pdkFixedDateTimeHeaderResizeV1)return;
+ window.__pdkFixedDateTimeHeaderResizeV1=true;
+ function setup(){
+  const header=document.getElementById('pdkFixedDateTimeHeader');
+  const card=document.getElementById('appDateTime');
+  const bar=document.getElementById('pdkHeaderActionBar');
+  if(!header||!card||!bar)return;
+  /* Move the existing live clock and existing controls; handlers and data remain intact. */
+  header.insertBefore(card,bar);
+  const menu=document.getElementById('openMenu');
+  const alarm=document.getElementById('ownerEmergencyAlarmHeader');
+  const staffAlarm=document.getElementById('staffAlarmHeaderButton');
+  if(menu&&menu.parentElement!==bar)bar.appendChild(menu);
+  if(alarm&&alarm.parentElement!==bar)bar.appendChild(alarm);
+  if(staffAlarm&&staffAlarm.parentElement!==bar)bar.appendChild(staffAlarm);
+  let saved=116;
+  try{const n=Number(localStorage.getItem('pdk-datetime-header-height'));if(Number.isFinite(n)&&n>=82&&n<=300)saved=n}catch(_){}
+  card.style.setProperty('--pdk-datetime-height',saved+'px');
+  card.style.height=saved+'px';
+  let grip=card.querySelector('.pdk-datetime-resize-grip');
+  if(!grip){
+   grip=document.createElement('div');grip.className='pdk-datetime-resize-grip';
+   grip.setAttribute('role','separator');grip.setAttribute('aria-orientation','horizontal');
+   grip.setAttribute('aria-label','Drag to resize date and time panel');grip.setAttribute('tabindex','0');
+   card.appendChild(grip);
+  }
+  let startY=0,startHeight=0,active=false;
+  const setHeight=value=>{
+   const h=Math.max(82,Math.min(300,Math.round(value)));
+   card.style.setProperty('--pdk-datetime-height',h+'px');card.style.height=h+'px';
+   try{localStorage.setItem('pdk-datetime-header-height',String(h))}catch(_){}
+  };
+  grip.addEventListener('pointerdown',e=>{
+   if(e.button!==undefined&&e.button!==0)return;
+   active=true;startY=e.clientY;startHeight=card.getBoundingClientRect().height;
+   grip.setPointerCapture?.(e.pointerId);e.preventDefault();
+  });
+  grip.addEventListener('pointermove',e=>{if(active)setHeight(startHeight+(e.clientY-startY))});
+  const finish=()=>{active=false};
+  grip.addEventListener('pointerup',finish);grip.addEventListener('pointercancel',finish);
+  grip.addEventListener('keydown',e=>{
+   if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();setHeight(card.getBoundingClientRect().height+(e.key==='ArrowUp'?8:-8))}
+   if(e.key==='Home'){e.preventDefault();setHeight(82)}
+   if(e.key==='End'){e.preventDefault();setHeight(300)}
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+})();
+</script>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
