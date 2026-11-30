@@ -9260,15 +9260,22 @@ header#pdkFixedDateTimeHeader .brand-banner,header#pdkFixedDateTimeHeader .green
   const card=document.getElementById('appDateTime');
   const bar=document.getElementById('pdkHeaderActionBar');
   if(!header||!card||!bar)return;
-  /* Keep the existing Date/Time card between Menu and Alarm; preserve live handlers. */
+  /* Keep the full festival Date/Time panel in the header; move only its live values to the Menu–Alarm gap. */
+  if(card.parentElement!==header)header.insertBefore(card,bar);
   const menu=document.getElementById('openMenu');
   if(menu&&menu.parentElement!==bar)bar.insertBefore(menu,bar.firstChild);
   ['ownerEmergencyAlarmHeader','staffAlarmHeaderButton'].forEach(id=>{
    const control=document.getElementById(id);
    if(control&&control.parentElement!==bar)bar.appendChild(control);
   });
+  let values=document.getElementById('pdkHeaderDateTimeValues');
+  if(!values){values=document.createElement('div');values.id='pdkHeaderDateTimeValues';values.setAttribute('aria-label','Thailand date and time');}
+  const datePart=card.querySelector('.app-datetime-date');
+  const timePart=card.querySelector('.app-datetime-clock');
+  if(datePart&&datePart.parentElement!==values)values.appendChild(datePart);
+  if(timePart&&timePart.parentElement!==values)values.appendChild(timePart);
   const alarm=bar.querySelector('#ownerEmergencyAlarmHeader,#staffAlarmHeaderButton,.owner-emergency-alarm-header');
-  if(card.parentElement!==bar||card.nextElementSibling!==alarm)bar.insertBefore(card,alarm||null);
+  if(values.parentElement!==bar||values.nextElementSibling!==alarm)bar.insertBefore(values,alarm||null);
   const grip=card.querySelector('.pdk-datetime-resize-grip');
   if(grip)grip.style.touchAction='none';
  }
@@ -9830,4 +9837,21 @@ header#pdkFixedDateTimeHeader .brand-banner,header#pdkFixedDateTimeHeader .green
 #pdkHeaderActionBar #appDateTime .app-datetime-zone{font-size:clamp(6px,1.1vw,8px)!important;margin-top:2px!important;padding:2px 4px!important;white-space:nowrap!important}
 #pdkHeaderActionBar #appDateTime .pdk-datetime-resize-grip{bottom:1px!important;left:50%!important;transform:translateX(-50%)!important}
 @media(max-width:520px){#pdkHeaderActionBar{gap:6px!important;min-height:82px!important}#pdkHeaderActionBar #openMenu,#pdkHeaderActionBar #ownerEmergencyAlarmHeader,#pdkHeaderActionBar #staffAlarmHeaderButton,#pdkHeaderActionBar .owner-emergency-alarm-header{flex-basis:36px!important;width:36px!important;min-width:36px!important;height:38px!important;min-height:38px!important}#pdkHeaderActionBar #appDateTime.app-datetime{padding:8px 6px 15px!important}#pdkHeaderActionBar #appDateTime .app-datetime-date strong{font-size:clamp(13px,3.7vw,19px)!important}#pdkHeaderActionBar #appDateTime .app-datetime-clock strong{font-size:clamp(12px,3.4vw,18px)!important}#pdkHeaderActionBar #appDateTime .app-datetime-caption{font-size:7px!important}#pdkHeaderActionBar #appDateTime .app-datetime-zone{font-size:6px!important}}
+</style>
+
+<style id="pdk-header-date-time-values-slot-v2">
+header#pdkFixedDateTimeHeader.brand-header{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important}
+#pdkFixedDateTimeHeader #appDateTime.app-datetime{position:relative!important;inset:auto!important;order:0!important;display:flex!important;flex:0 0 auto!important;width:100%!important;max-width:none!important;height:var(--pdk-datetime-height,116px)!important;min-height:82px!important;max-height:300px!important;margin:0!important;clear:none!important;overflow:hidden!important}
+#pdkHeaderActionBar{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;width:100%!important;min-height:54px!important;height:auto!important;overflow:visible!important}
+#pdkHeaderActionBar #openMenu,#pdkHeaderActionBar #ownerEmergencyAlarmHeader,#pdkHeaderActionBar #staffAlarmHeaderButton,#pdkHeaderActionBar .owner-emergency-alarm-header{position:relative!important;inset:auto!important;transform:none!important;float:none!important;display:inline-flex!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;align-items:center!important;justify-content:center!important;margin:0!important;align-self:center!important}
+#pdkHeaderDateTimeValues{display:flex!important;flex:1 1 auto!important;min-width:0!important;max-width:none!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;padding:4px 7px!important;overflow:hidden!important;border:1px solid rgba(216,181,109,.48)!important;border-radius:11px!important;background:linear-gradient(120deg,rgba(8,27,49,.88),rgba(20,47,71,.9))!important}
+#pdkHeaderDateTimeValues .app-datetime-date,#pdkHeaderDateTimeValues .app-datetime-clock{display:flex!important;flex:1 1 50%!important;width:50%!important;min-width:0!important;flex-direction:column!important;gap:2px!important}
+#pdkHeaderDateTimeValues .app-datetime-clock{align-items:flex-end!important;text-align:right!important}
+#pdkHeaderDateTimeValues .app-datetime-caption{font-size:clamp(7px,1.5vw,10px)!important;letter-spacing:.04em!important;white-space:nowrap!important}
+#pdkHeaderDateTimeValues .app-datetime-date strong{font-size:clamp(12px,2.9vw,19px)!important;line-height:1.1!important;white-space:nowrap!important}
+#pdkHeaderDateTimeValues .app-datetime-clock strong{font-size:clamp(11px,2.7vw,18px)!important;line-height:1.1!important;white-space:nowrap!important}
+#pdkHeaderDateTimeValues #appWeekdayValue,#pdkHeaderDateTimeValues .app-datetime-zone{font-size:clamp(6px,1.15vw,8px)!important;line-height:1.1!important;white-space:nowrap!important;margin-top:1px!important}
+#pdkHeaderDateTimeValues .app-holiday-label{font-size:7px!important;line-height:1.1!important;margin-top:1px!important}
+#pdkFixedDateTimeHeader #appDateTime .pdk-datetime-resize-grip{z-index:10020!important;pointer-events:auto!important}
+@media(max-width:520px){header#pdkFixedDateTimeHeader.brand-header{gap:5px!important;padding:6px 7px 7px!important}#pdkHeaderActionBar{gap:5px!important;min-height:44px!important}#pdkHeaderActionBar #openMenu,#pdkHeaderActionBar #ownerEmergencyAlarmHeader,#pdkHeaderActionBar #staffAlarmHeaderButton,#pdkHeaderActionBar .owner-emergency-alarm-header{flex-basis:38px!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}#pdkHeaderDateTimeValues{gap:4px!important;padding:3px 5px!important}#pdkHeaderDateTimeValues .app-datetime-caption{font-size:7px!important;letter-spacing:0!important}#pdkHeaderDateTimeValues .app-datetime-date strong{font-size:clamp(11px,3.3vw,16px)!important}#pdkHeaderDateTimeValues .app-datetime-clock strong{font-size:clamp(10px,3vw,15px)!important}#pdkHeaderDateTimeValues #appWeekdayValue,#pdkHeaderDateTimeValues .app-datetime-zone{font-size:6px!important}}
 </style>
