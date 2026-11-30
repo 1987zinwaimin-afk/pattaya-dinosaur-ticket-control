@@ -383,8 +383,8 @@
     if (busy) return;
     if (!currentUser || currentRole !== 'owner') { alert(t('Owner access required.','Owner ခွင့်ပြုချက်လိုအပ်ပါသည်။')); return; }
     const host = document.getElementById('pdkFestivalVideoManagerBody');
-    const choice = host?.querySelector('#pdkFestivalChoice')?.value || '';
-    const file = host?.querySelector('#pdkFestivalFile')?.files?.[0];
+    const choice = choiceOverride || host?.querySelector('#pdkFestivalChoice')?.value || '';
+    const file = fileOverride || host?.querySelector('#pdkFestivalFile')?.files?.[0];
     if (!choice || !file) { alert(t('Choose a festival and a video file.','ပွဲတော်နှင့် Video ဖိုင်ကို ရွေးပါ။')); return; }
     if (!/^video\/(mp4|webm|quicktime)$/.test(file.type) || file.size > MAX_BYTES) {
       alert(t('Use MP4, WebM or MOV video up to 50 MB.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အောက်ကိုသာ အသုံးပြုပါ။')); return;
@@ -450,7 +450,9 @@
     }
   }
 
-  window.__pdkUploadFestivalForDate = (date,name,file) => uploadVideo(file,date+'|'+name);\n\n  async function deleteManagedVideo(id) {
+  window.__pdkUploadFestivalForDate = (date,name,file) => uploadVideo(file,date+'|'+name);
+
+  async function deleteManagedVideo(id) {
     if (busy) return;
     const row = mediaRows.find(r=>r.id===id);
     if (!row) return;
