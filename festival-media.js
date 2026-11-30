@@ -354,7 +354,7 @@
       const refreshUploadButton = () => {
         const choice = host.querySelector('#pdkFestivalChoice')?.value || '';
         const row = existing.find(r=>r.festival_date+'|'+r.festival_name===choice);
-        const button = host.querySelector('#pdkFestivalUploadBtn');
+        const button = host?.querySelector('#pdkFestivalUploadBtn') || null;
         if (button) button.disabled = !!row || busy;
       };
       select?.addEventListener('change',refreshUploadButton);
