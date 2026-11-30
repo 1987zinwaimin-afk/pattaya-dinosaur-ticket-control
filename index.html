@@ -4495,6 +4495,70 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 .chat-message-status{font-size:10px;letter-spacing:.1px}
 @media(max-width:520px){.emergency-alarm-card{border-radius:19px!important;padding:19px 16px!important}.emergency-alarm-symbol{width:56px;height:56px;font-size:29px}.emergency-alarm-card>p{font-size:13px}.emergency-alarm-details{font-size:11px;padding:10px}.emergency-alarm-actions{gap:7px}.emergency-alarm-actions button{flex-basis:100%;min-height:46px}.staff-alarm-popover{max-width:calc(100vw - 16px)}}
 </style>
+<style id="pdk-fixed-datetime-and-ticket-picker-v1">
+/* Fixed Date & Time replaces the old image banner in the top shell. */
+header.brand-header{
+ position:fixed!important;inset:0 0 auto 0!important;height:0!important;min-height:0!important;max-height:0!important;
+ padding:0!important;margin:0!important;overflow:visible!important;z-index:1010!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none!important;
+}
+header.brand-header .brand-banner,header.brand-header .green-dino-cover{display:none!important}
+header.brand-header .header-menu,header.brand-header #ownerEmergencyAlarmHeader,header.brand-header #staffAlarmHeaderButton{
+ position:fixed!important;top:12px!important;transform:none!important;z-index:1012!important;pointer-events:auto!important;
+}
+header.brand-header .header-menu{left:8px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
+header.brand-header #ownerEmergencyAlarmHeader,header.brand-header #staffAlarmHeaderButton{right:8px!important;left:auto!important}
+#appDateTime{
+ position:fixed!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;
+ width:100%!important;max-width:none!important;margin:0!important;z-index:1000!important;
+ min-height:112px!important;height:112px!important;max-height:220px!important;
+ padding:12px 12px 12px 62px!important;border-radius:0 0 15px 15px!important;
+ overflow:hidden!important;box-sizing:border-box!important;
+}
+body{padding-top:112px!important}
+#appDateTime .app-datetime-date,#appDateTime .app-datetime-clock{position:relative;z-index:6}
+#appDateTime .app-datetime-date{min-width:0}
+#appDateTime .app-datetime-clock{min-width:0}
+@media(max-width:380px){
+ #appDateTime{padding-left:58px!important;padding-right:8px!important;gap:6px!important}
+ #appDateTime .app-datetime-date strong{font-size:17px!important}
+ #appDateTime .app-datetime-clock strong{font-size:18px!important}
+}
+@media(min-width:980px){#appDateTime{width:100%!important;margin:0!important}}
+
+/* Customer Visits ticket picker: fit the whole dialog to the dynamic phone viewport. */
+body>div[id^="cvTicketPickerModal-"],body>div[id^="staffCvTicketPickerModal-"]{
+ position:fixed!important;inset:0!important;z-index:10080!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding: max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))!important;
+ box-sizing:border-box!important;
+}
+body>div[id^="cvTicketPickerModal-"]>section,
+body>div[id^="staffCvTicketPickerModal-"]>section{
+ display:flex!important;flex-direction:column!important;gap:8px!important;
+ width:min(100%,720px)!important;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)!important;
+ max-height:calc(100vh - 16px)!important;overflow:hidden!important;min-height:0!important;
+ padding:10px!important;box-sizing:border-box!important;
+}
+body>div[id^="cvTicketPickerModal-"]>section>div:first-child,
+body>div[id^="staffCvTicketPickerModal-"]>section>div:first-child{flex:0 0 auto!important;min-height:34px}
+body>div[id^="cvTicketPickerModal-"]>section>div[style*="grid-template-columns"],
+body>div[id^="staffCvTicketPickerModal-"]>section>div[style*="grid-template-columns"]{
+ flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;
+ padding:2px!important;scrollbar-width:thin!important;
+}
+body>div[id^="cvTicketPickerModal-"]>section>div:last-child,
+body>div[id^="staffCvTicketPickerModal-"]>section>div:last-child{flex:0 0 auto!important;position:sticky!important;bottom:0!important;padding-top:7px!important;background:var(--panel,#102b45)!important}
+body>div[id^="cvTicketPickerModal-"] img,
+body>div[id^="staffCvTicketPickerModal-"] img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+@media(max-width:380px){
+ body>div[id^="cvTicketPickerModal-"]>section,body>div[id^="staffCvTicketPickerModal-"]>section{padding:8px!important}
+ body>div[id^="cvTicketPickerModal-"]>section>div[style*="grid-template-columns"],
+ body>div[id^="staffCvTicketPickerModal-"]>section>div[style*="grid-template-columns"]{gap:7px!important}
+}
+</style>
 </head>
 <body>
 <header class="top brand-header"><img class="brand-banner" src="/file_000000002a408207ab0d9bef49f92c89.png" alt="Pattaya Dinosaur Kingdom" fetchpriority="high"><span class="green-dino-cover" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="none"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b9d35"/><stop offset=".55" stop-color="#245b28"/><stop offset="1" stop-color="#103b25"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bbd45"/><stop offset=".6" stop-color="#3f792d"/><stop offset="1" stop-color="#174629"/></linearGradient></defs><path d="M0 70 Q10 43 26 49 Q34 20 48 37 Q57 5 72 30 Q90 13 94 42 Q112 28 120 55 L120 70Z" fill="#173f27"/><g fill="url(#leafA)" stroke="#163d24" stroke-width="1.2"><path d="M9 70 Q-2 34 17 7 Q31 34 9 70Z"/><path d="M26 70 Q12 30 38 1 Q47 36 26 70Z"/><path d="M48 70 Q32 29 58 4 Q68 38 48 70Z"/><path d="M69 70 Q55 31 82 7 Q91 42 69 70Z"/><path d="M91 70 Q78 39 105 14 Q111 45 91 70Z"/><path d="M109 70 Q96 47 117 28 Q124 52 109 70Z"/></g><g fill="url(#leafB)" stroke="#1b4b29" stroke-width="1"><path d="M4 66 Q17 37 32 40 Q25 62 4 66Z"/><path d="M30 67 Q42 38 59 39 Q51 62 30 67Z"/><path d="M57 68 Q72 38 89 43 Q78 64 57 68Z"/><path d="M83 69 Q99 45 116 49 Q105 67 83 69Z"/></g><g stroke="#b2c96a" stroke-width="1" opacity=".65" fill="none"><path d="M9 68L17 10M26 68L38 4M48 68L58 7M69 68L82 10M91 68L105 17"/></g></svg></span><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="ownerEmergencyAlarmHeader" class="owner-emergency-alarm-header" aria-label="Send Emergency Alarm to all Normal Staff" title="Emergency Alarm" hidden>🚨</button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
