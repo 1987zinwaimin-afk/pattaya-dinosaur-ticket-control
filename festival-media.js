@@ -180,8 +180,8 @@
     try {
       const rows = await fetchMedia(!!force);
       let row = selected.title
-        ? rows.find(x => x.festival_date === selected.date && x.festival_name === selected.title && x.festival_kind !== 'normal')
-        : rows.find(x => x.festival_date === selected.date && x.festival_kind === 'normal');
+        ? rows.find(x => x.festival_date === selected.date && x.festival_name === selected.title && !x.festival_name.startsWith('Normal-day: '))
+        : rows.find(x => x.festival_date === selected.date && x.festival_name.startsWith('Normal-day: '));
       const video = card.querySelector('.pdk-festival-video');
       if (!video) return;
       const source = video.querySelector('source');
@@ -340,7 +340,7 @@
       const rows = await fetchMedia(true);
       const events = currentEvents();
       const options = events.map(e => '<option value="'+escapeHtml(e.date+'|'+e.title)+'">'+escapeHtml(dateLabel(e.date)+' — '+e.title)+'</option>').join('');
-      const existing = rows.filter(r => r.festival_date.slice(0,4) === String(today().year));
+      const existing = rows.filter(r => r.festival_date.slice(0,4) === String(today().year) && !r.festival_name.startsWith('Normal-day: '));
       host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · max 50 MB)','Video ဖိုင် (MP4, WebM, MOV · အများဆုံး 50 MB)')+'</label><input id="pdkFestivalFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
       const select = host.querySelector('#pdkFestivalChoice');
       if (select) {
@@ -427,8 +427,8 @@
       const selectedEvent = currentEvents().find(e=>e.date===date && e.title===name) || {};
       const {data,error:insertError} = await sb.from('festival_media').insert({
         festival_date:date,festival_name:name,
-        festival_kind:name.startsWith('Normal-day: ')?'normal':(selectedEvent.kind || 'festival'),
-        festival_theme:name.startsWith('Normal-day: ')?'normal':(selectedEvent.theme || 'national'),
+        festival_kind:selectedEvent.kind || 'festival',
+        festival_theme:selectedEvent.theme || 'national',
         display_time:'00:00:00',timezone:TZ,
         blob_url:'storage://'+BUCKET+'/'+path,blob_path:path,
         content_type:detectedType,file_size_bytes:file.size,created_by:currentUser.id
@@ -455,7 +455,7 @@
 
   window.__pdkUploadFestivalForDate = (date,name,file) => uploadVideo(file,date+'|'+name);
   window.__pdkUploadNormalDayVideo = (date,name,file) => uploadVideo(file,date+'|Normal-day: '+name);
-  window.__pdkGetNormalDayVideos = async () => (await fetchMedia(true)).filter(r=>r.festival_kind==='normal');
+  window.__pdkGetNormalDayVideos = async () => (await fetchMedia(true)).filter(r=>r.festival_name.startsWith('Normal-day: '));
   window.__pdkDeleteNormalDayVideo = id => deleteManagedVideo(id);
 
   async function deleteManagedVideo(id) {
