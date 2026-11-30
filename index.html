@@ -5740,25 +5740,33 @@ function showEventStaffActivityNotice(row,loggedIn){
   try{new Notification('Event Staff '+(loggedIn?'Login':'Logout'),{body:message,icon:'/file_000000006da082119bbf212e4f6fad52.png',tag:'event-staff-'+(loggedIn?'login':'logout')+'-'+(id||name)+'-'+String(when)})}catch(e){}
  }
 }
+let eventStaffNotifyPollPromise=null;
 async function pollEventStaffLoginNotifications(){
  if(!sb||!currentUser||currentRole!=='owner')return;
- try{
-  const {data,error}=await sb.from('event_staff_login_activity').select('event_staff_id,display_name,logged_in_at,last_seen,is_active').order('logged_in_at',{ascending:false});
-  if(error)throw error;
-  const rows=data||[];
-  if(!eventStaffNotifyBaseline){rows.forEach(r=>eventStaffNotifySeen[r.event_staff_id]={logged_in_at:r.logged_in_at||'',is_active:!!r.is_active});eventStaffNotifyBaseline=true;return}
-  for(const row of rows){
-   const key=row.event_staff_id||'',stamp=row.logged_in_at||'';
-   if(!key)continue;
-   const previous=eventStaffNotifySeen[key];
-   if(previous){
-    if(stamp&&stamp!==previous.logged_in_at)showEventStaffActivityNotice(row,true);
-    else if(previous.is_active&&!row.is_active)showEventStaffActivityNotice(row,false);
-    else if(!previous.is_active&&row.is_active)showEventStaffActivityNotice(row,true);
-   }else if(stamp&&Date.parse(stamp)>=eventStaffNotifyStartedAt-2000)showEventStaffActivityNotice(row,true);
-   eventStaffNotifySeen[key]={logged_in_at:stamp,is_active:!!row.is_active};
-  }
- }catch(e){console.warn('Event Staff login notification check failed',e.message)}
+ // Realtime events, focus/resume, and the periodic poll can arrive together.
+ // Share one request so a slow network cannot build a queue of duplicate reads.
+ if(eventStaffNotifyPollPromise)return eventStaffNotifyPollPromise;
+ eventStaffNotifyPollPromise=(async()=>{
+  try{
+   const {data,error}=await sb.from('event_staff_login_activity').select('event_staff_id,display_name,logged_in_at,last_seen,is_active').order('logged_in_at',{ascending:false});
+   if(error)throw error;
+   const rows=data||[];
+   if(!eventStaffNotifyBaseline){rows.forEach(r=>eventStaffNotifySeen[r.event_staff_id]={logged_in_at:r.logged_in_at||'',is_active:!!r.is_active});eventStaffNotifyBaseline=true;return}
+   for(const row of rows){
+    const key=row.event_staff_id||'',stamp=row.logged_in_at||'';
+    if(!key)continue;
+    const previous=eventStaffNotifySeen[key];
+    if(previous){
+     if(stamp&&stamp!==previous.logged_in_at)showEventStaffActivityNotice(row,true);
+     else if(previous.is_active&&!row.is_active)showEventStaffActivityNotice(row,false);
+     else if(!previous.is_active&&row.is_active)showEventStaffActivityNotice(row,true);
+    }else if(stamp&&Date.parse(stamp)>=eventStaffNotifyStartedAt-2000)showEventStaffActivityNotice(row,true);
+    eventStaffNotifySeen[key]={logged_in_at:stamp,is_active:!!row.is_active};
+   }
+  }catch(e){console.warn('Event Staff login notification check failed',e.message)}
+ })();
+ try{return await eventStaffNotifyPollPromise}
+ finally{eventStaffNotifyPollPromise=null}
 }
 
 function startStaffLoginNotifications(){if(staffNotifyTimer)clearInterval(staffNotifyTimer);staffNotifyBaseline=false;staffNotifySeen={};staffNotifyStartedAt=Date.now();eventStaffNotifyBaseline=false;eventStaffNotifySeen={};eventStaffNotifyStartedAt=Date.now();pollStaffLoginNotifications();pollEventStaffLoginNotifications();staffNotifyTimer=setInterval(()=>{pollStaffLoginNotifications();pollEventStaffLoginNotifications()},10000)}
