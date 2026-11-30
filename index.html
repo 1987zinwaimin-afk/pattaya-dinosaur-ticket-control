@@ -8875,9 +8875,8 @@ function openPdkNormalDayVideoManager(){
  deleteBtn.addEventListener('click',async()=>{
   const id=selectedId||rows.find(r=>r.festival_date===dateEl.value)?.id;
   if(!id){status.textContent='There is no video assigned to this date.';return;}
-  if(!confirm('Delete this normal-day video from cloud storage and database?'))return;
-  deleteBtn.disabled=true;status.textContent='Deleting…';
-  try{await window.__pdkDeleteNormalDayVideo(id);titleEl.value='';fileEl.value='';selectedId=null;await refresh();status.textContent='Video removed from cloud storage.';}
+  deleteBtn.disabled=true;status.textContent='Confirm deletion in the next prompt…';
+  try{const removed=await window.__pdkDeleteNormalDayVideo(id);if(!removed){status.textContent='Deletion cancelled or could not be completed.';return;}titleEl.value='';fileEl.value='';selectedId=null;await refresh();status.textContent='Video removed from cloud storage.';}
   catch(e){status.textContent='Could not remove video: '+e.message;}
   finally{deleteBtn.disabled=false;}
  });
