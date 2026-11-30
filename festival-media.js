@@ -314,6 +314,17 @@
     }).join('');
     const upcoming = all.filter(e=>e.date>=p.key).slice(0,8);
     root.innerHTML = '<div class="pdk-festival-calendar"><section class="panel"><div class="pdk-fc-head"><div><h2>🎉 '+t('Thailand Festival Calendar','ထိုင်းနိုင်ငံ၏ နေ့ထူးနေ့မြတ် ပြက္ခဒိန်')+'</h2><p>'+t('From this month to the end of '+year,'ယခုလမှ '+year+' နှစ်ကုန်အထိ')+'</p></div><span class="pdk-fc-year">'+year+'</span></div><div class="pdk-fc-summary"><div><b>'+months.length+'</b><span>'+t('Months','လ')+'</span></div><div><b>'+new Set(all.map(e=>e.date)).size+'</b><span>'+t('Festival dates','ပွဲရက်များ')+'</span></div><div><b>'+all.length+'</b><span>'+t('Events','ပွဲများ')+'</span></div></div></section><section class="panel"><h3>✨ '+t('Upcoming festivals','လာမည့်ပွဲတော်များ')+'</h3><div class="pdk-fc-upcoming">'+upcoming.map(e=>'<div class="pdk-fc-upcoming-item"><div class="pdk-fc-upcoming-date">'+dateLabel(e.date)+'</div><div><strong>'+escapeHtml(e.icon+' '+e.title)+'</strong><small>'+escapeHtml(e.kind+' · '+e.status)+'</small></div></div>').join('')+'</div></section><div class="pdk-fc-months">'+monthHtml+'</div><section class="panel" id="pdkFestivalVideoManager"><h3>🎬 '+t('Festival Video Manager','ပွဲတော် Video စီမံခန့်ခွဲမှု')+'</h3><p class="subtle">'+t('Upload one video for each festival. Preview before the date; it will play automatically on the festival date.','ပွဲတစ်ခုချင်းစီအတွက် Video တင်နိုင်ပြီး ပွဲရက်မတိုင်မီ Preview ကြည့်နိုင်ပါသည်။ ပွဲရက်ရောက်လျှင် အလိုအလျောက် ပြသပါမည်။')+'</p><div id="pdkFestivalVideoManagerBody"><p>'+t('Loading festival videos…','Festival Video များ ဖတ်နေသည်…')+'</p></div></section></div>';
+    const calendarRoot=root.querySelector('.pdk-festival-calendar');
+    if(calendarRoot){
+      const upcoming=calendarRoot.querySelector('.pdk-fc-upcoming');
+      const panel=upcoming&&upcoming.parentElement;
+      const button=document.createElement('button');
+      button.type='button';button.id='pdkNormalDayVideoManagerOpen';button.className='gold';
+      button.textContent=t('🎬 Add Normal-day Video','🎬 ပုံမှန်ရက် Video ထည့်ရန်');
+      button.style.cssText='display:flex!important;position:relative!important;z-index:20!important;width:100%;min-height:46px;margin:0 0 12px;padding:10px 14px;align-items:center;justify-content:center;border-radius:12px;font-weight:800;visibility:visible!important;opacity:1!important';
+      if(panel)panel.insertBefore(button,panel.firstChild);else calendarRoot.prepend(button);
+      button.addEventListener('click',()=>{if(typeof window.openPdkNormalDayVideoManager==='function')window.openPdkNormalDayVideoManager();else document.getElementById('pdkFestivalVideoManager')?.scrollIntoView({behavior:'smooth',block:'start'});});
+    }
     root.querySelectorAll('[data-pdk-fc-date]').forEach(btn=>btn.addEventListener('click',()=>{
       const key=btn.dataset.pdkFcDate;
       if (typeof openThailandFestivalDate === 'function') openThailandFestivalDate(key);
@@ -368,7 +379,7 @@
     });
   }
 
-  async function uploadVideo() {
+  async function uploadVideo(fileOverride, choiceOverride) {
     if (busy) return;
     if (!currentUser || currentRole !== 'owner') { alert(t('Owner access required.','Owner ခွင့်ပြုချက်လိုအပ်ပါသည်။')); return; }
     const host = document.getElementById('pdkFestivalVideoManagerBody');
@@ -439,7 +450,7 @@
     }
   }
 
-  async function deleteManagedVideo(id) {
+  window.__pdkUploadFestivalForDate = (date,name,file) => uploadVideo(file,date+'|'+name);\n\n  async function deleteManagedVideo(id) {
     if (busy) return;
     const row = mediaRows.find(r=>r.id===id);
     if (!row) return;
