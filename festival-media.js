@@ -386,8 +386,9 @@
     const file = fileOverride || host?.querySelector('#pdkFestivalFile')?.files?.[0];
     if (!choice || !file) { alert(t('Choose a festival/date and a video file.','ပွဲတော်/ရက်စွဲနှင့် Video ဖိုင်ကို ရွေးပါ။')); return false; }
     const extension = String(file.name || '').split('.').pop().toLowerCase();
-    const detectedType = file.type || ({mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'}[extension] || '');
-    if (!/^video\/(mp4|webm|quicktime)$/.test(detectedType) || file.size > MAX_BYTES) {
+    const extensionType = {mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'}[extension] || '';
+    const detectedType = /^video\/(mp4|webm|quicktime)$/.test(file.type || '') ? file.type : extensionType;
+    if (!detectedType || file.size > MAX_BYTES) {
       alert(t('Use MP4, WebM or MOV video up to 50 MB.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အောက်ကိုသာ အသုံးပြုပါ။')); return false;
     }
     const [date,name] = choice.split('|');
