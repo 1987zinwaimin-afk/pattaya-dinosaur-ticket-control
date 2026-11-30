@@ -8830,25 +8830,57 @@ function renderThailandFestivalCalendar(){
  root.querySelectorAll('[data-pdk-fc-date]').forEach(btn=>btn.addEventListener('click',()=>openThailandFestivalDate(btn.dataset.pdkFcDate)));
 }
 
-function pdkNormalDayVideoStore(){
- try{const v=JSON.parse(localStorage.getItem('pdk-thailand-normal-day-videos-v1')||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(_){return {}}
-}
 function openPdkNormalDayVideoManager(){
  const old=document.getElementById('pdkNormalDayVideoManager');if(old)old.remove();
- const saved=pdkNormalDayVideoStore();
  const modal=document.createElement('div');modal.id='pdkNormalDayVideoManager';
- modal.style.cssText='position:fixed;inset:0;z-index:2147483500;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(0,5,15,.86);backdrop-filter:blur(8px)';
+ modal.style.cssText='position:fixed;inset:0;z-index:2147483500;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(0,5,15,.88);backdrop-filter:blur(8px)';
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="pdkNormalVideoTitle" style="width:min(520px,100%);max-height:90dvh;overflow:auto;padding:18px;border:1px solid rgba(255,220,145,.7);border-radius:18px;background:linear-gradient(150deg,#123d5b,#06182e);color:#fff;box-shadow:0 24px 80px #000b"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="pdkNormalVideoTitle" style="margin:0;color:#ffe08a;font-size:19px">🎬 Normal-day Video Manager</h2><button type="button" data-close aria-label="Close" style="min-width:42px;min-height:42px">✕</button></div><p style="color:#c4d9e8;font-size:12px;line-height:1.5">Assign a video to a normal calendar date. Use a direct MP4/GIF URL or a site-hosted video path.</p><label for="pdkNormalVideoDate" style="display:block;margin:12px 0 5px;font-weight:700">Calendar date</label><input id="pdkNormalVideoDate" type="date" value="'+today+'" style="width:100%;min-height:44px;padding:10px;border-radius:9px"><label for="pdkNormalVideoTitleInput" style="display:block;margin:12px 0 5px;font-weight:700">Video title</label><input id="pdkNormalVideoTitleInput" type="text" maxlength="100" placeholder="e.g. Regular Park Day" style="width:100%;min-height:44px;padding:10px;border-radius:9px"><label for="pdkNormalVideoUrl" style="display:block;margin:12px 0 5px;font-weight:700">Video URL / file path</label><input id="pdkNormalVideoUrl" type="url" placeholder="https://.../video.mp4 or /video.mp4" style="width:100%;min-height:44px;padding:10px;border-radius:9px"><div id="pdkNormalVideoStatus" role="status" style="min-height:22px;margin-top:8px;color:#ffe08a;font-size:12px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="gold" id="pdkNormalVideoSave" style="flex:1;min-height:44px">Save Video</button><button type="button" id="pdkNormalVideoDelete" style="min-height:44px">Remove Video</button></div><div style="margin-top:16px;padding-top:12px;border-top:1px solid #ffffff25"><b style="color:#ffe08a">Saved dates</b><div id="pdkNormalVideoSavedList" style="display:grid;gap:6px;margin-top:8px"></div></div></section>';
+ modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="pdkNormalVideoTitle" style="width:min(520px,100%);max-height:90dvh;overflow:auto;padding:18px;border:1px solid rgba(255,220,145,.7);border-radius:18px;background:linear-gradient(150deg,#123d5b,#06182e);color:#fff;box-shadow:0 24px 80px #000b"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="pdkNormalVideoTitle" style="margin:0;color:#ffe08a;font-size:19px">🎬 Normal-day Video Manager</h2><button type="button" data-close aria-label="Close" style="min-width:42px;min-height:42px">✕</button></div><p style="color:#c4d9e8;font-size:12px;line-height:1.5">Choose a normal calendar date, select an MP4 / WebM / MOV video from your phone, then upload it to shared cloud storage (max 50 MB).</p><label for="pdkNormalVideoDate" style="display:block;margin:12px 0 5px;font-weight:700">Calendar date</label><input id="pdkNormalVideoDate" type="date" value="'+today+'" style="width:100%;min-height:44px;padding:10px;border-radius:9px"><label for="pdkNormalVideoTitleInput" style="display:block;margin:12px 0 5px;font-weight:700">Video title</label><input id="pdkNormalVideoTitleInput" type="text" maxlength="100" placeholder="e.g. Regular Park Day" style="width:100%;min-height:44px;padding:10px;border-radius:9px"><label for="pdkNormalVideoFile" style="display:block;margin:12px 0 5px;font-weight:700">Choose video file</label><input id="pdkNormalVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" style="width:100%;min-height:44px;padding:8px;border-radius:9px"><div id="pdkNormalVideoFileInfo" style="font-size:12px;color:#c4d9e8;margin-top:5px">MP4 / WebM / MOV · max 50 MB</div><div id="pdkNormalVideoStatus" role="status" style="min-height:24px;margin-top:8px;color:#ffe08a;font-size:12px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="gold" id="pdkNormalVideoSave" style="flex:1;min-height:46px">Upload Video</button><button type="button" id="pdkNormalVideoDelete" style="min-height:46px">Remove Video</button></div><div style="margin-top:16px;padding-top:12px;border-top:1px solid #ffffff25"><b style="color:#ffe08a">Saved dates</b><div id="pdkNormalVideoSavedList" style="display:grid;gap:6px;margin-top:8px"><small>Loading saved videos…</small></div></div></section>';
  document.body.appendChild(modal);
- const dateEl=modal.querySelector('#pdkNormalVideoDate'),titleEl=modal.querySelector('#pdkNormalVideoTitleInput'),urlEl=modal.querySelector('#pdkNormalVideoUrl'),status=modal.querySelector('#pdkNormalVideoStatus'),list=modal.querySelector('#pdkNormalVideoSavedList');
- const refresh=()=>{const d=dateEl.value,rec=saved[d];titleEl.value=rec?.title||'';urlEl.value=rec?.url||'';status.textContent=rec?'Video is assigned to this date.':'No custom video assigned to this date.';list.innerHTML=Object.keys(saved).sort().map(k=>'<button type="button" data-date="'+esc(k)+'" style="text-align:left;padding:8px;border:1px solid #ffffff25;border-radius:8px;background:#ffffff0c;color:#fff">'+esc(k)+' · '+esc(saved[k].title||'Video')+'</button>').join('')||'<small style="color:#b9d0e2">No saved videos yet.</small>';list.querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{dateEl.value=b.dataset.date;refresh()}));};
- dateEl.addEventListener('change',refresh);
+ const dateEl=modal.querySelector('#pdkNormalVideoDate'),titleEl=modal.querySelector('#pdkNormalVideoTitleInput'),fileEl=modal.querySelector('#pdkNormalVideoFile'),status=modal.querySelector('#pdkNormalVideoStatus'),list=modal.querySelector('#pdkNormalVideoSavedList'),saveBtn=modal.querySelector('#pdkNormalVideoSave'),deleteBtn=modal.querySelector('#pdkNormalVideoDelete');
+ let rows=[],selectedId=null;
+ const refresh=async()=>{
+  status.textContent='Loading saved videos…';
+  try{
+   if(typeof window.__pdkGetNormalDayVideos!=='function')throw new Error('Cloud video service is not ready. Refresh the page.');
+   rows=await window.__pdkGetNormalDayVideos();
+   const current=rows.find(r=>r.festival_date===dateEl.value);
+   selectedId=current?.id||null;
+   if(current)titleEl.value=current.festival_name.replace(/^Normal-day:\s*/,'');
+   list.innerHTML=rows.length?rows.map(r=>'<button type="button" data-id="'+esc(r.id)+'" data-date="'+esc(r.festival_date)+'" data-title="'+esc(r.festival_name.replace(/^Normal-day:\s*/,''))+'" style="text-align:left;padding:9px;border:1px solid #ffffff25;border-radius:8px;background:#ffffff0c;color:#fff">'+esc(r.festival_date)+' · '+esc(r.festival_name.replace(/^Normal-day:\s*/,''))+'</button>').join(''):'<small style="color:#b9d0e2">No saved videos yet.</small>';
+   list.querySelectorAll('[data-id]').forEach(btn=>btn.addEventListener('click',()=>{dateEl.value=btn.dataset.date;titleEl.value=btn.dataset.title;selectedId=btn.dataset.id;status.textContent='Video is saved in cloud storage for this date.';}));
+   status.textContent=current?'Video is saved in cloud storage for this date.':'No video assigned to this date.';
+  }catch(e){status.textContent='Could not load saved videos: '+e.message;list.innerHTML='<small>No cloud list available.</small>';}
+ };
+ dateEl.addEventListener('change',()=>{selectedId=rows.find(r=>r.festival_date===dateEl.value)?.id||null;const rec=rows.find(r=>r.id===selectedId);titleEl.value=rec?rec.festival_name.replace(/^Normal-day:\s*/,''):'';status.textContent=rec?'Video is saved for this date.':'No video assigned to this date.';});
+ fileEl.addEventListener('change',()=>{const f=fileEl.files?.[0];modal.querySelector('#pdkNormalVideoFileInfo').textContent=f?f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB':'MP4 / WebM / MOV · max 50 MB';});
  modal.querySelector('[data-close]').addEventListener('click',()=>modal.remove());
  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
- modal.querySelector('#pdkNormalVideoSave').addEventListener('click',()=>{const d=dateEl.value,u=urlEl.value.trim(),t=titleEl.value.trim()||'Normal-day Video';if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){status.textContent='Choose a valid date.';return}if(!u||(!/^https:\/\//i.test(u)&&!/^http:\/\//i.test(u)&&!u.startsWith('/'))){status.textContent='Enter a valid http(s) URL or site file path.';return}saved[d]={url:u,title:t};try{localStorage.setItem('pdk-thailand-normal-day-videos-v1',JSON.stringify(saved));status.textContent='Saved. Reopen this calendar date to preview the video.';refresh()}catch(e){status.textContent='Could not save this video in browser storage.'}});
- modal.querySelector('#pdkNormalVideoDelete').addEventListener('click',()=>{const d=dateEl.value;if(!saved[d]){status.textContent='There is no video assigned to this date.';return}delete saved[d];try{localStorage.setItem('pdk-thailand-normal-day-videos-v1',JSON.stringify(saved));refresh();status.textContent='Video assignment removed.'}catch(e){status.textContent='Could not update browser storage.'}});
+ saveBtn.addEventListener('click',async()=>{
+  const d=dateEl.value,name=titleEl.value.trim()||'Normal-day Video',file=fileEl.files?.[0];
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){status.textContent='Choose a valid date.';return;}
+  if(!file){status.textContent='Please choose a video file from your phone.';return;}
+  if(file.size>50*1024*1024){status.textContent='Video is larger than 50 MB. Choose a smaller file.';return;}
+  if(rows.some(r=>r.festival_date===d)){status.textContent='A video already exists for this date. Remove it before replacing.';return;}
+  saveBtn.disabled=true;saveBtn.textContent='Uploading…';status.textContent='Uploading to cloud storage…';
+  try{
+   if(typeof window.__pdkUploadNormalDayVideo!=='function')throw new Error('Cloud upload service is not ready. Refresh the page.');
+   const ok=await window.__pdkUploadNormalDayVideo(d,name,file);
+   if(!ok)throw new Error('Upload did not complete. Check the selected file and try again.');
+   fileEl.value='';await refresh();status.textContent='Video uploaded and saved to cloud storage.';
+  }catch(e){status.textContent='Upload failed: '+e.message;}
+  finally{saveBtn.disabled=false;saveBtn.textContent='Upload Video';}
+ });
+ deleteBtn.addEventListener('click',async()=>{
+  const id=selectedId||rows.find(r=>r.festival_date===dateEl.value)?.id;
+  if(!id){status.textContent='There is no video assigned to this date.';return;}
+  if(!confirm('Delete this normal-day video from cloud storage and database?'))return;
+  deleteBtn.disabled=true;status.textContent='Deleting…';
+  try{await window.__pdkDeleteNormalDayVideo(id);titleEl.value='';fileEl.value='';selectedId=null;await refresh();status.textContent='Video removed from cloud storage.';}
+  catch(e){status.textContent='Could not remove video: '+e.message;}
+  finally{deleteBtn.disabled=false;}
+ });
  refresh();
 }
 
