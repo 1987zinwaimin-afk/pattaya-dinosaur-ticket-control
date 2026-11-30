@@ -4914,8 +4914,9 @@ body:has(#authScreen[style*="display: grid"]) header.brand-header{display:none!i
   };
   const start=()=>{
     const auth=document.getElementById('authScreen');
+    // Auth visibility depends only on #authScreen attributes. Watching every
+    // Owner-page insertion needlessly re-runs getComputedStyle during renders.
     if(auth)new MutationObserver(sync).observe(auth,{attributes:true,attributeFilter:['style','class','hidden','aria-hidden']});
-    new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});
     sync();
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
@@ -8625,7 +8626,8 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
 };
 document.getElementById('closeAction').onclick=()=>document.getElementById('actionModal').classList.remove('open');applyTheme();render();
 
-installUILanguageObserver();applyUILanguage();
+// installUILanguageObserver performs the initial full translation scan itself.
+installUILanguageObserver();
 window.__ownerBootDiagnostics.stage="main-script-complete";
 </script><div id="entryCounterModal" aria-hidden="true">
  <div class="entry-counter-head"><div><h2>🦖 Entry Ticket Quantity</h2><div class="subtle">Tap + / − · pauses to save into Entry Ticket</div></div><button type="button" id="entryCounterClose">Close ✕</button></div>
