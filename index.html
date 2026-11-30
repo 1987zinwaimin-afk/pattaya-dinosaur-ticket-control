@@ -7681,7 +7681,7 @@ async function renderCustomerVisits(){
    customerVisitCreateRequestId=null;
    status.textContent=reportText('✓ Tickets added to Entry Departments. Group ','✓ Entry Departments ထဲသို့ လက်မှတ်များပေါင်းထည့်ပြီးပါပြီ။ အဖွဲ့ ')+String(created.group_number||created.group_name||'')+reportText(' remains Pending.',' ကို Pending အဖြစ် ဆက်ထားပါမည်။');
    const savedGroup={...created,id:created.id,total_visitors:count,entry_at:entryAt};
-   try{localStorage.removeItem(visitDraftKey)}catch(e){}document.getElementById('visitPeopleCount').value='';document.getElementById('visitType').value='thai';document.getElementById('visitEntryDate').value=customerVisitBangkokDate();document.getElementById('visitEntryTime').value=customerVisitDateTimeInput().slice(11,16);await loadCustomerVisits();
+   try{localStorage.removeItem(visitDraftKey)}catch(e){}document.getElementById('visitPeopleCount').value='';document.getElementById('visitType').value='thai';document.getElementById('visitEntryDate').value=customerVisitBangkokDate();document.getElementById('visitEntryTime').value=customerVisitDateTimeInput().slice(11,16);await loadCustomerVisits();await refreshCloudTickets(true);
    // Stay on the Customer Visits page. Do not navigate to the companion-app intent:
    // Android's fallback URL sent the browser back to the Owner dashboard.
    status.textContent=reportText('✓ Group saved. Opening its QR receipt…','✓ အဖွဲ့စာရင်းသိမ်းပြီးပါပြီ။ QR Receipt ကို ဖွင့်နေပါတယ်…');
