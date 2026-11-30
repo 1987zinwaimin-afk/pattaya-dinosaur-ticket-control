@@ -575,3 +575,173 @@
     'html body #appDateTime.has-owner-festival-video.pdk-video-fallback .pdk-festival-scene{display:block!important;visibility:visible!important;opacity:1!important}';
   (document.head||document.documentElement).appendChild(style);
 })();
+
+/* Owner-controlled shared Date & Time frame resizing. */
+(function(){
+  'use strict';
+  if(window.__pdkDateTimeResizeV1)return;
+  window.__pdkDateTimeResizeV1=true;
+  const DEFAULT={width_percent:100,height_px:0};
+  let layout={...DEFAULT},editing=false,drag=null,channel=null,initializedUser='',saveBusy=false;
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  const isOwner=()=>typeof currentRole!=='undefined'&&currentRole==='owner';
+  const currentUserId=()=>typeof currentUser!=='undefined'&&currentUser?.id?currentUser.id:'';
+  function styleOnce(){
+    if(document.getElementById('pdk-datetime-resize-style-v1'))return;
+    const style=document.createElement('style');style.id='pdk-datetime-resize-style-v1';
+    style.textContent=[
+      '#appDateTime.pdk-datetime-resize-editing{outline:2px dashed #ffd778!important;outline-offset:-4px!important;overflow:visible!important}',
+      '.pdk-datetime-resize-toolbar{position:absolute!important;left:50%!important;bottom:7px!important;transform:translateX(-50%)!important;z-index:10095!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;pointer-events:auto!important;white-space:nowrap!important}',
+      '.pdk-datetime-resize-toolbar button{min-height:30px!important;padding:5px 9px!important;border:1px solid rgba(255,232,173,.8)!important;border-radius:9px!important;background:rgba(5,22,39,.92)!important;color:#ffe6a4!important;font:800 11px/1.1 system-ui,sans-serif!important;box-shadow:0 2px 8px #0007!important;cursor:pointer!important}',
+      '.pdk-datetime-resize-toolbar [data-pdk-resize-save]{background:linear-gradient(135deg,#ffe8a7,#e8ad43)!important;color:#102039!important}',
+      '.pdk-datetime-resize-handle{position:absolute!important;z-index:10096!important;display:none!important;width:30px!important;height:30px!important;border:2px solid #fff0b8!important;border-radius:9px!important;background:#bd8c35!important;box-shadow:0 2px 12px #0009!important;touch-action:none!important;pointer-events:auto!important;user-select:none!important;-webkit-user-select:none!important}',
+      '#appDateTime.pdk-datetime-resize-editing .pdk-datetime-resize-handle{display:block!important}',
+      '.pdk-datetime-resize-handle[data-edge="right"]{right:4px!important;top:50%!important;transform:translateY(-50%)!important;cursor:ew-resize!important}',
+      '.pdk-datetime-resize-handle[data-edge="left"]{left:4px!important;top:50%!important;transform:translateY(-50%)!important;cursor:ew-resize!important}',
+      '.pdk-datetime-resize-handle[data-edge="bottom"]{left:50%!important;bottom:4px!important;transform:translateX(-50%)!important;cursor:ns-resize!important}',
+      '.pdk-datetime-resize-handle[data-edge="corner"]{right:4px!important;bottom:4px!important;cursor:nwse-resize!important}',
+      '.pdk-datetime-resize-status{position:absolute!important;top:7px!important;left:50%!important;transform:translateX(-50%)!important;z-index:10097!important;padding:4px 8px!important;border-radius:8px!important;background:rgba(3,16,29,.88)!important;color:#ffe6a4!important;font:700 10px/1.2 system-ui,sans-serif!important;pointer-events:none!important;white-space:nowrap!important}',
+      '@media(max-width:520px){.pdk-datetime-resize-toolbar button{min-height:32px!important;padding:6px 8px!important;font-size:10px!important}.pdk-datetime-resize-handle{width:32px!important;height:32px!important}}',
+      '@media(prefers-reduced-motion:reduce){.pdk-datetime-resize-handle,.pdk-datetime-resize-toolbar button{transition:none!important}}'
+    ].join('');
+    (document.head||document.documentElement).appendChild(style);
+  }
+  function applyLayout(next){
+    layout={width_percent:clamp(Number(next?.width_percent)||100,45,100),height_px:clamp(Number(next?.height_px)||0,0,520)};
+    window.__pdkDateTimeLayout=layout;
+    document.documentElement.style.setProperty('--pdk-date-time-width',layout.width_percent+'%');
+    const card=document.getElementById('appDateTime'),header=document.querySelector('header.top.brand-header,header.brand-header,.brand-header');
+    if(!card||!header)return;
+    const defaultHeight=window.matchMedia('(max-width:520px)').matches?190:210,h=layout.height_px||defaultHeight,value=h+'px';
+    document.documentElement.style.setProperty('--pdk-live-header-height',value);
+    header.style.setProperty('height',value,'important');header.style.setProperty('min-height',value,'important');header.style.setProperty('max-height',value,'important');
+    card.style.setProperty('width',layout.width_percent+'%','important');card.style.setProperty('max-width','none','important');
+    card.style.setProperty('left','50%','important');card.style.setProperty('right','auto','important');card.style.setProperty('transform','translateX(-50%)','important');
+    card.style.setProperty('height',value,'important');card.style.setProperty('min-height',value,'important');card.style.setProperty('max-height',value,'important');card.style.setProperty('aspect-ratio','auto','important');
+    document.body.style.setProperty('padding-top',value,'important');
+    const status=card.querySelector('.pdk-datetime-resize-status');if(status)status.textContent=layout.width_percent+'% · '+h+'px';
+  }
+  function setEditing(on){
+    const card=document.getElementById('appDateTime');if(!card||!isOwner())return;
+    editing=!!on;card.classList.toggle('pdk-datetime-resize-editing',editing);
+    const toolbar=card.querySelector('.pdk-datetime-resize-toolbar');if(!toolbar)return;
+    // The document-wide MutationObserver calls renderControls after DOM changes.
+    // Replacing toolbar.innerHTML on every scan caused an endless observer loop
+    // and repeatedly recreated the Save button while it was showing "Saving…".
+    const mode=editing?'editing':'idle';
+    if(toolbar.dataset.pdkMode!==mode){
+      toolbar.innerHTML=editing
+        ? '<button type="button" data-pdk-resize-save>'+(typeof lang!=='undefined'&&lang==='my'?'သိမ်းမည်':'Save')+'</button><button type="button" data-pdk-resize-cancel>'+(typeof lang!=='undefined'&&lang==='my'?'မလုပ်တော့':'Cancel')+'</button><button type="button" data-pdk-resize-reset>'+(typeof lang!=='undefined'&&lang==='my'?'မူလအတိုင်း':'Reset')+'</button>'
+        : '<button type="button" data-pdk-resize-toggle>↗ '+(typeof lang!=='undefined'&&lang==='my'?'အရွယ်အစားချိန်ရန်':'Resize')+'</button>';
+      toolbar.dataset.pdkMode=mode;
+    }
+    card.querySelectorAll('.pdk-datetime-resize-handle').forEach(h=>h.hidden=!editing);
+    const status=card.querySelector('.pdk-datetime-resize-status');if(status)status.hidden=!editing;
+  }
+  function renderControls(){
+    const card=document.getElementById('appDateTime');if(!card||!isOwner())return;
+    styleOnce();
+    let toolbar=card.querySelector('.pdk-datetime-resize-toolbar');
+    if(!toolbar){toolbar=document.createElement('div');toolbar.className='pdk-datetime-resize-toolbar';toolbar.addEventListener('click',onToolbarClick);card.appendChild(toolbar);}
+    let status=card.querySelector('.pdk-datetime-resize-status');
+    if(!status){status=document.createElement('div');status.className='pdk-datetime-resize-status';status.hidden=true;card.appendChild(status);}
+    ['left','right','bottom','corner'].forEach(edge=>{
+      let handle=card.querySelector('.pdk-datetime-resize-handle[data-edge="'+edge+'"]');
+      if(!handle){handle=document.createElement('button');handle.type='button';handle.className='pdk-datetime-resize-handle';handle.dataset.edge=edge;handle.setAttribute('aria-label','Resize Date and Time frame');handle.addEventListener('pointerdown',onPointerDown);handle.addEventListener('pointermove',onPointerMove);handle.addEventListener('pointerup',onPointerUp);handle.addEventListener('pointercancel',onPointerUp);card.appendChild(handle);}
+      handle.hidden=!editing;
+    });
+    setEditing(editing);
+  }
+  function onToolbarClick(event){
+    const button=event.target.closest('button');if(!button)return;
+    if(button.hasAttribute('data-pdk-resize-toggle')){setEditing(true);return;}
+    if(button.hasAttribute('data-pdk-resize-cancel')){applyLayout(window.__pdkDateTimeSavedLayout||DEFAULT);setEditing(false);return;}
+    if(button.hasAttribute('data-pdk-resize-reset')){applyLayout(DEFAULT);return;}
+    if(button.hasAttribute('data-pdk-resize-save'))saveLayout();
+  }
+  function onPointerDown(event){
+    if(!editing||!isOwner())return;event.preventDefault();
+    const edge=event.currentTarget.dataset.edge;
+    drag={pointerId:event.pointerId,edge,startX:event.clientX,startY:event.clientY,startWidth:layout.width_percent,startHeight:layout.height_px||(window.matchMedia('(max-width:520px)').matches?190:210)};
+    try{event.currentTarget.setPointerCapture(event.pointerId);}catch(_){}
+  }
+  function onPointerMove(event){
+    if(!drag||event.pointerId!==drag.pointerId)return;event.preventDefault();
+    const dx=event.clientX-drag.startX,dy=event.clientY-drag.startY;let width=drag.startWidth,height=drag.startHeight;
+    if(drag.edge==='right'||drag.edge==='corner')width+=dx*2/window.innerWidth*100;
+    if(drag.edge==='left')width-=dx*2/window.innerWidth*100;
+    if(drag.edge==='bottom'||drag.edge==='corner')height+=dy;
+    applyLayout({width_percent:clamp(Math.round(width),45,100),height_px:clamp(Math.round(height),120,520)});
+  }
+  function onPointerUp(event){if(!drag||event.pointerId!==drag.pointerId)return;drag=null;}
+  async function saveLayout(){
+    if(saveBusy||!isOwner()||!currentUserId()||typeof sb==='undefined')return;
+    saveBusy=true;const toolbar=document.querySelector('#appDateTime .pdk-datetime-resize-toolbar'),save=toolbar?.querySelector('[data-pdk-resize-save]');
+    if(save){save.disabled=true;save.textContent='Saving…';}
+    try{
+      const payload={layout_key:'global',width_percent:layout.width_percent,height_px:layout.height_px,updated_by:currentUserId(),updated_at:new Date().toISOString()};
+      const {error}=await sb.from('pdk_datetime_layout').upsert(payload,{onConflict:'layout_key'});if(error)throw error;
+      window.__pdkDateTimeSavedLayout={...layout};setEditing(false);
+      const status=document.querySelector('#appDateTime .pdk-datetime-resize-status');
+      if(status){status.hidden=false;status.textContent=typeof lang!=='undefined'&&lang==='my'?'သိမ်းပြီးပါပြီ':'Saved';setTimeout(()=>{if(status&&!editing)status.hidden=true;},1800);}
+    }catch(error){if(save){save.disabled=false;save.textContent='Save';}alert((typeof lang!=='undefined'&&lang==='my'?'သိမ်းမရပါ: ':'Could not save: ')+(error?.message||error));}
+    finally{saveBusy=false;}
+  }
+  async function loadLayout(){
+    if(typeof sb==='undefined'||!currentUserId())return;
+    try{
+      const {data,error}=await sb.from('pdk_datetime_layout').select('width_percent,height_px').eq('layout_key','global').maybeSingle();if(error)throw error;
+      if(data){applyLayout(data);window.__pdkDateTimeSavedLayout={...layout};}
+    }catch(error){console.warn('Date & Time layout could not be loaded:',error?.message||error);}
+  }
+  function connectRealtime(){
+    if(typeof sb==='undefined'||!sb.channel)return;if(channel){try{sb.removeChannel(channel);}catch(_){}channel=null;}
+    channel=sb.channel('pdk-datetime-layout-shared').on('postgres_changes',{event:'*',schema:'public',table:'pdk_datetime_layout'},payload=>{
+      if(payload?.new?.layout_key==='global'){applyLayout(payload.new);window.__pdkDateTimeSavedLayout={...layout};if(editing&&!isOwner())setEditing(false);}
+    }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Date & Time layout realtime:',status);});
+  }
+  function initForUser(){
+    const id=currentUserId();if(!id)return;if(initializedUser===id){renderControls();return;}
+    initializedUser=id;loadLayout().then(()=>renderControls());connectRealtime();
+  }
+  let observedCard=null,cardObserver=null,scanFrame=0;
+  function scheduleScan(){
+    if(scanFrame)return;
+    scanFrame=requestAnimationFrame(()=>{scanFrame=0;scan();});
+  }
+  function scan(){
+    const card=document.getElementById('appDateTime');
+    if(card!==observedCard){
+      if(cardObserver)cardObserver.disconnect();
+      observedCard=card;
+      cardObserver=null;
+      if(card){
+        cardObserver=new MutationObserver(scheduleScan);
+        cardObserver.observe(card,{childList:true,subtree:true});
+      }
+    }
+    if(!card)return;
+    if(isOwner())renderControls();
+    if(currentUserId())initForUser();
+  }
+  // Watch the document only for the Date & Time card being mounted/replaced.
+  // Once mounted, observe that card alone instead of rescanning the whole app
+  // after unrelated Menu, Dashboard, ticket or list updates.
+  const observer=new MutationObserver(records=>{
+    const relevant=records.some(record=>[...record.addedNodes,...record.removedNodes].some(node=>
+      node.nodeType===1 && (node.id==='appDateTime' || node.querySelector?.('#appDateTime') ||
+        (observedCard && (node===observedCard || node.contains?.(observedCard))))
+    ));
+    if(relevant)scheduleScan();
+  });
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  if(typeof sb!=='undefined'&&sb.auth?.onAuthStateChange){
+    sb.auth.onAuthStateChange((_event,session)=>{
+      initializedUser='';if(session?.user?.id){setTimeout(()=>{initForUser();scan();},150);}
+      else{if(channel){try{sb.removeChannel(channel);}catch(_){}channel=null;}setEditing(false);initializedUser='';}
+    });
+  }
+  setInterval(()=>{if(!document.hidden&&currentUserId())loadLayout();},60000);
+  window.addEventListener('resize',()=>applyLayout(layout),{passive:true});
+  setTimeout(scan,0);
+})();
