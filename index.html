@@ -10643,3 +10643,55 @@ body{padding-top:126px!important}
   }
 }
 </style>
+</style>
+
+<style id="pdk-owner-menu-no-page-block-v3">
+/* Owner mobile menu: do not place a full-screen click-blocking shade over the app.
+   Keep the drawer itself above the page and let its own controls receive taps. */
+@media(max-width:979px){
+  html body #shade,
+  html body .side-shade#shade{
+    display:none!important;
+    visibility:hidden!important;
+    opacity:0!important;
+    pointer-events:none!important;
+  }
+  html body #side{
+    position:fixed!important;
+    left:0!important;
+    right:auto!important;
+    top:var(--pdk-header-height,126px)!important;
+    bottom:0!important;
+    width:min(310px,82vw)!important;
+    height:calc(100dvh - var(--pdk-header-height,126px))!important;
+    max-height:calc(100dvh - var(--pdk-header-height,126px))!important;
+    overflow-y:auto!important;
+    z-index:2147483001!important;
+    transform:translate3d(-110%,0,0)!important;
+    transition:transform .22s ease!important;
+    pointer-events:none!important;
+    visibility:visible!important;
+  }
+  html body #side.open{
+    transform:translate3d(0,0,0)!important;
+    pointer-events:auto!important;
+  }
+  html body #side .nav,
+  html body #side .nav button,
+  html body #side #ownerLogout{
+    pointer-events:auto!important;
+    touch-action:manipulation!important;
+  }
+  html body header.brand-header #openMenu{
+    z-index:2147483002!important;
+    pointer-events:auto!important;
+    touch-action:manipulation!important;
+  }
+}
+@media(min-width:980px){
+  html body #side{pointer-events:auto!important;transform:none!important}
+  html body #shade{display:none!important;pointer-events:none!important}
+}
+</style>
+
+
