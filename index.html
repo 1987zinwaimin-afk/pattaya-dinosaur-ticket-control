@@ -5490,6 +5490,17 @@ async function refreshCloudTickets(force=false){
  }catch(e){console.error('Auto-refresh cloud tickets failed',e)}
  finally{cloudLoadBusy=false}
 }
+function handleOwnerCloudResume(){
+ if(document.visibilityState!=='visible')return;
+ refreshCloudTickets(false);
+ refreshEventLocations(false);
+ if(currentRole==='owner')pollStaffLoginNotifications();
+}
+function handleOwnerCloudFocus(){
+ refreshCloudTickets(false);
+ refreshEventLocations(false);
+ if(currentRole==='owner')pollStaffLoginNotifications();
+}
 function listenRealtime(){
  if(cloudChannel)sb.removeChannel(cloudChannel);
  cloudChannel=sb.channel('ticket-control-live-'+(currentUser?.id||'session'))
@@ -5508,8 +5519,11 @@ function listenRealtime(){
   .subscribe(status=>{console.log('Ticket / Staff activity realtime status:',status)});
  if(cloudPollTimer)clearInterval(cloudPollTimer);
  cloudPollTimer=setInterval(async()=>{await refreshCloudTickets(false);if(currentRole==='owner')await refreshEventLocations(false)},15000);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshCloudTickets(true);refreshEventLocations(true);if(currentRole==='owner')pollStaffLoginNotifications()}});
- window.addEventListener('focus',()=>{refreshCloudTickets(true);refreshEventLocations(true);if(currentRole==='owner')pollStaffLoginNotifications()});
+ // Replace prior handlers instead of stacking another pair after each Owner login.
+ document.removeEventListener('visibilitychange',handleOwnerCloudResume);
+ window.removeEventListener('focus',handleOwnerCloudFocus);
+ document.addEventListener('visibilitychange',handleOwnerCloudResume);
+ window.addEventListener('focus',handleOwnerCloudFocus);
 }
 let staffNotifyTimer=null,staffNotifyBaseline=false,staffNotifySeen={},staffNotifyStartedAt=0,staffNotifyAudioContext=null;
 let staffNotifyPollPromise=null;
