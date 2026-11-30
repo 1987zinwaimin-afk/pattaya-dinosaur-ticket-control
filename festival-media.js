@@ -607,17 +607,34 @@
     (document.head||document.documentElement).appendChild(style);
   }
   function applyLayout(next){
-    layout={width_percent:clamp(Number(next?.width_percent)||100,45,100),height_px:clamp(Number(next?.height_px)||0,0,520)};
+    layout={width_percent:clamp(Number(next?.width_percent)||100,45,100),height_px:clamp(Number(next?.height_px)||0,0,220)};
     window.__pdkDateTimeLayout=layout;
     document.documentElement.style.setProperty('--pdk-date-time-width',layout.width_percent+'%');
-    const card=document.getElementById('appDateTime'),header=document.querySelector('header.top.brand-header,header.brand-header,.brand-header');
-    if(!card||!header)return;
-    const defaultHeight=window.matchMedia('(max-width:520px)').matches?190:210,h=layout.height_px||defaultHeight,value=h+'px';
+    const card=document.getElementById('appDateTime'),header=document.querySelector('header.brand-header');
+    if(!card)return;
+    const defaultHeight=window.matchMedia('(max-width:520px)').matches?112:118,h=layout.height_px||defaultHeight,value=h+'px';
     document.documentElement.style.setProperty('--pdk-live-header-height',value);
-    header.style.setProperty('height',value,'important');header.style.setProperty('min-height',value,'important');header.style.setProperty('max-height',value,'important');
-    card.style.setProperty('width',layout.width_percent+'%','important');card.style.setProperty('max-width','none','important');
-    card.style.setProperty('left','50%','important');card.style.setProperty('right','auto','important');card.style.setProperty('transform','translateX(-50%)','important');
-    card.style.setProperty('height',value,'important');card.style.setProperty('min-height',value,'important');card.style.setProperty('max-height',value,'important');card.style.setProperty('aspect-ratio','auto','important');
+    if(header){
+      header.style.setProperty('position','fixed','important');
+      header.style.setProperty('top','0','important');
+      header.style.setProperty('height','0px','important');
+      header.style.setProperty('min-height','0px','important');
+      header.style.setProperty('max-height','0px','important');
+      header.style.setProperty('overflow','visible','important');
+    }
+    card.style.setProperty('position','fixed','important');
+    card.style.setProperty('top','0','important');
+    card.style.setProperty('z-index','1000','important');
+    card.style.setProperty('width',layout.width_percent+'%','important');
+    card.style.setProperty('max-width','none','important');
+    card.style.setProperty('left','50%','important');
+    card.style.setProperty('right','auto','important');
+    card.style.setProperty('transform','translateX(-50%)','important');
+    card.style.setProperty('margin','0','important');
+    card.style.setProperty('height',value,'important');
+    card.style.setProperty('min-height',value,'important');
+    card.style.setProperty('max-height',value,'important');
+    card.style.setProperty('aspect-ratio','auto','important');
     document.body.style.setProperty('padding-top',value,'important');
     const status=card.querySelector('.pdk-datetime-resize-status');if(status)status.textContent=layout.width_percent+'% · '+h+'px';
   }
