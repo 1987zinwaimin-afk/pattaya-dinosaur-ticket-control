@@ -453,6 +453,8 @@
 
   window.__pdkUploadFestivalForDate = (date,name,file) => uploadVideo(file,date+'|'+name);
   window.__pdkUploadNormalDayVideo = (date,name,file) => uploadVideo(file,date+'|Normal-day: '+name);
+  window.__pdkGetNormalDayVideos = async () => (await fetchMedia(true)).filter(r=>r.festival_kind==='normal');
+  window.__pdkDeleteNormalDayVideo = id => deleteManagedVideo(id);
 
   async function deleteManagedVideo(id) {
     if (busy) return;
