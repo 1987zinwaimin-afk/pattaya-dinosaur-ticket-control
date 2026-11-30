@@ -6026,7 +6026,7 @@ function navRender(){
  }).join('');
  if(!nav.dataset.clickBound){nav.addEventListener('click',function(e){const b=e.target.closest('button[data-page]');if(!b||!nav.contains(b))return;e.preventDefault();e.stopPropagation();go(b.dataset.page)},true);nav.dataset.clickBound='1'}
 }
-function go(p){if(p!=='festivals'&&window.__pdkFestivalDateTimePreview){window.__pdkFestivalDateTimePreview=null;window.__pdkUpdateThailandDateTime?.()}if(p==='festivals'&&!canViewOwnerStaffActivity()){alert('Thailand Festival Calendar ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p==='staff'&&!canViewOwnerStaffActivity()){alert('Staff Activity ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p!=='event')activeEventLocationNo='';page=p;try{if(currentRole==='owner'&&currentUser){if(p==='festivals')localStorage.setItem('tctl-owner-last-page-v1','festivals');else if(localStorage.getItem('tctl-owner-last-page-v1')==='festivals')localStorage.removeItem('tctl-owner-last-page-v1')}}catch(storageError){console.warn('Owner page preference could not be saved:',storageError)}const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render(true)}
+function go(p){if(p!=='festivals'&&window.__pdkFestivalDateTimePreview){window.__pdkFestivalDateTimePreview=null;window.__pdkUpdateThailandDateTime?.()}if(p==='festivals'&&!canViewOwnerStaffActivity()){alert('Thailand Festival Calendar ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p==='staff'&&!canViewOwnerStaffActivity()){alert('Staff Activity ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p!=='event')activeEventLocationNo='';page=p;try{if(currentRole==='owner'&&currentUser){if(p==='festivals')localStorage.setItem('tctl-owner-last-page-v1','festivals');else if(localStorage.getItem('tctl-owner-last-page-v1')==='festivals')localStorage.removeItem('tctl-owner-last-page-v1')}}catch(storageError){console.warn('Owner page preference could not be saved:',storageError)}const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;if(typeof window.__pdkCloseOwnerMenu==='function')window.__pdkCloseOwnerMenu();else{document.getElementById('side')?.classList.remove('open');document.getElementById('shade')?.classList.remove('open')}render(true)}
 async function archiveTicket(id){
  const t=tickets.find(x=>String(x.id)===String(id));if(!t||t.isArchived)return;
  if(!currentUser||!cloudReady){alert('Cloud connection is not ready. Please reconnect before archiving.');return}
@@ -8703,27 +8703,35 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
   const btn=document.getElementById('openMenu');
   const side=document.getElementById('side');
   const shade=document.getElementById('shade');
-  if(!btn||!side)return;
-  const close=()=>{
-   side.classList.remove('open');
-   btn.setAttribute('aria-expanded','false');
-   if(shade){shade.classList.remove('open');shade.style.display='none';shade.style.pointerEvents='none'}
-  };
-  const open=()=>{
-   if(shade){shade.classList.remove('open');shade.style.display='none';shade.style.pointerEvents='none'}
-   side.classList.add('open');
-   btn.setAttribute('aria-expanded','true');
-  };
-  close();
+  if(!btn||!side||btn.dataset.pdkMenuBound==='1')return;
+  btn.dataset.pdkMenuBound='1';
   btn.type='button';
   btn.setAttribute('aria-controls','side');
+  const setOpen=(open)=>{
+   side.classList.toggle('open',!!open);
+   btn.setAttribute('aria-expanded',open?'true':'false');
+   if(shade){
+    shade.classList.remove('open');
+    shade.style.display='none';
+    shade.style.visibility='hidden';
+    shade.style.pointerEvents='none';
+    shade.setAttribute('aria-hidden','true');
+   }
+  };
+  window.__pdkCloseOwnerMenu=()=>setOpen(false);
+  setOpen(false);
   btn.addEventListener('click',e=>{
-   e.preventDefault();e.stopPropagation();
-   if(side.classList.contains('open'))close();else open();
-  },{capture:true});
-  side.addEventListener('click',e=>{if(e.target.closest('#nav button[data-page]'))close()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  window.addEventListener('resize',()=>{if(window.innerWidth>=980)close()},{passive:true});
+   e.preventDefault();
+   setOpen(!side.classList.contains('open'));
+  });
+  document.addEventListener('click',e=>{
+   if(!side.classList.contains('open'))return;
+   if(side.contains(e.target)||btn.contains(e.target))return;
+   setOpen(false);
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+  window.addEventListener('resize',()=>{if(window.innerWidth>=980)setOpen(false)},{passive:true});
+  window.addEventListener('pageshow',()=>setOpen(false));
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initTicketMenu,{once:true});
  else initTicketMenu();
