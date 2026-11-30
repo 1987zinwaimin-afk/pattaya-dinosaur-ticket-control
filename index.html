@@ -8697,7 +8697,7 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
    else if(lower.includes('new year')||monthDay==='01-01'||monthDay==='12-31')theme='new-year';
    else if(monthDay==='02-14')theme='valentines';
    else if(holiday||observance||event)theme='thai-holiday';
-   if(previewOverride?.theme)theme=previewOverride.theme;if(card){card.dataset.festivalTheme=theme;card.dataset.festivalDate=key;card.dataset.previewTitle=previewOverride?.title||'';card.classList.toggle('is-calendar-preview',!!previewOverride);card.classList.toggle('has-festival-theme',!!theme);}
+   if(previewOverride?.theme)theme=previewOverride.theme;if(card){const nextTitle=previewOverride?.title||'';if(card.dataset.festivalTheme!==theme)card.dataset.festivalTheme=theme;if(card.dataset.festivalDate!==key)card.dataset.festivalDate=key;if(card.dataset.previewTitle!==nextTitle)card.dataset.previewTitle=nextTitle;card.classList.toggle('is-calendar-preview',!!previewOverride);card.classList.toggle('has-festival-theme',!!theme);}
   }
   const thailandClock=new Date(now.getTime()+7*60*60*1000),clockHour=thailandClock.getUTCHours(),clockMinute=String(thailandClock.getUTCMinutes()).padStart(2,'0'),clockSecond=String(thailandClock.getUTCSeconds()).padStart(2,'0'),clockPeriod=clockHour>=12?'PM':'AM',clockHour12=clockHour%12||12;timeEl.textContent=String(clockHour12)+':'+clockMinute+':'+clockSecond+' '+clockPeriod;
  }
@@ -10461,8 +10461,24 @@ header.brand-header #ownerEmergencyAlarmHeader{right:8px!important;top:50%!impor
   if(card){const art=card.querySelector('.pdk-festival-art');if(art)mount(art);}
   document.querySelectorAll('#pdkThailandFestivalModal .pdk-fc-hero').forEach(mount);
  }
- const observer=new MutationObserver(scan);
- observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-festival-theme','data-theme']});
+ // Only rescan when the date card or festival calendar changes. A document-wide
+ // childList observer was rescanning both areas for unrelated ticket/page updates.
+ const observer=new MutationObserver(records=>{
+  let relevant=false;
+  for(const record of records){
+   const target=record.target?.nodeType===Node.ELEMENT_NODE?record.target:record.target?.parentElement;
+   if(target?.closest?.('#appDateTime,#pdkThailandFestivalModal')){relevant=true;break;}
+   if(record.type==='childList'){
+    for(const node of record.addedNodes){
+     if(node.nodeType!==Node.ELEMENT_NODE)continue;
+     if(node.matches?.('#appDateTime,#pdkThailandFestivalModal,.pdk-fc-hero')||node.querySelector?.('#appDateTime,#pdkThailandFestivalModal,.pdk-fc-hero')){relevant=true;break;}
+    }
+    if(relevant)break;
+   }
+  }
+  if(relevant)scan();
+ });
+ observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-festival-theme','data-theme']});
  scan();
 })();
 </script>
