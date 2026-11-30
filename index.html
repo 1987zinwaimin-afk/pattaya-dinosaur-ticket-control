@@ -8930,7 +8930,8 @@ function openThailandFestivalDate(date){
    uploadButton.disabled=true;status.textContent=lang==='my'?'တင်နေသည်…':lang==='th'?'กำลังอัปโหลด…':'Uploading…';
    try{
     if(typeof window.__pdkUploadFestivalForDate!=='function')throw new Error('Festival video manager is not ready. Refresh the page and try again.');
-    await window.__pdkUploadFestivalForDate(date,title,file);
+    const uploaded=await window.__pdkUploadFestivalForDate(date,title,file);
+    if(!uploaded)throw new Error('Upload did not complete. Check the selected file and try again.');
     status.textContent=lang==='my'?'Video တင်ပြီးပါပြီ။':lang==='th'?'อัปโหลดวิดีโอแล้ว':'Video uploaded successfully.';
    }catch(error){status.textContent=(lang==='my'?'မအောင်မြင်ပါ: ':lang==='th'?'ไม่สำเร็จ: ':'Upload failed: ')+error.message;uploadButton.disabled=false;}
   });
@@ -9198,7 +9199,7 @@ function openThailandFestivalDate(date){
  #appDateTime.app-datetime,#appDateTime.app-datetime:after{transition:none!important;animation:none!important}
 }
 </style>
-<script src="/festival-media.js?v=20261130-1"></script>
+<script src="/festival-media.js?v=20261130-2"></script>
 
 <style id="pdk-fixed-datetime-header-resize-v1">
 /* Header-only layout: remove the old banner image and keep Date/Time fixed above the page. */
