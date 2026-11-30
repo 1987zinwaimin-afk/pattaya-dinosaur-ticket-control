@@ -2225,9 +2225,16 @@
     const card=document.getElementById('appDateTime');if(!card||!isOwner())return;
     editing=!!on;card.classList.toggle('pdk-datetime-resize-editing',editing);
     const toolbar=card.querySelector('.pdk-datetime-resize-toolbar');if(!toolbar)return;
-    toolbar.innerHTML=editing
-      ? '<button type="button" data-pdk-resize-save>'+(typeof lang!=='undefined'&&lang==='my'?'သိမ်းမည်':'Save')+'</button><button type="button" data-pdk-resize-cancel>'+(typeof lang!=='undefined'&&lang==='my'?'မလုပ်တော့':'Cancel')+'</button><button type="button" data-pdk-resize-reset>'+(typeof lang!=='undefined'&&lang==='my'?'မူလအတိုင်း':'Reset')+'</button>'
-      : '<button type="button" data-pdk-resize-toggle>↗ '+(typeof lang!=='undefined'&&lang==='my'?'အရွယ်အစားချိန်ရန်':'Resize')+'</button>';
+    // The document-wide MutationObserver calls renderControls after DOM changes.
+    // Replacing toolbar.innerHTML on every scan caused an endless observer loop
+    // and repeatedly recreated the Save button while it was showing "Saving…".
+    const mode=editing?'editing':'idle';
+    if(toolbar.dataset.pdkMode!==mode){
+      toolbar.innerHTML=editing
+        ? '<button type="button" data-pdk-resize-save>'+(typeof lang!=='undefined'&&lang==='my'?'သိမ်းမည်':'Save')+'</button><button type="button" data-pdk-resize-cancel>'+(typeof lang!=='undefined'&&lang==='my'?'မလုပ်တော့':'Cancel')+'</button><button type="button" data-pdk-resize-reset>'+(typeof lang!=='undefined'&&lang==='my'?'မူလအတိုင်း':'Reset')+'</button>'
+        : '<button type="button" data-pdk-resize-toggle>↗ '+(typeof lang!=='undefined'&&lang==='my'?'အရွယ်အစားချိန်ရန်':'Resize')+'</button>';
+      toolbar.dataset.pdkMode=mode;
+    }
     card.querySelectorAll('.pdk-datetime-resize-handle').forEach(h=>h.hidden=!editing);
     const status=card.querySelector('.pdk-datetime-resize-status');if(status)status.hidden=!editing;
   }
