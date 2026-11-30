@@ -8703,17 +8703,30 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
   const btn=document.getElementById('openMenu');
   const side=document.getElementById('side');
   const shade=document.getElementById('shade');
-  if(!btn||!side||!shade)return;
+  if(!btn||!side)return;
+  // The full-screen shade has repeatedly intercepted taps on Android.
+  // Keep the element for compatibility with older page code, but make it
+  // permanently non-interactive. The drawer itself is the only menu layer.
+  const disableShade=()=>{
+   if(!shade)return;
+   shade.classList.remove('open');
+   shade.style.setProperty('display','none','important');
+   shade.style.setProperty('visibility','hidden','important');
+   shade.style.setProperty('opacity','0','important');
+   shade.style.setProperty('pointer-events','none','important');
+  };
+  disableShade();
   const close=()=>{
    side.classList.remove('open');
-   shade.classList.remove('open');
+   side.style.setProperty('pointer-events','none','important');
+   disableShade();
    btn.setAttribute('aria-expanded','false');
   };
   const open=()=>{
-   // Reset the drawer scroll each time; Android may preserve the last scroll offset.
+   disableShade();
    side.scrollTop=0;
    side.classList.add('open');
-   shade.classList.remove('open');
+   side.style.setProperty('pointer-events','auto','important');
    btn.setAttribute('aria-expanded','true');
    requestAnimationFrame(()=>{if(side.classList.contains('open'))side.scrollTop=0});
   };
@@ -8726,7 +8739,7 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
    if(auth&&auth.style.display!=='none'&&getComputedStyle(auth).display!=='none'){close();return}
    if(side.classList.contains('open'))close();else open();
   },false);
-  shade.addEventListener('click',close,false);
+  if(shade)shade.addEventListener('click',close,false);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initTicketMenu,{once:true});
@@ -9895,6 +9908,15 @@ header.brand-header #ownerEmergencyAlarmHeader{right:8px!important;top:50%!impor
 
 
 
+<style id="pdk-owner-menu-final-touch-v4">
+@media(max-width:979px){
+ #shade{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+ #side{width:min(310px,82vw)!important;max-width:82vw!important;right:auto!important;overflow-x:hidden!important}
+ #side:not(.open){pointer-events:none!important}
+ #side.open{pointer-events:auto!important}
+ header.brand-header #openMenu{position:relative!important;z-index:2147483002!important;pointer-events:auto!important}
+}
+</style>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
