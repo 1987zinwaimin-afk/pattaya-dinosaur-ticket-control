@@ -7649,7 +7649,7 @@ function openCustomerVisitEditor(r){
  document.getElementById('customerVisitEditForm').onsubmit=async e=>{e.preventDefault();const error=document.getElementById('cveError'),save=document.getElementById('cveSave'),count=Number(document.getElementById('cvePeople').value),kind=type.value,entryDate=document.getElementById('cveEntryDate').value,entryTime=document.getElementById('cveEntryTime').value,entryRaw=entryDate+'T'+entryTime,entryAt=customerVisitParseDateTime(entryRaw),exitTime=document.getElementById('cveExit').value;
  if(!Number.isInteger(count)||count<1||count>1000){error.textContent=reportText('Enter 1–1000 people.','လူဦးရေ ၁ မှ ၁၀၀၀ ထည့်ပါ။');return}
  if(!entryAt){error.textContent=reportText('Choose a valid entry date and time.','ဝင်ချိန် မှန်ကန်စွာရွေးပါ။');return}
- if(new Date(entryAt).getTime()>Date.now()+60000){error.textContent=reportText('Entry time cannot be in the future. Choose the correct past time.','Entry Time သည် အနာဂတ်အချိန် မဖြစ်ရပါ။ မှန်ကန်သောအချိန်ကို ရွေးပါ။');return}
+ if(new Date(entryAt).getTime()>Date.now()+60000){error.textContent=reportText('Entry time cannot be in the future. Choose the correct past time.','Entry Time သည် လက်ရှိအချိန်ထက် နောက်ကျနေပါသည်။ AM/PM ကိုစစ်ပါ — 11:56 AM နှင့် 11:56 PM မတူပါ။');return}
  if(exitTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(exitTime)){error.textContent=reportText('Choose a valid exit time.','ထွက်ချိန် မှန်ကန်စွာရွေးပါ။');return}
  const exitAt=exitTime?customerVisitParseDateTime(entryRaw.slice(0,10)+'T'+exitTime):null;
  if(exitAt&&new Date(exitAt)<new Date(entryAt)){error.textContent=reportText('Exit time cannot be earlier than entry time.','ထွက်ချိန်သည် ဝင်ချိန်ထက် စော၍မရပါ။');return}
