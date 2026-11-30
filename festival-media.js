@@ -624,7 +624,7 @@
     }
     card.style.setProperty('position','fixed','important');
     card.style.setProperty('top','0','important');
-    card.style.setProperty('z-index','1000','important');
+    card.style.setProperty('z-index','10','important');
     card.style.setProperty('width',layout.width_percent+'%','important');
     card.style.setProperty('max-width','none','important');
     card.style.setProperty('left','50%','important');
