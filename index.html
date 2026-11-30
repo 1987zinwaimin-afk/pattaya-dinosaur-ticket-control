@@ -9861,54 +9861,8 @@ header.brand-header #ownerEmergencyAlarmHeader{right:8px!important;top:50%!impor
 </style>
 
 
-<style id="pdk-menu-click-safety-v1">
-/* A closed mobile drawer must never leave an invisible page-blocking layer. */
-@media(max-width:979px){
-  html body .side-shade:not(.open){
-    display:none!important;visibility:hidden!important;pointer-events:none!important;
-  }
-  html body .side-shade.open{
-    display:block!important;visibility:visible!important;pointer-events:auto!important;
-  }
-  html body .side:not(.open){pointer-events:none!important}
-  html body .side.open{pointer-events:auto!important}
-}
-@media(min-width:980px){
-  html body .side-shade{display:none!important;visibility:hidden!important;pointer-events:none!important}
-  html body .side{pointer-events:auto!important;visibility:visible!important}
-}
-</style>
-<script id="pdk-menu-state-safety-v1">
-(function(){
-  function bindMenuSafety(){
-    var side=document.getElementById('side');
-    var shade=document.getElementById('shade');
-    var button=document.getElementById('openMenu');
-    var nav=document.getElementById('nav');
-    if(!side||!shade||!button)return;
-    function closeMenu(){
-      side.classList.remove('open');
-      shade.classList.remove('open');
-      button.setAttribute('aria-expanded','false');
-    }
-    /* Always start with the drawer closed; this also clears stale BFCache/UI state. */
-    closeMenu();
-    if(nav&&!nav.dataset.pdkMenuSafetyBound){
-      nav.addEventListener('click',function(event){
-        if(event.target.closest('button[data-page]'))closeMenu();
-      },true);
-      nav.dataset.pdkMenuSafetyBound='1';
-    }
-    window.addEventListener('resize',function(){if(window.innerWidth>=980)closeMenu()},{passive:true});
-    document.addEventListener('keydown',function(event){if(event.key==='Escape')closeMenu()});
-    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')closeMenu()});
-    window.addEventListener('pagehide',closeMenu);
-    window.addEventListener('pageshow',closeMenu);
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindMenuSafety,{once:true});
-  else bindMenuSafety();
-})();
-</script>
+
+
 
 </body></html>
 
