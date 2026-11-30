@@ -8884,6 +8884,31 @@ function openThailandFestivalDate(date){
  dialog.id='pdkThailandFestivalModal';dialog.className='pdk-fc-modal open';dialog.setAttribute('role','presentation');
  dialog.innerHTML='<section class="pdk-fc-dialog" role="dialog" aria-modal="true" aria-labelledby="pdkFcTitle"><div class="pdk-fc-hero" data-theme="'+theme+'">'+heroMedia+themeScene+'<button type="button" class="pdk-fc-close" aria-label="Close">×</button><div class="pdk-fc-hero-icon">'+icon+'</div><div class="pdk-fc-hero-copy"><small>PATTAYA DINOSAUR KINGDOM · THAILAND 2027</small><h2 id="pdkFcTitle">'+(selected.length?escHtml(title):'Thailand Festival Calendar')+'</h2></div></div><div class="pdk-fc-modal-body"><div class="pdk-fc-date-line">📅 '+dateText+'</div>'+(selected.length?selected.map(e=>'<article class="pdk-fc-event"><span class="pdk-fc-tag '+(e.status==='official'?'official':e.status==='expected'?'expected':'')+'">'+(e.status==='official'?labels.official:e.status==='expected'?labels.expected:labels.cultural)+'</span><h3>'+e.icon+' '+escHtml(e.title)+'</h3><p>'+escHtml(e.desc)+'</p></article>').join(''):'<div class="pdk-fc-empty-note">'+labels.no+'<p style="margin:7px 0 0;font-size:12px">'+(lang==='my'?'ဒေသဆိုင်ရာပွဲများ ကြေညာလာပါက ထပ်မံထည့်သွင်းနိုင်ပါသည်။':lang==='th'?'สามารถเพิ่มกิจกรรมท้องถิ่นได้เมื่อมีประกาศเพิ่มเติม':'Local events can be added when organisers announce their programmes.')+'</p></div>')+'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="gold" data-fc-datetime-preview>▶ Preview in Date &amp; Time</button><button type="button" data-fc-close>'+labels.close+'</button></div></div></section>';
  document.body.appendChild(dialog);
+ const mediaControls=document.createElement('section');
+ mediaControls.className='pdk-fc-event';
+ mediaControls.style.cssText='margin-top:12px;display:grid;gap:9px';
+ if(selected.length){
+  mediaControls.innerHTML='<strong>🎬 '+(lang==='my'?'ဒီပွဲနေ့အတွက် Video ထည့်ရန်':lang==='th'?'เพิ่มวิดีโอสำหรับวันนี้':'Add video for this festival date')+'</strong><input type="file" accept="video/mp4,video/webm,video/quicktime" data-fc-video-file style="width:100%;min-height:42px"><button type="button" class="gold" data-fc-video-upload disabled>'+(lang==='my'?'＋ Video တင်မည်':lang==='th'?'＋ อัปโหลดวิดีโอ':'＋ Upload Video')+'</button><small data-fc-video-status></small>';
+  const fileInput=mediaControls.querySelector('[data-fc-video-file]');
+  const uploadButton=mediaControls.querySelector('[data-fc-video-upload]');
+  const status=mediaControls.querySelector('[data-fc-video-status]');
+  fileInput.addEventListener('change',()=>{uploadButton.disabled=!fileInput.files?.[0];});
+  uploadButton.addEventListener('click',async()=>{
+   const file=fileInput.files?.[0];if(!file)return;
+   uploadButton.disabled=true;status.textContent=lang==='my'?'တင်နေသည်…':lang==='th'?'กำลังอัปโหลด…':'Uploading…';
+   try{
+    if(typeof window.__pdkUploadFestivalForDate!=='function')throw new Error('Festival video manager is not ready. Refresh the page and try again.');
+    await window.__pdkUploadFestivalForDate(date,title,file);
+    status.textContent=lang==='my'?'Video တင်ပြီးပါပြီ။':lang==='th'?'อัปโหลดวิดีโอแล้ว':'Video uploaded successfully.';
+   }catch(error){status.textContent=(lang==='my'?'မအောင်မြင်ပါ: ':lang==='th'?'ไม่สำเร็จ: ':'Upload failed: ')+error.message;uploadButton.disabled=false;}
+  });
+ }else{
+  mediaControls.innerHTML='<strong>🎬 '+(lang==='my'?'ပုံမှန်ရက် Video စီမံရန်':lang==='th'?'จัดการวิดีโอวันปกติ':'Normal-day video')+'</strong><button type="button" class="gold" data-fc-normal-video>'+(lang==='my'?'ပုံမှန်ရက် Video ထည့်ရန်':lang==='th'?'เพิ่มวิดีโอวันปกติ':'Add Normal-day Video')+'</button>';
+  mediaControls.querySelector('[data-fc-normal-video]').addEventListener('click',()=>{if(typeof openPdkNormalDayVideoManager==='function')openPdkNormalDayVideoManager();});
+ }
+ const modalBody=dialog.querySelector('.pdk-fc-modal-body');
+ const dateLine=modalBody?.querySelector('.pdk-fc-date-line');
+ if(dateLine)dateLine.insertAdjacentElement('afterend',mediaControls);
  dialog.querySelector('[data-fc-datetime-preview]')?.addEventListener('click',()=>{
   const card=document.getElementById('appDateTime');if(!card)return;
   const dateTheme=theme==='loy'?'loy-krathong':theme==='national'&&/new year/i.test(title.toLowerCase())?'new-year':theme;
