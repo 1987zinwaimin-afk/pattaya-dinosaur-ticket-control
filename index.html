@@ -5474,7 +5474,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 
 function customerVisitTicketPickerHtml(scope,selected){
  const chosen=new Map((Array.isArray(selected)?selected:[]).map(x=>[String(x.ticket_id||x.id||''),x]));
- const options=tickets.filter(t=>!t.isArchived&&t.department==='entry');
+ const options=tickets.filter(t=>t.department==='entry'&&(!t.isArchived||chosen.has(String(t.id))));
  return '<section class="panel" style="grid-column:1/-1;padding:10px;margin:0"><b style="display:block;color:var(--gold);margin-bottom:7px">🎫 '+reportText('Entry tickets for this group','ဤအဖွဲ့အတွက် ဝင်ခွင့်လက်မှတ်များ')+'</b>'+
  (options.length?'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:7px">'+options.map(t=>{const old=chosen.get(String(t.id));return '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid var(--line);border-radius:10px;margin:0"><span style="min-width:0;overflow-wrap:anywhere">'+esc(t.name)+'</span><input type="number" min="0" step="1" inputmode="numeric" data-cv-ticket-qty="'+scope+'" data-ticket-id="'+esc(t.id)+'" value="'+Math.max(0,Number(old?.quantity)||0)+'" aria-label="'+esc(t.name)+' quantity" style="width:76px;min-width:76px;padding:7px;text-align:center"></label>'}).join('')+'</div>':'<p class="subtle" style="margin:0">No Entry tickets yet. Use Entry Ticket Department → Add to create ticket types.</p>')+
  '<small class="subtle" style="display:block;margin-top:7px">Enter a quantity for each ticket; leave 0 if unused.</small></section>';
