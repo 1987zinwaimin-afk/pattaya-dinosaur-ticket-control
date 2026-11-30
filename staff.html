@@ -120,7 +120,7 @@ label{color:#c0d0e0}
 
 .auth-screen{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 20% 0%,#174a75,transparent 40%),#041326;display:grid;place-items:center;padding:20px}
 .auth-card{width:min(440px,100%);padding:24px;border:1px solid #315573;border-radius:24px;background:linear-gradient(145deg,#102d49,#06172a);box-shadow:0 20px 60px #0008}
-.auth-card h2{color:#ffd778;margin:0 0 8px}.auth-card p{color:#b8cadd}.auth-card .auth-actions{display:grid;gap:10px;margin-top:18px}.auth-error{color:#ff8ea8;white-space:pre-wrap;font-size:.9rem;margin-top:12px}.auth-meta{font-size:.82rem;color:#a8bad0;margin-top:12px}
+.auth-card h2{color:#ffd778;margin:0 0 8px}.auth-card p{color:#b8cadd}.auth-card .auth-actions{display:grid;gap:10px;margin-top:18px}.auth-birth-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}.auth-birth-grid label{min-width:0;margin:0;font-size:.78rem}.auth-birth-grid label span{display:block;margin-bottom:5px}.auth-birth-grid select{min-width:0;padding:11px 8px;min-height:46px}.auth-error{color:#ff8ea8;white-space:pre-wrap;font-size:.9rem;margin-top:12px}.auth-meta{font-size:.82rem;color:#a8bad0;margin-top:12px}
 
 /* Compact mobile dashboard: reduce oversized cards, buttons and spacing */
 .wrap{padding:12px 10px 30px}
@@ -3473,10 +3473,68 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 .chat-message-status{font-size:10px;letter-spacing:.1px}
 @media(max-width:520px){.emergency-alarm-card{border-radius:19px!important;padding:19px 16px!important}.emergency-alarm-symbol{width:56px;height:56px;font-size:29px}.emergency-alarm-card>p{font-size:13px}.emergency-alarm-details{font-size:11px;padding:10px}.emergency-alarm-actions{gap:7px}.emergency-alarm-actions button{flex-basis:100%;min-height:46px}.staff-alarm-popover{max-width:calc(100vw - 16px)}}
 </style>
+<style id="pdk-staff-datetime-spacing-hitarea-v1">
+/* STAFF PAGE ONLY: keep the Date/Time hero in normal document flow and never let its
+   decorative media layer intercept ticket controls below it. */
+#appDateTime.app-datetime{
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  float:none!important;
+  transform:none!important;
+  z-index:1!important;
+  pointer-events:none!important;
+  margin:10px auto 26px!important;
+}
+#appDateTime.app-datetime .pdk-festival-art,
+#appDateTime.app-datetime .pdk-festival-video,
+#appDateTime.app-datetime .pdk-festival-scene,
+#appDateTime.app-datetime .pdk-auto-festival-canvas,
+#appDateTime.app-datetime .app-datetime-date,
+#appDateTime.app-datetime .app-datetime-clock{
+  pointer-events:none!important;
+}
+main.wrap{
+  position:relative!important;
+  z-index:2!important;
+  margin-top:0!important;
+  padding-top:0!important;
+}
+main.wrap>#stats{margin-top:14px!important}
+#ticketCards{position:relative!important;z-index:2!important;pointer-events:auto!important}
+#ticketCards>.ticket{position:relative!important;z-index:1!important;pointer-events:auto!important}
+#ticketCards button,#ticketCards input,#ticketCards select{pointer-events:auto!important}
+@media(max-width:700px){
+  #appDateTime.app-datetime{
+    width:calc(100% - 20px)!important;
+    margin:8px auto 24px!important;
+  }
+  main.wrap{padding:0 10px 30px!important}
+  main.wrap>#stats{margin:14px 0 12px!important}
+}
+</style>
+
+
+<style id="pdk-staff-login-dashboard-shell">
+/* Keep the complete dashboard (including Date & Time) out of the login page.
+   The verified-login flow adds .pdk-staff-authenticated to reveal it. */
+body:not(.pdk-staff-authenticated) main.wrap{display:none!important;}
+</style>
 </head>
 <body>
 <header class="top brand-header"><img class="brand-banner" src="/file_000000002a408207ab0d9bef49f92c89.png" alt="Pattaya Dinosaur Kingdom" fetchpriority="high"><span class="green-dino-cover" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="none"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b9d35"/><stop offset=".55" stop-color="#245b28"/><stop offset="1" stop-color="#103b25"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bbd45"/><stop offset=".6" stop-color="#3f792d"/><stop offset="1" stop-color="#174629"/></linearGradient></defs><path d="M0 70 Q10 43 26 49 Q34 20 48 37 Q57 5 72 30 Q90 13 94 42 Q112 28 120 55 L120 70Z" fill="#173f27"/><g fill="url(#leafA)" stroke="#163d24" stroke-width="1.2"><path d="M9 70 Q-2 34 17 7 Q31 34 9 70Z"/><path d="M26 70 Q12 30 38 1 Q47 36 26 70Z"/><path d="M48 70 Q32 29 58 4 Q68 38 48 70Z"/><path d="M69 70 Q55 31 82 7 Q91 42 69 70Z"/><path d="M91 70 Q78 39 105 14 Q111 45 91 70Z"/><path d="M109 70 Q96 47 117 28 Q124 52 109 70Z"/></g><g fill="url(#leafB)" stroke="#1b4b29" stroke-width="1"><path d="M4 66 Q17 37 32 40 Q25 62 4 66Z"/><path d="M30 67 Q42 38 59 39 Q51 62 30 67Z"/><path d="M57 68 Q72 38 89 43 Q78 64 57 68Z"/><path d="M83 69 Q99 45 116 49 Q105 67 83 69Z"/></g><g stroke="#b2c96a" stroke-width="1" opacity=".65" fill="none"><path d="M9 68L17 10M26 68L38 4M48 68L58 7M69 68L82 10M91 68L105 17"/></g></svg></span><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="staffAlarmHeaderButton" class="staff-alarm-header-button" aria-label="Alarm settings are in Menu > Settings" aria-expanded="false" hidden>🚨<span class="staff-alarm-dot"></span></button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
-<div id="appDateTime" class="app-datetime" aria-label="Thailand date and time"><div class="pdk-festival-art" aria-hidden="true"><video class="pdk-festival-video" aria-hidden="true" muted loop playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" preload="none" poster="/pdk-loy-krathong-photoreal.webp"><source src="/Loy%20Krathong%20Festival.mp4?v=20261124-2" type="video/mp4"></video><svg class="pdk-festival-scene" viewBox="0 0 1536 513" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<div class="staff-install-help" id="staffInstallHelp" hidden role="dialog" aria-modal="true" aria-labelledby="staffInstallHelpTitle">
+ <div class="staff-install-panel">
+  <button type="button" class="staff-install-close" id="staffInstallClose" aria-label="Close">✕</button>
+  <h2 id="staffInstallHelpTitle">Install Staff App</h2>
+  <p id="staffInstallIntro">Add Pattaya Dinosaur Kingdom Staff Tickets to your Home Screen.</p>
+  <div id="staffInstallSteps"></div>
+  <button type="button" class="staff-install-done" id="staffInstallDone">Got it</button>
+ </div>
+</div>
+<div class="side-shade" id="shade"></div><aside class="side" id="side"><h2>Ticket Control</h2><div class="menu-language-wrap"><label class="menu-language-label" for="language">Language / ภาษา</label><select class="menu-language" id="language" aria-label="Language"><option value="en">English</option><option value="th">ภาษาไทย</option><option value="my">မြန်မာဘာသာ</option></select></div><nav class="nav" id="nav"></nav><button type="button" id="staffInstallBtn" class="staff-menu-install">📲 Download / Install App</button><div style="margin-top:20px"><button id="closeMenu" style="width:100%">✕ Close menu</button></div></aside>
+<main class="wrap">
+<template id="staffDateTimeTemplate"><div id="appDateTime" class="app-datetime pdk-media-pending" aria-label="Thailand date and time" hidden style="display:none!important"><div class="pdk-festival-art" aria-hidden="true"><video class="pdk-festival-video" aria-hidden="true" muted loop playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" preload="none"></video><svg class="pdk-festival-scene" viewBox="0 0 1536 513" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>
  <linearGradient id="pdkSky" x2="0" y2="1"><stop stop-color="#06132e"/><stop offset=".52" stop-color="#0b2852"/><stop offset="1" stop-color="#123c62"/></linearGradient>
  <linearGradient id="pdkWater" x2="0" y2="1"><stop stop-color="#16466d"/><stop offset=".45" stop-color="#0b315b"/><stop offset="1" stop-color="#061b3b"/></linearGradient>
@@ -3528,25 +3586,14 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 </g>
 <g class="pdk-svg-krathong pdk-svg-krathong-small" transform="translate(310 370) scale(.46)"><ellipse cy="12" rx="96" ry="22" fill="#154c31" stroke="#d8a64e" stroke-width="4"/><path d="M-90 8Q-50-60-22 0Q0-70 26 0Q60-52 90 8" fill="#277344" stroke="#a9bf62" stroke-width="4"/><g fill="url(#pdkPetal)"><path d="M-32 0Q-30-70 0-42Q0-12-32 0Z"/><path d="M0 0Q20-70 45-38Q32-10 0 0Z"/></g><path d="M0-30q-8-28 0-40q8 13 0 40" fill="#fff1b0"/></g>
 <g class="pdk-svg-krathong pdk-svg-krathong-small" transform="translate(1190 374) scale(.4)"><ellipse cy="12" rx="96" ry="22" fill="#154c31" stroke="#d8a64e" stroke-width="4"/><path d="M-90 8Q-50-60-22 0Q0-70 26 0Q60-52 90 8" fill="#277344" stroke="#a9bf62" stroke-width="4"/><g fill="url(#pdkPetal)"><path d="M-32 0Q-30-70 0-42Q0-12-32 0Z"/><path d="M0 0Q20-70 45-38Q32-10 0 0Z"/></g><path d="M0-30q-8-28 0-40q8 13 0 40" fill="#fff1b0"/></g>
-</svg><i class="pdk-sky-lantern pdk-lantern-one"></i><i class="pdk-sky-lantern pdk-lantern-two"></i><i class="pdk-sky-lantern pdk-lantern-three"></i><i class="pdk-water-light pdk-water-one"></i><i class="pdk-water-light pdk-water-two"></i><i class="pdk-krathong pdk-krathong-one"></i><i class="pdk-krathong pdk-krathong-two"></i><i class="pdk-petal pdk-petal-one"></i><i class="pdk-petal pdk-petal-two"></i><i class="pdk-petal pdk-petal-three"></i></div><div class="app-datetime-date"><span class="app-datetime-caption">DATE</span><strong id="appDateValue">--.--.----</strong><span id="appWeekdayValue">---</span><span id="appHolidayValue" class="app-holiday-label" hidden></span></div><div class="app-datetime-clock"><span class="app-datetime-caption">THAILAND TIME</span><strong id="appTimeValue">--:--:-- --</strong><span class="app-datetime-zone">Asia/Bangkok · UTC+7</span></div></div>
-<div class="staff-install-help" id="staffInstallHelp" hidden role="dialog" aria-modal="true" aria-labelledby="staffInstallHelpTitle">
- <div class="staff-install-panel">
-  <button type="button" class="staff-install-close" id="staffInstallClose" aria-label="Close">✕</button>
-  <h2 id="staffInstallHelpTitle">Install Staff App</h2>
-  <p id="staffInstallIntro">Add Pattaya Dinosaur Kingdom Staff Tickets to your Home Screen.</p>
-  <div id="staffInstallSteps"></div>
-  <button type="button" class="staff-install-done" id="staffInstallDone">Got it</button>
- </div>
-</div>
-<div class="side-shade" id="shade"></div><aside class="side" id="side"><h2>Ticket Control</h2><div class="menu-language-wrap"><label class="menu-language-label" for="language">Language / ภาษา</label><select class="menu-language" id="language" aria-label="Language"><option value="en">English</option><option value="th">ภาษาไทย</option><option value="my">မြန်မာဘာသာ</option></select></div><nav class="nav" id="nav"></nav><button type="button" id="staffInstallBtn" class="staff-menu-install">📲 Download / Install App</button><div style="margin-top:20px"><button id="closeMenu" style="width:100%">✕ Close menu</button></div></aside>
-<main class="wrap">
+</svg><i class="pdk-sky-lantern pdk-lantern-one"></i><i class="pdk-sky-lantern pdk-lantern-two"></i><i class="pdk-sky-lantern pdk-lantern-three"></i><i class="pdk-water-light pdk-water-one"></i><i class="pdk-water-light pdk-water-two"></i><i class="pdk-krathong pdk-krathong-one"></i><i class="pdk-krathong pdk-krathong-two"></i><i class="pdk-petal pdk-petal-one"></i><i class="pdk-petal pdk-petal-two"></i><i class="pdk-petal pdk-petal-three"></i></div><div class="app-datetime-date"><span class="app-datetime-caption">DATE</span><strong id="appDateValue">--.--.----</strong><span id="appWeekdayValue">---</span><span id="appHolidayValue" class="app-holiday-label" hidden></span><div id="appDateNoticeValue" class="app-date-notice" hidden role="status" aria-live="polite"><strong id="appDateNoticeTitle"></strong><span id="appDateNoticeText"></span></div></div><div class="app-datetime-clock"><span class="app-datetime-caption">THAILAND TIME</span><strong id="appTimeValue">--:--:-- --</strong><span class="app-datetime-zone">Asia/Bangkok · UTC+7</span></div></div></template>
 <section id="stats" class="stats"></section>
 <section id="pageContent"></section>
 </main>
 
-<div id="staffSiteAccessOverlay" hidden role="alert" aria-live="assertive"><div class="staff-site-access-card"><p id="staffSiteAccessMessage">We apologize. The Staff Account is currently unavailable while maintenance is in progress. Please wait a little longer. Once access is restored, everyone will receive a notification on their phones.</p><h1 id="staffSiteAccessTitle" hidden></h1><p id="staffSiteAccessDetail" hidden></p><button type="button" id="staffSiteAccessRetry" hidden>Check again</button><div id="staffSubscriptionPaymentPanel" hidden></div></div></div><div class="auth-screen" id="authScreen" style="display:none" aria-hidden="true"><div class="auth-card">
+<div id="staffSiteAccessOverlay" hidden role="alert" aria-live="assertive"><div class="staff-site-access-card"><p id="staffSiteAccessMessage">We apologize. The Staff Account is currently unavailable while maintenance is in progress. Please wait a little longer. Once access is restored, everyone will receive a notification on their phones.</p><h1 id="staffSiteAccessTitle" hidden></h1><p id="staffSiteAccessDetail" hidden></p><button type="button" id="staffSiteAccessRetry" hidden>Check again</button><div id="staffSubscriptionPaymentPanel" hidden></div></div></div><div class="auth-screen" id="authScreen" data-no-translate style="display:none" aria-hidden="true"><div class="auth-card">
 <h2>Welcome Back</h2><p id="authIntro">Staff Login · Owner login is not available on this link.</p>
-<form id="authForm"><label for="authStaffId">Staff ID</label><input id="authStaffId" maxlength="32" required autocomplete="username" placeholder="Enter your Staff ID"><label for="authName">Name</label><input id="authName" maxlength="80" required autocomplete="name" placeholder="Enter your name"><label for="authBirthDate">Date of Birth</label><input id="authBirthDate" type="date" autocomplete="bday" aria-describedby="authBirthDateHint"><small id="authBirthDateHint" style="display:block;margin:-5px 0 12px;color:#aebed0;font-size:12px">Enter your birthday to receive your annual Birthday Postcard. You can leave this blank and add it later.</small><label for="staffDepartment">Department</label><select id="staffDepartment" required><option value="all">All Departments</option><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option></select><div class="auth-actions"><button class="gold" type="submit" id="authSubmit">Continue to Tickets</button></div></form>
+<form id="authForm"><label for="authStaffId">Staff ID *</label><input id="authStaffId" maxlength="32" required autocomplete="username" placeholder="Enter your Staff ID"><label for="authName">Full Name *</label><input id="authName" maxlength="80" required autocomplete="name" placeholder="Enter your name"><label>Date of Birth *</label><div class="auth-birth-grid"><label for="authBirthDay"><span>Day</span><select id="authBirthDay" required aria-label="Birth day"><option value="">Day</option></select></label><label for="authBirthMonth"><span>Month</span><select id="authBirthMonth" required aria-label="Birth month"><option value="">Month</option></select></label><label for="authBirthYear"><span>Year</span><select id="authBirthYear" required aria-label="Birth year"><option value="">Year</option></select></label></div><small id="authBirthDateHint" style="display:block;margin:-5px 0 12px;color:#aebed0;font-size:12px">Choose Day, Month and Year. For security, please sign in again whenever you open this website.</small><label for="staffDepartment">Department *</label><select id="staffDepartment" required><option value="" selected disabled>Select your Department</option><option value="sale">Sale Departments</option><option value="entry">Entry Departments</option><option value="playing">Playing Departments</option><option value="all">All Departments</option></select><div class="auth-actions"><button class="gold" type="submit" id="authSubmit">Continue to Tickets</button></div></form>
 <div id="authError" class="auth-error"></div><div class="auth-meta">STAFF WEBSITE · Owner login is not available on this link.</div>
 </div></div>
 
@@ -3556,10 +3603,70 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 <script>
 const SUPABASE_URL="https://tlefnqzpilajeuyysujb.supabase.co";
 const SUPABASE_KEY="sb_publishable_7A7k-Dh3I7r3Gxk7EaakOQ_GLDon5wm";
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'ticket-control-staff-auth-v1'}});window.sb=sb;
+// Staff sessions are intentionally memory-only. Clear the legacy persisted session before
+// creating the client so an old anonymous login can never restore the dashboard on page open.
+try{window.localStorage.removeItem('ticket-control-staff-auth-v1')}catch(storageResetError){console.warn('Could not clear legacy Staff session storage:',storageResetError)}
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});window.sb=sb;
 // Ask the browser to preserve this installed app's local session storage where supported.
 try{if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}catch(storageError){console.warn('Persistent storage request unavailable:',storageError)}
 let authMode="signin",currentUser=null,currentRole="staff",currentStaffId=null,cloudReady=false,cloudChannel=null;
+function removeStaffDateTimePanel(){
+ const panel=document.getElementById('appDateTime');
+ if(panel)panel.remove();
+}
+function mountStaffDateTimePanel(){
+ // Reuse an existing live panel if another Staff script inserted it first.
+ // Never return early while that panel is hidden or mounted in the wrong place.
+ let panel=document.getElementById('appDateTime');
+ const template=document.getElementById('staffDateTimeTemplate');
+ if(!panel){
+  if(!template||!template.parentNode)return;
+  panel=template.content.firstElementChild?.cloneNode(true);
+  if(!panel)return;
+ }
+ panel.hidden=false;
+ panel.removeAttribute('hidden');
+ panel.style.setProperty('display','block','important');
+ panel.style.setProperty('visibility','visible','important');
+ panel.style.setProperty('opacity','1','important');
+ panel.style.setProperty('pointer-events','none','important');
+ const header=document.querySelector('header.top.brand-header,header.brand-header,.brand-header');
+ if(header&&panel.parentNode!==header)header.appendChild(panel);
+ else if(!header&&template&&panel.parentNode!==template.parentNode)template.parentNode.insertBefore(panel,template);
+ // Reassert visibility after the festival header observer has processed the insertion.
+ requestAnimationFrame(()=>{
+  const livePanel=document.getElementById('appDateTime');
+  if(!livePanel||!document.body.classList.contains('pdk-staff-authenticated'))return;
+  livePanel.hidden=false;
+  livePanel.removeAttribute('hidden');
+  livePanel.style.setProperty('display','block','important');
+  livePanel.style.setProperty('visibility','visible','important');
+  livePanel.style.setProperty('opacity','1','important');
+  window.__pdkUpdateStaffDateTime?.();
+  window.__pdkSyncFestivalDateTime?.(true);
+  window.dispatchEvent(new Event('resize'));
+ });
+}
+function showStaffLoginScreen(){
+ document.body.classList.remove('pdk-staff-authenticated');
+ removeStaffDateTimePanel();
+ const screen=document.getElementById('authScreen');
+ if(screen){screen.style.display='grid';screen.setAttribute('aria-hidden','false');}
+}
+// Fail closed: while the Staff login screen is active, no script may leave or
+// reinsert the Date & Time panel in the live document. The template is inert.
+(function guardStaffDateTimeBeforeLogin(){
+ const enforce=()=>{
+  if(!document.body.classList.contains('pdk-staff-authenticated')){
+   // Remove every live Date/Time card, including duplicate or legacy copies inserted by older scripts.
+   document.querySelectorAll('#appDateTime,.app-datetime').forEach(panel=>panel.remove());
+  }
+ };
+ enforce();
+ const observer=new MutationObserver(enforce);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ window.addEventListener('pageshow',enforce);
+})();
 
 let staffSiteAccessOpen=null,staffSiteAccessCheckPromise=null,staffSiteAccessPollTimer=null;
 function renderStaffSiteAccessGate(mode,detail=''){
@@ -3897,7 +4004,7 @@ async function openTrainReportSaveModal(){
 }
 async function exportTrainCsv(){await openTrainReportSaveModal()}
 async function shareTrainReport(){try{const pages=await createTrainReportBlobs(),selection=getTrainReportSelection(),files=pages.map((blob,i)=>new File([blob],'garden-train-'+selection.mode+'-'+selection.period+'-page-'+(i+1)+'-of-'+pages.length+'.png',{type:'image/png'}));if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:'Garden Train Monthly Report'});return}await downloadTrainReportPages();alert('All report pages downloaded. Share them from your Gallery/Photos.')}catch(e){if(e.name!=='AbortError')alert('Could not save/share train report: '+(e.message||e))}}
-function exportTrainCsvData(){const rows=getTrainReportSelection().rows,data=[[reportText('No','ลำดับ'),reportText('Date','วันที่'),reportText('Depart Time','เวลาออกรถ'),reportText('Return Time','เวลากลับรถ'),reportText('Riders','ผู้โดยสาร'),reportText('Driver Name','ชื่อคนขับ'),reportText('Duration minutes','ระยะเวลา (นาที)')],...rows.map((r,i)=>[i+1,r.trip_date,fmtTime(r.depart_time),fmtTime(r.return_time),r.riders,r.driver_name,durationMins(r.depart_time,r.return_time)??''])];const csv=data.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='train-time-report-'+getTrainReportSelection().period+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportTrainCsvData(){const rows=getTrainReportSelection().rows,data=[[reportText('No','ลำดับ'),reportText('Date','วันที่'),reportText('Depart Time','เวลาออกรถ'),reportText('Return Time','เวลากลับรถ'),reportText('Riders','ผู้โดยสาร'),reportText('Driver Name','ชื่อคนขับ'),reportText('Duration minutes','ระยะเวลา (นาที)')],...rows.map((r,i)=>[i+1,r.trip_date,fmtTime(r.depart_time),fmtTime(r.return_time),r.riders,r.driver_name,durationMins(r.depart_time,r.return_time)??''])];const csv=data.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='train-time-report-'+getTrainReportSelection().period+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 // Garden Train date sync: keep declarations separated by real source newlines.
 function syncGardenTrainDateControls(source){const trip=document.getElementById('trainDepartDate'),history=document.getElementById('trainFilterDate'),report=document.getElementById('trainReportDate'),month=document.getElementById('trainReportMonth');let value='';if(source==='month'){const m=month?.value||localToday().slice(0,7);value=m+'-01'}else value=(source==='trip'?trip?.value:source==='history'?history?.value:report?.value)||localToday();if(value.length!==10||value[4]!=='-'||value[7]!=='-')value=localToday();const ym=value.slice(0,7);[history,report].forEach(el=>{if(el)el.value=value});if(month)month.value=ym;drawTrainHistory()};
 function updateTrainReportMode(){const mode=document.getElementById('trainReportMode')?.value||'daily',date=document.getElementById('trainReportDateWrap'),month=document.getElementById('trainReportMonthWrap');if(date)date.style.display=mode==='daily'?'':'none';if(month)month.style.display=mode==='monthly'?'':'none'}
@@ -4186,7 +4293,7 @@ async function checkStaffBirthdayPostcard(){
    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
   }
   if(birthdayError)console.warn('Birthday RPC read failed; checking the verified login form value as a safe fallback:',birthdayError.message||birthdayError);
-  const birthday=String(birthdayData||document.getElementById('authBirthDate')?.value||'').trim().slice(0,10);
+  const birthday=String(birthdayData||getStaffBirthDateValue()||'').trim().slice(0,10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(birthday)){
    console.info('Birthday postcard skipped: no valid saved Date of Birth for this Staff account.');
    return;
@@ -4281,7 +4388,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  const enteredName=document.getElementById('authName').value.trim();
  const enteredStaffId=document.getElementById('authStaffId').value.trim();
  const requestedDepartmentRaw=departmentOverride||document.getElementById('staffDepartment').value||'sale';
- const requestedDepartment=['all','sale','entry','playing'].includes(requestedDepartmentRaw)?requestedDepartmentRaw:'sale';
+ const requestedDepartment=['all','sale','entry','playing','event'].includes(requestedDepartmentRaw)?requestedDepartmentRaw:'sale';
  // Read the active identity and automatically replace a stale anonymous session on shared staff phones.
  let profile=knownProfile;
  if(!profile){
@@ -4289,8 +4396,8 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
   if(profileResult.error||!profileResult.data){currentUser=null;throw profileResult.error||new Error('Staff profile is not ready yet. Your saved login is kept; please retry.');}
   profile=profileResult.data;
  }
- if(profile.is_archived){await sb.auth.signOut();currentUser=null;document.getElementById('authScreen').style.display='grid';document.getElementById('authError').textContent='This staff account has been removed by Owner. Please contact Owner.';return}
- if(profile.role!=='staff'){await sb.auth.signOut();currentUser=null;document.getElementById('authScreen').style.display='grid';document.getElementById('authError').textContent='This page is for staff only. Please use the Owner website link.';return}
+ if(profile.is_archived){await sb.auth.signOut();currentUser=null;showStaffLoginScreen();document.getElementById('authError').textContent='This staff account has been removed by Owner. Please contact Owner.';return}
+ if(profile.role!=='staff'){await sb.auth.signOut();currentUser=null;showStaffLoginScreen();document.getElementById('authError').textContent='This page is for staff only. Please use the Owner website link.';return}
  if(!profile.staff_id||String(profile.staff_id).toUpperCase()!==enteredStaffId.toUpperCase()||(enteredName&&profile.display_name&&enteredName.toLowerCase()!==profile.display_name.trim().toLowerCase())){
   // The lookup step may have created/reused a session belonging to the previous employee.
   // Re-bind once to the ID that the server-side claim RPC verifies, without asking for another tap.
@@ -4309,6 +4416,8 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
   if(profile.role!=='staff'||!profile.staff_id||String(profile.staff_id).toUpperCase()!==enteredStaffId.toUpperCase())throw new Error('Staff ID verification did not finish. Please contact Owner.');
  }
  currentRole=profile.role;currentStaffId=profile.staff_id||null;
+ // Start Date & Time media immediately after the verified staff identity is ready.
+ setTimeout(()=>window.__pdkSyncFestivalDateTime?.(true),0);
   chatPresenceStart().catch(error=>console.warn('Staff Team Chat presence startup failed:',error?.message||error));
  // Refresh an existing background push subscription as soon as the Staff identity is verified.
  // This is non-blocking and never changes login, ticket, or payroll data.
@@ -4316,11 +4425,24 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  // Ensure the Normal Staff emergency-alarm control is initialized after authentication, even if the first render happened before its script loaded.
  setTimeout(()=>{try{window.renderStaffAlarmSetupBanner?.()}catch(error){console.warn('Staff emergency alarm control initialization failed:',error)}},0);
  const previousDepartment=localStorage.getItem('tctl-staff-department')||'';
- const selectedDepartment=['all','sale','entry','playing'].includes(requestedDepartment)?requestedDepartment:(['all','sale','entry','playing'].includes(previousDepartment)?previousDepartment:'sale');
+ const selectedDepartment=['all','sale','entry','playing','event'].includes(requestedDepartment)?requestedDepartment:(['all','sale','entry','playing','event'].includes(previousDepartment)?previousDepartment:'sale');
  selectedStaffDepartment=selectedDepartment;
  localStorage.setItem('tctl-staff-department',selectedStaffDepartment);
  page=selectedStaffDepartment==='all'?'dashboard':selectedStaffDepartment;
  document.getElementById('authScreen').style.display='none';
+  // Set the verified Staff state BEFORE inserting Date/Time. The fail-closed
+  // observer must not mistake this authenticated insertion for a pre-login one.
+  document.body.classList.add('pdk-staff-authenticated');
+  mountStaffDateTimePanel();
+  // Keep the Staff menu control visible and interactive above the Date/Time header.
+  const staffMenuButton=document.getElementById('openMenu');
+  if(staffMenuButton){
+   staffMenuButton.style.setProperty('display','flex','important');
+   staffMenuButton.style.setProperty('visibility','visible','important');
+   staffMenuButton.style.setProperty('opacity','1','important');
+   staffMenuButton.style.setProperty('pointer-events','auto','important');
+   staffMenuButton.style.setProperty('z-index','10080','important');
+  }
  document.getElementById('authError').textContent='';
  navRender();
  // Paint cached tickets immediately so returning staff do not wait for the full cloud download.
@@ -4351,6 +4473,31 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  }
  Promise.allSettled(backgroundTasks);
 }
+// Date of Birth uses separate Day / Month / Year selectors while preserving the database YYYY-MM-DD format.
+function populateStaffBirthDateFields(){
+ const day=document.getElementById('authBirthDay'),month=document.getElementById('authBirthMonth'),year=document.getElementById('authBirthYear');
+ if(!day||!month||!year||day.dataset.ready==='1')return;
+ day.innerHTML='<option value="">Day</option>'+Array.from({length:31},(_,i)=>'<option value="'+String(i+1).padStart(2,'0')+'">'+String(i+1).padStart(2,'0')+'</option>').join('');
+ month.innerHTML='<option value="">Month</option>'+Array.from({length:12},(_,i)=>'<option value="'+String(i+1).padStart(2,'0')+'">'+String(i+1).padStart(2,'0')+'</option>').join('');
+ const currentYear=new Date().getFullYear();
+ year.innerHTML='<option value="">Year</option>'+Array.from({length:currentYear-1899},(_,i)=>{const y=currentYear-i;return '<option value="'+y+'">'+y+'</option>'}).join('');
+ day.dataset.ready='1';
+}
+function setStaffBirthDateFields(value){
+ populateStaffBirthDateFields();
+ const day=document.getElementById('authBirthDay'),month=document.getElementById('authBirthMonth'),year=document.getElementById('authBirthYear');
+ if(!day||!month||!year)return;
+ const match=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ year.value=match?match[1]:'';month.value=match?match[2]:'';day.value=match?match[3]:'';
+}
+function getStaffBirthDateValue(){
+ const d=document.getElementById('authBirthDay')?.value||'',m=document.getElementById('authBirthMonth')?.value||'',y=document.getElementById('authBirthYear')?.value||'';
+ if(!d||!m||!y)return '';
+ const date=new Date(Date.UTC(Number(y),Number(m)-1,Number(d)));
+ if(date.getUTCFullYear()!==Number(y)||date.getUTCMonth()!==Number(m)-1||date.getUTCDate()!==Number(d))return '';
+ return y+'-'+m+'-'+d;
+}
+populateStaffBirthDateFields();
 // Staff ID lookup: existing IDs fill the registered name; new IDs remain available for self-registration.
 let staffNameLookupTimer=null,staffNameLookupSequence=0,staffLookupError=null,staffLookupCompletedId='';
 let staffSessionCreationPromise=null;
@@ -4413,8 +4560,8 @@ async function lookupStaffNameById(){
    nameInput.placeholder='Registered Staff name';
    nameInput.dataset.resolvedStaffId=staffId.toUpperCase();
    const departmentSelect=document.getElementById('staffDepartment');
-   if(departmentSelect&&['all','sale','entry','playing','event'].includes(data.department))departmentSelect.value=data.department;
-   if(hint)hint.textContent='✓ Existing Staff ID verified. Registered name and department filled automatically.';
+   if(departmentSelect&&!departmentSelect.value)departmentSelect.value=['all','sale','entry','playing','event'].includes(data.department)?data.department:'';
+   if(hint)hint.textContent='✓ Existing Staff ID verified. Registered name filled automatically. Please enter your Date of Birth and confirm your Department.';
   }else{
    // Keep any manually entered name for a new Staff ID.
    nameInput.readOnly=false;
@@ -4438,13 +4585,14 @@ document.getElementById('authStaffId').addEventListener('keydown',event=>{
 document.getElementById('authStaffId').addEventListener('input',()=>{
  clearTimeout(staffNameLookupTimer);
  // Clear the previous employee's date on shared devices; the signed-in ID's saved date is reloaded after verification.
- const birthday=document.getElementById('authBirthDate');if(birthday)birthday.value='';
+ setStaffBirthDateFields('');
+ const department=document.getElementById('staffDepartment');if(department)department.value='';
  const name=document.getElementById('authName');
  name.value='';name.readOnly=false;name.dataset.resolvedStaffId='';
  name.placeholder='Enter your name';
  const hint=document.getElementById('authNameHint');
  if(hint)hint.textContent='Enter an existing Staff ID to fill the registered name automatically. For a new ID, enter any available number and your name.';
- staffNameLookupTimer=setTimeout(()=>{staffLookupInFlight=lookupStaffNameById()},650);
+ staffNameLookupTimer=setTimeout(()=>{staffLookupInFlight=lookupStaffNameById()},180);
 });
 
 let staffLoginSubmitting=false;
@@ -4460,13 +4608,18 @@ document.getElementById('authForm').onsubmit=async e=>{
  const staffIdInput=document.getElementById('authStaffId');
  const staffId=staffIdInput.value.trim();
  // Freeze department before asynchronous lookup/session calls.
- const chosenDepartment=['all','sale','entry','playing'].includes(document.getElementById('staffDepartment').value)?document.getElementById('staffDepartment').value:'sale';
+ const chosenDepartment=document.getElementById('staffDepartment').value;
+ const birthDate=getStaffBirthDateValue();
  const err=document.getElementById('authError');
  try{
   if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId)){
    err.textContent='Staff ID must be 2–32 characters using letters, numbers, hyphens or underscores.';
    return;
   }
+  if(!nameInput.value.trim())throw new Error('Please enter your full name.');
+  if(!birthDate)throw new Error('Date of Birth is required. Please enter your birthday before login.');
+  if(birthDate>new Date().toISOString().slice(0,10))throw new Error('Date of Birth cannot be in the future.');
+  if(!['all','sale','entry','playing','event'].includes(chosenDepartment))throw new Error('Please select your Department before login.');
   // Cancel the debounce timer and finish the latest ID lookup before claiming the identity.
   // This prevents a fast tap on Continue from racing the 650ms lookup on mobile.
   clearTimeout(staffNameLookupTimer);
@@ -4511,24 +4664,11 @@ document.getElementById('authForm').onsubmit=async e=>{
    session=data.session||null;
   }
   if(!session)throw new Error('Could not start a staff session. Please try again.');
-  const {data:claimed,error:claimError}=await sb.rpc('claim_staff_identity',{p_staff_id:staffId,p_display_name:name,p_department:chosenDepartment});
+  const {data:claimed,error:claimError}=await sb.rpc('claim_staff_identity_with_profile',{p_staff_id:staffId,p_display_name:name,p_birth_date:birthDate,p_department:chosenDepartment});
   if(claimError)throw claimError;
   if(!claimed)throw new Error('Staff ID could not be verified.');
   currentStaffId=claimed;
-  // Birthday is optional for existing Staff login. Retrieve the saved value, then
-  // securely save only when this Staff member supplied/changed their own date.
-  const birthdayInput=document.getElementById('authBirthDate');
-  const enteredBirthday=birthdayInput?.value||'';
-  const {data:savedBirthday,error:birthdayReadError}=await sb.rpc('get_my_staff_birthday');
-  if(birthdayReadError)throw birthdayReadError;
-  if(enteredBirthday){
-   if(enteredBirthday>new Date().toISOString().slice(0,10))throw new Error('Date of Birth cannot be in the future.');
-   const {error:birthdaySaveError}=await sb.rpc('save_my_staff_birthday',{p_birth_date:enteredBirthday});
-   if(birthdaySaveError)throw birthdaySaveError;
-   if(birthdayInput)birthdayInput.value=enteredBirthday;
-  }else if(birthdayInput&&savedBirthday){
-   birthdayInput.value=String(savedBirthday).slice(0,10);
-  }
+  // Date of Birth and Department were required and saved atomically by the verified login RPC.
   if(!knownProfile){
    const {data:verifiedProfile,error:verifiedProfileError}=await sb.from('profiles').select('role,display_name,avatar_url,is_archived,staff_id').eq('id',session.user.id).maybeSingle();
    if(verifiedProfileError)throw verifiedProfileError;
@@ -4538,7 +4678,7 @@ document.getElementById('authForm').onsubmit=async e=>{
  }catch(e){
   console.error('Staff login failed:',e);
   err.textContent=e.message||'Could not connect. Please check Staff ID and Name.';
-  document.getElementById('authScreen').style.display='grid';
+  showStaffLoginScreen();
  }finally{
   staffLoginSubmitting=false;
   submitButton.disabled=false;
@@ -4548,43 +4688,32 @@ document.getElementById('authForm').onsubmit=async e=>{
 let restoringSavedSession=false;
 async function restoreSavedSession(){
  if(restoringSavedSession||currentUser)return;
- // Acquire the restore lock before any asynchronous access check. INITIAL_SESSION,
- // the explicit startup call, and foreground events can otherwise race here.
+ // Staff login must be explicit on every fresh website open.
+ // Do not restore an old anonymous Staff session and reveal the dashboard/Date & Time automatically.
  restoringSavedSession=true;
  try{
   if(!(await checkStaffSiteAccess()))return;
   const {data,error}=await sb.auth.getSession();
   if(error)throw error;
-  if(!data.session){const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}return;}
-  let profile=null,lastProfileError=null;
-  // A freshly reopened phone may need a moment for the network/profile query to become available.
-  for(let attempt=0;attempt<3;attempt++){
-   const result=await sb.from('profiles').select('display_name,role,avatar_url,is_archived,staff_id').eq('id',data.session.user.id).maybeSingle();
-   if(!result.error&&result.data){profile=result.data;break}
-   lastProfileError=result.error||new Error('Staff profile is not ready yet.');
-   if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+  if(data.session){
+   const {error:signOutError}=await sb.auth.signOut();
+   if(signOutError)throw signOutError;
   }
-  if(profile?.is_archived){await sb.auth.signOut();document.getElementById('authScreen').style.display='grid';document.getElementById('authError').textContent='This staff account has been removed by Owner. Please contact Owner.';return}
-  if(profile?.role==='staff'){
-   document.getElementById('authName').value=profile.display_name||'';
-   document.getElementById('authStaffId').value=profile.staff_id||'';
-   // Load the signed-in Staff member's own saved birthday into the login form for next time.
-   try{
-    const {data:birthday,error:birthdayError}=await sb.rpc('get_my_staff_birthday');
-    if(!birthdayError&&birthday)document.getElementById('authBirthDate').value=String(birthday).slice(0,10);
-   }catch(birthdayLoadError){console.warn('Staff birthday could not be loaded:',birthdayLoadError)}
-   if(!staffLoginSubmitting){const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';document.getElementById('staffDepartment').value=['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale';}
-   const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';
-   await startCloudSession(data.session,true,profile,'app_open',['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale');
-  }else if(profile && profile.role!=='staff'){
-   await sb.auth.signOut();
-   const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}
-  }else{
-   // Do not destroy a valid persisted session just because the profile request is temporarily unavailable.
-   console.warn('Saved Staff session profile is temporarily unavailable:',lastProfileError?.message||'No profile returned');
-   document.getElementById('authError').textContent='Saved login is kept. Please check your connection and reopen the app.';
-  }
- }catch(e){console.error('Could not restore saved Staff session',e);document.getElementById('authError').textContent='Saved login is kept. Please check your connection and reopen the app.';if(staffSiteAccessOpen===true){const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}}}finally{restoringSavedSession=false}
+  currentUser=null;
+  currentRole=null;
+  currentStaffId=null;
+  showStaffLoginScreen();
+ }catch(e){
+  console.error('Could not reset previous Staff session:',e);
+  currentUser=null;
+  currentRole=null;
+  currentStaffId=null;
+  showStaffLoginScreen();
+  const errorNode=document.getElementById('authError');
+  if(errorNode)errorNode.textContent='Please sign in with your Staff ID and name to continue.';
+ }finally{
+  restoringSavedSession=false;
+ }
 }
 let staffForegroundNotificationAt=0;
 async function handleStaffAppForeground(){
@@ -4602,7 +4731,18 @@ async function handleStaffAppForeground(){
  recordStaffActivity(true,false).catch(error=>console.warn('Staff foreground activity update failed:',error));
 }
 document.addEventListener('visibilitychange',handleStaffAppForeground);
-window.addEventListener('pageshow',handleStaffAppForeground);
+window.addEventListener('pageshow',(event)=>{
+ // A page restored from the browser's back-forward cache is a fresh Staff visit too.
+ // Drop its in-memory identity and return to the explicit login screen before syncing.
+ if(event.persisted){
+  currentUser=null;currentRole=null;currentStaffId=null;cloudReady=false;
+  document.body.classList.remove('pdk-staff-authenticated');
+  showStaffLoginScreen();
+  sb.auth.signOut().catch(error=>console.warn('Could not clear restored Staff session:',error));
+  return;
+ }
+ handleStaffAppForeground();
+});
 window.addEventListener('focus',handleStaffAppForeground);
 sb.auth.onAuthStateChange((event,session)=>{
  if(event==='INITIAL_SESSION'&&session)setTimeout(()=>restoreSavedSession(),0);
@@ -4634,6 +4774,7 @@ function translateTextNode(node){
  const next=uiTranslate(state.source);if(node.nodeValue!==next)node.nodeValue=next;state.last=next;
 }
 function translateAttribute(el,attr){
+ if(el?.closest?.('[data-no-translate]'))return;
  let map=UI_ATTR_ORIGINALS.get(el);if(!map){map=new Map();UI_ATTR_ORIGINALS.set(el,map)}
  let state=map.get(attr),value=el.getAttribute(attr);if(!state||value!==state.last){state={source:value,last:null};map.set(attr,state)}
  const next=uiTranslate(state.source);if(value!==next)el.setAttribute(attr,next);state.last=next;
@@ -4690,7 +4831,7 @@ function navRender(){
  const nav=document.getElementById('nav');
  nav.innerHTML=groups.map(group=>{const items=visiblePages.filter(p=>group.ids.includes(p.id));if(!items.length)return '';return '<section class="pdk-nav-group"><div class="pdk-nav-group-title">'+(group.label[lang]||group.label.en)+'</div>'+items.map(p=>'<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'">'+p.icon+' '+labelFor(p)+'</button>').join('')+'</section>'}).join('')+'<button type="button" id="staffLogout" style="margin-top:12px;border:1px solid #d36b78;color:#ffdce0;background:#54212b">↪ Logout</button>';
  document.querySelectorAll('#nav [data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
- document.getElementById('staffLogout').onclick=async()=>{if(!confirm('Log out of Staff Ticket Control?'))return;try{await recordStaffActivity(false,false)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await sendStaffOwnerNotification('logout')}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await sb.auth.signOut();if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');return}if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';document.getElementById('authScreen').style.display='grid';document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
+ document.getElementById('staffLogout').onclick=async()=>{if(!confirm('Log out of Staff Ticket Control?'))return;try{await recordStaffActivity(false,false)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await sendStaffOwnerNotification('logout')}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await sb.auth.signOut();if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');return}if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;document.body.classList.remove('pdk-staff-authenticated');removeStaffDateTimePanel();if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';showStaffLoginScreen();document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
 }
 function go(p){if(STAFF_MODE&&p==='event')return;if(STAFF_MODE&&!['dashboard','chat','archive','sale','entry','playing','train','monthly','payroll','settings','customer-visits'].includes(p))return;page=p;const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render()}
 
@@ -4734,30 +4875,227 @@ function printStaffCvQr(row,qrData){
  return frame
 }
 async function staffCvCheckout(raw){const m=String(raw||'').trim().match(/^PDKCV:([0-9a-f-]{36})$/i);if(!m)throw new Error('Invalid Customer Visit QR');const {data:r,error}=await sb.from('customer_visit_logs').select('id,group_number,status,exit_at').eq('id',m[1]).maybeSingle();if(error)throw error;if(!r)throw new Error('Group not found');if(r.status==='completed'||r.exit_at)return {already:true,row:r};const {data,error:updateError}=await sb.from('customer_visit_logs').update({status:'completed',exit_at:new Date().toISOString()}).eq('id',r.id).eq('status','pending').select('id').maybeSingle();if(updateError)throw updateError;return {already:!data,row:r}}
-async function scanStaffCvQr(){await staffCvScanLib();const m=document.createElement('div');m.id='staffCvScanModal';m.style.cssText='position:fixed;inset:0;z-index:10070;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px';m.innerHTML='<section class="panel" style="width:min(100%,440px);padding:14px;background:#0b2037"><div style="display:flex;justify-content:space-between"><h2>📷 Scan Group QR</h2><button id="staffCvScanClose">✕</button></div><p class="subtle">Scan the group ticket at exit.</p><div id="staffCvReader" style="background:#fff"></div><p id="staffCvScanStatus" class="subtle">Starting camera…</p><label>Manual QR<input id="staffCvManual" placeholder="PDKCV:…"></label><button id="staffCvManualGo" class="gold" style="width:100%">Confirm Scan</button></section>';document.body.appendChild(m);const status=document.getElementById('staffCvScanStatus'),close=async()=>{try{if(staffCvScanner){await staffCvScanner.stop();await staffCvScanner.clear()}}catch(e){}staffCvScanner=null;m.remove()};document.getElementById('staffCvScanClose').onclick=close;const done=async raw=>{try{status.textContent='Checking group…';if(staffCvScanner)try{await staffCvScanner.stop()}catch(e){}const r=await staffCvCheckout(raw);status.textContent=r.already?'Already checked out; duplicate scan ignored.':'✓ Group checked out successfully.';await loadStaffCustomerVisits();setTimeout(close,1300)}catch(e){status.textContent=e.message||String(e)}};document.getElementById('staffCvManualGo').onclick=()=>done(document.getElementById('staffCvManual').value);try{staffCvScanner=new Html5Qrcode('staffCvReader');await staffCvScanner.start({facingMode:'environment'},{fps:10,qrbox:{width:220,height:220}},done,()=>{});status.textContent='Camera ready. Scan a group QR.'}catch(e){status.textContent='Camera unavailable: '+(e.message||e)+'. Use manual QR below.'}}
+async function scanStaffCvQr(){
+ const prior=document.getElementById('staffCvScanModal');if(prior)prior.remove();
+ try{await staffCvScanLib()}catch(error){alert('QR scanner could not start: '+(error.message||error));return}
+ const m=document.createElement('div');m.id='staffCvScanModal';
+ m.style.cssText='position:fixed;inset:0;z-index:10070;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px';
+ m.innerHTML='<section class="panel" role="dialog" aria-modal="true" aria-labelledby="staffCvScanTitle" style="width:min(100%,440px);padding:14px;background:#0b2037"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="staffCvScanTitle">📷 Scan Group QR</h2><button type="button" id="staffCvScanClose" aria-label="Close QR scanner">✕</button></div><p class="subtle">Scan the group ticket at exit.</p><div id="staffCvReader" style="background:#fff;border-radius:12px;overflow:hidden"></div><p id="staffCvScanStatus" class="subtle" role="status" aria-live="polite">Starting camera…</p><label>Manual QR<input id="staffCvManual" autocomplete="off" placeholder="PDKCV:…"></label><button type="button" id="staffCvManualGo" class="gold" style="width:100%">Confirm Scan</button></section>';
+ document.body.appendChild(m);
+ const status=m.querySelector('#staffCvScanStatus'),manual=m.querySelector('#staffCvManualGo');
+ let scanner=null,scannerRunning=false,processing=false,closed=false;
+ const stopCamera=async()=>{
+  if(!scanner)return;
+  if(scannerRunning){try{await scanner.stop()}catch(error){console.warn('Staff QR camera stop:',error)}scannerRunning=false}
+  try{await scanner.clear()}catch(error){console.warn('Staff QR camera clear:',error)}
+  if(staffCvScanner===scanner)staffCvScanner=null;
+ };
+ const close=async()=>{if(closed)return;closed=true;await stopCamera();if(m.isConnected)m.remove();document.removeEventListener('keydown',onKeyDown)};
+ const onKeyDown=e=>{if(e.key==='Escape'&&m.isConnected)close()};
+ document.addEventListener('keydown',onKeyDown);
+ m.addEventListener('click',e=>{if(e.target===m)close()});
+ m.querySelector('#staffCvScanClose').onclick=close;
+ const done=async raw=>{
+  if(closed||processing)return;
+  processing=true;manual.disabled=true;status.textContent='Checking group…';
+  await stopCamera();
+  try{
+   const result=await staffCvCheckout(raw);
+   if(closed)return;
+   status.textContent=result.already?'Already checked out; duplicate scan ignored.':'✓ Group checked out successfully.';
+   await loadStaffCustomerVisits();
+   if(!closed)setTimeout(close,1300);
+  }catch(error){if(!closed){status.textContent=error.message||String(error);processing=false;manual.disabled=false}}
+ };
+ manual.onclick=()=>done(m.querySelector('#staffCvManual').value);
+ try{
+  scanner=new Html5Qrcode('staffCvReader');staffCvScanner=scanner;
+  await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:220,height:220}},done,()=>{});
+  scannerRunning=true;
+  if(!closed)status.textContent='Camera ready. Scan a group QR.';else await stopCamera();
+ }catch(error){await stopCamera();if(!closed)status.textContent='Camera unavailable: '+(error.message||error)+'. Use manual QR below.'}
+}
 
+
+function staffCvText(en,th,my){return lang==='th'?th:lang==='my'?my:en}
+let staffCvSelectedTicketItems=[];
+let staffCvDraftGroupId=null;
+function staffCvClassifyTicket(ticket){
+ const name=String(ticket?.name||'').toLowerCase();
+ if(/foreign|ต่างชาติ|ชาวต่างชาติ/.test(name))return 'foreign';
+ if(/review|unknown|ตรวจสอบ/.test(name))return 'review';
+ return 'thai';
+}
+function staffCvTicketTotal(){return staffCvSelectedTicketItems.reduce((sum,item)=>sum+Math.max(0,Number(item.quantity)||0),0)}
+function staffCvSaveDraft(){
+ const key='pdk-customer-visits-draft-v1:'+String(currentUser?.id||'staff');
+ if(!staffCvDraftGroupId)staffCvDraftGroupId=crypto.randomUUID();
+ const draft={groupId:staffCvDraftGroupId,staffCvDate:document.getElementById('staffCvDate')?.value||'',staffCvTime:document.getElementById('staffCvTime')?.value||'',ticketItems:staffCvSelectedTicketItems.map(item=>({id:String(item.id),quantity:Number(item.quantity)||0}))};
+ try{localStorage.setItem(key,JSON.stringify(draft))}catch(error){console.warn('Customer visit draft could not be saved:',error)}
+}
+function staffCvSyncSelectionSummary(){
+ const total=staffCvTicketTotal(),count=document.getElementById('staffCvCount'),type=document.getElementById('staffCvType'),summary=document.getElementById('staffCvSelectedSummary'),button=document.getElementById('staffCvSelectTickets');
+ if(count)count.value=String(total);
+ const categories=[...new Set(staffCvSelectedTicketItems.filter(x=>Number(x.quantity)>0).map(staffCvClassifyTicket))];
+ if(type)type.value=categories.length>1?'mixed':(categories[0]||'thai');
+ if(summary)summary.innerHTML=staffCvSelectedTicketItems.filter(x=>Number(x.quantity)>0).map(item=>'<span style="display:inline-flex;align-items:center;gap:6px;margin:3px 5px 3px 0;padding:5px 9px;border:1px solid #45647e;border-radius:10px;background:#0a2138"><b>'+esc(item.name)+'</b><strong style="color:var(--gold)">× '+Number(item.quantity)+'</strong></span>').join('')||'<span class="subtle">'+staffCvText('No tickets selected yet.','ยังไม่ได้เลือกตั๋ว','လက်မှတ်မရွေးရသေးပါ။')+'</span>';
+ if(button)button.textContent='🎟 '+staffCvText('Select Tickets','เลือกตั๋ว','လက်မှတ်ရွေးရန်')+' · '+total;
+ staffCvSaveDraft();
+}
+function staffCvRenderTicketPicker(){
+ const host=document.getElementById('staffCvTicketPickerGrid');if(!host)return;
+ const catalog=tickets.filter(item=>item.department==='entry'&&!item.isArchived);
+ if(!catalog.length){host.innerHTML='<p class="subtle">'+staffCvText('No active Entry Department tickets.','ไม่มีตั๋วแผนกทางเข้า','Entry Department လက်မှတ် မရှိပါ။')+'</p>';return}
+ host.innerHTML=catalog.map(item=>{
+  const selected=staffCvSelectedTicketItems.find(x=>String(x.id)===String(item.id)),quantity=Number(selected?.quantity||0),image=item.imageUrl||item.image||'';
+  return '<article style="min-width:0;border:1px solid '+(quantity?'#f4ca70':'#315573')+';border-radius:14px;background:linear-gradient(145deg,#153653,#071b30);padding:8px;display:flex;flex-direction:column;gap:7px">'+
+   '<button type="button" data-staff-cv-add="'+esc(item.id)+'" aria-label="Add one '+esc(item.name)+' ticket" style="display:flex;flex-direction:column;align-items:stretch;gap:6px;border:0;background:transparent;color:#f4f7fb;padding:0;text-align:left;min-width:0">'+
+    (image?'<img src="'+esc(image)+'" alt="'+esc(item.name)+'" style="width:100%;height:108px;object-fit:cover;border-radius:9px;background:#102c45">':'<span style="height:108px;display:grid;place-items:center;background:#102c45;border-radius:9px;font-size:28px">🎫</span>')+
+    '<b style="font-size:13px;line-height:1.3;min-height:34px;overflow-wrap:anywhere">'+esc(item.name)+'</b><small style="color:#f4ca70">'+(item.price===null?'':money(item.price))+'</small></button>'+
+   '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><button type="button" data-staff-cv-dec="'+esc(item.id)+'" aria-label="Decrease '+esc(item.name)+'" style="min-width:40px;min-height:40px">−</button><strong style="font-size:20px;color:#f4ca70" data-staff-cv-qty="'+esc(item.id)+'">'+quantity+'</strong><button type="button" data-staff-cv-inc="'+esc(item.id)+'" aria-label="Increase '+esc(item.name)+'" style="min-width:40px;min-height:40px">＋</button></div></article>';
+ }).join('');
+ const adjust=(id,delta)=>{
+  const item=tickets.find(x=>String(x.id)===String(id)&&x.department==='entry'&&!x.isArchived);if(!item)return;
+  const current=staffCvSelectedTicketItems.find(x=>String(x.id)===String(id)),next=Math.max(0,Math.min(1000,(Number(current?.quantity)||0)+delta));
+  const total=staffCvTicketTotal()-(Number(current?.quantity)||0)+next;if(total>1000){alert('A group can contain at most 1,000 people.');return}
+  if(next===0)staffCvSelectedTicketItems=staffCvSelectedTicketItems.filter(x=>String(x.id)!==String(id));else if(current)current.quantity=next;else staffCvSelectedTicketItems.push({...item,quantity:next});
+  staffCvRenderTicketPicker();staffCvSyncSelectionSummary();
+ };
+ host.querySelectorAll('[data-staff-cv-add]').forEach(button=>button.onclick=()=>adjust(button.dataset.staffCvAdd,1));
+ host.querySelectorAll('[data-staff-cv-inc]').forEach(button=>button.onclick=()=>adjust(button.dataset.staffCvInc,1));
+ host.querySelectorAll('[data-staff-cv-dec]').forEach(button=>button.onclick=()=>adjust(button.dataset.staffCvDec,-1));
+ const totalLabel=document.getElementById('staffCvPickerTotal');if(totalLabel)totalLabel.textContent=staffCvText('Total people: ','รวมจำนวนคน: ','စုစုပေါင်းလူဦးရေ: ')+staffCvTicketTotal();
+}
+
+async function saveStaffCvCustomerGroup(){
+ const selected=staffCvSelectedTicketItems.filter(item=>Number(item.quantity)>0),count=selected.reduce((sum,item)=>sum+Number(item.quantity||0),0);
+ const date=document.getElementById('staffCvDate')?.value,time=document.getElementById('staffCvTime')?.value,status=document.getElementById('staffCvStatus');
+ if(!Number.isInteger(count)||count<1||count>1000){if(status)status.textContent=staffCvText('Select 1–1,000 tickets before pressing Done.','กรุณาเลือกตั๋ว 1–1,000 ใบก่อนกด Done','Done မနှိပ်မီ လက်မှတ် ၁ မှ ၁,၀၀၀ အထိ ရွေးပါ။');return false}
+ const entryAt=new Date(date+'T'+time+':00+07:00');
+ if(Number.isNaN(entryAt.getTime())){if(status)status.textContent=staffCvText('Choose a valid entry date and time.','กรุณาเลือกวันที่และเวลาให้ถูกต้อง','ဝင်ရက်စွဲနှင့်အချိန် မှန်ကန်စွာရွေးပါ။');return false}
+ const totals={thai:0,foreign:0,review:0};
+ const ticketItems=selected.map(item=>{const kind=staffCvClassifyTicket(item);totals[kind]+=Number(item.quantity||0);return {ticket_id:String(item.id),ticket_name:String(item.name||''),quantity:Number(item.quantity||0),image_url:item.imageUrl||item.image||null,price:item.price===null?null:Number(item.price||0),visitor_type:kind}});
+ const categories=Object.keys(totals).filter(key=>totals[key]>0),kind=categories.length>1?'mixed':(categories[0]||'thai');
+ const doneButton=document.getElementById('staffCvPickerDone');if(doneButton)doneButton.disabled=true;
+ if(status)status.textContent=staffCvText('Saving group and updating Entry Department…','กำลังบันทึกกลุ่มและอัปเดตแผนกทางเข้า…','အဖွဲ့သိမ်းပြီး Entry Department လက်မှတ်အရေအတွက်ကို ဖြည့်နေသည်…');
+ try{
+  if(!staffCvDraftGroupId)staffCvDraftGroupId=crypto.randomUUID();
+  const result=await sb.rpc('create_customer_visit_group_and_post_entry_tickets',{p_group_id:staffCvDraftGroupId,p_visit_date:date,p_total_visitors:count,p_thai_visitors:totals.thai,p_foreign_visitors:totals.foreign,p_review_visitors:totals.review,p_visitor_type:kind,p_ticket_items:ticketItems,p_entry_at:entryAt.toISOString()});
+  if(result.error)throw result.error;
+  const data=Array.isArray(result.data)?result.data[0]:result.data;
+  if(!data?.id)throw new Error('The group was not confirmed by the server.');
+  const picker=document.getElementById('staffCvTicketPickerModal');if(picker)picker.remove();
+  localStorage.removeItem('pdk-customer-visits-draft-v1:'+String(currentUser?.id||'staff'));
+  staffCvDraftGroupId=null;staffCvSelectedTicketItems=[];staffCvSyncSelectionSummary();
+  if(status)status.textContent=staffCvText('✓ Group saved as Pending and Entry Department updated.','✓ บันทึก Pending และอัปเดตแผนกทางเข้าแล้ว','✓ Pending အဖြစ်သိမ်းပြီး Entry Department လက်မှတ်အရေအတွက်ကို အလိုအလျောက်ဖြည့်ပြီးပါပြီ။');
+  try{
+   if(date===new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())){
+    const {data:rows,error}=await sb.from('tickets').select('*').eq('department','entry');if(error)throw error;
+    (rows||[]).forEach(row=>{const mapped=mapCloud(row),index=tickets.findIndex(ticket=>String(ticket.id)===String(mapped.id));if(index>=0)tickets[index]=mapped;lastCloudRows.set(String(row.id),row)});
+    try{localStorage.setItem('tctl-new-tickets',JSON.stringify(tickets))}catch(cacheError){console.warn('Ticket cache refresh failed:',cacheError)}
+    await captureDailyTicketSales();
+   }
+  }catch(refreshError){console.warn('Entry Department count refresh after Customer Visits save failed:',refreshError)}
+  try{await showStaffCvQr({id:data.id,group_number:data.group_number,total_visitors:count,entry_at:entryAt.toISOString()})}
+  catch(qe){if(status)status.textContent=staffCvText('Group saved as Pending and Entry Department updated. QR display failed: ','บันทึก Pending และอัปเดตแผนกทางเข้าแล้ว แต่ QR แสดงไม่สำเร็จ: ','Pending သိမ်းပြီး Entry Department ဖြည့်ပြီးပါပြီ။ QR မပေါ်ပါ: ')+(qe.message||qe)}
+  await loadStaffCustomerVisits();return true;
+ }catch(error){
+  if(status)status.textContent=staffCvText('Could not save or update Entry Department: ','บันทึกหรืออัปเดตแผนกทางเข้าไม่สำเร็จ: ','သိမ်းဆည်းခြင်း သို့မဟုတ် Entry Department ဖြည့်ခြင်း မအောင်မြင်ပါ: ')+(error.message||error);
+  if(doneButton)doneButton.disabled=false;return false;
+ }
+}
+function openStaffCvTicketPicker(){
+ if(!tickets.some(item=>item.department==='entry'&&!item.isArchived)){alert(staffCvText('No active Entry Department tickets are available.','ไม่มีตั๋วแผนกทางเข้า','Entry Department လက်မှတ် မရှိပါ။'));return}
+ const original=JSON.parse(JSON.stringify(staffCvSelectedTicketItems)),modal=document.createElement('div');modal.id='staffCvTicketPickerModal';
+ modal.style.cssText='position:fixed;inset:0;z-index:10090;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:10px';
+ modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="staffCvPickerTitle" style="width:min(100%,720px);max-height:94dvh;overflow:auto;background:linear-gradient(145deg,#102d49,#06172a);border:1px solid #54738e;border-radius:18px;padding:13px;color:#f4f7fb;box-shadow:0 18px 60px #0009">'+
+  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><div><h3 id="staffCvPickerTitle" style="margin:0;color:#f4ca70">🎟 '+staffCvText('Select Entry Tickets','เลือกตั๋วเข้าชม','ဝင်ခွင့်လက်မှတ်ရွေးရန်')+'</h3><p class="subtle" style="font-size:12px;margin:3px 0 0">'+staffCvText('Tap each ticket image to count one person. Press Done to save this group as Pending.','แตะรูปตั๋วหนึ่งครั้งนับหนึ่งคน กด Done เพื่อบันทึกเป็น Pending','လက်မှတ်ပုံကို တစ်ချက်နှိပ်လျှင် ၁ ယောက်တွက်မည်။ Done နှိပ်လျှင် Pending အဖြစ် သိမ်းမည်။')+'</p></div><button type="button" id="staffCvPickerClose" aria-label="Close ticket selection" style="min-width:42px;min-height:42px">×</button></div>'+
+  '<div id="staffCvTicketPickerGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px"></div>'+
+  '<div style="position:sticky;bottom:-13px;background:#071b30;border-top:1px solid #315573;padding:10px 0 0;margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px"><strong id="staffCvPickerTotal" style="color:#f4ca70">'+staffCvText('Total people: ','รวมจำนวนคน: ','စုစုပေါင်းလူဦးရေ: ')+staffCvTicketTotal()+'</strong><div style="display:flex;gap:7px"><button type="button" class="blue" id="staffCvPickerCancel">'+staffCvText('Cancel','ยกเลิก','မလုပ်တော့ပါ')+'</button><button type="button" class="gold" id="staffCvPickerDone">'+staffCvText('Done','Done','ပြီးပါပြီ')+'</button></div></div></section>';
+ document.body.appendChild(modal);
+ const close=restore=>{if(restore)staffCvSelectedTicketItems=original;modal.remove();staffCvSyncSelectionSummary()};
+ modal.querySelector('#staffCvPickerClose').onclick=()=>close(true);modal.querySelector('#staffCvPickerCancel').onclick=()=>close(true);
+ modal.querySelector('#staffCvPickerDone').onclick=async()=>{if(staffCvTicketTotal()<1){alert(staffCvText('Select at least one ticket.','กรุณาเลือกตั๋วอย่างน้อยหนึ่งใบ','အနည်းဆုံး လက်မှတ်တစ်စောင် ရွေးပါ။'));return}await saveStaffCvCustomerGroup()};
+ modal.addEventListener('click',event=>{if(event.target===modal)close(true)});
+ staffCvRenderTicketPicker();
+}
 function renderStaffCustomerVisits(){
  const root=document.getElementById('pageContent');root.dataset.uiPage='customer-visits';
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
  const timeInput=()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
- root.innerHTML='<section class="panel" style="padding:12px"><div class="staff-cv-header"><div class="staff-cv-heading-row"><h2 style="color:var(--gold);margin:0">👥 '+t('Customer Visits','บันทึกผู้เข้าชม','ဧည့်သည်မှတ်တမ်း')+'</h2><div class="staff-cv-header-actions"><button type="button" class="gold" id="staffCvScan">📷 Scan</button><button type="button" class="blue" id="staffCvRefresh">↻ Refresh</button></div></div><p class="subtle staff-cv-subtitle">'+t('One group at a time · numbered automatically','บันทึกทีละกลุ่ม · กำหนดหมายเลขอัตโนมัติ','တစ်ဖွဲ့ချင်းစီ မှတ်တမ်းတင်ပါ · နံပါတ်အလိုအလျောက်သတ်မှတ်မည်')+'</p></div><div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 10px"><div class="panel" style="padding:8px"><span class="subtle">'+t('Visitors','ผู้เข้าชม','ဧည့်သည်')+'</span><strong id="staffCvTotal">0</strong></div><div class="panel" style="padding:8px"><span class="subtle">🇹🇭 '+t('Thai','ชาวไทย','ထိုင်း')+'</span><strong id="staffCvThai">0</strong></div><div class="panel" style="padding:8px"><span class="subtle">🌐 '+t('Foreign','ชาวต่างชาติ','နိုင်ငံခြား')+'</span><strong id="staffCvForeign">0</strong></div><div class="panel" style="padding:8px"><span class="subtle">⭐ '+t('Review','รอตรวจสอบ','စစ်ဆေးရန်')+'</span><strong id="staffCvReview">0</strong></div></div><form id="staffCvForm" class="panel" style="padding:10px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px"><b style="color:var(--gold)">'+t('New group','เพิ่มกลุ่มใหม่','အုပ်စုအသစ်')+'</b><span>'+t('Group No.','หมายเลขกลุ่ม','အဖွဲ့နံပါတ်')+' <b id="staffCvNext">1</b></span></div><div class="staff-cv-grid"><label class="staff-cv-people">'+t('People','จำนวนคน','လူဦးရေ')+'<div class="staff-cv-stepper"><button type="button" class="blue" id="staffCvMinus" aria-label="Decrease people">−</button><input id="staffCvCount" type="number" min="1" max="1000" inputmode="numeric" required placeholder="e.g. 3"><button type="button" class="blue" id="staffCvPlus" aria-label="Increase people">＋</button></div></label><label class="staff-cv-type">'+t('Visitor type','ประเภทผู้เข้าชม','ဧည့်သည်အမျိုးအစား')+'<select id="staffCvType"><option value="thai">🇹🇭 '+t('Thai','ชาวไทย','ထိုင်း')+'</option><option value="foreign">🌐 '+t('Foreign','ชาวต่างชาติ','နိုင်ငံခြား')+'</option><option value="review">⭐ '+t('Review','รอตรวจสอบ','စစ်ဆေးရန်')+'</option></select></label><label class="staff-cv-date">'+t('Entry date','วันที่เข้า','ဝင်ရက်စွဲ')+'<input id="staffCvDate" type="date" required value="'+today+'"></label><label class="staff-cv-time">'+t('Entry time','เวลาเข้า','ဝင်ချိန်')+'<input id="staffCvTime" type="time" required value="'+timeInput()+'"></label><div class="staff-cv-actions"><button type="button" class="blue" id="staffCvNow">◷ '+t('Now','เวลาปัจจุบัน','လက်ရှိအချိန်')+'</button><button type="submit" class="gold" id="staffCvSave">✓ '+t('Check-in & Save','เช็กอินและบันทึก','ဝင်စာရင်းသိမ်းရန်')+'</button></div></div><p id="staffCvStatus" class="subtle" style="font-size:12px;margin:7px 0 0"></p></form><div class="panel" style="padding:10px;margin-top:10px"><div class="section-title"><h3 style="margin:0">'+t('Visit history','ประวัติการเข้าชม','လာရောက်မှုမှတ်တမ်း')+'</h3><label style="max-width:165px">'+t('Date','วันที่','ရက်စွဲ')+'<input id="staffCvFilter" type="date" value="'+today+'"></label></div><div class="actions"><button type="button" class="blue" id="staffCvReport">▤ '+t('Save Report','บันทึกรายงาน','အစီရင်ခံစာသိမ်းရန်')+'</button><button type="button" class="gold" id="staffCvShare">↗ '+t('Share Report','แชร์รายงาน','အစီရင်ခံစာမျှဝေရန်')+'</button></div><div id="staffCvHistory" class="subtle">'+t('Loading…','กำลังโหลด…','ဖတ်နေသည်…')+'</div></div></section>';
+ root.innerHTML='<section class="panel" style="padding:12px"><div class="staff-cv-header"><div class="staff-cv-heading-row"><h2 style="color:var(--gold);margin:0">👥 '+t('Customer Visits','บันทึกผู้เข้าชม','ဧည့်သည်မှတ်တမ်း')+'</h2><div class="staff-cv-header-actions"><button type="button" class="gold" id="staffCvScan">📷 Scan</button><button type="button" class="blue" id="staffCvRefresh">↻ Refresh</button></div></div><p class="subtle staff-cv-subtitle">'+t('One group at a time · numbered automatically','บันทึกทีละกลุ่ม · กำหนดหมายเลขอัตโนมัติ','တစ်ဖွဲ့ချင်းစီ မှတ်တမ်းတင်ပါ · နံပါတ်အလိုအလျောက်သတ်မှတ်မည်')+'</p></div><div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 10px"><div class="panel" style="padding:8px"><span class="subtle">'+t('Visitors','ผู้เข้าชม','ဧည့်သည်')+'</span><strong id="staffCvTotal">0</strong></div><div class="panel" style="padding:8px"><span class="subtle">🇹🇭 '+t('Thai','ชาวไทย','ထိုင်း')+'</span><strong id="staffCvThai">0</strong></div><div class="panel" style="padding:8px"><span class="subtle">🌐 '+t('Foreign','ชาวต่างชาติ','နိုင်ငံခြား')+'</span><strong id="staffCvForeign">0</strong></div><div class="panel" style="padding:8px"><span class="subtle">⭐ '+t('Review','รอตรวจสอบ','စစ်ဆေးရန်')+'</span><strong id="staffCvReview">0</strong></div></div><form id="staffCvForm" class="panel" style="padding:10px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px"><b style="color:var(--gold)">'+t('New group','เพิ่มกลุ่มใหม่','အုပ်စုအသစ်')+'</b><span>'+t('Group No.','หมายเลขกลุ่ม','အဖွဲ့နံပါတ်')+' <b id="staffCvNext">1</b></span></div><div class="staff-cv-grid"><div style="grid-column:1/-1"><button type="button" class="gold" id="staffCvSelectTickets" style="width:100%;min-height:54px">🎟 '+t('Select Tickets','เลือกตั๋ว','လက်မှတ်ရွေးရန်')+' · 0</button><div id="staffCvSelectedSummary" style="margin-top:7px;min-height:34px;padding:7px;border:1px dashed #45647e;border-radius:11px">No tickets selected yet.</div><input id="staffCvCount" type="hidden" value="0"><input id="staffCvType" type="hidden" value="thai"></div><label class="staff-cv-date">'+t('Entry date','วันที่เข้า','ဝင်ရက်စွဲ')+'<input id="staffCvDate" type="date" required value="'+today+'"></label><label class="staff-cv-time">'+t('Entry time','เวลาเข้า','ဝင်ချိန်')+'<input id="staffCvTime" type="time" required value="'+timeInput()+'"></label><div class="staff-cv-actions"><button type="button" class="blue" id="staffCvNow">◷ '+t('Now','เวลาปัจจุบัน','လက်ရှိအချိန်')+'</button></div></div><p id="staffCvStatus" class="subtle" style="font-size:12px;margin:7px 0 0"></p></form><div class="panel" style="padding:10px;margin-top:10px"><div class="section-title"><h3 style="margin:0">'+t('Visit history','ประวัติการเข้าชม','လာရောက်မှုမှတ်တမ်း')+'</h3><label style="max-width:165px">'+t('Date','วันที่','ရက်စွဲ')+'<input id="staffCvFilter" type="date" value="'+today+'"></label></div><div class="actions"><button type="button" class="blue" id="staffCvReport">▤ '+t('Save Report','บันทึกรายงาน','အစီရင်ခံစာသိမ်းရန်')+'</button><button type="button" class="gold" id="staffCvShare">↗ '+t('Share Report','แชร์รายงาน','အစီရင်ခံစာမျှဝေရန်')+'</button></div><div id="staffCvHistory" class="subtle">'+t('Loading…','กำลังโหลด…','ဖတ်နေသည်…')+'</div></div></section>';
  const draftKey='pdk-customer-visits-draft-v1:'+String(currentUser?.id||'staff');
- const fields=['staffCvCount','staffCvType','staffCvDate','staffCvTime'];
- try{const d=JSON.parse(localStorage.getItem(draftKey)||'null');if(d)fields.forEach(id=>{const el=document.getElementById(id);if(el&&typeof d[id]==='string')el.value=d[id]})}catch(e){}
- const saveDraft=()=>{try{const d={};fields.forEach(id=>d[id]=document.getElementById(id)?.value||'');localStorage.setItem(draftKey,JSON.stringify(d))}catch(e){}};
+ const fields=['staffCvDate','staffCvTime'];
+ try{
+  const d=JSON.parse(localStorage.getItem(draftKey)||'null');
+  if(typeof d?.groupId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(d.groupId))staffCvDraftGroupId=d.groupId;
+  if(d)fields.forEach(id=>{const el=document.getElementById(id);if(el&&typeof d[id]==='string')el.value=d[id]});
+  const active=new Map(tickets.filter(item=>item.department==='entry'&&!item.isArchived).map(item=>[String(item.id),item]));
+  staffCvSelectedTicketItems=Array.isArray(d?.ticketItems)?d.ticketItems.map(saved=>{const item=active.get(String(saved.id));return item?{...item,quantity:Math.max(0,Number(saved.quantity)||0)}:null}).filter(item=>item&&item.quantity>0):[];
+ }catch(e){staffCvSelectedTicketItems=[]}
+ const saveDraft=()=>staffCvSaveDraft();
  fields.forEach(id=>{const el=document.getElementById(id);el.addEventListener('input',saveDraft);el.addEventListener('change',saveDraft)});
- document.getElementById('staffCvMinus').onclick=()=>{const e=document.getElementById('staffCvCount');e.value=String(Math.max(1,(Number(e.value)||1)-1));saveDraft()};document.getElementById('staffCvPlus').onclick=()=>{const e=document.getElementById('staffCvCount');e.value=String(Math.min(1000,(Number(e.value)||0)+1));saveDraft()};
+ document.getElementById('staffCvSelectTickets').onclick=openStaffCvTicketPicker;
+ document.getElementById('staffCvForm').onsubmit=e=>{e.preventDefault();openStaffCvTicketPicker()};
  document.getElementById('staffCvNow').onclick=()=>{document.getElementById('staffCvDate').value=today;document.getElementById('staffCvTime').value=timeInput();saveDraft()};
+ staffCvSyncSelectionSummary();
  document.getElementById('staffCvRefresh').onclick=loadStaffCustomerVisits;document.getElementById('staffCvScan').onclick=()=>scanStaffCvQr().catch(e=>alert(e.message||e));document.getElementById('staffCvFilter').onchange=loadStaffCustomerVisits;
- document.getElementById('staffCvForm').onsubmit=async e=>{e.preventDefault();const count=Number(document.getElementById('staffCvCount').value),kind=document.getElementById('staffCvType').value,date=document.getElementById('staffCvDate').value,time=document.getElementById('staffCvTime').value,status=document.getElementById('staffCvStatus'),btn=document.getElementById('staffCvSave');if(!Number.isInteger(count)||count<1||count>1000){status.textContent=t('Enter 1–1000 people.','กรุณาระบุจำนวน 1–1,000 คน','လူဦးရေ ၁ မှ ၁၀၀၀ ထည့်ပါ။');return}const entryAt=new Date(date+'T'+time+':00+07:00');if(Number.isNaN(entryAt.getTime())){status.textContent=t('Choose a valid entry date and time.','กรุณาเลือกวันที่และเวลาให้ถูกต้อง','ရက်စွဲနှင့်အချိန် မှန်ကန်စွာရွေးပါ။');return}btn.disabled=true;status.textContent=t('Saving…','กำลังบันทึก…','သိမ်းဆည်းနေသည်…');try{const {data,error}=await sb.from('customer_visit_logs').insert({visit_date:date,total_visitors:count,thai_visitors:kind==='thai'?count:0,foreign_visitors:kind==='foreign'?count:0,review_visitors:kind==='review'?count:0,visitor_type:kind,entry_at:entryAt.toISOString(),exit_at:null,status:'pending',created_by:currentUser.id}).select('id,group_number').single();if(error)throw error;try{await showStaffCvQr({id:data.id,group_number:data.group_number,total_visitors:count,entry_at:entryAt.toISOString()})}catch(qe){status.textContent='Group saved. QR display failed: '+(qe.message||qe)}localStorage.removeItem(draftKey);document.getElementById('staffCvCount').value='';status.textContent=t('✓ Group saved as Pending.','✓ บันทึกกลุ่มเป็นรอดำเนินการแล้ว','✓ အဖွဲ့ကို ဆိုင်းငံ့အဖြစ် သိမ်းပြီးပါပြီ။');await loadStaffCustomerVisits()}catch(err){status.textContent=t('Could not save: ','บันทึกไม่สำเร็จ: ','သိမ်း၍မရပါ: ')+(err.message||err)}finally{btn.disabled=false}};
  document.getElementById('staffCvReport').onclick=()=>staffCustomerVisitExport(false);document.getElementById('staffCvShare').onclick=()=>staffCustomerVisitExport(true);
  loadStaffCustomerVisits();
 }
-async function loadStaffCustomerVisits(){const host=document.getElementById('staffCvHistory');if(!host)return;const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;host.textContent=t('Loading visitor records…','กำลังโหลดบันทึกผู้เข้าชม…','ဖတ်နေသည်…');try{const date=document.getElementById('staffCvFilter')?.value||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());const [{data:rows,error},{data:pending,error:pendingError}]=await Promise.all([sb.from('customer_visit_logs').select('id,visit_date,group_number,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status').eq('visit_date',date).order('group_number',{ascending:true}),sb.from('customer_visit_logs').select('id,total_visitors').eq('status','pending')]);if(error)throw error;if(pendingError)throw pendingError;staffCustomerVisitRows=rows||[];const sum=k=>staffCustomerVisitRows.reduce((n,r)=>n+Number(r[k]||0),0),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v)};set('staffCvTotal',sum('total_visitors'));set('staffCvThai',sum('thai_visitors'));set('staffCvForeign',sum('foreign_visitors'));set('staffCvReview',sum('review_visitors'));set('staffCvNext',Math.max(0,...staffCustomerVisitRows.map(r=>Number(r.group_number)||0))+1);const inside=pending.reduce((n,r)=>n+Number(r.total_visitors||0),0);host.innerHTML='<div class="subtle" style="font-size:12px;margin-bottom:7px">'+t('Pending groups: ','กลุ่มที่รอดำเนินการ: ','ဆိုင်းငံ့အဖွဲ့: ')+pending.length+' · '+t('People inside: ','จำนวนคนภายใน: ','အတွင်းရှိသူ: ')+inside+'</div>'+(staffCustomerVisitRows.length?staffCustomerVisitRows.map(r=>{const fmt=v=>v?new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';const mins=r.duration_minutes;const dur=mins===null?'':mins<60?mins+' min':Math.floor(mins/60)+' h '+(mins%60)+' min';return '<article class="panel" style="padding:9px;margin:6px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--gold)">#'+Number(r.group_number||0)+' · '+({thai:'🇹🇭 '+t('Thai','ชาวไทย','ထိုင်း'),foreign:'🌐 '+t('Foreign','ชาวต่างชาติ','နိုင်ငံခြား'),review:'⭐ '+t('Review','รอตรวจสอบ','စစ်ဆေးရန်')})[r.visitor_type]+'</b><strong>'+Number(r.total_visitors)+' '+t('people','คน','ဦး')+'</strong></div><div class="subtle" style="font-size:12px;margin-top:4px">'+t('Entry','เข้า','ဝင်')+': '+fmt(r.entry_at)+' · '+t('Exit','ออก','ထွက်')+': '+fmt(r.exit_at)+'</div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px"><span style="font-size:12px">'+(r.status==='completed'?'✓ '+t('Completed','เสร็จสิ้น','ပြီးဆုံး')+(dur?' · '+dur:''):'● '+t('Pending','รอดำเนินการ','ဆိုင်းငံ့'))+'</span><div style="display:flex;gap:5px">'+'<button type="button" class="blue" data-staff-cv-qr="'+esc(r.id)+'">▣ QR</button>'+(r.status==='pending'?'<button type="button" class="gold" data-staff-cv-out="'+esc(r.id)+'">✓ '+t('Check-out','เช็กเอาต์','ထွက်စာရင်း')+'</button>':'')+'<button type="button" class="blue" data-staff-cv-edit="'+esc(r.id)+'">✎</button><button type="button" class="red" data-staff-cv-del="'+esc(r.id)+'">🗑</button></div></div></article>'}).join(''):'<p class="subtle">'+t('No visitor records for this date.','ไม่มีบันทึกในวันที่เลือก','ဤရက်စွဲအတွက် မှတ်တမ်းမရှိပါ။')+'</p>');host.querySelectorAll('[data-staff-cv-qr]').forEach(b=>b.onclick=async()=>{const row=staffCustomerVisitRows.find(r=>String(r.id)===b.dataset.staffCvQr);if(row)try{await showStaffCvQr(row)}catch(e){alert(e.message||e)}});host.querySelectorAll('[data-staff-cv-out]').forEach(b=>b.onclick=async()=>{if(!confirm(t('Mark this group completed and set exit time to now?','ยืนยันเช็กเอาต์กลุ่มนี้และบันทึกเวลาปัจจุบันหรือไม่?','ဤအဖွဲ့ကို ပြီးဆုံးအဖြစ် သတ်မှတ်ပြီး လက်ရှိအချိန်ကို ထွက်ချိန်အဖြစ် မှတ်မလား။')))return;b.disabled=true;try{const {error}=await sb.from('customer_visit_logs').update({status:'completed',exit_at:new Date().toISOString()}).eq('id',b.dataset.staffCvOut);if(error)throw error;await loadStaffCustomerVisits()}catch(e){b.disabled=false;alert(e.message||e)}});host.querySelectorAll('[data-staff-cv-edit]').forEach(b=>b.onclick=()=>openStaffCustomerVisitEditor(staffCustomerVisitRows.find(r=>String(r.id)===b.dataset.staffCvEdit)));host.querySelectorAll('[data-staff-cv-del]').forEach(b=>b.onclick=async()=>{if(!confirm(t('Delete this Customer Visit record only?','ลบเฉพาะบันทึกผู้เข้าชมนี้หรือไม่?','ဤ Customer Visits မှတ်တမ်းတစ်ခုတည်းကို ဖျက်မလား။')))return;b.disabled=true;try{const {error}=await sb.from('customer_visit_logs').delete().eq('id',b.dataset.staffCvDel);if(error)throw error;await loadStaffCustomerVisits()}catch(e){b.disabled=false;alert(e.message||e)}})}catch(e){host.innerHTML='<p style="color:#ff9aa9">'+t('Could not load Customer Visits: ','ไม่สามารถโหลดข้อมูลได้: ','Customer Visits ဖတ်မရပါ: ')+esc(e.message||e)+'</p><button type="button" class="blue" id="staffCvRetry">'+t('Retry','ลองอีกครั้ง','ထပ်ကြိုးစားရန်')+'</button>';document.getElementById('staffCvRetry').onclick=loadStaffCustomerVisits}}
-function openStaffCustomerVisitEditor(r){if(!r)return;const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;const fmt=v=>{if(!v)return '';const d=new Date(v);return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)+'T'+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)};const entry=fmt(r.entry_at).split('T');const exit=r.exit_at?fmt(r.exit_at).split('T')[1]:'';const modal=document.createElement('div');modal.style.cssText='position:fixed;inset:0;z-index:10050;background:#000b;display:grid;place-items:center;padding:16px';modal.innerHTML='<section class="panel" style="width:min(100%,440px);padding:16px"><h3 style="color:var(--gold)">'+t('Edit group #','แก้ไขกลุ่ม #','အဖွဲ့ပြင်ဆင်ရန် #')+esc(r.group_number)+'</h3><form id="staffCvEditForm" style="display:grid;gap:9px"><label>'+t('People','จำนวนคน','လူဦးရေ')+'<input id="staffCvEditCount" type="number" min="1" max="1000" required value="'+Number(r.total_visitors)+'"></label><label>'+t('Visitor type','ประเภทผู้เข้าชม','ဧည့်သည်အမျိုးအစား')+'<select id="staffCvEditType"><option value="thai">Thai</option><option value="foreign">Foreign</option><option value="review">Review</option></select></label><label>'+t('Entry date','วันที่เข้า','ဝင်ရက်စွဲ')+'<input id="staffCvEditDate" type="date" required value="'+entry[0]+'"></label><label>'+t('Entry time','เวลาเข้า','ဝင်ချိန်')+'<input id="staffCvEditTime" type="time" required value="'+entry[1]+'"></label><label>'+t('Exit time (optional)','เวลาออก (ไม่บังคับ)','ထွက်ချိန် (မဖြစ်မနေမဟုတ်ပါ)')+'<input id="staffCvEditExit" type="time" value="'+exit+'"></label><div style="display:flex;gap:8px"><button type="button" class="blue" id="staffCvEditCancel">'+t('Cancel','ยกเลิก','မလုပ်တော့ပါ')+'</button><button type="submit" class="gold" id="staffCvEditSave" style="flex:1">'+t('Save changes','บันทึกการเปลี่ยนแปลง','ပြင်ဆင်ချက်သိမ်းရန်')+'</button></div><p id="staffCvEditError" class="auth-error"></p></form></section>';document.body.appendChild(modal);document.getElementById('staffCvEditType').value=r.visitor_type||'thai';document.getElementById('staffCvEditCancel').onclick=()=>modal.remove();modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const count=Number(document.getElementById('staffCvEditCount').value),kind=document.getElementById('staffCvEditType').value,date=document.getElementById('staffCvEditDate').value,time=document.getElementById('staffCvEditTime').value,exitTime=document.getElementById('staffCvEditExit').value,err=document.getElementById('staffCvEditError'),btn=document.getElementById('staffCvEditSave');if(!Number.isInteger(count)||count<1||count>1000){err.textContent=t('Enter 1–1000 people.','กรุณาระบุจำนวน 1–1,000 คน','လူဦးရေ ၁ မှ ၁၀၀၀ ထည့်ပါ။');return}const entryAt=new Date(date+'T'+time+':00+07:00');const exitAt=exitTime?new Date(date+'T'+exitTime+':00+07:00'):null;if(Number.isNaN(entryAt.getTime())||(exitAt&&Number.isNaN(exitAt.getTime()))||(exitAt&&exitAt<entryAt)){err.textContent=t('Check entry and exit times.','กรุณาตรวจสอบเวลาเข้าและออก','ဝင်ချိန်နှင့်ထွက်ချိန်ကို စစ်ဆေးပါ။');return}btn.disabled=true;try{const patch={total_visitors:count,visitor_type:kind,thai_visitors:kind==='thai'?count:0,foreign_visitors:kind==='foreign'?count:0,review_visitors:kind==='review'?count:0,entry_at:entryAt.toISOString(),exit_at:exitAt?exitAt.toISOString():null,status:exitAt?'completed':'pending'};const {error}=await sb.from('customer_visit_logs').update(patch).eq('id',r.id);if(error)throw error;modal.remove();await loadStaffCustomerVisits()}catch(error){err.textContent=error.message||String(error);btn.disabled=false}}}
+async function loadStaffCustomerVisits(){const host=document.getElementById('staffCvHistory');if(!host)return;const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;host.textContent=t('Loading visitor records…','กำลังโหลดบันทึกผู้เข้าชม…','ဖတ်နေသည်…');try{const date=document.getElementById('staffCvFilter')?.value||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());const [{data:rows,error},{data:pending,error:pendingError}]=await Promise.all([sb.from('customer_visit_logs').select('id,visit_date,group_number,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status,ticket_items').eq('visit_date',date).order('group_number',{ascending:true}),sb.from('customer_visit_logs').select('id,total_visitors').eq('status','pending')]);if(error)throw error;if(pendingError)throw pendingError;staffCustomerVisitRows=rows||[];const sum=k=>staffCustomerVisitRows.reduce((n,r)=>n+Number(r[k]||0),0),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v)};set('staffCvTotal',sum('total_visitors'));set('staffCvThai',sum('thai_visitors'));set('staffCvForeign',sum('foreign_visitors'));set('staffCvReview',sum('review_visitors'));set('staffCvNext',Math.max(0,...staffCustomerVisitRows.map(r=>Number(r.group_number)||0))+1);const inside=pending.reduce((n,r)=>n+Number(r.total_visitors||0),0);host.innerHTML='<div class="subtle" style="font-size:12px;margin-bottom:7px">'+t('Pending groups: ','กลุ่มที่รอดำเนินการ: ','ဆိုင်းငံ့အဖွဲ့: ')+pending.length+' · '+t('People inside: ','จำนวนคนภายใน: ','အတွင်းရှိသူ: ')+inside+'</div>'+(staffCustomerVisitRows.length?staffCustomerVisitRows.map(r=>{const fmt=v=>v?new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';const mins=r.duration_minutes;const dur=mins===null?'':mins<60?mins+' min':Math.floor(mins/60)+' h '+(mins%60)+' min';return '<article class="panel" style="padding:9px;margin:6px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--gold)">#'+Number(r.group_number||0)+' · '+({thai:'🇹🇭 '+t('Thai','ชาวไทย','ထိုင်း'),foreign:'🌐 '+t('Foreign','ชาวต่างชาติ','နိုင်ငံခြား'),review:'⭐ '+t('Review','รอตรวจสอบ','စစ်ဆေးရန်'),mixed:'🎟 '+t('Mixed','หลายประเภท','အမျိုးအစားစုံ')})[r.visitor_type]+'</b><strong>'+Number(r.total_visitors)+' '+t('people','คน','ဦး')+'</strong></div>'+(Array.isArray(r.ticket_items)&&r.ticket_items.length?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:7px">'+r.ticket_items.map(item=>'<div style="display:flex;align-items:center;gap:6px;min-width:0;padding:5px;border-radius:9px;background:#102d49">'+(item.image_url?'<img src="'+esc(item.image_url)+'" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:6px">':'')+'<span style="font-size:12px;overflow-wrap:anywhere">'+esc(item.ticket_name||'Ticket')+' <b style="color:var(--gold)">× '+Number(item.quantity||0)+'</b></span></div>').join('')+'</div>':'')+'<div class="subtle" style="font-size:12px;margin-top:4px">'+t('Entry','เข้า','ဝင်')+': '+fmt(r.entry_at)+' · '+t('Exit','ออก','ထွက်')+': '+fmt(r.exit_at)+'</div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px"><span style="font-size:12px">'+(r.status==='completed'?'✓ '+t('Completed','เสร็จสิ้น','ပြီးဆုံး')+(dur?' · '+dur:''):'● '+t('Pending','รอดำเนินการ','ဆိုင်းငံ့'))+'</span><div style="display:flex;gap:5px">'+'<button type="button" class="blue" data-staff-cv-qr="'+esc(r.id)+'">▣ QR</button>'+(r.status==='pending'?'<button type="button" class="gold" data-staff-cv-out="'+esc(r.id)+'">✓ '+t('Check-out','เช็กเอาต์','ထွက်စာရင်း')+'</button>':'')+'<button type="button" class="blue" data-staff-cv-edit="'+esc(r.id)+'">✎</button><button type="button" class="red" data-staff-cv-del="'+esc(r.id)+'">🗑</button></div></div></article>'}).join(''):'<p class="subtle">'+t('No visitor records for this date.','ไม่มีบันทึกในวันที่เลือก','ဤရက်စွဲအတွက် မှတ်တမ်းမရှိပါ။')+'</p>');host.querySelectorAll('[data-staff-cv-qr]').forEach(b=>b.onclick=async()=>{const row=staffCustomerVisitRows.find(r=>String(r.id)===b.dataset.staffCvQr);if(row)try{await showStaffCvQr(row)}catch(e){alert(e.message||e)}});host.querySelectorAll('[data-staff-cv-out]').forEach(b=>b.onclick=async()=>{if(!confirm(t('Mark this group completed and set exit time to now?','ยืนยันเช็กเอาต์กลุ่มนี้และบันทึกเวลาปัจจุบันหรือไม่?','ဤအဖွဲ့ကို ပြီးဆုံးအဖြစ် သတ်မှတ်ပြီး လက်ရှိအချိန်ကို ထွက်ချိန်အဖြစ် မှတ်မလား။')))return;b.disabled=true;try{const {error}=await sb.from('customer_visit_logs').update({status:'completed',exit_at:new Date().toISOString()}).eq('id',b.dataset.staffCvOut);if(error)throw error;await loadStaffCustomerVisits()}catch(e){b.disabled=false;alert(e.message||e)}});host.querySelectorAll('[data-staff-cv-edit]').forEach(b=>b.onclick=()=>openStaffCustomerVisitEditor(staffCustomerVisitRows.find(r=>String(r.id)===b.dataset.staffCvEdit)));host.querySelectorAll('[data-staff-cv-del]').forEach(b=>b.onclick=async()=>{if(!confirm(t('Delete this Customer Visit record only?','ลบเฉพาะบันทึกผู้เข้าชมนี้หรือไม่?','ဤ Customer Visits မှတ်တမ်းတစ်ခုတည်းကို ဖျက်မလား။')))return;b.disabled=true;try{const {error}=await sb.from('customer_visit_logs').delete().eq('id',b.dataset.staffCvDel);if(error)throw error;await loadStaffCustomerVisits()}catch(e){b.disabled=false;alert(e.message||e)}})}catch(e){host.innerHTML='<p style="color:#ff9aa9">'+t('Could not load Customer Visits: ','ไม่สามารถโหลดข้อมูลได้: ','Customer Visits ဖတ်မရပါ: ')+esc(e.message||e)+'</p><button type="button" class="blue" id="staffCvRetry">'+t('Retry','ลองอีกครั้ง','ထပ်ကြိုးစားရန်')+'</button>';document.getElementById('staffCvRetry').onclick=loadStaffCustomerVisits}}
+function openStaffCustomerVisitEditor(r){if(!r)return;const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;const fmt=v=>{if(!v)return '';const d=new Date(v);return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)+'T'+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)};const entry=fmt(r.entry_at).split('T');const exit=r.exit_at?fmt(r.exit_at).split('T')[1]:'';const modal=document.createElement('div');modal.style.cssText='position:fixed;inset:0;z-index:10050;background:#000b;display:grid;place-items:center;padding:16px';modal.innerHTML='<section class="panel" style="width:min(100%,440px);padding:16px"><h3 style="color:var(--gold)">'+t('Edit group #','แก้ไขกลุ่ม #','အဖွဲ့ပြင်ဆင်ရန် #')+esc(r.group_number)+'</h3><form id="staffCvEditForm" style="display:grid;gap:9px"><label>'+t('People','จำนวนคน','လူဦးရေ')+'<input id="staffCvEditCount" type="number" min="1" max="1000" required value="'+Number(r.total_visitors)+'" '+(Array.isArray(r.ticket_items)&&r.ticket_items.length?'readonly':'')+'></label><label>'+t('Visitor type','ประเภทผู้เข้าชม','ဧည့်သည်အမျိုးအစား')+'<select id="staffCvEditType"><option value="thai">Thai</option><option value="foreign">Foreign</option><option value="review">Review</option><option value="mixed">Mixed</option></select></label><label>'+t('Entry date','วันที่เข้า','ဝင်ရက်စွဲ')+'<input id="staffCvEditDate" type="date" required value="'+entry[0]+'"></label><label>'+t('Entry time','เวลาเข้า','ဝင်ချိန်')+'<input id="staffCvEditTime" type="time" required value="'+entry[1]+'"></label><label>'+t('Exit time (optional)','เวลาออก (ไม่บังคับ)','ထွက်ချိန် (မဖြစ်မနေမဟုတ်ပါ)')+'<input id="staffCvEditExit" type="time" value="'+exit+'"></label><div style="display:flex;gap:8px"><button type="button" class="blue" id="staffCvEditCancel">'+t('Cancel','ยกเลิก','မလုပ်တော့ပါ')+'</button><button type="submit" class="gold" id="staffCvEditSave" style="flex:1">'+t('Save changes','บันทึกการเปลี่ยนแปลง','ပြင်ဆင်ချက်သိမ်းရန်')+'</button></div><p id="staffCvEditError" class="auth-error"></p></form></section>';document.body.appendChild(modal);document.getElementById('staffCvEditType').value=r.visitor_type||'thai';if(Array.isArray(r.ticket_items)&&r.ticket_items.length)document.getElementById('staffCvEditType').disabled=true;document.getElementById('staffCvEditCancel').onclick=()=>modal.remove();modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const count=Number(document.getElementById('staffCvEditCount').value),kind=document.getElementById('staffCvEditType').value,date=document.getElementById('staffCvEditDate').value,time=document.getElementById('staffCvEditTime').value,exitTime=document.getElementById('staffCvEditExit').value,err=document.getElementById('staffCvEditError'),btn=document.getElementById('staffCvEditSave');if(!Number.isInteger(count)||count<1||count>1000){err.textContent=t('Enter 1–1000 people.','กรุณาระบุจำนวน 1–1,000 คน','လူဦးရေ ၁ မှ ၁၀၀၀ ထည့်ပါ။');return}const entryAt=new Date(date+'T'+time+':00+07:00');const exitAt=exitTime?new Date(date+'T'+exitTime+':00+07:00'):null;if(Number.isNaN(entryAt.getTime())||(exitAt&&Number.isNaN(exitAt.getTime()))||(exitAt&&exitAt<entryAt)){err.textContent=t('Check entry and exit times.','กรุณาตรวจสอบเวลาเข้าและออก','ဝင်ချိန်နှင့်ထွက်ချိန်ကို စစ်ဆေးပါ။');return}btn.disabled=true;try{const patch={total_visitors:count,visitor_type:kind,thai_visitors:kind==='mixed'?Number(r.thai_visitors||0):kind==='thai'?count:0,foreign_visitors:kind==='mixed'?Number(r.foreign_visitors||0):kind==='foreign'?count:0,review_visitors:kind==='mixed'?Number(r.review_visitors||0):kind==='review'?count:0,entry_at:entryAt.toISOString(),exit_at:exitAt?exitAt.toISOString():null,status:exitAt?'completed':'pending'};const {error}=await sb.from('customer_visit_logs').update(patch).eq('id',r.id);if(error)throw error;modal.remove();await loadStaffCustomerVisits()}catch(error){err.textContent=error.message||String(error);btn.disabled=false}}}
 let staffCustomerVisitRows=[];
-async function staffCustomerVisitExport(share){const date=document.getElementById('staffCvFilter')?.value||'';const rows=staffCustomerVisitRows||[];const lines=[['Group','Type','People','Entry','Exit','Duration'],...rows.map(r=>[r.group_number,r.visitor_type,r.total_visitors,r.entry_at,r.exit_at,r.duration_minutes])];const csv='\uFEFF'+lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const file=new File([blob],'customer-visits-'+date+'.csv',{type:'text/csv'});if(share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Customer Visits Report'});return}catch(e){if(e.name==='AbortError')return}}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+async function staffCustomerVisitExport(share){
+ try{
+ const date=document.getElementById('staffCvFilter')?.value||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
+ const rows=Array.isArray(staffCustomerVisitRows)?staffCustomerVisitRows:[];
+ const W=1400,pad=56,headerH=250,rowH=76,footerH=90,H=Math.max(520,headerH+rows.length*rowH+footerH);
+ if(H>32000)throw new Error('This report has too many rows for one image. Please export a shorter date range.');
+ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image canvas is not available in this browser.');
+ ctx.fillStyle='#0b1220';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#172235';ctx.fillRect(0,0,W,headerH);
+ ctx.fillStyle='#f5c66b';ctx.font='bold 42px Arial';ctx.fillText('CUSTOMER SERVICE · VISIT REPORT',pad,78);
+ ctx.fillStyle='#ffffff';ctx.font='bold 30px Arial';ctx.fillText('Date: '+date,pad,132);
+ const total=rows.reduce((n,r)=>n+Number(r.total_visitors||0),0);
+ const completed=rows.filter(r=>r.status==='completed').length;
+ ctx.font='22px Arial';ctx.fillStyle='#cbd5e1';
+ ctx.fillText('Groups: '+rows.length+'     Visitors: '+total+'     Completed: '+completed,pad,188);
+ const cols=[pad,pad+150,pad+360,pad+520,pad+800,pad+1080];
+ const labels=['GROUP','VISITOR TYPE','PEOPLE','ENTRY TIME','EXIT TIME','DURATION'];
+ ctx.fillStyle='#26364d';ctx.fillRect(pad,headerH,W-pad*2,58);
+ ctx.font='bold 19px Arial';ctx.fillStyle='#f5c66b';
+ labels.forEach((v,i)=>ctx.fillText(v,cols[i]+12,headerH+37));
+ const fmt=v=>v?new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';
+ rows.forEach((r,i)=>{
+  const y=headerH+58+i*rowH;
+  ctx.fillStyle=i%2?'#111d2d':'#152338';ctx.fillRect(pad,y,W-pad*2,rowH);
+  const type=({thai:'Thai',foreign:'Foreign',review:'Review',mixed:'Mixed'})[r.visitor_type]||String(r.visitor_type||'—');
+  const mins=Number(r.duration_minutes);const duration=r.duration_minutes===null||r.duration_minutes===undefined?'—':mins<60?mins+' min':Math.floor(mins/60)+' h '+(mins%60)+' min';
+  const values=['#'+String(r.group_number??'—'),type,String(Number(r.total_visitors||0)),fmt(r.entry_at),fmt(r.exit_at),duration];
+  ctx.font='20px Arial';ctx.fillStyle='#f8fafc';
+  values.forEach((v,j)=>{let value=String(v);const max=j===3||j===4?270:j===5?150:190;while(ctx.measureText(value).width>max&&value.length>4)value=value.slice(0,-2)+'…';ctx.fillText(value,cols[j]+10,y+45)});
+  if(r.status==='pending'){ctx.fillStyle='#f5c66b';ctx.font='15px Arial';ctx.fillText('PENDING',W-pad-105,y+20)}
+ });
+ ctx.fillStyle='#94a3b8';ctx.font='17px Arial';ctx.fillText('Generated from Customer Service · Pattaya Dinosaur Ticket Control',pad,H-34);
+ const blob=await new Promise(resolve=>{try{canvas.toBlob(resolve,'image/png')}catch(e){resolve(null)}});
+ if(!blob||!blob.size)throw new Error('Could not create PNG image. Please try Chrome again.');
+ const filename='customer-visits-'+date+'.png';
+ if(share){
+  const file=new File([blob],filename,{type:'image/png'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:'Customer Service Visit Report'});return}
+   catch(e){if(e.name==='AbortError')return;console.warn('Native image sharing unavailable; downloading PNG instead.',e)}
+  }
+ }
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();
+ setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},30000);
+ if(share)alert('PNG report downloaded. Open it from Downloads to share the image.');
+ }catch(e){if(e?.name!=='AbortError')alert('Could not create Customer Service report image: '+(e?.message||e))}
+}
 async function archiveTicket(id){
  const t=tickets.find(x=>String(x.id)===String(id));if(!t||t.isArchived)return;
  if(!currentUser||!cloudReady){alert('Cloud connection is not ready. Reconnect before archiving.');return}
@@ -5595,7 +5933,33 @@ function renderDepartmentMediaPanel(){
  ];
  return '<section class="panel" style="margin:0 0 12px;padding:13px;border:1px solid rgba(232,185,79,.38);background:linear-gradient(145deg,rgba(19,52,82,.94),rgba(5,22,40,.98))"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b style="color:var(--gold)">🎬 '+(isEvent?'Event Department · Festival Media':'Daily Media')+'</b><p class="subtle" style="margin:4px 0 0;font-size:11px">'+(isEvent?'Festival video previews assigned to the Event Department':'Normal-day PDK video for the Playing Department')+'</p></div><span class="subtle" style="font-size:10px">VIEW ONLY</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:11px">'+cards.filter(c=>c.tag==='FESTIVAL').map(c=>'<article style="min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px;background:rgba(4,16,30,.55)"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px"><b style="font-size:12px">'+c.title+'</b><small style="color:var(--gold);font-size:9px">'+c.tag+'</small></div><video controls playsinline preload="metadata" '+(c.poster?'poster="'+c.poster+'"':'')+' style="display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#020812;border-radius:8px;filter:saturate(1.14) contrast(1.04)"><source src="'+c.file+'" type="video/mp4">Your browser does not support video.</video></article>').join('')+'</div></section>';
 }
-function renderDept(list){let d=dep();const eventLocationPanel=page==='event'?'<section class="panel" style="margin-bottom:12px;padding:14px;border:1px solid rgba(232,185,79,.45)"><b style="color:var(--gold)">📍 Event Location</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="staffNewEventLocation" maxlength="160" placeholder="Enter Event Location name" style="flex:1;min-width:170px"><button type="button" class="gold" id="staffCreateEventLocation">＋ Save Location</button></div><div style="margin-top:9px"><select id="staffEventLocationSelect" style="width:100%"><option value="">Select your Event Location</option>'+staffEventLocations.map(x=>'<option value="'+escapeHtml(x.id)+'" '+(String(x.id)===String(selectedStaffEventLocationId)?'selected':'')+'>'+escapeHtml(x.location_name)+'</option>').join('')+'</select></div><p id="staffEventLocationStatus" class="subtle" style="margin:8px 0 0">Save a location name before adding tickets. Owner will see this event separately.</p></section>':'';document.getElementById('pageContent').innerHTML=eventLocationPanel+(page==='event'?renderDepartmentMediaPanel():'')+'<div class="actions"><button type="button" class="gold" id="addBtn">＋ Add</button><button type="button" class="blue" id="ticketArchiveOpen" title="Archived tickets" aria-label="Archived tickets">🗂 Archive</button><button id="saveBtn" class="report-icon-btn save-image-btn" aria-label="Save report as image" title="Save report as image"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><path d="M4 17l5-5 3.5 3 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="blue report-icon-btn share-image-btn" id="shareBtn" aria-label="Share report as image" title="Share report as image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+(page==='sale'?'<button class="blue" type="button" id="ticketRangeCalcBtn">🧮 Calculator</button>':'')+'</div>'+(page==='sale'?'<div class="modal" id="calcModal"><div class="modalbox" style="width:min(560px,100%);padding:16px"><div class="section-title"><h2 style="margin:0">🧮 Calculator</h2><button type="button" id="calcCloseBtn" aria-label="Close calculator" style="padding:8px 12px">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0"><button type="button" id="simpleTab" class="gold">▦ Simple</button><button type="button" id="ticketTab" class="blue">🎟 Ticket Number</button></div><section id="simpleCalcPane"><div style="background:#03172b;border:1px solid #315573;border-radius:14px;padding:14px;text-align:right;margin-bottom:10px"><div id="simpleCalcExpression" style="color:var(--muted);min-height:22px;overflow-wrap:anywhere"></div><div id="simpleCalcDisplay" style="font-size:2rem;font-weight:800;color:var(--gold);overflow-wrap:anywhere">0</div><div style="font-size:.78rem;color:var(--muted)">Memory: <b id="simpleCalcMemory">0</b></div></div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:8px"><button type="button" data-memory="clear">MC</button><button type="button" data-memory="recall">MR</button><button type="button" data-memory="add">M+</button><button type="button" data-memory="subtract">M−</button></div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px"><button type="button" data-calc-key="C">C</button><button type="button" data-calc-key="sign">±</button><button type="button" data-calc-key="%">%</button><button type="button" data-calc-key="/">÷</button><button type="button" data-calc-key="7">7</button><button type="button" data-calc-key="8">8</button><button type="button" data-calc-key="9">9</button><button type="button" data-calc-key="*">×</button><button type="button" data-calc-key="4">4</button><button type="button" data-calc-key="5">5</button><button type="button" data-calc-key="6">6</button><button type="button" data-calc-key="-">−</button><button type="button" data-calc-key="1">1</button><button type="button" data-calc-key="2">2</button><button type="button" data-calc-key="3">3</button><button type="button" data-calc-key="+">+</button><button type="button" data-calc-key="0" style="grid-column:span 2">0</button><button type="button" data-calc-key=".">.</button><button type="button" class="gold" data-calc-key="=">=</button></div></section><section id="ticketCalcPane" hidden><h3 style="margin:8px 0 14px">🎟️ Ticket Number Calculator</h3><label>Start ticket number<input id="ticketRangeStart" type="text" inputmode="numeric" autocomplete="off" placeholder="" style="width:100%;margin-top:5px"></label><label>End ticket number<input id="ticketRangeEnd" type="text" inputmode="numeric" autocomplete="off" placeholder="" style="width:100%;margin-top:5px"></label><button class="gold" type="button" id="ticketRangeCountBtn" style="margin-top:12px;width:100%">Calculate tickets</button><p id="ticketRangeResult" role="status" style="margin:10px 0 0;font-weight:700;color:var(--gold);font-size:1.05rem"></p><p class="subtle" style="margin-bottom:0">Count includes both start and end numbers.</p></section></div></div>':'<input class="search" id="search" placeholder="'+tr('search')+'">')+'<div class="cards" id="ticketCards"></div>';if(page==='event'){loadStaffEventLocations();const createBtn=document.getElementById('staffCreateEventLocation');if(createBtn)createBtn.onclick=async()=>{const input=document.getElementById('staffNewEventLocation'),status=document.getElementById('staffEventLocationStatus'),name=input.value.trim();if(!name){status.textContent='Enter an Event Location name.';return}try{createBtn.disabled=true;const {data,error}=await sb.from('event_location_sessions').insert({location_name:name,created_by:currentUser.id,staff_id:currentStaffId||null}).select('id,location_name,staff_id').single();if(error)throw error;staffEventLocations.unshift(data);selectedStaffEventLocationId=data.id;localStorage.setItem('tctl-staff-event-location',data.id);render();}catch(error){status.textContent='Could not save location: '+(error.message||error)}finally{createBtn.disabled=false}};const locationSelect=document.getElementById('staffEventLocationSelect');if(locationSelect)locationSelect.onchange=()=>{selectedStaffEventLocationId=locationSelect.value;localStorage.setItem('tctl-staff-event-location',selectedStaffEventLocationId);render()}}const archiveOpen=document.getElementById('ticketArchiveOpen');if(archiveOpen)archiveOpen.onclick=()=>go('archive');document.getElementById('addBtn').onclick=e=>{e.preventDefault();e.stopPropagation();try{openTicket()}catch(error){console.error('Add Ticket form error:',error);alert('Unable to open Add Ticket form. Please reload and try again.')}};document.getElementById('saveBtn').onclick=saveReport;document.getElementById('shareBtn').onclick=shareReport;const search=document.getElementById('search');if(search)search.oninput=e=>cards(list.filter(t=>t.name.toLowerCase().includes(e.target.value.toLowerCase())));const calcBtn=document.getElementById('ticketRangeCalcBtn'),calcModal=document.getElementById('calcModal'),simplePane=document.getElementById('simpleCalcPane'),ticketPane=document.getElementById('ticketCalcPane'),simpleTab=document.getElementById('simpleTab'),ticketTab=document.getElementById('ticketTab');let calcValue='0',calcStored=null,calcOperator=null,calcFresh=false,calcMemory=0,calcExpression='';const calcDisplay=document.getElementById('simpleCalcDisplay'),calcExpr=document.getElementById('simpleCalcExpression'),calcMem=document.getElementById('simpleCalcMemory');function paintCalc(){if(calcDisplay)calcDisplay.textContent=calcValue;if(calcExpr)calcExpr.textContent=calcExpression;if(calcMem)calcMem.textContent=String(calcMemory)}function chooseCalcTab(which){const simple=which==='simple';simplePane.hidden=!simple;ticketPane.hidden=simple;simpleTab.classList.toggle('gold',simple);simpleTab.classList.toggle('blue',!simple);ticketTab.classList.toggle('gold',!simple);ticketTab.classList.toggle('blue',simple);if(!simple)document.getElementById('ticketRangeStart').focus()}if(calcBtn)calcBtn.onclick=()=>{calcModal.classList.add('open');chooseCalcTab('ticket');paintCalc()};const calcClose=document.getElementById('calcCloseBtn');if(calcClose)calcClose.onclick=()=>calcModal.classList.remove('open');if(calcModal)calcModal.addEventListener('click',e=>{if(e.target===calcModal)calcModal.classList.remove('open')});if(simpleTab)simpleTab.onclick=()=>chooseCalcTab('simple');if(ticketTab)ticketTab.onclick=()=>chooseCalcTab('ticket');document.querySelectorAll('[data-calc-key]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.calcKey;if(k.length===1&&k>='0'&&k<='9'){calcValue=calcFresh||calcValue==='0'?k:calcValue+k;calcFresh=false}else if(k==='.'){if(calcFresh){calcValue='0.';calcFresh=false}else if(!calcValue.includes('.'))calcValue+='.'}else if(k==='C'){calcValue='0';calcStored=null;calcOperator=null;calcExpression='';calcFresh=false}else if(k==='sign'){calcValue=String(-Number(calcValue))}else if(k==='%'){calcValue=String(Number(calcValue)/100)}else if(k==='='){if(calcOperator!==null&&calcStored!==null){const a=calcStored,b=Number(calcValue);let out=calcOperator==='+'?a+b:calcOperator==='-'?a-b:calcOperator==='*'?a*b:b===0?NaN:a/b;calcExpression=String(a)+' '+calcOperator+' '+String(b)+' =';calcValue=Number.isFinite(out)?String(Number(out.toPrecision(12))):'Error';calcStored=null;calcOperator=null;calcFresh=true}}else{calcStored=Number(calcValue);calcOperator=k;calcExpression=calcValue+' '+(k==='*'?'×':k==='/'?'÷':k);calcFresh=true}paintCalc()});document.querySelectorAll('[data-memory]').forEach(btn=>btn.onclick=()=>{const m=btn.dataset.memory;if(m==='clear')calcMemory=0;else if(m==='recall'){calcValue=String(calcMemory);calcFresh=true}else if(m==='add')calcMemory+=Number(calcValue)||0;else if(m==='subtract')calcMemory-=Number(calcValue)||0;paintCalc()});['ticketRangeStart','ticketRangeEnd'].forEach(id=>{const input=document.getElementById(id);if(input)input.addEventListener('input',()=>{const result=document.getElementById('ticketRangeResult');if(result)result.textContent='';});});const countBtn=document.getElementById('ticketRangeCountBtn');if(countBtn)countBtn.onclick=()=>{const startText=document.getElementById('ticketRangeStart').value.trim(),endText=document.getElementById('ticketRangeEnd').value.trim(),result=document.getElementById('ticketRangeResult');if(!/^\d+$/.test(startText)||!/^\d+$/.test(endText)){result.textContent='Enter valid ticket numbers using digits only.';return}const start=Number(startText),end=Number(endText);if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<start){result.textContent='End ticket number must be equal to or greater than the start number.';return}result.textContent='Total tickets: '+(end-start+1).toLocaleString()+' (inclusive)';};cards(list)}
+let staffCustomerVisitEntryCounts=Object.create(null),staffCustomerVisitEntryChannel=null;
+function staffEntryBusinessDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+async function loadStaffCustomerVisitTicketTotals(){
+ if(page!=='entry')return;
+ try{
+  const {data,error}=await sb.from('customer_visit_logs').select('ticket_items').eq('visit_date',staffEntryBusinessDate());
+  if(error)throw error;
+  const counts=Object.create(null);
+  (data||[]).forEach(row=>(Array.isArray(row.ticket_items)?row.ticket_items:[]).forEach(item=>{
+   const id=String(item.ticket_id||''),qty=Math.max(0,Number(item.quantity)||0);
+   if(id&&qty)counts[id]=(counts[id]||0)+qty;
+  }));
+  staffCustomerVisitEntryCounts=counts;
+  document.querySelectorAll('[data-staff-entry-total]').forEach(el=>{
+   const id=el.getAttribute('data-staff-entry-total'),ticket=tickets.find(t=>String(t.id)===id);if(!ticket)return;
+   const manual=Number(ticket.quantity||0),visits=Number(counts[id]||0);
+   el.textContent=(manual+visits).toLocaleString();
+   const detail=document.querySelector('[data-staff-entry-source="'+CSS.escape(id)+'"]');
+   if(detail)detail.textContent=(lang==='my'?'ကိုယ်တိုင်ထည့်: ':lang==='th'?'เพิ่มเอง: ':'Manual: ')+manual.toLocaleString()+' · Customer Visits: '+visits.toLocaleString();
+  });
+ }catch(error){console.error('Staff Entry Customer Visits totals could not load:',error)}
+}
+function ensureStaffCustomerVisitEntryRealtime(){
+ if(staffCustomerVisitEntryChannel||!sb?.channel)return;
+ staffCustomerVisitEntryChannel=sb.channel('staff-entry-customer-visit-ticket-totals').on('postgres_changes',{event:'*',schema:'public',table:'customer_visit_logs'},()=>{if(page==='entry')loadStaffCustomerVisitTicketTotals()}).subscribe();
+}
+function renderDept(list){let d=dep();const eventLocationPanel=page==='event'?'<section class="panel" style="margin-bottom:12px;padding:14px;border:1px solid rgba(232,185,79,.45)"><b style="color:var(--gold)">📍 Event Location</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="staffNewEventLocation" maxlength="160" placeholder="Enter Event Location name" style="flex:1;min-width:170px"><button type="button" class="gold" id="staffCreateEventLocation">＋ Save Location</button></div><div style="margin-top:9px"><select id="staffEventLocationSelect" style="width:100%"><option value="">Select your Event Location</option>'+staffEventLocations.map(x=>'<option value="'+escapeHtml(x.id)+'" '+(String(x.id)===String(selectedStaffEventLocationId)?'selected':'')+'>'+escapeHtml(x.location_name)+'</option>').join('')+'</select></div><p id="staffEventLocationStatus" class="subtle" style="margin:8px 0 0">Save a location name before adding tickets. Owner will see this event separately.</p></section>':'';document.getElementById('pageContent').innerHTML=eventLocationPanel+'<div class="actions"><button type="button" class="gold" id="addBtn">＋ Add</button><button type="button" class="blue" id="ticketArchiveOpen" title="Archived tickets" aria-label="Archived tickets">🗂 Archive</button><button id="saveBtn" class="report-icon-btn save-image-btn" aria-label="Save report as image" title="Save report as image"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><path d="M4 17l5-5 3.5 3 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="blue report-icon-btn share-image-btn" id="shareBtn" aria-label="Share report as image" title="Share report as image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+(page==='sale'?'<button class="blue" type="button" id="ticketRangeCalcBtn">🧮 Calculator</button>':'')+'</div>'+(page==='sale'?'<div class="modal" id="calcModal"><div class="modalbox" style="width:min(560px,100%);padding:16px"><div class="section-title"><h2 style="margin:0">🧮 Calculator</h2><button type="button" id="calcCloseBtn" aria-label="Close calculator" style="padding:8px 12px">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0"><button type="button" id="simpleTab" class="gold">▦ Simple</button><button type="button" id="ticketTab" class="blue">🎟 Ticket Number</button></div><section id="simpleCalcPane"><div style="background:#03172b;border:1px solid #315573;border-radius:14px;padding:14px;text-align:right;margin-bottom:10px"><div id="simpleCalcExpression" style="color:var(--muted);min-height:22px;overflow-wrap:anywhere"></div><div id="simpleCalcDisplay" style="font-size:2rem;font-weight:800;color:var(--gold);overflow-wrap:anywhere">0</div><div style="font-size:.78rem;color:var(--muted)">Memory: <b id="simpleCalcMemory">0</b></div></div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:8px"><button type="button" data-memory="clear">MC</button><button type="button" data-memory="recall">MR</button><button type="button" data-memory="add">M+</button><button type="button" data-memory="subtract">M−</button></div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px"><button type="button" data-calc-key="C">C</button><button type="button" data-calc-key="sign">±</button><button type="button" data-calc-key="%">%</button><button type="button" data-calc-key="/">÷</button><button type="button" data-calc-key="7">7</button><button type="button" data-calc-key="8">8</button><button type="button" data-calc-key="9">9</button><button type="button" data-calc-key="*">×</button><button type="button" data-calc-key="4">4</button><button type="button" data-calc-key="5">5</button><button type="button" data-calc-key="6">6</button><button type="button" data-calc-key="-">−</button><button type="button" data-calc-key="1">1</button><button type="button" data-calc-key="2">2</button><button type="button" data-calc-key="3">3</button><button type="button" data-calc-key="+">+</button><button type="button" data-calc-key="0" style="grid-column:span 2">0</button><button type="button" data-calc-key=".">.</button><button type="button" class="gold" data-calc-key="=">=</button></div></section><section id="ticketCalcPane" hidden><h3 style="margin:8px 0 14px">🎟️ Ticket Number Calculator</h3><label>Start ticket number<input id="ticketRangeStart" type="text" inputmode="numeric" autocomplete="off" placeholder="" style="width:100%;margin-top:5px"></label><label>End ticket number<input id="ticketRangeEnd" type="text" inputmode="numeric" autocomplete="off" placeholder="" style="width:100%;margin-top:5px"></label><button class="gold" type="button" id="ticketRangeCountBtn" style="margin-top:12px;width:100%">Calculate tickets</button><p id="ticketRangeResult" role="status" style="margin:10px 0 0;font-weight:700;color:var(--gold);font-size:1.05rem"></p><p class="subtle" style="margin-bottom:0">Count includes both start and end numbers.</p></section></div></div>':'<input class="search" id="search" placeholder="'+tr('search')+'">')+'<div class="cards" id="ticketCards"></div>';if(page==='event'){loadStaffEventLocations();const createBtn=document.getElementById('staffCreateEventLocation');if(createBtn)createBtn.onclick=async()=>{const input=document.getElementById('staffNewEventLocation'),status=document.getElementById('staffEventLocationStatus'),name=input.value.trim();if(!name){status.textContent='Enter an Event Location name.';return}try{createBtn.disabled=true;const {data,error}=await sb.from('event_location_sessions').insert({location_name:name,created_by:currentUser.id,staff_id:currentStaffId||null}).select('id,location_name,staff_id').single();if(error)throw error;staffEventLocations.unshift(data);selectedStaffEventLocationId=data.id;localStorage.setItem('tctl-staff-event-location',data.id);render();}catch(error){status.textContent='Could not save location: '+(error.message||error)}finally{createBtn.disabled=false}};const locationSelect=document.getElementById('staffEventLocationSelect');if(locationSelect)locationSelect.onchange=()=>{selectedStaffEventLocationId=locationSelect.value;localStorage.setItem('tctl-staff-event-location',selectedStaffEventLocationId);render()}}const archiveOpen=document.getElementById('ticketArchiveOpen');if(archiveOpen)archiveOpen.onclick=()=>go('archive');document.getElementById('addBtn').onclick=e=>{e.preventDefault();e.stopPropagation();try{openTicket()}catch(error){console.error('Add Ticket form error:',error);alert('Unable to open Add Ticket form. Please reload and try again.')}};document.getElementById('saveBtn').onclick=saveReport;document.getElementById('shareBtn').onclick=shareReport;const search=document.getElementById('search');if(search)search.oninput=e=>cards(list.filter(t=>t.name.toLowerCase().includes(e.target.value.toLowerCase())));const calcBtn=document.getElementById('ticketRangeCalcBtn'),calcModal=document.getElementById('calcModal'),simplePane=document.getElementById('simpleCalcPane'),ticketPane=document.getElementById('ticketCalcPane'),simpleTab=document.getElementById('simpleTab'),ticketTab=document.getElementById('ticketTab');let calcValue='0',calcStored=null,calcOperator=null,calcFresh=false,calcMemory=0,calcExpression='';const calcDisplay=document.getElementById('simpleCalcDisplay'),calcExpr=document.getElementById('simpleCalcExpression'),calcMem=document.getElementById('simpleCalcMemory');function paintCalc(){if(calcDisplay)calcDisplay.textContent=calcValue;if(calcExpr)calcExpr.textContent=calcExpression;if(calcMem)calcMem.textContent=String(calcMemory)}function chooseCalcTab(which){const simple=which==='simple';simplePane.hidden=!simple;ticketPane.hidden=simple;simpleTab.classList.toggle('gold',simple);simpleTab.classList.toggle('blue',!simple);ticketTab.classList.toggle('gold',!simple);ticketTab.classList.toggle('blue',simple);if(!simple)document.getElementById('ticketRangeStart').focus()}if(calcBtn)calcBtn.onclick=()=>{calcModal.classList.add('open');chooseCalcTab('ticket');paintCalc()};const calcClose=document.getElementById('calcCloseBtn');if(calcClose)calcClose.onclick=()=>calcModal.classList.remove('open');if(calcModal)calcModal.addEventListener('click',e=>{if(e.target===calcModal)calcModal.classList.remove('open')});if(simpleTab)simpleTab.onclick=()=>chooseCalcTab('simple');if(ticketTab)ticketTab.onclick=()=>chooseCalcTab('ticket');document.querySelectorAll('[data-calc-key]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.calcKey;if(k.length===1&&k>='0'&&k<='9'){calcValue=calcFresh||calcValue==='0'?k:calcValue+k;calcFresh=false}else if(k==='.'){if(calcFresh){calcValue='0.';calcFresh=false}else if(!calcValue.includes('.'))calcValue+='.'}else if(k==='C'){calcValue='0';calcStored=null;calcOperator=null;calcExpression='';calcFresh=false}else if(k==='sign'){calcValue=String(-Number(calcValue))}else if(k==='%'){calcValue=String(Number(calcValue)/100)}else if(k==='='){if(calcOperator!==null&&calcStored!==null){const a=calcStored,b=Number(calcValue);let out=calcOperator==='+'?a+b:calcOperator==='-'?a-b:calcOperator==='*'?a*b:b===0?NaN:a/b;calcExpression=String(a)+' '+calcOperator+' '+String(b)+' =';calcValue=Number.isFinite(out)?String(Number(out.toPrecision(12))):'Error';calcStored=null;calcOperator=null;calcFresh=true}}else{calcStored=Number(calcValue);calcOperator=k;calcExpression=calcValue+' '+(k==='*'?'×':k==='/'?'÷':k);calcFresh=true}paintCalc()});document.querySelectorAll('[data-memory]').forEach(btn=>btn.onclick=()=>{const m=btn.dataset.memory;if(m==='clear')calcMemory=0;else if(m==='recall'){calcValue=String(calcMemory);calcFresh=true}else if(m==='add')calcMemory+=Number(calcValue)||0;else if(m==='subtract')calcMemory-=Number(calcValue)||0;paintCalc()});['ticketRangeStart','ticketRangeEnd'].forEach(id=>{const input=document.getElementById(id);if(input)input.addEventListener('input',()=>{const result=document.getElementById('ticketRangeResult');if(result)result.textContent='';});});const countBtn=document.getElementById('ticketRangeCountBtn');if(countBtn)countBtn.onclick=()=>{const startText=document.getElementById('ticketRangeStart').value.trim(),endText=document.getElementById('ticketRangeEnd').value.trim(),result=document.getElementById('ticketRangeResult');if(!/^\d+$/.test(startText)||!/^\d+$/.test(endText)){result.textContent='Enter valid ticket numbers using digits only.';return}const start=Number(startText),end=Number(endText);if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<start){result.textContent='End ticket number must be equal to or greater than the start number.';return}result.textContent='Total tickets: '+(end-start+1).toLocaleString()+' (inclusive)';};if(page==='entry'){loadStaffCustomerVisitTicketTotals();ensureStaffCustomerVisitEntryRealtime()}cards(list)}
 function openTicketImagePreview(src,title){let modal=document.getElementById('ticketImageLightbox');if(!modal){modal=document.createElement('div');modal.id='ticketImageLightbox';modal.className='ticket-image-lightbox';modal.innerHTML='<div class="preview-title"></div><button type="button" class="preview-close" aria-label="Close image preview">×</button><img alt="">';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.preview-close'))modal.classList.remove('open')});document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')})}modal.querySelector('.preview-title').textContent=title||'Ticket image';const image=modal.querySelector('img');image.src=src;image.alt=title||'Ticket image';modal.classList.add('open')}
 const STAFF_POS_DRAFT_PREFIX='tctl-staff-pos-draft-v1:';
 function staffPosDraftKey(){
@@ -5636,7 +6000,7 @@ async function deleteTicket(id){
  if(t.imagePath){const {data:refs,error:refError}=await sb.from('tickets').select('id').eq('image_path',t.imagePath).limit(1);if(!refError&&!refs?.length){const {error:imageError}=await sb.storage.from('ticket-images').remove([t.imagePath]);if(imageError)console.warn('Ticket removed; image cleanup will need retry:',imageError.message)}}
  render(true);
 }
-function cards(list){let root=document.getElementById('ticketCards');if(!root)return;const posDraft=readStaffPosDraft(),hasPosDraft=Object.keys(posDraft).length>0;if(!list.length){root.innerHTML=(hasPosDraft?'<div class="panel" role="status" style="grid-column:1/-1;border:1px solid #d8b65f88;color:#ffe2a0">📝 '+(lang==='my'?'မပြီးသေးသော အရေအတွက်များကို ဤစက်တွင် သိမ်းထားသည်။ Ticket အကွက်တွင် ပြန်ဖြည့်ထားပါမည်။':lang==='th'?'บันทึกจำนวนที่ยังไม่ยืนยันไว้ในอุปกรณ์นี้แล้ว':'Unsubmitted quantities are saved on this device and will be restored.')+'</div>':'')+'<div class="empty" style="grid-column:1/-1">'+tr('none')+'<p>'+tr('noHint')+'</p></div>';return}root.innerHTML=(hasPosDraft?'<div class="panel" role="status" style="grid-column:1/-1;border:1px solid #d8b65f88;color:#ffe2a0">📝 '+(lang==='my'?'မပြီးသေးသော အရေအတွက်များကို ဤစက်တွင် သိမ်းထားသည်။ အကွက်မှ ထွက်လိုက်လျှင် Ticket စုစုပေါင်းထဲ ထည့်သွင်းပါမည်။':lang==='th'?'บันทึกจำนวนที่ยังไม่ยืนยันไว้แล้ว เมื่อออกจากช่องจำนวนจะเพิ่มเข้ายอดตั๋ว':'Draft quantities restored. Leaving a quantity field confirms it into the ticket total.')+'</div>':'')+list.map(t=>'<article class="panel ticket"><div class="'+(t.image?'':'placeholder')+'">'+(t.image?'<img class="ticket-preview-image" src="'+t.image+'" alt="'+esc(t.name)+'" role="button" tabindex="0" aria-label="View larger image: '+esc(t.name)+'">':DEPTS.find(d=>d.id===t.department).icon)+'</div><div class="ticket-body"><h3>'+esc(t.name)+'</h3><div class="price">'+(t.price===null?'Price not set':money(t.price))+'</div>'+(t.location?'<div class="subtle">📍 '+esc(t.location)+'</div>':'')+'<div class="soldrow"><b class="ticket-quantity-highlight"><span>'+tr('total')+'</span><strong>'+t.quantity.toLocaleString()+'</strong><small>tickets</small></b></div><input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="'+tr('addQty').replace('＋ ','')+'" data-qty="'+t.id+'" aria-label="'+tr('addQty')+'"><div class="ticket-actions"><button class="blue clear-main" data-clear="'+t.id+'" >↻ '+tr('clear')+'</button><button data-more="'+t.id+'">'+tr('more')+'</button></div><div class="morebox" id="more-'+t.id+'"><button class="blue edit" data-edit="'+t.id+'">✎ '+tr('edit')+'</button><button class="red delete" data-archive="'+t.id+'">🗂 Archive</button></div></div></article>').join('');
+function cards(list){let root=document.getElementById('ticketCards');if(!root)return;const posDraft=readStaffPosDraft(),hasPosDraft=Object.keys(posDraft).length>0;if(!list.length){root.innerHTML=(hasPosDraft?'<div class="panel" role="status" style="grid-column:1/-1;border:1px solid #d8b65f88;color:#ffe2a0">📝 '+(lang==='my'?'မပြီးသေးသော အရေအတွက်များကို ဤစက်တွင် သိမ်းထားသည်။ Ticket အကွက်တွင် ပြန်ဖြည့်ထားပါမည်။':lang==='th'?'บันทึกจำนวนที่ยังไม่ยืนยันไว้ในอุปกรณ์นี้แล้ว':'Unsubmitted quantities are saved on this device and will be restored.')+'</div>':'')+'<div class="empty" style="grid-column:1/-1">'+tr('none')+'<p>'+tr('noHint')+'</p></div>';return}root.innerHTML=(hasPosDraft?'<div class="panel" role="status" style="grid-column:1/-1;border:1px solid #d8b65f88;color:#ffe2a0">📝 '+(lang==='my'?'မပြီးသေးသော အရေအတွက်များကို ဤစက်တွင် သိမ်းထားသည်။ အကွက်မှ ထွက်လိုက်လျှင် Ticket စုစုပေါင်းထဲ ထည့်သွင်းပါမည်။':lang==='th'?'บันทึกจำนวนที่ยังไม่ยืนยันไว้แล้ว เมื่อออกจากช่องจำนวนจะเพิ่มเข้ายอดตั๋ว':'Draft quantities restored. Leaving a quantity field confirms it into the ticket total.')+'</div>':'')+list.map(t=>'<article class="panel ticket"><div class="'+(t.image?'':'placeholder')+'">'+(t.image?'<img class="ticket-preview-image" src="'+t.image+'" alt="'+esc(t.name)+'" role="button" tabindex="0" aria-label="View larger image: '+esc(t.name)+'">':DEPTS.find(d=>d.id===t.department).icon)+'</div><div class="ticket-body"><h3>'+esc(t.name)+'</h3><div class="price">'+(t.price===null?'Price not set':money(t.price))+'</div>'+(t.location?'<div class="subtle">📍 '+esc(t.location)+'</div>':'')+'<div class="soldrow"><b class="ticket-quantity-highlight"><span>'+tr('total')+'</span><strong data-staff-entry-total="'+esc(t.id)+'">'+(Number(t.quantity||0)+(page==='entry'?Number(staffCustomerVisitEntryCounts[String(t.id)]||0):0)).toLocaleString()+'</strong><small>tickets</small></b></div>'+(page==='entry'?'<div class="subtle" data-staff-entry-source="'+esc(t.id)+'" style="font-size:11px;margin:-5px 0 7px">'+(lang==='my'?'ကိုယ်တိုင်ထည့်: ':lang==='th'?'เพิ่มเอง: ':'Manual: ')+Number(t.quantity||0).toLocaleString()+' · Customer Visits: '+Number(staffCustomerVisitEntryCounts[String(t.id)]||0).toLocaleString()+'</div>':'')+'<input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="'+tr('addQty').replace('＋ ','')+'" data-qty="'+t.id+'" aria-label="'+tr('addQty')+'"><div class="ticket-actions"><button class="blue clear-main" data-clear="'+t.id+'" >↻ '+tr('clear')+'</button><button data-more="'+t.id+'">'+tr('more')+'</button></div><div class="morebox" id="more-'+t.id+'"><button class="blue edit" data-edit="'+t.id+'">✎ '+tr('edit')+'</button><button class="red delete" data-archive="'+t.id+'">🗂 Archive</button></div></div></article>').join('');
 root.querySelectorAll('.ticket-preview-image').forEach(img=>{const open=()=>openTicketImagePreview(img.src,img.alt);img.addEventListener('click',open);img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
 root.querySelectorAll('[data-qty]').forEach(inp=>{inp.value=String(posDraft[inp.dataset.qty]??'');inp.addEventListener('focus',()=>{lastInput[inp.dataset.qty]=inp.value});inp.addEventListener('input',()=>writeStaffPosDraft(inp.dataset.qty,inp.value));inp.addEventListener('blur',()=>{const raw=inp.value.trim(),n=Math.floor(Number(raw));if(raw!==''&&Number.isFinite(n)&&n>0){let t=tickets.find(x=>x.id===inp.dataset.qty);if(t){writeStaffPosDraft(inp.dataset.qty,'');t.quantity+=n;t.updatedAt=new Date().toISOString();save();render()}}else if(raw===''||n===0){writeStaffPosDraft(inp.dataset.qty,'')}});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}})});
 root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openTicket(b.dataset.edit));root.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>openTicketMoreMenu(b.dataset.more));root.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{let t=tickets.find(x=>x.id===b.dataset.clear);if(t&&confirm('Clear quantity for '+t.name+'?')){t.quantity=0;t.updatedAt=new Date().toISOString();save();render()}});root.querySelectorAll('[data-archive]').forEach(b=>b.onclick=()=>archiveTicket(b.dataset.archive))}
@@ -6150,16 +6514,16 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
  openButton.setAttribute('aria-controls','side');
  openButton.setAttribute('aria-expanded',side.classList.contains('open')?'true':'false');
  openButton.addEventListener('click',event=>{
-  event.preventDefault();event.stopPropagation();
+  event.preventDefault();
   setOpen(!side.classList.contains('open'));
- },true);
+ },false);
  closeButton.type='button';
  closeButton.addEventListener('click',event=>{
-  event.preventDefault();event.stopPropagation();setOpen(false);
- },true);
+  event.preventDefault();setOpen(false);
+ },false);
  shade.addEventListener('click',event=>{
   event.preventDefault();setOpen(false);
- },true);
+ },false);
  document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false)});
 })();document.getElementById('closeAction').onclick=()=>document.getElementById('actionModal').classList.remove('open');applyTheme();render();
 
@@ -6319,8 +6683,6 @@ installUILanguageObserver();applyUILanguage();
 </script>
 <script>
 (function(){
- const dateEl=document.getElementById('appDateValue'),dayEl=document.getElementById('appWeekdayValue'),timeEl=document.getElementById('appTimeValue'),holidayEl=document.getElementById('appHolidayValue');
- if(!dateEl||!dayEl||!timeEl)return;
  const dateFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',day:'2-digit',month:'2-digit',year:'numeric'});
  const dayFmt=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',weekday:'long'});
  const timeFmt=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
@@ -6334,8 +6696,11 @@ installUILanguageObserver();applyUILanguage();
  '2027-01-09':'Thailand National Children’s Day','2027-01-16':'Thailand Teachers’ Day','2027-02-06':'Chinese New Year','2027-02-21':'Makha Bucha Day','2027-07-18':'Asarnha Bucha Day','2027-07-19':'Khao Phansa · Buddhist Lent begins','2027-09-30':'Phuket Vegetarian Festival','2027-10-01':'Phuket Vegetarian Festival','2027-10-02':'Phuket Vegetarian Festival','2027-10-03':'Phuket Vegetarian Festival','2027-10-04':'Phuket Vegetarian Festival','2027-10-05':'Phuket Vegetarian Festival','2027-10-06':'Phuket Vegetarian Festival','2027-10-07':'Phuket Vegetarian Festival','2027-10-08':'Phuket Vegetarian Festival','2027-10-15':'Ok Phansa · Expected','2027-11-13':'Loy Krathong Festival · Expected'
  };
  function updateThailandDateTime(){
+  const dateEl=document.getElementById('appDateValue'),dayEl=document.getElementById('appWeekdayValue'),timeEl=document.getElementById('appTimeValue'),holidayEl=document.getElementById('appHolidayValue');
+  if(!dateEl||!dayEl||!timeEl)return;
   const now=new Date(),key=keyFmt.format(now),weekday=dayFmt.format(now),day=new Date(key+'T00:00:00Z').getUTCDay(),weekend=day===0||day===6,holiday=official[key],observance=special[key];
-  const label=holiday||observance||(weekend?'Weekend':'');
+  // Keep the weekday itself (Saturday/Sunday) but do not add a redundant "Weekend" badge that can overlap the Date area.
+  const label=holiday||observance||'';
   dateEl.textContent=dateFmt.format(now).replace(/\//g,'.');dayEl.textContent=weekday;
   dayEl.classList.toggle('is-holiday',weekend||!!holiday);dayEl.classList.toggle('is-special',!weekend&&!holiday&&!!observance);
   if(holidayEl){holidayEl.textContent=label;holidayEl.hidden=!label;holidayEl.classList.toggle('is-holiday',weekend||!!holiday);holidayEl.classList.toggle('is-special',!weekend&&!holiday&&!!observance);
@@ -6356,6 +6721,7 @@ installUILanguageObserver();applyUILanguage();
   }
   const thailandClock=new Date(now.getTime()+7*60*60*1000),clockHour=thailandClock.getUTCHours(),clockMinute=String(thailandClock.getUTCMinutes()).padStart(2,'0'),clockSecond=String(thailandClock.getUTCSeconds()).padStart(2,'0'),clockPeriod=clockHour>=12?'PM':'AM',clockHour12=clockHour%12||12;timeEl.textContent=String(clockHour12)+':'+clockMinute+':'+clockSecond+' '+clockPeriod;
  }
+ window.__pdkUpdateStaffDateTime=updateThailandDateTime;
  updateThailandDateTime();window.setInterval(updateThailandDateTime,1000);
 })();
 </script>
@@ -7185,7 +7551,115 @@ input:focus,select:focus{border-color:#55d6ff!important;box-shadow:0 0 0 3px rgb
 /* v4: visibility is managed by festival-media.js for all themes. */
 #appDateTime .pdk-auto-festival-canvas{mix-blend-mode:screen;opacity:.72!important}
 </style>
-<script src="/festival-media.js?v=20261125-4"></script>
+<script src="/festival-media.js?v=20261129-4"></script>
+<style id="pdk-staff-login-datetime-visibility-fix-v3">
+/* Keep the entire dashboard, including Date & Time, absent from Staff login. */
+body:not(.pdk-staff-authenticated) main.wrap{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+body.pdk-staff-authenticated main.wrap{
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
+</style>
+<style id="pdk-staff-login-datetime-visibility-fix-v4">
+/* Never render the Date & Time panel unless a verified Staff session is active. */
+body:not(.pdk-staff-authenticated) #appDateTime.app-datetime,body:not(.pdk-staff-authenticated) .app-datetime{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+body.pdk-staff-authenticated #appDateTime.app-datetime{
+  visibility:visible!important;
+  pointer-events:none!important;
+}
+</style>
+<style id="pdk-customer-visits-compact-staff-v2">
+/* Final compact pass for Staff Customer Visits; keep controls touch-usable. */
+#pageContent[data-ui-page="customer-visits"]>section.panel{padding:8px!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-header{padding:1px 0 5px!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-heading-row{gap:5px!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-heading-row h2{font-size:17px!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-header-actions{gap:4px!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-header-actions button{height:34px!important;min-height:34px!important;padding:4px 8px!important;font-size:11px!important}
+#pageContent[data-ui-page="customer-visits"] .cards{gap:5px!important;margin:5px 0 6px!important}
+#pageContent[data-ui-page="customer-visits"] .cards>.panel{padding:6px 7px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm{padding:7px!important;margin:6px 0!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid{gap:6px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid>label{font-size:11px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvSelectTickets{height:39px!important;min-height:39px!important;padding:5px 8px!important;font-size:12px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid>label input,
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid>label select{height:38px!important;min-height:38px!important;padding:5px 7px!important;font-size:12px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-actions{gap:5px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-actions button{height:38px!important;min-height:38px!important;padding:5px 7px!important;font-size:12px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory{padding:7px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvFilter{height:36px!important;min-height:36px!important;padding:4px 7px!important;font-size:11px!important}
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.actions{gap:5px!important}
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.actions button{height:36px!important;min-height:36px!important;padding:4px 6px!important;font-size:11px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article{padding:6px!important;margin:4px 0!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article button{height:32px!important;min-height:32px!important;min-width:32px!important;padding:3px 5px!important}
+#staffCvTicketPickerModal>section{padding:8px!important}
+#staffCvTicketPickerModal #staffCvTicketPickerGrid{gap:6px!important}
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article{padding:5px!important}
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article img,
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article [style*="height:108px"]{height:74px!important;min-height:74px!important}
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article [data-staff-cv-dec],
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article [data-staff-cv-inc]{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important}
+#staffCvTicketPickerModal #staffCvPickerCancel,
+#staffCvTicketPickerModal #staffCvPickerDone{height:36px!important;min-height:36px!important;padding:4px 8px!important}
+</style>
+
+<style id="pdk-menu-click-safety-v1">
+/* A closed mobile drawer must never leave an invisible page-blocking layer. */
+@media(max-width:979px){
+  html body .side-shade:not(.open){
+    display:none!important;visibility:hidden!important;pointer-events:none!important;
+  }
+  html body .side-shade.open{
+    display:block!important;visibility:visible!important;pointer-events:auto!important;
+  }
+  html body .side:not(.open){pointer-events:none!important}
+  html body .side.open{pointer-events:auto!important}
+}
+@media(min-width:980px){
+  html body .side-shade{display:none!important;visibility:hidden!important;pointer-events:none!important}
+  html body .side{pointer-events:auto!important;visibility:visible!important}
+}
+</style>
+<script id="pdk-menu-state-safety-v1">
+(function(){
+  function bindMenuSafety(){
+    var side=document.getElementById('side');
+    var shade=document.getElementById('shade');
+    var button=document.getElementById('openMenu');
+    var nav=document.getElementById('nav');
+    if(!side||!shade||!button)return;
+    function closeMenu(){
+      side.classList.remove('open');
+      shade.classList.remove('open');
+      button.setAttribute('aria-expanded','false');
+    }
+    /* Always start with the drawer closed; this also clears stale BFCache/UI state. */
+    closeMenu();
+    if(nav&&!nav.dataset.pdkMenuSafetyBound){
+      nav.addEventListener('click',function(event){
+        if(event.target.closest('button[data-page]'))closeMenu();
+      },true);
+      nav.dataset.pdkMenuSafetyBound='1';
+    }
+    window.addEventListener('resize',function(){if(window.innerWidth>=980)closeMenu()},{passive:true});
+    document.addEventListener('keydown',function(event){if(event.key==='Escape')closeMenu()});
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')closeMenu()});
+    window.addEventListener('pagehide',closeMenu);
+    window.addEventListener('pageshow',closeMenu);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindMenuSafety,{once:true});
+  else bindMenuSafety();
+})();
+</script>
+
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
@@ -7492,7 +7966,7 @@ body.theme-light #side #closeMenu{background:#fff!important;color:#344d63!import
 #appDateTime.app-datetime{
  position:relative!important;display:flex!important;flex-direction:row!important;align-items:flex-start!important;justify-content:space-between!important;
  width:calc(100% - 28px)!important;max-width:1500px!important;min-height:0!important;height:auto!important;aspect-ratio:3/1!important;
- margin:12px auto 16px!important;padding:clamp(13px,2.1vw,30px)!important;gap:12px!important;
+ margin:12px auto 38px!important;padding:clamp(13px,2.1vw,30px)!important;gap:12px!important;
  overflow:hidden!important;isolation:isolate!important;border:2px solid #e8c779!important;border-radius:clamp(18px,2.6vw,34px)!important;
  background:#071b3a!important;box-shadow:0 5px 22px rgba(0,0,0,.26),inset 0 0 0 3px rgba(255,228,160,.16)!important;
 }
@@ -7541,7 +8015,7 @@ body.theme-light #side #closeMenu{background:#fff!important;color:#344d63!import
 #appDateTime .pdk-svg-reflections{animation:pdkReflection 7s ease-in-out infinite alternate!important}
 #appDateTime .pdk-svg-krathong{animation:pdkKrathongBob 8s ease-in-out infinite alternate!important}
 @media(max-width:700px){
- #appDateTime.app-datetime{width:calc(100% - 20px)!important;aspect-ratio:3/1!important;min-height:0!important;height:auto!important;padding:12px 13px!important;gap:8px!important;border-radius:20px!important;margin:10px auto 14px!important}
+ #appDateTime.app-datetime{width:calc(100% - 20px)!important;aspect-ratio:3/1!important;min-height:0!important;height:auto!important;padding:12px 13px!important;gap:8px!important;border-radius:20px!important;margin:10px auto 40px!important}
  #appDateTime .app-datetime-date,#appDateTime .app-datetime-clock{width:49%!important;gap:3px!important}
  #appDateTime .app-datetime-caption{font-size:clamp(9px,2vw,14px)!important;letter-spacing:.08em!important;gap:4px!important}
  #appDateTime .app-datetime-date strong{font-size:clamp(18px,4.4vw,30px)!important}
@@ -7620,51 +8094,7 @@ body.theme-light #side #closeMenu{background:#fff!important;color:#344d63!import
 /* Keep actual video playback available even when Android has Reduce animations enabled. */
 @media(prefers-reduced-motion:reduce){#appDateTime .pdk-festival-video{display:block!important;transition:none!important}}
 </style>
-<script id="pdk-loy-krathong-video-controller-v2">
-(function(){
- const card=document.getElementById('appDateTime');
- const video=card&&card.querySelector('.pdk-festival-video');
- if(!card||!video||video.dataset.controllerBound==='yes')return;
- video.dataset.controllerBound='yes';
- const selected=()=>card.classList.contains('has-owner-festival-video');
- const fallback=()=>card.classList.contains('pdk-video-fallback');
- const reveal=()=>{if(selected()&&!video.paused){card.classList.remove('pdk-video-fallback');card.classList.add('pdk-video-ready')}};
- const start=async()=>{
-  if(!selected()){
-   video.pause();
-   card.classList.remove('pdk-video-ready','pdk-video-fallback');
-   return;
-  }
-  if(fallback())return;
-  video.muted=true;video.defaultMuted=true;video.volume=0;
-  video.setAttribute('muted','');video.setAttribute('autoplay','');video.setAttribute('loop','');
-  video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
-  video.playsInline=true;video.loop=true;video.preload='auto';
-  if(video.networkState===HTMLMediaElement.NETWORK_EMPTY)video.load();
-  if(!video.paused){reveal();return}
-  try{await video.play();reveal()}
-  catch(error){card.classList.remove('pdk-video-ready');card.classList.add('pdk-video-fallback');video.dataset.playbackBlocked='yes'}
- };
- video.addEventListener('loadeddata',()=>{if(selected()&&!fallback()&&video.paused)start()});
- video.addEventListener('canplay',()=>{if(selected()&&!fallback()&&video.paused)start()});
- video.addEventListener('playing',reveal);
- video.addEventListener('error',()=>{card.classList.remove('pdk-video-ready');if(selected())card.classList.add('pdk-video-fallback');video.dataset.playbackError=String(video.error&&video.error.code||'unknown')});
- const observer=new MutationObserver(()=>{
-   if(selected()){
-    if(!fallback()&&video.paused)start();
-    return;
-   }
-   if(!video.paused)video.pause();
-   if(card.classList.contains('pdk-video-ready')||card.classList.contains('pdk-video-fallback'))card.classList.remove('pdk-video-ready','pdk-video-fallback');
-  });
- observer.observe(card,{attributes:true,attributeFilter:['class']});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();else start()});
- window.addEventListener('pageshow',start);
- window.addEventListener('online',start);
- document.addEventListener('pointerdown',()=>{if(selected()&&fallback()){card.classList.remove('pdk-video-fallback');start()}},{passive:true});
- start();
-})();
-</script>
+
 
 
 <style id="pdk-loy-krathong-vivid-color-v1">
@@ -7776,3 +8206,239 @@ body.theme-light #side #closeMenu{background:#fff!important;color:#344d63!import
  new MutationObserver(scan).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-festival-theme','class']});scan();
 })();
 </script>
+<style id="pdk-staff-datetime-flow-fix-v2">
+/* Staff Date/Time card must reserve its full mobile height before dashboard controls. */
+@media(max-width:700px){
+  #appDateTime.app-datetime{
+    position:relative!important;
+    display:flex!important;
+    aspect-ratio:unset!important;
+    height:auto!important;
+    min-height:245px!important;
+    margin:10px auto 52px!important;
+  }
+  body.pdk-staff-authenticated main.wrap{
+     position:relative!important;
+     display:flow-root!important;
+     z-index:1!important;
+     clear:both!important;
+     margin-top:24px!important;
+   }
+}
+</style>
+<style id="pdk-staff-department-actions-one-row-v1">
+/* Compact the main department action bar only; keep Date/Time card untouched. */
+@media(max-width:700px){
+  #pageContent > .actions:has(#ticketArchiveOpen){
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:6px!important;
+    width:100%!important;
+    margin:10px 0 12px!important;
+  }
+  #pageContent > .actions:has(#ticketRangeCalcBtn){
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  }
+  #pageContent > .actions:has(#ticketArchiveOpen) > button{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:40px!important;
+    height:40px!important;
+    padding:5px 2px!important;
+    margin:0!important;
+    border-radius:10px!important;
+    font-size:clamp(9px,2.8vw,11px)!important;
+    line-height:1.1!important;
+    font-weight:800!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:clip!important;
+  }
+  #pageContent > .actions:has(#ticketArchiveOpen) > .report-icon-btn{
+    min-width:0!important;
+    width:100%!important;
+    height:40px!important;
+    min-height:40px!important;
+    padding:5px!important;
+  }
+  #pageContent > .actions:has(#ticketArchiveOpen) > .report-icon-btn svg{
+    width:21px!important;
+    height:21px!important;
+  }
+}
+@media(max-width:360px){
+  #pageContent > .actions:has(#ticketArchiveOpen){gap:4px!important}
+  #pageContent > .actions:has(#ticketArchiveOpen) > button{
+    font-size:9px!important;
+    padding:4px 1px!important;
+    border-radius:9px!important;
+  }
+}
+</style>
+
+
+<style id="pdk-staff-actions-nowrap-v2">
+/* Keep every department action control in one equal-width horizontal row on phones. */
+@media(max-width:700px){
+  #pageContent > .actions:has(#ticketArchiveOpen){
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:stretch!important;
+    justify-content:stretch!important;
+    gap:5px!important;
+    width:100%!important;
+    min-width:0!important;
+    overflow:visible!important;
+  }
+  #pageContent > .actions:has(#ticketArchiveOpen) > button{
+    display:inline-flex!important;
+    flex:1 1 0!important;
+    box-sizing:border-box!important;
+    width:0!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:40px!important;
+    min-height:40px!important;
+    margin:0!important;
+    padding:4px 2px!important;
+    align-items:center!important;
+    justify-content:center!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:clip!important;
+    font-size:clamp(8px,2.5vw,11px)!important;
+    line-height:1!important;
+  }
+  #pageContent > .actions:has(#ticketArchiveOpen) > .report-icon-btn{
+    flex:1 1 0!important;
+    width:0!important;
+    min-width:0!important;
+    max-width:none!important;
+    padding:4px!important;
+  }
+  #pageContent > .actions:has(#ticketArchiveOpen) > .report-icon-btn svg{
+    width:20px!important;
+    height:20px!important;
+    flex:0 0 20px!important;
+  }
+}
+@media(max-width:360px){
+  #pageContent > .actions:has(#ticketArchiveOpen){gap:4px!important}
+  #pageContent > .actions:has(#ticketArchiveOpen) > button{font-size:8px!important;padding:3px 1px!important}
+}
+</style>
+
+<script src="/account-profile.js?v=20261128-3"></script>
+
+<style id="pdk-date-time-media-first-frame-v1">
+/* Keep the Date & Time artwork hidden until the correct selected media is ready. */
+#appDateTime.app-datetime.pdk-media-pending,
+#appDateTime.app-datetime.pdk-video-fallback{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+#appDateTime.app-datetime.pdk-media-pending::before,
+#appDateTime.app-datetime.pdk-media-pending::after,
+#appDateTime.app-datetime.pdk-video-fallback::before,
+#appDateTime.app-datetime.pdk-video-fallback::after{
+  content:none!important;
+  display:none!important;
+  opacity:0!important;
+  background:none!important;
+}
+#appDateTime.pdk-media-pending .pdk-festival-art,
+#appDateTime.pdk-video-fallback .pdk-festival-art{
+  display:none!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  background:transparent!important;
+  background-image:none!important;
+}
+#appDateTime.pdk-media-pending .pdk-festival-video,
+#appDateTime.pdk-media-pending .pdk-festival-scene,
+#appDateTime.pdk-media-pending .pdk-auto-festival-canvas,
+#appDateTime.pdk-video-fallback .pdk-festival-video,
+#appDateTime.pdk-video-fallback .pdk-festival-scene,
+#appDateTime.pdk-video-fallback .pdk-auto-festival-canvas{
+  display:none!important;
+  opacity:0!important;
+  visibility:hidden!important;
+}
+
+/* Customer Visits — compact, tidy controls and ticket picker (scoped) */
+#pageContent[data-ui-page="customer-visits"]>section.panel{padding:10px!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-header{padding:2px 1px 7px!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-heading-row{gap:6px!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-heading-row h2{font-size:18px!important;line-height:1.2!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-header-actions{gap:5px!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-header-actions button{height:36px!important;min-height:36px!important;min-width:40px!important;padding:5px 9px!important;border-radius:10px!important;font-size:12px!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-subtitle{font-size:11px!important;line-height:1.3!important;margin:5px 0 0!important}
+#pageContent[data-ui-page="customer-visits"] .cards{gap:6px!important;margin:7px 0 8px!important}
+#pageContent[data-ui-page="customer-visits"] .cards>.panel{padding:7px 8px!important;gap:2px!important;border-radius:13px!important}
+#pageContent[data-ui-page="customer-visits"] .cards>.panel>span{font-size:11px!important;line-height:1.2!important}
+#pageContent[data-ui-page="customer-visits"] .cards>.panel>strong{font-size:1.12rem!important;line-height:1.05!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm{padding:8px!important;margin:7px 0!important;border-radius:14px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm>div:first-child{margin-bottom:5px!important;font-size:12px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid{gap:7px 8px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid>label{font-size:12px!important;line-height:1.2!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvSelectTickets{height:42px!important;min-height:42px!important;padding:6px 9px!important;border-radius:11px!important;font-size:13px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvSelectedSummary{min-height:0!important;margin-top:5px!important;padding:5px!important;border-radius:9px!important;font-size:11px!important;line-height:1.25!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvSelectedSummary>span{margin:2px 3px 2px 0!important;padding:3px 6px!important;gap:4px!important;border-radius:8px!important;font-size:11px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid>label input,
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid>label select{height:40px!important;min-height:40px!important;margin-top:4px!important;padding:6px 8px!important;border-radius:10px!important;font-size:13px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-actions{gap:6px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-actions button{height:40px!important;min-height:40px!important;padding:6px 8px!important;border-radius:10px!important;font-size:13px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvStatus{font-size:11px!important;margin-top:5px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory{border-radius:14px!important}
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]{padding:8px!important;margin-top:7px!important}
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.section-title{gap:6px!important;margin-bottom:6px!important}
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.section-title h3{font-size:16px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvFilter{height:38px!important;min-height:38px!important;padding:5px 8px!important;border-radius:9px!important;font-size:12px!important}
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.actions{gap:6px!important;margin:5px 0!important}
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.actions button{height:38px!important;min-height:38px!important;padding:5px 6px!important;border-radius:10px!important;font-size:12px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory>div:first-child{font-size:10px!important;margin-bottom:4px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article{padding:7px!important;margin:5px 0!important;border-radius:12px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article>div:first-child{gap:4px!important;font-size:12px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article>div:first-child strong{font-size:12px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article>div:nth-child(2){font-size:10px!important;line-height:1.25!important;margin-top:3px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article>div:last-child{gap:4px!important;margin-top:4px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article>div:last-child>span{font-size:10px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article button{height:34px!important;min-height:34px!important;min-width:34px!important;padding:4px 6px!important;border-radius:9px!important;font-size:11px!important}
+#staffCvTicketPickerModal>section{padding:10px!important;border-radius:15px!important}
+#staffCvTicketPickerModal #staffCvPickerTitle{font-size:17px!important;line-height:1.2!important}
+#staffCvTicketPickerModal #staffCvPickerTitle+p{font-size:11px!important;line-height:1.3!important}
+#staffCvTicketPickerModal #staffCvTicketPickerGrid{gap:7px!important}
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article{padding:6px!important;gap:5px!important;border-radius:11px!important}
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article img,
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article [style*="height:108px"]{height:82px!important;min-height:82px!important;border-radius:8px!important}
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article [data-staff-cv-add]{gap:4px!important}
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article [data-staff-cv-add] b{font-size:12px!important;line-height:1.2!important;min-height:28px!important}
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article [data-staff-cv-add] small{font-size:11px!important}
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article [data-staff-cv-dec],
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article [data-staff-cv-inc]{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:9px!important;font-size:16px!important}
+#staffCvTicketPickerModal #staffCvTicketPickerGrid>article [data-staff-cv-qty]{font-size:17px!important}
+#staffCvTicketPickerModal>section>div[style*="position:sticky"]{padding-top:7px!important;margin-top:8px!important;gap:6px!important}
+#staffCvTicketPickerModal #staffCvPickerTotal{font-size:12px!important}
+#staffCvTicketPickerModal #staffCvPickerCancel,
+#staffCvTicketPickerModal #staffCvPickerDone{height:38px!important;min-height:38px!important;padding:5px 10px!important;border-radius:10px!important;font-size:12px!important}
+@media(max-width:390px){
+ #pageContent[data-ui-page="customer-visits"]>section.panel{padding:8px!important}
+ #pageContent[data-ui-page="customer-visits"] .cards>.panel{padding:6px!important}
+ #pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid{gap:6px!important}
+ #staffCvTicketPickerModal{padding:7px!important}
+ #staffCvTicketPickerModal>section{padding:8px!important}
+ #staffCvTicketPickerModal #staffCvTicketPickerGrid{gap:6px!important}
+ #staffCvTicketPickerModal #staffCvTicketPickerGrid>article img,
+ #staffCvTicketPickerModal #staffCvTicketPickerGrid>article [style*="height:108px"]{height:72px!important;min-height:72px!important}
+}
+
+</style>
+
+

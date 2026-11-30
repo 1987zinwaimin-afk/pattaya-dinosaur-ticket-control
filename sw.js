@@ -1,17 +1,18 @@
-const CACHE_NAME='dino-staff-shell-v35';
+const CACHE_NAME='dino-staff-shell-v36';
 const APP_SHELL=['/staff-manifest.json','/notification-logo.svg'];
-// v34: activates the latest production app shell and clears older shell caches.
+// v36: always fetch Owner and Staff app documents fresh; clear stale shell caches.
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('dino-staff-shell-')&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{
  const req=event.request;if(req.method!=='GET')return;
  const url=new URL(req.url);if(url.origin!==self.location.origin)return;
- if(url.pathname==='/staff.html'&&req.mode==='navigate'){
-  event.respondWith(fetch(new Request(req,{cache:'no-store'})));
+ if(req.mode==='navigate'&&(url.pathname==='/'||url.pathname==='/index.html'||url.pathname==='/staff.html'||url.pathname==='/event-staff.html')){
+  // Never serve an older cached Owner/Staff HTML document after a Preview update.
+  event.respondWith(fetch(new Request(req,{cache:'no-store',headers:new Headers(req.headers)})));
   return;
  }
- if(req.mode==='navigate'||url.pathname==='/staff-manifest.json'){
-  event.respondWith(fetch(new Request(req,{cache:'no-store'})).then(response=>{if(response.ok&&url.pathname!=='/staff.html'){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(req,copy))}return response}).catch(()=>caches.match(req).then(hit=>hit||caches.match('/staff-manifest.json'))));
+ if(url.pathname==='/staff-manifest.json'){
+  event.respondWith(fetch(new Request(req,{cache:'no-store'})).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(req,copy))}return response}).catch(()=>caches.match(req)));
  }
 });
 self.addEventListener('push',event=>{
