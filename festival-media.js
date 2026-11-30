@@ -385,7 +385,9 @@
     const choice = choiceOverride || host?.querySelector('#pdkFestivalChoice')?.value || '';
     const file = fileOverride || host?.querySelector('#pdkFestivalFile')?.files?.[0];
     if (!choice || !file) { alert(t('Choose a festival/date and a video file.','ပွဲတော်/ရက်စွဲနှင့် Video ဖိုင်ကို ရွေးပါ။')); return false; }
-    if (!/^video\/(mp4|webm|quicktime)$/.test(file.type) || file.size > MAX_BYTES) {
+    const extension = String(file.name || '').split('.').pop().toLowerCase();
+    const detectedType = file.type || ({mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'}[extension] || '');
+    if (!/^video\/(mp4|webm|quicktime)$/.test(detectedType) || file.size > MAX_BYTES) {
       alert(t('Use MP4, WebM or MOV video up to 50 MB.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အောက်ကိုသာ အသုံးပြုပါ။')); return false;
     }
     const [date,name] = choice.split('|');
@@ -412,7 +414,7 @@
           removeFingerprintOnSuccess:true,
           storeFingerprintForResuming:false,
           chunkSize:6*1024*1024,
-          metadata:{bucketName:BUCKET,objectName:path,contentType:file.type,cacheControl:'0'},
+          metadata:{bucketName:BUCKET,objectName:path,contentType:detectedType,cacheControl:'0'},
           onError:error=>{try{tusUpload.abort(true).catch(()=>{})}catch(_){};reject(error)},
           onProgress:(uploaded,total)=>{
             const percent=Math.min(100,Math.round(uploaded/total*100));
@@ -429,7 +431,7 @@
         festival_theme:name.startsWith('Normal-day: ')?'normal':(selectedEvent.theme || 'national'),
         display_time:'00:00:00',timezone:TZ,
         blob_url:'storage://'+BUCKET+'/'+path,blob_path:path,
-        content_type:file.type,file_size_bytes:file.size,created_by:currentUser.id
+        content_type:detectedType,file_size_bytes:file.size,created_by:currentUser.id
       }).select('id,festival_date,festival_name,blob_path,content_type,file_size_bytes').single();
       if (insertError) {
         await sb.storage.from(BUCKET).remove([path]);
