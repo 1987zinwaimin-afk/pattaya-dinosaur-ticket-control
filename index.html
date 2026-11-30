@@ -9501,18 +9501,41 @@ function openThailandFestivalDate(date){
 </style>
 <script id="pdk-owner-datetime-reference-layout-v1">
 (function(){
+ let observer=null, mounted=false;
  function mountPdkDateTimeDock(){
+  let role='';
+  try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():'';}catch(_){}
+  if(role!=='owner')return false;
   const card=document.getElementById('appDateTime');
   const menu=document.getElementById('openMenu');
   const alarm=document.getElementById('ownerEmergencyAlarmHeader');
-  if(!card||!menu||!alarm||document.getElementById('pdkDateTimeDock'))return;
-  const dock=document.createElement('section');dock.id='pdkDateTimeDock';dock.setAttribute('aria-label','Date, time and quick controls');
-  const bar=document.createElement('div');bar.className='pdk-datetime-controlbar';
-  const parent=card.parentNode;parent.insertBefore(dock,card);dock.appendChild(card);dock.appendChild(bar);
-  bar.appendChild(menu);bar.appendChild(alarm);
+  if(!card||!menu||!alarm)return false;
+  let dock=document.getElementById('pdkDateTimeDock');
+  if(!dock){
+   dock=document.createElement('section');dock.id='pdkDateTimeDock';
+   dock.setAttribute('aria-label','Date, time and quick controls');
+   const bar=document.createElement('div');bar.className='pdk-datetime-controlbar';
+   const parent=card.parentNode;
+   if(!parent)return false;
+   parent.insertBefore(dock,card);dock.appendChild(card);dock.appendChild(bar);
+  }
+  let bar=dock.querySelector('.pdk-datetime-controlbar');
+  if(!bar){bar=document.createElement('div');bar.className='pdk-datetime-controlbar';dock.appendChild(bar);}
+  if(menu.parentNode!==bar)bar.appendChild(menu);
+  if(alarm.parentNode!==bar)bar.appendChild(alarm);
+  mounted=true;
+  if(observer){observer.disconnect();observer=null;}
+  return true;
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountPdkDateTimeDock,{once:true});
- else mountPdkDateTimeDock();
- window.addEventListener('load',mountPdkDateTimeDock,{once:true});
+ function start(){
+  if(mountPdkDateTimeDock())return;
+  if(!observer&&document.documentElement){
+   observer=new MutationObserver(()=>mountPdkDateTimeDock());
+   observer.observe(document.documentElement,{childList:true,subtree:true});
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+ else start();
+ window.addEventListener('load',start,{once:true});
 })();
 </script>
