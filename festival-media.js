@@ -460,7 +460,11 @@
       alert(t('A video already exists. Delete it before uploading a replacement.','Video ရှိပြီးသားဖြစ်သည်။ အသစ်မတင်မီ အဟောင်းကို ဖျက်ပါ။')); return;
     }
     busy = true;
-    const button = host.querySelector('#pdkFestivalUploadBtn');
+    const isNormalDayUpload = name.startsWith('Normal-day: ');
+    const button = isNormalDayUpload
+      ? (document.getElementById('pdkNormalDayUploadBtn') || host?.querySelector('#pdkFestivalUploadBtn'))
+      : host?.querySelector('#pdkFestivalUploadBtn');
+    const originalButtonText = button?.textContent || '';
     if (button) { button.disabled = true; button.textContent = t('Uploading…','တင်နေသည်…'); }
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90) || 'festival-video.mp4';
     const path = date+'/'+crypto.randomUUID()+'-'+safeName;
@@ -492,8 +496,8 @@
       const selectedEvent = currentEvents().find(e=>e.date===date && e.title===name) || {};
       const {data,error:insertError} = await sb.from('festival_media').insert({
         festival_date:date,festival_name:name,
-        festival_kind:selectedEvent.kind || 'festival',
-        festival_theme:selectedEvent.theme || 'national',
+        festival_kind:isNormalDayUpload ? 'normal' : (selectedEvent.kind || 'festival'),
+        festival_theme:isNormalDayUpload ? 'normal' : (selectedEvent.theme || 'national'),
         display_time:'00:00:00',timezone:TZ,
         blob_url:'storage://'+BUCKET+'/'+path,blob_path:path,
         content_type:file.type,file_size_bytes:file.size,created_by:currentUser.id
@@ -508,10 +512,13 @@
       alert(t('Video uploaded successfully. It will play automatically on its date.','Video တင်ပြီးပါပြီ။ သတ်မှတ်ရက်ရောက်လျှင် အလိုအလျောက် ပြသပါမည်။'));
       renderManager();
       syncDateTimeVideo(true);
+      return true;
     } catch (error) {
       alert(t('Upload failed: ','တင်မရပါ: ')+error.message);
+      return false;
     } finally {
       busy = false;
+      if (button) { button.disabled = false; button.textContent = originalButtonText || t('＋ Upload Video','＋ Video တင်မည်'); }
       renderManager();
     }
   }
