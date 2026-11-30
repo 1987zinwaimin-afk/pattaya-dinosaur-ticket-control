@@ -8585,7 +8585,7 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
   const err=document.getElementById('authError');if(err)err.textContent='Logout failed: '+(e.message||'Please try again.');
  }finally{button.disabled=false;button.textContent='↪ Logout'}
 };
-document.getElementById('shade').onclick=()=>{document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open')};document.getElementById('closeAction').onclick=()=>document.getElementById('actionModal').classList.remove('open');applyTheme();render();
+document.getElementById('closeAction').onclick=()=>document.getElementById('actionModal').classList.remove('open');applyTheme();render();
 
 installUILanguageObserver();applyUILanguage();
 window.__ownerBootDiagnostics.stage="main-script-complete";
