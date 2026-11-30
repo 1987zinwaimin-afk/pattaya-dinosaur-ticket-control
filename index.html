@@ -7581,7 +7581,24 @@ function printCustomerVisitQr(row,qrData){
    ctx.fillStyle='#000';ctx.textAlign='center';ctx.textBaseline='middle';
    ctx.font='bold 25px Arial,Helvetica,sans-serif';ctx.fillText('Please Scan QR at exit again.',224,518,430);
    ctx.font='bold 23px Tahoma,"Noto Sans Thai",sans-serif';ctx.fillText('โปรดสแกน QR Code อีกครั้งที่ทางออกนะครับ',224,555,430);
-   doc.open();doc.write('<!doctype html><html><head><meta charset="utf-8"><title>Customer visit pass</title><style>@page{size:58mm auto;margin:1mm}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;width:56mm}img{display:block;width:56mm;height:auto;margin:0;padding:0}</style></head><body><img id="receipt" alt="Customer visit pass"></body></html>');doc.close();
+   doc.open();doc.write('<!doctype html><html><head><meta charset="utf-8"><title>Customer visit pass</title><style>@page{size:58mm auto;margin:1mm}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;width:56mm}img{display:block;width:56mm;height:auto;margin:0;padding:0}</style><style id="pdk-header-datetime-menu-alarm-v3">
+:root{--pdk-sticky-header-height:clamp(84px,16vw,132px)}
+html,body{overflow-x:clip!important}
+body{padding-top:0!important}
+header.brand-header,.top.brand-header{position:sticky!important;top:0!important;inset-block-start:0!important;z-index:10000!important;width:100%!important;height:var(--pdk-sticky-header-height)!important;min-height:var(--pdk-sticky-header-height)!important;max-height:var(--pdk-sticky-header-height)!important;overflow:visible!important}
+header.brand-header .brand-banner,.top.brand-header .brand-banner{display:block!important;width:100%!important;height:100%!important;min-height:100%!important;max-height:100%!important;object-fit:cover!important}
+header.brand-header .header-menu,.top.brand-header .header-menu{position:absolute!important;top:8px!important;left:8px!important;right:auto!important;bottom:auto!important;transform:none!important;z-index:10002!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;pointer-events:auto!important;touch-action:manipulation!important}
+header.brand-header #ownerEmergencyAlarmHeader,header.brand-header #staffAlarmHeaderButton{position:absolute!important;top:8px!important;right:8px!important;left:auto!important;bottom:auto!important;transform:none!important;z-index:10003!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;pointer-events:auto!important;touch-action:manipulation!important}
+header.brand-header #ownerEmergencyAlarmHeader[hidden],header.brand-header #staffAlarmHeaderButton[hidden]{display:none!important}
+#appDateTime.app-datetime{position:sticky!important;top:var(--pdk-sticky-header-height)!important;z-index:999!important;clear:both!important;margin:0 auto 8px!important;pointer-events:auto!important}
+#side{z-index:10020!important;pointer-events:auto!important}
+#shade{z-index:10019!important;pointer-events:auto!important}
+#side.open{pointer-events:auto!important}
+#side .nav,#side .nav button,#side #ownerLogout,#side #closeMenu{pointer-events:auto!important;touch-action:manipulation!important}
+#side .nav button{position:relative!important;z-index:10021!important}
+@media(max-width:520px){header.brand-header .header-menu,header.brand-header #ownerEmergencyAlarmHeader,header.brand-header #staffAlarmHeaderButton{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}}
+</style>
+</head><body><img id="receipt" alt="Customer visit pass"></body></html>');doc.close();
    const output=doc.getElementById('receipt');output.onload=()=>setTimeout(()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){const hint=document.querySelector('#customerVisitQrModal p:last-child');if(hint)hint.textContent='Print could not start: '+(e.message||e)}},250);
    output.src=canvas.toDataURL('image/png');
  };
@@ -7652,6 +7669,7 @@ async function renderCustomerVisits(){
   if(!Number.isInteger(count)||count<1||count>1000){status.textContent=reportText('Enter people from 1 to 1000.','လူဦးရေ ၁ မှ ၁၀၀၀ အတွင်း ထည့်ပါ။');return}
   if(!entryAt){status.textContent=reportText('Choose a valid entry date and time.','ဝင်ရက်စွဲနှင့်အချိန် မှန်ကန်စွာရွေးပါ။');return}
   if(new Date(entryAt).getTime()>Date.now()+60000){status.textContent=reportText('Entry time cannot be in the future. Use Now or choose the correct past time.','Entry Time ကို အနာဂတ်အချိန်အဖြစ် မရွေးနိုင်ပါ။ Now ကိုနှိပ်ပါ သို့မဟုတ် မှန်ကန်သောအတိတ်အချိန်ကို ရွေးပါ။');return}
+  const selectedTicketTotal=customerVisitTicketSelection.reduce((n,x)=>n+(Number(x.quantity)||0),0);if(selectedTicketTotal!==count){status.textContent=reportText('Selected ticket quantities must equal the People count.','ရွေးထားသောလက်မှတ်အရေအတွက်နှင့် လူဦးရေ တူညီရပါမည်။');return}
   const btn=document.getElementById('visitPendingBtn');btn.disabled=true;status.textContent=reportText('Saving group and preparing printer…','အဖွဲ့စာရင်းသိမ်းပြီး Printer ပြင်ဆင်နေသည်…');
   try{
    const payload={visit_date:entryDate,group_name:null,total_visitors:count,thai_visitors:type==='thai'?count:0,foreign_visitors:type==='foreign'?count:0,review_visitors:type==='review'?count:0,visitor_type:type,entry_at:entryAt,exit_at:null,status:'pending',notes:'',ticket_items:customerVisitTicketSelection,created_by:currentUser?.id||null};
@@ -7724,6 +7742,7 @@ function openCustomerVisitEditor(r){
  if(exitTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(exitTime)){error.textContent=reportText('Choose a valid exit time.','ထွက်ချိန် မှန်ကန်စွာရွေးပါ။');return}
  const exitAt=exitTime?customerVisitParseDateTime(entryRaw.slice(0,10)+'T'+exitTime):null;
  if(exitAt&&new Date(exitAt)<new Date(entryAt)){error.textContent=reportText('Exit time cannot be earlier than entry time.','ထွက်ချိန်သည် ဝင်ချိန်ထက် စော၍မရပါ။');return}
+ const selectedTicketTotal=editTicketItems.reduce((n,x)=>n+(Number(x.quantity)||0),0);if(selectedTicketTotal!==count){error.textContent=reportText('Selected ticket quantities must equal the People count.','ရွေးထားသောလက်မှတ်အရေအတွက်နှင့် လူဦးရေ တူညီရပါမည်။');return}
  const completeAfterSave=r.status!=='completed'&&!!exitAt;const patch={total_visitors:count,visitor_type:kind,thai_visitors:kind==='thai'?count:0,foreign_visitors:kind==='foreign'?count:0,review_visitors:kind==='review'?count:0,entry_at:entryAt,exit_at:r.status==='completed'?(exitAt||r.exit_at):null,ticket_items:editTicketItems,status:r.status==='completed'?'completed':'pending'};
  save.disabled=true;save.textContent=reportText('Saving…','သိမ်းဆည်းနေသည်…');try{if(r.entry_tickets_posted_at){if(count!==Number(r.total_visitors))throw new Error('This completed group already has posted Entry tickets. Keep the visitor total unchanged when editing its ticket selection.');const {error:ticketError}=await sb.rpc('update_completed_customer_visit_tickets',{p_group_id:r.id,p_ticket_items:editTicketItems});if(ticketError)throw ticketError;delete patch.ticket_items;}const {error:dbError}=await sb.from('customer_visit_logs').update(patch).eq('id',r.id);if(dbError)throw dbError;if(completeAfterSave){const {error:completeError}=await sb.rpc('complete_customer_visit_and_post_entry_tickets',{p_group_id:r.id,p_exit_at:exitAt});if(completeError)throw completeError;}modal.remove();await loadCustomerVisits()}catch(err){error.textContent=err.message||String(err);save.disabled=false;save.textContent=reportText('Save changes','ပြင်ဆင်ချက်သိမ်းမည်')}
  };
