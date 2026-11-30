@@ -7558,6 +7558,7 @@ async function openVisitTicketPicker(initialItems,defaultType,language){
  });
 }
 let customerVisitTicketSelection=[];
+let customerVisitCreateRequestId=null;
 let customerVisitRows=[];
 function customerVisitBangkokDateTime(value){if(!value)return '—';const d=new Date(value);if(Number.isNaN(d.getTime()))return '—';return new Intl.DateTimeFormat(undefined,{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(d)}
 function customerVisitDateTimeInput(value){const d=value?new Date(value):new Date();const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d);const get=t=>parts.find(p=>p.type===t)?.value||'00';return get('year')+'-'+get('month')+'-'+get('day')+'T'+get('hour')+':'+get('minute')}
@@ -7673,10 +7674,13 @@ async function renderCustomerVisits(){
   const selectedTicketTotal=customerVisitTicketSelection.reduce((n,x)=>n+(Number(x.quantity)||0),0);if(selectedTicketTotal!==count){status.textContent=reportText('Selected ticket quantities must equal the People count.','ရွေးထားသောလက်မှတ်အရေအတွက်နှင့် လူဦးရေ တူညီရပါမည်။');return}
   const btn=document.getElementById('visitPendingBtn');btn.disabled=true;status.textContent=reportText('Saving group and preparing printer…','အဖွဲ့စာရင်းသိမ်းပြီး Printer ပြင်ဆင်နေသည်…');
   try{
-   const payload={visit_date:entryDate,group_name:null,total_visitors:count,thai_visitors:type==='thai'?count:0,foreign_visitors:type==='foreign'?count:0,review_visitors:type==='review'?count:0,visitor_type:type,entry_at:entryAt,exit_at:null,status:'pending',notes:'',ticket_items:customerVisitTicketSelection,created_by:currentUser?.id||null};
-   const {data,error}=await sb.from('customer_visit_logs').insert(payload).select('id,group_number,group_name').single();if(error)throw error;
-   status.textContent=reportText('✓ Group ','✓ အဖွဲ့ ')+String(data.group_number||data.group_name||'')+reportText(' saved as Pending.',' ကို Pending အဖြစ် သိမ်းပြီးပါပြီ။');
-   const savedGroup={...data,id:data.id,total_visitors:count,entry_at:entryAt};
+   if(!customerVisitCreateRequestId)customerVisitCreateRequestId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.random()*16|0;return(c==='x'?n:(n&3|8)).toString(16)});
+   const {data,error}=await sb.rpc('create_customer_visit_group_and_post_entry_tickets',{p_group_id:customerVisitCreateRequestId,p_visit_date:entryDate,p_total_visitors:count,p_thai_visitors:type==='thai'?count:0,p_foreign_visitors:type==='foreign'?count:0,p_review_visitors:type==='review'?count:0,p_visitor_type:type,p_ticket_items:customerVisitTicketSelection,p_entry_at:entryAt});
+   if(error)throw error;
+   const created=Array.isArray(data)?data[0]:data;if(!created||!created.id)throw new Error('Customer Visit group was not returned after saving.');
+   customerVisitCreateRequestId=null;
+   status.textContent=reportText('✓ Tickets added to Entry Departments. Group ','✓ Entry Departments ထဲသို့ လက်မှတ်များပေါင်းထည့်ပြီးပါပြီ။ အဖွဲ့ ')+String(created.group_number||created.group_name||'')+reportText(' remains Pending.',' ကို Pending အဖြစ် ဆက်ထားပါမည်။');
+   const savedGroup={...created,id:created.id,total_visitors:count,entry_at:entryAt};
    try{localStorage.removeItem(visitDraftKey)}catch(e){}document.getElementById('visitPeopleCount').value='';document.getElementById('visitType').value='thai';document.getElementById('visitEntryDate').value=customerVisitBangkokDate();document.getElementById('visitEntryTime').value=customerVisitDateTimeInput().slice(11,16);await loadCustomerVisits();
    // Stay on the Customer Visits page. Do not navigate to the companion-app intent:
    // Android's fallback URL sent the browser back to the Owner dashboard.
