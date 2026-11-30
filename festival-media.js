@@ -180,9 +180,8 @@
     try {
       const rows = await fetchMedia(!!force);
       let row = selected.title
-        ? rows.find(x => x.festival_date === selected.date && x.festival_name === selected.title)
-        : null;
-      if (!row) row = rows.find(x => x.festival_date === selected.date);
+        ? rows.find(x => x.festival_date === selected.date && x.festival_name === selected.title && x.festival_kind !== 'normal')
+        : rows.find(x => x.festival_date === selected.date && x.festival_kind === 'normal');
       const video = card.querySelector('.pdk-festival-video');
       if (!video) return;
       const source = video.querySelector('source');
@@ -314,6 +313,17 @@
     }).join('');
     const upcoming = all.filter(e=>e.date>=p.key).slice(0,8);
     root.innerHTML = '<div class="pdk-festival-calendar"><section class="panel"><div class="pdk-fc-head"><div><h2>🎉 '+t('Thailand Festival Calendar','ထိုင်းနိုင်ငံ၏ နေ့ထူးနေ့မြတ် ပြက္ခဒိန်')+'</h2><p>'+t('From this month to the end of '+year,'ယခုလမှ '+year+' နှစ်ကုန်အထိ')+'</p></div><span class="pdk-fc-year">'+year+'</span></div><div class="pdk-fc-summary"><div><b>'+months.length+'</b><span>'+t('Months','လ')+'</span></div><div><b>'+new Set(all.map(e=>e.date)).size+'</b><span>'+t('Festival dates','ပွဲရက်များ')+'</span></div><div><b>'+all.length+'</b><span>'+t('Events','ပွဲများ')+'</span></div></div></section><section class="panel"><h3>✨ '+t('Upcoming festivals','လာမည့်ပွဲတော်များ')+'</h3><div class="pdk-fc-upcoming">'+upcoming.map(e=>'<div class="pdk-fc-upcoming-item"><div class="pdk-fc-upcoming-date">'+dateLabel(e.date)+'</div><div><strong>'+escapeHtml(e.icon+' '+e.title)+'</strong><small>'+escapeHtml(e.kind+' · '+e.status)+'</small></div></div>').join('')+'</div></section><div class="pdk-fc-months">'+monthHtml+'</div><section class="panel" id="pdkFestivalVideoManager"><h3>🎬 '+t('Festival Video Manager','ပွဲတော် Video စီမံခန့်ခွဲမှု')+'</h3><p class="subtle">'+t('Upload one video for each festival. Preview before the date; it will play automatically on the festival date.','ပွဲတစ်ခုချင်းစီအတွက် Video တင်နိုင်ပြီး ပွဲရက်မတိုင်မီ Preview ကြည့်နိုင်ပါသည်။ ပွဲရက်ရောက်လျှင် အလိုအလျောက် ပြသပါမည်။')+'</p><div id="pdkFestivalVideoManagerBody"><p>'+t('Loading festival videos…','Festival Video များ ဖတ်နေသည်…')+'</p></div></section></div>';
+    const managerPanel = root.querySelector('#pdkFestivalVideoManager');
+    if (managerPanel && !root.querySelector('#pdkNormalDayVideoManagerOpen')) {
+      const normalButton = document.createElement('button');
+      normalButton.type = 'button';
+      normalButton.id = 'pdkNormalDayVideoManagerOpen';
+      normalButton.className = 'gold';
+      normalButton.textContent = t('＋ Manage Normal-day Videos','＋ ပုံမှန်ရက် Video များ စီမံရန်');
+      normalButton.style.cssText = 'width:100%;min-height:42px;margin:0 0 12px;border-radius:10px;font-weight:800';
+      managerPanel.insertBefore(normalButton, managerPanel.querySelector('h3').nextSibling);
+      normalButton.addEventListener('click', openNormalDayVideoManager);
+    }
     root.querySelectorAll('[data-pdk-fc-date]').forEach(btn=>btn.addEventListener('click',()=>{
       const key=btn.dataset.pdkFcDate;
       if (typeof openThailandFestivalDate === 'function') openThailandFestivalDate(key);
@@ -353,6 +363,73 @@
       host.innerHTML = '<p role="alert">'+t('Could not load festival media: ','Festival Video များ ဖတ်မရပါ: ')+escapeHtml(error.message)+'</p>';
     }
   }
+
+  function openNormalDayVideoManager() {
+    if (!currentUser || currentRole !== 'owner') {
+      alert(t('Owner access required.','Owner ခွင့်ပြုချက်လိုအပ်ပါသည်။'));
+      return;
+    }
+    let modal = document.getElementById('pdkNormalDayVideoModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'pdkNormalDayVideoModal';
+      modal.innerHTML = '<section class="pdk-ndv-dialog" role="dialog" aria-modal="true" aria-labelledby="pdkNormalDayVideoTitle">' +
+        '<header><div><h2 id="pdkNormalDayVideoTitle">🎬 '+t('Normal-day Video Manager','ပုံမှန်ရက် Video စီမံခန့်ခွဲမှု')+'</h2><p>'+t('Upload a video for an ordinary date. It will play only when that date has no festival.','ပွဲတော်မရှိသော ပုံမှန်ရက်တွင်သာ ပြသမည့် Video ကို ထည့်ပါ။')+'</p></div><button type="button" data-ndv-close aria-label="Close">×</button></header>' +
+        '<div class="pdk-ndv-form"><label for="pdkNormalDayDate">'+t('Date','ရက်စွဲ')+'</label><input id="pdkNormalDayDate" type="date"><label for="pdkNormalDayFile">'+t('Video file (MP4, WebM, MOV · max 50 MB)','Video ဖိုင် (MP4, WebM, MOV · 50 MB အထိ)')+'</label><input id="pdkNormalDayFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" class="gold" id="pdkNormalDayUploadBtn">'+t('＋ Upload Normal-day Video','＋ ပုံမှန်ရက် Video တင်မည်')+'</button><p class="pdk-fvm-note">'+t('Normal-day videos never replace festival videos. One video per date.','ပုံမှန်ရက် Video သည် ပွဲတော် Video ကို အစားမထိုးပါ။ တစ်ရက်လျှင် Video တစ်ခုသာ။')+'</p></div>' +
+        '<h3>'+t('Uploaded Normal-day Videos','တင်ထားသော ပုံမှန်ရက် Video များ')+'</h3><div id="pdkNormalDayVideoList" class="pdk-fvm-list"><p>'+t('Loading…','ဖတ်နေသည်…')+'</p></div></section>';
+      document.body.appendChild(modal);
+      modal.addEventListener('click', event => {
+        if (event.target === modal || event.target.closest('[data-ndv-close]')) modal.classList.remove('open');
+      });
+      modal.querySelector('#pdkNormalDayUploadBtn').addEventListener('click', async () => {
+        const date = modal.querySelector('#pdkNormalDayDate').value;
+        const file = modal.querySelector('#pdkNormalDayFile').files?.[0];
+        if (!date || !file) {
+          alert(t('Choose a date and a video file.','ရက်စွဲနှင့် Video ဖိုင်ကို ရွေးပါ။'));
+          return;
+        }
+        const exists = mediaRows.some(row => row.festival_date === date && row.festival_kind === 'normal');
+        if (exists) {
+          alert(t('A normal-day video already exists for this date. Delete it before replacing.','ဤရက်အတွက် Video ရှိပြီးသားဖြစ်သည်။ အစားထိုးရန် အဟောင်းကို ဖျက်ပါ။'));
+          return;
+        }
+        const ok = await uploadVideo(file, date+'|Normal-day: Daily Message');
+        if (ok) {
+          modal.querySelector('#pdkNormalDayFile').value = '';
+          await renderNormalDayVideoList();
+        }
+      });
+    }
+    modal.classList.add('open');
+    const dateInput = modal.querySelector('#pdkNormalDayDate');
+    if (!dateInput.value) dateInput.value = today().key;
+    renderNormalDayVideoList();
+  }
+
+  async function renderNormalDayVideoList() {
+    const modal = document.getElementById('pdkNormalDayVideoModal');
+    const host = modal?.querySelector('#pdkNormalDayVideoList');
+    if (!host || !currentUser || currentRole !== 'owner') return;
+    try {
+      const rows = (await fetchMedia(true)).filter(row => row.festival_kind === 'normal')
+        .sort((a,b) => b.festival_date.localeCompare(a.festival_date));
+      host.innerHTML = rows.length ? rows.map(row =>
+        '<article class="pdk-fvm-item"><div><strong>'+escapeHtml(dateLabel(row.festival_date))+'</strong><small>'+(Number(row.file_size_bytes||0)/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-ndv-preview="'+escapeHtml(row.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-ndv-delete="'+escapeHtml(row.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>'
+      ).join('') : '<p>'+t('No Normal-day videos uploaded yet.','ပုံမှန်ရက် Video မတင်ရသေးပါ။')+'</p>';
+      host.querySelectorAll('[data-ndv-preview]').forEach(button => button.addEventListener('click',()=>previewManagedVideo(button.dataset.ndvPreview)));
+      host.querySelectorAll('[data-ndv-delete]').forEach(button => button.addEventListener('click',async()=>{
+        await deleteManagedVideo(button.dataset.ndvDelete);
+        await renderNormalDayVideoList();
+      }));
+    } catch (error) {
+      host.innerHTML = '<p role="alert">'+t('Could not load videos: ','Video များ ဖတ်မရပါ: ')+escapeHtml(error.message)+'</p>';
+    }
+  }
+
+  window.openPdkNormalDayVideoManager = openNormalDayVideoManager;
+  window.__pdkUploadNormalDayVideo = (date,name,file) => uploadVideo(file,date+'|Normal-day: '+(name || 'Daily Message'));
+  window.__pdkGetNormalDayVideos = async () => (await fetchMedia(true)).filter(row=>row.festival_kind==='normal');
+  window.__pdkDeleteNormalDayVideo = id => deleteManagedVideo(id);
 
   function loadTusClient() {
     if (window.tus && window.tus.Upload) return Promise.resolve(window.tus);
@@ -503,6 +580,18 @@
     const style = document.createElement('style');
     style.id = 'pdk-festival-video-manager-css';
     style.textContent = `
+      #pdkNormalDayVideoModal{display:none;position:fixed;inset:0;z-index:2147483600;align-items:center;justify-content:center;padding:14px;background:rgba(0,5,15,.88);backdrop-filter:blur(8px)}
+      #pdkNormalDayVideoModal.open{display:flex}
+      #pdkNormalDayVideoModal .pdk-ndv-dialog{width:min(760px,96vw);max-height:92dvh;overflow:auto;padding:18px;border:1px solid rgba(220,190,120,.45);border-radius:16px;background:#10243a;color:#fff;box-shadow:0 20px 70px #0009}
+      #pdkNormalDayVideoModal header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+      #pdkNormalDayVideoModal header h2{margin:0 0 6px;font-size:20px}
+      #pdkNormalDayVideoModal header p{margin:0 0 14px;font-size:12px;opacity:.78}
+      #pdkNormalDayVideoModal [data-ndv-close]{width:38px;height:38px;flex:0 0 38px;border-radius:50%;font-size:24px}
+      #pdkNormalDayVideoModal .pdk-ndv-form{display:grid;gap:9px;padding:14px;border:1px solid #ffffff24;border-radius:12px;background:#061629}
+      #pdkNormalDayVideoModal label{font-size:13px;font-weight:750;color:#f4d58c}
+      #pdkNormalDayVideoModal input{width:100%;min-height:42px;padding:9px;border-radius:9px}
+      #pdkNormalDayVideoModal button{min-height:40px;padding:8px 12px;border-radius:9px}
+      #pdkNormalDayVideoModal h3{margin:18px 0 8px;font-size:15px}
       #pdkFestivalVideoManager .pdk-fvm-upload{display:grid;gap:9px;max-width:620px;padding:14px;border:1px solid rgba(220,190,120,.28);border-radius:14px;background:rgba(8,24,42,.45)}
       #pdkFestivalVideoManager label{font-size:13px;font-weight:750;color:#f4d58c}
       #pdkFestivalVideoManager input,#pdkFestivalVideoManager select{width:100%;min-height:44px;padding:9px;border-radius:9px}
