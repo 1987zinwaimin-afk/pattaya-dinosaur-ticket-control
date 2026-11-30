@@ -5785,12 +5785,18 @@ async function startCloudSession(session){
   // Customer Visits is independent of ticket loading. Reveal its Owner page as soon as
   // the authenticated profile role is confirmed, rather than waiting for loadCloud().
   if(currentRole==='owner'&&page==='customervisits')renderCustomerVisits();
-  try{const {data:themeRow,error:themeError}=await sb.from('theme_preferences').select('theme').eq('preference_key','owner:'+requestedUserId).maybeSingle();if(themeError)throw themeError;if(themeRow?.theme){theme=themeRow.theme;localStorage.setItem('tctl-theme-owner',theme);applyTheme()}}catch(themeLoadError){console.warn('Owner theme could not be loaded:',themeLoadError)}
   if(currentRole!=='owner'){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error('This account is not marked as Owner. Please use the existing Owner account; do not create another account.')}
-   chatPresenceStart().catch(error=>console.warn('Owner Team Chat presence startup failed:',error?.message||error));
+  // Reveal the Owner workspace as soon as the profile role is verified. Do not wait for theme or ticket Cloud requests.
+  const ownerAuthScreen=document.getElementById('authScreen');if(ownerAuthScreen)ownerAuthScreen.style.display='none';
+  try{render(true)}catch(initialRenderError){console.error('Initial Owner workspace render failed:',initialRenderError)}
+  Promise.race([
+   sb.from('theme_preferences').select('theme').eq('preference_key','owner:'+requestedUserId).maybeSingle(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('Theme preference lookup timed out')),8000))
+  ]).then(({data:themeRow,error:themeError})=>{if(themeError)throw themeError;if(themeRow?.theme){theme=themeRow.theme;localStorage.setItem('tctl-theme-owner',theme);applyTheme();render(true)}}).catch(themeLoadError=>console.warn('Owner theme could not be loaded:',themeLoadError));
+  chatPresenceStart().catch(error=>console.warn('Owner Team Chat presence startup failed:',error?.message||error));
   // Refresh the already-authorized push endpoint whenever Owner signs in; never prompt automatically.
   refreshOwnerPushSubscription().catch(e=>console.warn('Owner push subscription refresh failed:',e.message||e));
-  document.getElementById('authScreen').style.display='none';
+  // Auth screen was hidden immediately after Owner role verification above.
   // Clear any previous Festival Calendar preview so Owner always starts on Thailand's actual date.
   window.__pdkFestivalDateTimePreview=null;window.__pdkUpdateThailandDateTime?.();
   // Start the shared Date & Time media immediately after the Owner identity is verified.
