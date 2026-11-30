@@ -5978,12 +5978,50 @@ function applyUILanguage(root=document.body){
 }
 function installUILanguageObserver(){
  if(window.__ticketLanguageObserver)window.__ticketLanguageObserver.disconnect();
- window.__ticketLanguageObserver=new MutationObserver(records=>{for(const r of records){
-  if(r.type==='characterData')translateTextNode(r.target);
-  else if(r.type==='attributes')translateAttribute(r.target,r.attributeName);
-  else r.addedNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)translateTextNode(n);else if(n.nodeType===Node.ELEMENT_NODE)applyUILanguage(n)});
- }});
- window.__ticketLanguageObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});applyUILanguage();
+ // Batch DOM translations. Rendering large ticket lists must not trigger repeated
+ // full-subtree scans on the main thread (which can stall the clock and all controls).
+ const pendingRoots=new Set(),pendingText=new Set();
+ let scheduled=false;
+ const flush=()=>{
+  scheduled=false;
+  let count=0;
+  for(const node of pendingText){
+   pendingText.delete(node);
+   if(node.isConnected)translateTextNode(node);
+   if(++count>=10)break;
+  }
+  while(count<10&&pendingRoots.size){
+   const node=pendingRoots.values().next().value;pendingRoots.delete(node);
+   if(node.isConnected&&node.nodeType===Node.ELEMENT_NODE)applyUILanguage(node);
+   else if(node.isConnected&&node.nodeType===Node.TEXT_NODE)translateTextNode(node);
+   count++;
+  }
+  if(pendingText.size||pendingRoots.size)schedule();
+ };
+ const schedule=()=>{
+  if(scheduled)return;
+  scheduled=true;
+  if(document.visibilityState==='visible'&&'requestAnimationFrame'in window)requestAnimationFrame(flush);
+  else setTimeout(flush,80);
+ };
+ window.__ticketLanguageObserver=new MutationObserver(records=>{
+  for(const r of records){
+   if(r.type==='characterData')pendingText.add(r.target);
+   else if(r.type==='attributes')translateAttribute(r.target,r.attributeName);
+   else for(const n of r.addedNodes){
+    if(n.nodeType!==Node.ELEMENT_NODE&&n.nodeType!==Node.TEXT_NODE)continue;
+    let covered=false;
+    for(const root of pendingRoots)if(root===n||root.contains?.(n)){covered=true;break}
+    if(!covered){
+     for(const root of [...pendingRoots])if(n.contains?.(root))pendingRoots.delete(root);
+     pendingRoots.add(n);
+    }
+   }
+  }
+  if(pendingText.size||pendingRoots.size)schedule();
+ });
+ window.__ticketLanguageObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
+ applyUILanguage();
 }
 function tr(k){return T[lang]?.[k]||T.en[k]||k}function dep(){return DEPTS.find(d=>d.id===page)}function money(n){return '฿'+Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2})}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
