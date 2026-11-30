@@ -10472,30 +10472,41 @@ header.brand-header #ownerEmergencyAlarmHeader{right:8px!important;top:50%!impor
   if(card){const art=card.querySelector('.pdk-festival-art');if(art)mount(art);}
   document.querySelectorAll('#pdkThailandFestivalModal .pdk-fc-hero').forEach(mount);
  }
- // Ignore live clock text replacements; only scan when the festival hosts/cards change
- // or when their festival theme/date attributes change.
- const observer=new MutationObserver(records=>{
-  let relevant=false;
-  for(const record of records){
-   const target=record.target?.nodeType===Node.ELEMENT_NODE?record.target:record.target?.parentElement;
-   if(record.type==='attributes'){
-    if(target?.closest?.('#appDateTime,#pdkThailandFestivalModal')){relevant=true;break;}
-    continue;
-   }
-   if(record.type==='childList'){
-    for(const node of [...record.addedNodes,...record.removedNodes]){
-     if(node.nodeType!==Node.ELEMENT_NODE)continue;
-     if(node.matches?.('#appDateTime,#pdkThailandFestivalModal,.pdk-festival-art,.pdk-fc-hero')||
-        node.querySelector?.('#appDateTime,#pdkThailandFestivalModal,.pdk-festival-art,.pdk-fc-hero')){
-      relevant=true;break;
-     }
-    }
-    if(relevant)break;
-   }
+ // Observe only the Date & Time card and the festival calendar modal.
+ // Do not subscribe to attributes across the entire Owner document.
+ let observedCard=null,observedModal=null,cardObserver=null,modalObserver=null;
+ function bindFestivalHosts(){
+  const card=document.getElementById('appDateTime');
+  if(card!==observedCard){
+   if(cardObserver)cardObserver.disconnect();
+   observedCard=card;
+   cardObserver=null;
+   if(card){cardObserver=new MutationObserver(scan);cardObserver.observe(card,{attributes:true,attributeFilter:['data-festival-theme','data-theme']});}
   }
-  if(relevant)scan();
+  const modal=document.getElementById('pdkThailandFestivalModal');
+  if(modal!==observedModal){
+   if(modalObserver)modalObserver.disconnect();
+   observedModal=modal;
+   modalObserver=null;
+   if(modal){modalObserver=new MutationObserver(scan);modalObserver.observe(modal,{subtree:true,childList:true,attributes:true,attributeFilter:['data-theme']});}
+  }
+ }
+ const hostObserver=new MutationObserver(records=>{
+  let hostsChanged=false;
+  for(const record of records){
+   for(const node of [...record.addedNodes,...record.removedNodes]){
+    if(node.nodeType!==Node.ELEMENT_NODE)continue;
+    if(node.matches?.('#appDateTime,#pdkThailandFestivalModal')||
+       node.querySelector?.('#appDateTime,#pdkThailandFestivalModal')){
+     hostsChanged=true;break;
+    }
+   }
+   if(hostsChanged)break;
+  }
+  if(hostsChanged){bindFestivalHosts();scan();}
  });
- observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-festival-theme','data-theme']});
+ hostObserver.observe(document.body,{subtree:true,childList:true});
+ bindFestivalHosts();
  scan();
 })();
 </script>
