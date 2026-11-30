@@ -5967,7 +5967,7 @@ function uiTranslate(value){
  return out;
 }
 function translateTextNode(node){
- if(!node?.parentElement||['SCRIPT','STYLE','TEXTAREA'].includes(node.parentElement.tagName)||node.parentElement.closest('[data-no-translate],script,style,textarea'))return;
+ if(!node?.parentElement||['SCRIPT','STYLE','TEXTAREA'].includes(node.parentElement.tagName)||node.parentElement.closest('[data-no-translate],script,style,textarea,#appDateValue,#appTimeValue'))return;
  let state=UI_TEXT_ORIGINALS.get(node);if(!state||node.nodeValue!==state.last){state={source:node.nodeValue,last:null};UI_TEXT_ORIGINALS.set(node,state)}
  const next=uiTranslate(state.source);if(node.nodeValue!==next)node.nodeValue=next;state.last=next;
 }
@@ -6014,10 +6014,11 @@ function installUILanguageObserver(){
  };
  window.__ticketLanguageObserver=new MutationObserver(records=>{
   for(const r of records){
-   if(r.type==='characterData')pendingText.add(r.target);
+   if(r.type==='characterData'){if(r.target.parentElement?.closest?.('#appDateValue,#appTimeValue'))continue;pendingText.add(r.target);}
    else if(r.type==='attributes')translateAttribute(r.target,r.attributeName);
    else for(const n of r.addedNodes){
     if(n.nodeType!==Node.ELEMENT_NODE&&n.nodeType!==Node.TEXT_NODE)continue;
+    if(n.nodeType===Node.TEXT_NODE&&n.parentElement?.closest?.('#appDateValue,#appTimeValue'))continue;
     let covered=false;
     for(const root of pendingRoots)if(root===n||root.contains?.(n)){covered=true;break}
     if(!covered){
