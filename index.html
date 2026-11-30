@@ -8722,6 +8722,7 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
   setOpen(false);
   btn.addEventListener('click',e=>{
    e.preventDefault();
+   e.stopPropagation();
    setOpen(!side.classList.contains('open'));
   });
   document.addEventListener('click',e=>{
