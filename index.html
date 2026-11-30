@@ -7386,21 +7386,8 @@ function monthlyReportBuildHtml(data){
  '<h2>Daily ticket details</h2>'+dailySections+
  '<section class="monthly"><h2>Monthly total by ticket type</h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Total tickets</th><th>Total sales (THB)</th></tr></thead><tbody>'+monthlyRows+'</tbody><tfoot><tr><th colspan="3">MONTHLY GRAND TOTAL</th><th class="num">'+data.totalQuantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(data.totalAmount)+'</th></tr></tfoot></table><div class="grand"><strong>MONTHLY GRAND TOTAL</strong><strong>'+data.totalQuantity.toLocaleString('en-US')+' tickets · '+fmtMoney(data.totalAmount)+'</strong></div></section>'+
  '<p class="foot">Generated from saved daily ticket sales records. No ticket or staff data was changed.</p>'+
- '<script id="pdk-header-final-relocation-v3">
-(function(){
- if(window.__pdkHeaderFinalRelocationV3)return;
- window.__pdkHeaderFinalRelocationV3=true;
- function place(){
-  const header=document.getElementById('pdkFixedDateTimeHeader'),card=document.getElementById('appDateTime'),bar=document.getElementById('pdkHeaderActionBar');
-  if(!header||!card||!bar)return;
-  if(card.parentElement!==header)header.insertBefore(card,bar);
-  ['openMenu','ownerEmergencyAlarmHeader','staffAlarmHeaderButton'].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==bar)bar.appendChild(el)});
-  const grip=card.querySelector('.pdk-datetime-resize-grip');if(grip)grip.style.touchAction='none';
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
- window.addEventListener('load',place,{once:true});
-})();
-</script>
+ '</body></html>';
+
 </body></html>';
 
 }
@@ -9243,6 +9230,21 @@ header#pdkFixedDateTimeHeader .brand-banner,header#pdkFixedDateTimeHeader .green
   });
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+})();
+</script>
+<script id="pdk-header-final-relocation-v3">
+(function(){
+ if(window.__pdkHeaderFinalRelocationV3)return;
+ window.__pdkHeaderFinalRelocationV3=true;
+ function place(){
+  const header=document.getElementById('pdkFixedDateTimeHeader'),card=document.getElementById('appDateTime'),bar=document.getElementById('pdkHeaderActionBar');
+  if(!header||!card||!bar)return;
+  if(card.parentElement!==header)header.insertBefore(card,bar);
+  ['openMenu','ownerEmergencyAlarmHeader','staffAlarmHeaderButton'].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==bar)bar.appendChild(el)});
+  const grip=card.querySelector('.pdk-datetime-resize-grip');if(grip)grip.style.touchAction='none';
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
+ window.addEventListener('load',place,{once:true});
 })();
 </script>
 </body></html>
