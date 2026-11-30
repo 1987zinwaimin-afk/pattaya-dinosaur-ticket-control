@@ -163,7 +163,7 @@
     if (title.includes('loy krathong')) return '/Loy%20Krathong%20Festival.mp4';
     // PDK.mp4 was removed from the current main branch. Reuse the verified
     // immutable production artifact from the last deployment that contained it.
-    return 'https://pattaya-dinosaur-ticket-control-k7k221ptq-khant-min-htet2.vercel.app/PDK.mp4';
+    return '';
   }
 
   function bindVideoPlayback(card, video) {
@@ -219,6 +219,25 @@
         }
 
         const url = builtInVideoForEvent(event);
+        if (!url) {
+          video.pause();
+          video.removeAttribute('autoplay');
+          video.setAttribute('preload','none');
+          if (source) source.removeAttribute('src'); else video.removeAttribute('src');
+          video.load();
+          delete video.dataset.festivalManaged;
+          delete video.dataset.festivalMediaId;
+          delete video.dataset.festivalBuiltin;
+          card.classList.remove('has-owner-festival-video','pdk-video-ready','pdk-video-fallback');
+          if (scene) scene.style.display = '';
+          if (holidayLabel) {
+            holidayLabel.textContent = t('No video uploaded · ','Video မတင်ရသေးပါ · ')+event.title;
+            holidayLabel.hidden = false;
+            holidayLabel.classList.add('is-special');
+            holidayLabel.classList.remove('is-holiday');
+          }
+          return;
+        }
         if (current !== url) {
           card.classList.remove('pdk-video-ready','pdk-video-fallback');
           bindVideoPlayback(card,video);
@@ -340,7 +359,7 @@
       const rows = await fetchMedia(true);
       const events = currentEvents();
       const options = events.map(e => '<option value="'+escapeHtml(e.date+'|'+e.title)+'">'+escapeHtml(dateLabel(e.date)+' — '+e.title)+'</option>').join('');
-      const existing = rows.filter(r => r.festival_date.slice(0,4) === String(today().year));
+      const existing = rows.filter(r => r.festival_kind !== 'normal' && r.festival_date.slice(0,4) === String(today().year));
       host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · max 50 MB)','Video ဖိုင် (MP4, WebM, MOV · အများဆုံး 50 MB)')+'</label><input id="pdkFestivalFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
       const select = host.querySelector('#pdkFestivalChoice');
       if (select) {
@@ -386,6 +405,11 @@
         const file = modal.querySelector('#pdkNormalDayFile').files?.[0];
         if (!date || !file) {
           alert(t('Choose a date and a video file.','ရက်စွဲနှင့် Video ဖိုင်ကို ရွေးပါ။'));
+          return;
+        }
+        const festivalExists = eventsForYear(Number(date.slice(0,4))).some(event => event.date === date);
+        if (festivalExists) {
+          alert(t('This date is a festival date. Upload its video in Festival Video Manager instead.','ဤရက်သည် ပွဲတော်ရက်ဖြစ်သည်။ Festival Video Manager မှ Video တင်ပါ။'));
           return;
         }
         const exists = mediaRows.some(row => row.festival_date === date && row.festival_kind === 'normal');
