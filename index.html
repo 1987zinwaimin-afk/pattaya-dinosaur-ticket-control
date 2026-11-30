@@ -8834,7 +8834,7 @@ function openPdkNormalDayVideoManager(){
  const old=document.getElementById('pdkNormalDayVideoManager');if(old)old.remove();
  const modal=document.createElement('div');modal.id='pdkNormalDayVideoManager';
  modal.style.cssText='position:fixed;inset:0;z-index:2147483500;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(0,5,15,.88);backdrop-filter:blur(8px)';
- const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const today=window.__pdkNormalDayTargetDate||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());window.__pdkNormalDayTargetDate=null;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="pdkNormalVideoTitle" style="width:min(520px,100%);max-height:90dvh;overflow:auto;padding:18px;border:1px solid rgba(255,220,145,.7);border-radius:18px;background:linear-gradient(150deg,#123d5b,#06182e);color:#fff;box-shadow:0 24px 80px #000b"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="pdkNormalVideoTitle" style="margin:0;color:#ffe08a;font-size:19px">🎬 Normal-day Video Manager</h2><button type="button" data-close aria-label="Close" style="min-width:42px;min-height:42px">✕</button></div><p style="color:#c4d9e8;font-size:12px;line-height:1.5">Choose a normal calendar date, select an MP4 / WebM / MOV video from your phone, then upload it to shared cloud storage (max 50 MB).</p><label for="pdkNormalVideoDate" style="display:block;margin:12px 0 5px;font-weight:700">Calendar date</label><input id="pdkNormalVideoDate" type="date" value="'+today+'" style="width:100%;min-height:44px;padding:10px;border-radius:9px"><label for="pdkNormalVideoTitleInput" style="display:block;margin:12px 0 5px;font-weight:700">Video title</label><input id="pdkNormalVideoTitleInput" type="text" maxlength="100" placeholder="e.g. Regular Park Day" style="width:100%;min-height:44px;padding:10px;border-radius:9px"><label for="pdkNormalVideoFile" style="display:block;margin:12px 0 5px;font-weight:700">Choose video file</label><input id="pdkNormalVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" style="width:100%;min-height:44px;padding:8px;border-radius:9px"><div id="pdkNormalVideoFileInfo" style="font-size:12px;color:#c4d9e8;margin-top:5px">MP4 / WebM / MOV · max 50 MB</div><div id="pdkNormalVideoStatus" role="status" style="min-height:24px;margin-top:8px;color:#ffe08a;font-size:12px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="gold" id="pdkNormalVideoSave" style="flex:1;min-height:46px">Upload Video</button><button type="button" id="pdkNormalVideoDelete" style="min-height:46px">Remove Video</button></div><div style="margin-top:16px;padding-top:12px;border-top:1px solid #ffffff25"><b style="color:#ffe08a">Saved dates</b><div id="pdkNormalVideoSavedList" style="display:grid;gap:6px;margin-top:8px"><small>Loading saved videos…</small></div></div></section>';
  document.body.appendChild(modal);
@@ -8937,7 +8937,7 @@ function openThailandFestivalDate(date){
   });
  }else{
   mediaControls.innerHTML='<strong>🎬 '+(lang==='my'?'ပုံမှန်ရက် Video စီမံရန်':lang==='th'?'จัดการวิดีโอวันปกติ':'Normal-day video')+'</strong><button type="button" class="gold" data-fc-normal-video>'+(lang==='my'?'ပုံမှန်ရက် Video ထည့်ရန်':lang==='th'?'เพิ่มวิดีโอวันปกติ':'Add Normal-day Video')+'</button>';
-  mediaControls.querySelector('[data-fc-normal-video]').addEventListener('click',()=>{if(typeof openPdkNormalDayVideoManager==='function')openPdkNormalDayVideoManager();});
+  mediaControls.querySelector('[data-fc-normal-video]').addEventListener('click',()=>{window.__pdkNormalDayTargetDate=date;if(typeof openPdkNormalDayVideoManager==='function')openPdkNormalDayVideoManager();});
  }
  const modalBody=dialog.querySelector('.pdk-fc-modal-body');
  const dateLine=modalBody?.querySelector('.pdk-fc-date-line');
@@ -8945,7 +8945,7 @@ function openThailandFestivalDate(date){
  dialog.querySelector('[data-fc-datetime-preview]')?.addEventListener('click',()=>{
   const card=document.getElementById('appDateTime');if(!card)return;
   const dateTheme=theme==='loy'?'loy-krathong':theme==='national'&&/new year/i.test(title.toLowerCase())?'new-year':theme;
-  window.__pdkFestivalDateTimePreview={theme:dateTheme,title:title,date:date,icon:icon};
+  window.__pdkFestivalDateTimePreview={theme:dateTheme,title:selected.length?title:'',date:date,icon:icon};
   card.dataset.festivalTheme=dateTheme;card.dataset.festivalDate=date;card.dataset.previewTitle=title;
   card.classList.add('has-festival-theme','is-calendar-preview');
   const holidayLabel=document.getElementById('appHolidayValue');
