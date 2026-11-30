@@ -2304,11 +2304,37 @@
     const id=currentUserId();if(!id)return;if(initializedUser===id){renderControls();return;}
     initializedUser=id;loadLayout().then(()=>renderControls());connectRealtime();
   }
-  function scan(){
-    const card=document.getElementById('appDateTime');if(!card)return;
-    if(isOwner())renderControls();if(currentUserId())initForUser();
+  let observedCard=null,cardObserver=null,scanFrame=0;
+  function scheduleScan(){
+    if(scanFrame)return;
+    scanFrame=requestAnimationFrame(()=>{scanFrame=0;scan();});
   }
-  const observer=new MutationObserver(scan);observer.observe(document.documentElement,{childList:true,subtree:true});
+  function scan(){
+    const card=document.getElementById('appDateTime');
+    if(card!==observedCard){
+      if(cardObserver)cardObserver.disconnect();
+      observedCard=card;
+      cardObserver=null;
+      if(card){
+        cardObserver=new MutationObserver(scheduleScan);
+        cardObserver.observe(card,{childList:true,subtree:true});
+      }
+    }
+    if(!card)return;
+    if(isOwner())renderControls();
+    if(currentUserId())initForUser();
+  }
+  // Watch the document only for the Date & Time card being mounted/replaced.
+  // Once mounted, observe that card alone instead of rescanning the whole app
+  // after unrelated Menu, Dashboard, ticket or list updates.
+  const observer=new MutationObserver(records=>{
+    const relevant=records.some(record=>[...record.addedNodes,...record.removedNodes].some(node=>
+      node.nodeType===1 && (node.id==='appDateTime' || node.querySelector?.('#appDateTime') ||
+        (observedCard && (node===observedCard || node.contains?.(observedCard))))
+    ));
+    if(relevant)scheduleScan();
+  });
+  observer.observe(document.documentElement,{childList:true,subtree:true});
   if(typeof sb!=='undefined'&&sb.auth?.onAuthStateChange){
     sb.auth.onAuthStateChange((_event,session)=>{
       initializedUser='';if(session?.user?.id){setTimeout(()=>{initForUser();scan();},150);}
