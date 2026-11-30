@@ -8812,15 +8812,22 @@ function renderThailandFestivalCalendar(){
  const dateLabel=date=>new Intl.DateTimeFormat(localeMonth,{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(new Date(date+'T00:00:00Z'));
  root.innerHTML='<div class="pdk-festival-calendar"><section class="panel"><div class="pdk-fc-head"><div><h2>🎉 '+labels.title+'</h2><p>'+labels.sub+'</p></div><span class="pdk-fc-year">2027 · B.E. 2570</span></div><div class="pdk-fc-summary" style="margin-top:13px"><div><b>12</b><span>'+labels.months+'</span></div><div><b>'+uniqueDates.size+'</b><span>'+labels.count+'</span></div><div><b>'+events.length+'</b><span>'+labels.eventCount+'</span></div></div><div class="pdk-fc-legend" style="margin-top:12px"><span><i class="pdk-fc-dot" style="background:#ffe08a"></i>'+labels.official+'</span><span><i class="pdk-fc-dot" style="background:#73e7ff"></i>'+labels.cultural+'</span><span><i class="pdk-fc-dot" style="background:#d6b8ff"></i>'+labels.expected+'</span></div></section><section class="panel"><h3 style="margin:0 0 10px;color:#ffe08a">✨ '+labels.upcoming+'</h3><div class="pdk-fc-upcoming">'+upcoming.map(e=>'<div class="pdk-fc-upcoming-item"><div class="pdk-fc-upcoming-date">'+dateLabel(e.date)+'</div><div><strong>'+e.icon+' '+e.title+'</strong><small>'+e.kind+' · '+(e.status==='official'?labels.holiday:e.status==='expected'?labels.expected:labels.observance)+'</small></div></div>').join('')+'</div></section><div class="pdk-fc-months">'+monthHtml+'</div><p class="pdk-fc-source">'+labels.source+'<br>2027 holiday references: <a href="https://www.set.or.th/en/about/event-calendar/holiday?year=2027" target="_blank" rel="noopener">Stock Exchange of Thailand</a> · <a href="https://www.bangkokbank.com/en/about-us/bank-holidays" target="_blank" rel="noopener">Bangkok Bank / Bank of Thailand holiday list</a>. Dates marked expected are not official public-holiday confirmations.</p></div>';
 
- // Owner-only controls for assigning a video to an otherwise normal calendar date.
- const videoButton=document.createElement('button');
- videoButton.type='button';videoButton.className='gold';videoButton.id='pdkNormalDayVideoManagerOpen';
- videoButton.textContent=lang==='my'?'🎬 ပုံမှန်ရက် Video ထည့်ရန်':lang==='th'?'🎬 จัดการวิดีโอวันปกติ':'🎬 Manage Normal-day Videos';
- videoButton.style.cssText='display:block;width:100%;min-height:46px;margin:0 0 12px;padding:10px 14px;border-radius:12px;font-weight:800';
+ // Owner-only normal-day video control: mount inside the calendar's first panel header for reliable visibility.
  const calendar=root.querySelector('.pdk-festival-calendar');
- if(calendar)calendar.prepend(videoButton);
- videoButton.addEventListener('click',()=>openPdkNormalDayVideoManager());
-
+ if(calendar){
+  const previous=document.getElementById('pdkNormalDayVideoManagerOpen');
+  if(previous)previous.remove();
+  const videoButton=document.createElement('button');
+  videoButton.type='button';videoButton.className='gold';videoButton.id='pdkNormalDayVideoManagerOpen';
+  videoButton.textContent=lang==='my'?'🎬 ပုံမှန်ရက် Video ထည့်ရန်':lang==='th'?'🎬 จัดการวิดีโอวันปกติ':'🎬 Manage Normal-day Videos';
+  videoButton.style.cssText='display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:10px 0 0;padding:9px 12px;border-radius:12px;font-weight:800;white-space:normal';
+  const firstPanel=calendar.querySelector('.panel');
+  const calendarHead=firstPanel&&firstPanel.querySelector('.pdk-fc-head');
+  if(calendarHead)calendarHead.insertAdjacentElement('afterend',videoButton);
+  else if(firstPanel)firstPanel.insertBefore(videoButton,firstPanel.firstChild);
+  else calendar.prepend(videoButton);
+  videoButton.addEventListener('click',openPdkNormalDayVideoManager);
+ }
  root.querySelectorAll('[data-pdk-fc-date]').forEach(btn=>btn.addEventListener('click',()=>openThailandFestivalDate(btn.dataset.pdkFcDate)));
 }
 
