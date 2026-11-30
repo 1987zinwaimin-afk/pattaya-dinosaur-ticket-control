@@ -4884,7 +4884,11 @@ header.brand-header #appDateTime.app-datetime.has-owner-festival-video .pdk-fest
  }
 }
 </style>
-<style id="pdk-hide-owner-datetime-on-login-v2">
+<style id="pdk-owner-hide-menu-during-login-v1">
+ body:has(#authScreen[style*="display: grid"]) #openMenu,
+ body:has(#authScreen:not([style*="display: none"])) #openMenu{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+ </style>
+ <style id="pdk-hide-owner-datetime-on-login-v2">
 /* Owner login: hide the Date & Time hero and its header-only menu while the login form is open. */
 body:has(#authScreen[style*="display: grid"]) header.brand-header{display:none!important}
 </style>
@@ -5758,26 +5762,42 @@ async function startCloudSession(session){
  ownerSessionStartUserId=requestedUserId;
  const startPromise=(async()=>{
   currentUser=session.user;
-  let profileResult=null,lastProfileLookupError=null;
-  // Retry only the profile read; authentication itself has already succeeded.
-  for(let attempt=1;attempt<=3;attempt++){
+  let profile=null,lastProfileLookupError=null;
+  // Verify Owner role using the exact access token returned by this sign-in.
+  // This avoids relying on a second Supabase client auth-state read during the
+  // immediate post-login transition on mobile browsers.
+  for(let attempt=1;attempt<=2;attempt++){
+   let controller=null,timer=null;
    try{
-    profileResult=await withAuthTimeout(sb.from('profiles').select('role,display_name').eq('id',requestedUserId).maybeSingle(),'Owner profile lookup',15000);
-    if(!profileResult.error)break;
-    lastProfileLookupError=profileResult.error;
-    if(attempt<3)await new Promise(resolve=>setTimeout(resolve,500*attempt));
+    if(!session.access_token)throw new Error('The login session has no access token. Please sign in again.');
+    controller=new AbortController();
+    timer=setTimeout(()=>controller.abort(),12000);
+    const query=new URLSearchParams({id:'eq.'+requestedUserId,select:'role,display_name'});
+    const response=await fetch(SUPABASE_URL+'/rest/v1/profiles?'+query.toString(),{
+     method:'GET',
+     headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,Accept:'application/json'},
+     cache:'no-store',
+     signal:controller.signal
+    });
+    if(!response.ok){
+     const detail=await response.text().catch(()=> '');
+     throw new Error('Owner profile request returned HTTP '+response.status+(detail?': '+detail.slice(0,240):''));
+    }
+    const rows=await response.json();
+    if(!Array.isArray(rows))throw new Error('Owner profile response was not a valid list.');
+    profile=rows[0]||null;
+    lastProfileLookupError=null;
+    break;
    }catch(e){
-    lastProfileLookupError=e;
-    if(attempt<3)await new Promise(resolve=>setTimeout(resolve,500*attempt));
-   }
+    lastProfileLookupError=e?.name==='AbortError'?new Error('Owner profile request timed out after 12 seconds.'):e;
+    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700));
+   }finally{if(timer)clearTimeout(timer)}
   }
-  if(!profileResult||profileResult.error){
+  if(lastProfileLookupError){
    currentUser=null;document.getElementById('authScreen').style.display='grid';
-   const detail=lastProfileLookupError?.message||'No response from the profiles table';
-   throw new Error('Owner profile check failed after 3 attempts: '+detail+'. Your login session and saved ticket data were not deleted. Please tap Sign in again.');
+   throw new Error('Owner permission check could not finish: '+(lastProfileLookupError.message||lastProfileLookupError)+'. Login credentials were accepted, but access was not granted. Please check the connection and try again.');
   }
-  const {data:profile,error:profileError}=profileResult;
-  if(profileError||!profile){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error(profileError?'Owner profile lookup error: '+profileError.message:'This account has no profile record. Existing data was not changed.')}
+  if(!profile){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error('This account has no profile record. Existing data was not changed.')}
   currentRole=String(profile.role||'').trim().toLowerCase();
   // Restore the Owner's Festival Calendar after a browser/app refresh, but only after the authenticated profile is verified as Owner. This preference never grants access or changes database records.
   if(currentRole==='owner'){try{if(localStorage.getItem('tctl-owner-last-page-v1')==='festivals')page='festivals'}catch(storageError){console.warn('Owner page preference could not be read:',storageError)}}
@@ -8699,6 +8719,8 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
   btn.setAttribute('aria-expanded',side.classList.contains('open')?'true':'false');
   btn.addEventListener('click',function(e){
    e.preventDefault();
+   const auth=document.getElementById('authScreen');
+   if(auth&&auth.style.display!=='none'&&getComputedStyle(auth).display!=='none'){close();return}
    if(side.classList.contains('open'))close();else open();
   },false);
   shade.addEventListener('click',close,false);
