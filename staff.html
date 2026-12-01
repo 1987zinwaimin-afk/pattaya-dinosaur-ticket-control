@@ -4644,11 +4644,25 @@ async function restoreSavedSession(){
    await sb.auth.signOut();
    const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}
   }else{
-   // Do not destroy a valid persisted session just because the profile request is temporarily unavailable.
+   // Keep the persisted session and stay out of the login screen while a temporary profile read is retried.
    console.warn('Saved Staff session profile is temporarily unavailable:',lastProfileError?.message||'No profile returned');
-   document.getElementById('authError').textContent='Saved login is kept. Please check your connection and reopen the app.';
+   document.getElementById('authError').textContent='Saved login is kept. Reconnecting…';
+   const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='none';authScreen.setAttribute('aria-hidden','true')}
   }
- }catch(e){console.error('Could not restore saved Staff session',e);document.getElementById('authError').textContent='Saved login is kept. Please check your connection and reopen the app.';if(staffSiteAccessOpen===true){const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}}}finally{restoringSavedSession=false}
+ }catch(e){
+  console.error('Could not restore saved Staff session',e);
+  const authError=document.getElementById('authError');
+  if(authError)authError.textContent='Saved login is kept. Reconnecting…';
+  // DOB must remain visible when a first-time/legacy Staff record still needs verification.
+  const needsBirthday=/Date of Birth|birthday/i.test(e?.message||'');
+  let savedSession=null;
+  try{const check=await sb.auth.getSession();if(!check.error)savedSession=check.data?.session||null}catch(sessionCheckError){console.warn('Could not recheck saved Staff session:',sessionCheckError)}
+  const authScreen=document.getElementById('authScreen');
+  if(authScreen){
+   if(savedSession&&!needsBirthday){currentUser=null;currentRole=null;authScreen.style.display='none';authScreen.setAttribute('aria-hidden','true')}
+   else if(staffSiteAccessOpen===true){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}
+  }
+ }finally{restoringSavedSession=false}
 }
 let staffForegroundNotificationAt=0;
 async function handleStaffAppForeground(){
