@@ -7805,3 +7805,80 @@ body:has(#appDateTime) #appDateTime #openMenu{position:absolute!important;displa
  else placeStaffDateTime();
 })();
 </script>
+
+<style id="pdk-staff-datetime-controls-layout-v2">
+/* Staff-only correction: keep Date and Time side by side and put both controls below them. */
+body:has(#appDateTime) #appDateTime{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ grid-template-rows:auto auto!important;
+ align-items:center!important;
+ column-gap:12px!important;
+ row-gap:10px!important;
+ width:calc(100% - 20px)!important;
+ max-width:760px!important;
+ min-width:0!important;
+ padding:13px 14px 11px!important;
+ margin:0 auto 12px!important;
+ box-sizing:border-box!important;
+ position:relative!important;
+}
+body:has(#appDateTime) #appDateTime .pdk-festival-art{position:absolute!important;inset:0!important;z-index:0!important}
+body:has(#appDateTime) #appDateTime .app-datetime-date,
+body:has(#appDateTime) #appDateTime .app-datetime-clock{
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:center!important;
+ min-width:0!important;
+ width:auto!important;
+ margin:0!important;
+ position:relative!important;
+ z-index:5!important;
+}
+body:has(#appDateTime) #appDateTime .app-datetime-date{grid-column:1!important;grid-row:1!important;align-items:flex-start!important;text-align:left!important}
+body:has(#appDateTime) #appDateTime .app-datetime-clock{grid-column:2!important;grid-row:1!important;align-items:flex-end!important;text-align:right!important}
+body:has(#appDateTime) #appDateTime .app-datetime-date strong{font-size:clamp(17px,4.5vw,23px)!important;white-space:nowrap!important}
+body:has(#appDateTime) #appDateTime .app-datetime-clock strong{font-size:clamp(16px,4.2vw,23px)!important;white-space:nowrap!important}
+body:has(#appDateTime) #pdkStaffDateTimeControls{
+ grid-column:1/-1!important;grid-row:2!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;width:100%!important;min-width:0!important;
+ position:relative!important;z-index:20!important;
+}
+body:has(#appDateTime) #pdkStaffDateTimeControls #openMenu,
+body:has(#appDateTime) #pdkStaffDateTimeControls #staffAlarmHeaderButton{
+ position:relative!important;inset:auto!important;transform:none!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 44px!important;width:44px!important;height:40px!important;min-width:44px!important;min-height:40px!important;
+ margin:0!important;padding:0!important;border-radius:11px!important;
+ background:rgba(5,24,43,.88)!important;backdrop-filter:blur(8px)!important;
+ z-index:21!important;
+}
+body:has(#appDateTime) #pdkStaffDateTimeControls #openMenu{font-size:21px!important}
+body:has(#appDateTime) #pdkStaffDateTimeControls #staffAlarmHeaderButton{font-size:19px!important}
+body:has(#appDateTime) #pdkStaffDateTimeControls #staffAlarmHeaderButton[hidden]{display:none!important}
+@media(max-width:380px){
+ body:has(#appDateTime) #appDateTime{column-gap:7px!important;padding:11px 10px 9px!important}
+ body:has(#appDateTime) #appDateTime .app-datetime-date strong{font-size:16px!important}
+ body:has(#appDateTime) #appDateTime .app-datetime-clock strong{font-size:15px!important}
+}
+</style>
+<script id="pdk-staff-datetime-controls-layout-v2">
+(function(){
+ function placeStaffDateTimeControls(){
+  const card=document.getElementById('appDateTime');
+  const header=document.querySelector('header.brand-header');
+  const menu=document.getElementById('openMenu');
+  const alarm=document.getElementById('staffAlarmHeaderButton');
+  if(!card)return false;
+  if(header)header.style.setProperty('display','none','important');
+  let bar=document.getElementById('pdkStaffDateTimeControls');
+  if(!bar){bar=document.createElement('div');bar.id='pdkStaffDateTimeControls';bar.setAttribute('aria-label','Menu and alarm controls');card.appendChild(bar)}
+  if(menu&&menu.parentNode!==bar)bar.appendChild(menu);
+  if(alarm&&alarm.parentNode!==bar)bar.appendChild(alarm);
+  return true;
+ }
+ function start(){placeStaffDateTimeControls();setTimeout(placeStaffDateTimeControls,0)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
