@@ -4472,41 +4472,57 @@ document.getElementById('authStaffId').addEventListener('input',()=>{
 
 async function requireStaffBirthday(enteredDate=''){
  const input=document.getElementById('authBirthDate');
- const date=String(enteredDate||'').trim();
+ // Never trust a value supplied by browser autofill or the read-only login field.
+ // DOB may only be accepted from the protected saved record or the explicit DOB dialog.
  const today=localToday();
  const {data:savedBirthday,error:readError}=await sb.rpc('get_my_staff_birthday');
  if(readError)throw readError;
  const saved=savedBirthday?String(savedBirthday).slice(0,10):'';
- if(date){
-  if(date>today)throw new Error('Date of Birth cannot be in the future.');
-  const {error}=await sb.rpc('save_my_staff_birthday',{p_birth_date:date});
-  if(error)throw error;
-  if(input)input.value=date;
-  return date;
+ const staffKey=String(currentStaffId||'').trim().toUpperCase();
+ const confirmationKey='pdk-staff-dob-confirmed:'+staffKey+':'+saved;
+ let confirmedToday=false;
+ if(saved===today){
+  try{confirmedToday=localStorage.getItem(confirmationKey)==='yes'}catch(storageError){}
  }
- if(saved){if(input)input.value=saved;const hint=document.getElementById('authBirthDateHint');if(hint)hint.textContent='✓ Date of Birth loaded securely from this Staff ID. You do not need to enter it again.';return saved;}
+ // A legacy value equal to today's date is treated as unverified and must be checked once.
+ if(saved&&!(saved===today&&!confirmedToday)){
+  if(input)input.value=saved;
+  const hint=document.getElementById('authBirthDateHint');
+  if(hint)hint.textContent='✓ Date of Birth loaded securely from this Staff ID. You do not need to enter it again.';
+  return saved;
+ }
+ if(input)input.value='';
  const modal=document.getElementById('staffBirthdayRequiredModal');
  const form=document.getElementById('staffBirthdayRequiredForm');
  const dateInput=document.getElementById('staffBirthdayRequiredInput');
  const errorBox=document.getElementById('staffBirthdayRequiredError');
  const saveButton=document.getElementById('staffBirthdayRequiredSave');
- if(!modal||!form||!dateInput)throw new Error('Date of Birth form could not be opened. Please refresh and try again.');
- dateInput.max=today;dateInput.value='';errorBox.textContent='';
+ if(!modal||!form||!dateInput||!errorBox||!saveButton)throw new Error('Date of Birth form could not be opened. Please refresh and try again.');
+ dateInput.max=today;
+ dateInput.value='';
+ dateInput.setAttribute('autocomplete','off');
+ errorBox.textContent=saved===today?'The saved date matches today and needs your confirmation. Please enter your actual Date of Birth.':'';
  modal.style.display='grid';
+ modal.setAttribute('aria-hidden','false');
  dateInput.focus();
  return await new Promise((resolve,reject)=>{
   const handler=async event=>{
    event.preventDefault();
-   const value=dateInput.value;
-   if(!value){errorBox.textContent='Please select your Date of Birth.';return;}
+   const value=String(dateInput.value||'').trim();
+   if(!value){errorBox.textContent='Please select your Date of Birth. Login is blocked until it is entered.';return;}
+   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)){errorBox.textContent='Please enter a valid Date of Birth.';return;}
    if(value>today){errorBox.textContent='Date of Birth cannot be in the future.';return;}
    saveButton.disabled=true;saveButton.textContent='Saving…';errorBox.textContent='';
    try{
-    const {error}=await sb.rpc('save_my_staff_birthday',{p_birth_date:value});
+    const {data,error}=await sb.rpc('save_my_staff_birthday',{p_birth_date:value});
     if(error)throw error;
+    if(!data)throw new Error('The server did not confirm the Date of Birth save. Please try again.');
     if(input)input.value=value;
-    const hint=document.getElementById('authBirthDateHint');if(hint)hint.textContent='✓ Date of Birth saved securely to this Staff ID. You will not need to enter it again.';
+    try{localStorage.setItem('pdk-staff-dob-confirmed:'+staffKey+':'+value,'yes')}catch(storageError){}
+    const hint=document.getElementById('authBirthDateHint');
+    if(hint)hint.textContent='✓ Date of Birth saved securely to this Staff ID. You will not need to enter it again.';
     modal.style.display='none';
+    modal.setAttribute('aria-hidden','true');
     form.removeEventListener('submit',handler);
     resolve(value);
    }catch(error){
