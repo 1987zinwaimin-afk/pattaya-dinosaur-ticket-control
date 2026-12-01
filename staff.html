@@ -7776,3 +7776,32 @@ body.theme-light #side #closeMenu{background:#fff!important;color:#344d63!import
  new MutationObserver(scan).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-festival-theme','class']});scan();
 })();
 </script>
+
+<style id="pdk-staff-datetime-top-layout-v1">
+/* Staff only: remove the banner header and make Date & Time the first visible app element. */
+body:has(#appDateTime) header.brand-header{display:none!important}
+body:has(#appDateTime) #appDateTime{display:block!important;position:relative!important;top:auto!important;left:auto!important;right:auto!important;width:100%!important;max-width:none!important;margin:0!important;transform:none!important}
+body:has(#appDateTime) #appDateTime #openMenu{position:absolute!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;top:12px!important;left:12px!important;right:auto!important;bottom:auto!important;transform:none!important;z-index:50!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:7px!important;border-radius:12px!important;background:rgba(5,24,43,.84)!important;backdrop-filter:blur(8px)!important}
+@media(max-width:520px){
+ body:has(#appDateTime) #appDateTime{margin:0!important}
+ body:has(#appDateTime) #appDateTime #openMenu{top:9px!important;left:9px!important}
+}
+</style>
+<script id="pdk-staff-datetime-top-layout-v1">
+(function(){
+ function placeStaffDateTime(){
+  const card=document.getElementById('appDateTime');
+  const header=document.querySelector('header.brand-header');
+  const menu=document.getElementById('openMenu');
+  if(!card)return false;
+  if(header)header.style.setProperty('display','none','important');
+  // Keep the existing menu button and its click handlers; move it into the Date & Time card.
+  if(menu&&menu.parentNode!==card)card.insertBefore(menu,card.firstChild);
+  card.style.setProperty('position','relative','important');
+  card.style.setProperty('margin','0','important');
+  return true;
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',placeStaffDateTime,{once:true});
+ else placeStaffDateTime();
+})();
+</script>
