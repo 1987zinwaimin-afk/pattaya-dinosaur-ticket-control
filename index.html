@@ -5295,6 +5295,7 @@ async function startCloudSession(session){
   const {data:profile,error:profileError}=profileResult;
   if(profileError||!profile){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error(profileError?'Owner profile lookup error: '+profileError.message:'This account has no profile record. Existing data was not changed.')}
   currentRole=String(profile.role||'').trim().toLowerCase();
+  document.documentElement.classList.toggle('pdk-owner-hide-brand-header',currentRole==='owner');
   // Restore the Owner's Festival Calendar after a browser/app refresh, but only after the authenticated profile is verified as Owner. This preference never grants access or changes database records.
   if(currentRole==='owner'){try{if(localStorage.getItem('tctl-owner-last-page-v1')==='festivals')page='festivals'}catch(storageError){console.warn('Owner page preference could not be read:',storageError)}}
   const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader){ownerAlarmHeader.hidden=currentRole!=='owner';ownerAlarmHeader.onclick=()=>sendOwnerEmergencyAlarm(ownerAlarmHeader)}
@@ -7924,7 +7925,7 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
   if(cloudChannel){await sb.removeChannel(cloudChannel);cloudChannel=null}
   if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}
   if(staffNotifyTimer){clearInterval(staffNotifyTimer);staffNotifyTimer=null}
-  currentUser=null;currentRole='staff';const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
+  currentUser=null;currentRole='staff';document.documentElement.classList.remove('pdk-owner-hide-brand-header');const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
   document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');
   document.getElementById('authError').textContent='You have been logged out safely.';
   document.getElementById('authScreen').style.display='grid';
@@ -9498,6 +9499,9 @@ function openThailandFestivalDate(date){
  #pdkDateTimeDock .pdk-datetime-controlbar{min-height:58px;padding-top:8px}
  #pdkDateTimeDock #openMenu,#pdkDateTimeDock #ownerEmergencyAlarmHeader{flex-basis:54px!important;width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important;border-radius:18px!important}
 }
+
+/* Owner-only: remove the large banner header after authentication. The existing Menu and Alarm controls are moved into the Date & Time dock; Staff layout remains unchanged. */
+html.pdk-owner-hide-brand-header header.brand-header{display:none!important}
 </style>
 <script id="pdk-owner-datetime-reference-layout-v1">
 (function(){
