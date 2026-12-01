@@ -4303,7 +4303,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  const enteredName=document.getElementById('authName').value.trim();
  const enteredStaffId=document.getElementById('authStaffId').value.trim();
  const requestedDepartmentRaw=departmentOverride||document.getElementById('staffDepartment').value||'sale';
- const requestedDepartment=['all','sale','entry','playing'].includes(requestedDepartmentRaw)?requestedDepartmentRaw:'sale';
+ const requestedDepartment=['all','sale','entry','playing','event'].includes(requestedDepartmentRaw)?requestedDepartmentRaw:'sale';
  // Read the active identity and automatically replace a stale anonymous session on shared staff phones.
  let profile=knownProfile;
  if(!profile){
@@ -4338,7 +4338,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  // Ensure the Normal Staff emergency-alarm control is initialized after authentication, even if the first render happened before its script loaded.
  setTimeout(()=>{try{window.renderStaffAlarmSetupBanner?.()}catch(error){console.warn('Staff emergency alarm control initialization failed:',error)}},0);
  const previousDepartment=localStorage.getItem('tctl-staff-department')||'';
- const selectedDepartment=['all','sale','entry','playing'].includes(requestedDepartment)?requestedDepartment:(['all','sale','entry','playing'].includes(previousDepartment)?previousDepartment:'sale');
+ const selectedDepartment=['all','sale','entry','playing','event'].includes(requestedDepartment)?requestedDepartment:(['all','sale','entry','playing'].includes(previousDepartment)?previousDepartment:'sale');
  selectedStaffDepartment=selectedDepartment;
  localStorage.setItem('tctl-staff-department',selectedStaffDepartment);
  page=selectedStaffDepartment==='all'?'dashboard':selectedStaffDepartment;
@@ -4470,7 +4470,7 @@ document.getElementById('authStaffId').addEventListener('input',()=>{
  staffNameLookupTimer=setTimeout(()=>{staffLookupInFlight=lookupStaffNameById()},650);
 });
 
-async function requireSasync function requireStaffBirthday(enteredDate=''){
+async function requireStaffBirthday(enteredDate=''){
  const input=document.getElementById('authBirthDate');
  const today=localToday();
  const staffKey=String(currentStaffId||'').trim().toUpperCase();
@@ -4494,7 +4494,7 @@ async function requireSasync function requireStaffBirthday(enteredDate=''){
   if(hint)hint.textContent='Please select your actual Date of Birth here, then tap Continue to Tickets. Login is blocked until it is saved.';
   throw new Error('Please enter your Date of Birth in the login form before continuing.');
  }
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(entered))throw new Error('Please select a valid Date of Birth.');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(entered))throw new Error('Please select a valid Date of Birth.');
  if(entered>today)throw new Error('Date of Birth cannot be in the future.');
  if(saved&&saved!==today&&entered!==saved){
   if(input)input.value=saved;
@@ -4507,7 +4507,7 @@ async function requireSasync function requireStaffBirthday(enteredDate=''){
  const hint=document.getElementById('authBirthDateHint');
  if(hint)hint.textContent='✓ Date of Birth saved securely. You will not need to enter it again.';
  return entered;
-}ng=false;
+}
 document.getElementById('authForm').onsubmit=async e=>{
  e.preventDefault();
  if(!(await checkStaffSiteAccess()))return;
@@ -4520,7 +4520,7 @@ document.getElementById('authForm').onsubmit=async e=>{
  const staffIdInput=document.getElementById('authStaffId');
  const staffId=staffIdInput.value.trim();
  // Freeze department before asynchronous lookup/session calls.
- const chosenDepartment=['all','sale','entry','playing'].includes(document.getElementById('staffDepartment').value)?document.getElementById('staffDepartment').value:'sale';
+ const chosenDepartment=['all','sale','entry','playing','event'].includes(document.getElementById('staffDepartment').value)?document.getElementById('staffDepartment').value:'sale';
  const err=document.getElementById('authError');
  try{
   if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId)){
