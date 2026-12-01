@@ -7807,19 +7807,19 @@ body:has(#appDateTime) #appDateTime #openMenu{position:absolute!important;displa
 })();
 </script>
 
-<style id="pdk-staff-datetime-controls-layout-v3">
-/* Staff only: show the date and live clock together in the top line. */
+<style id="pdk-staff-datetime-controls-layout-v4">
+/* Staff only: pin date/time to the card's top edge and keep controls compact at the bottom. */
 body:has(#appDateTime) #appDateTime{
  display:grid!important;
  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
  grid-template-rows:auto auto auto!important;
- align-items:center!important;
+ align-items:start!important;
  column-gap:12px!important;
- row-gap:5px!important;
+ row-gap:4px!important;
  width:calc(100% - 20px)!important;
  max-width:760px!important;
  min-width:0!important;
- padding:13px 14px 11px!important;
+ padding:5px 12px 6px!important;
  margin:0 auto 12px!important;
  box-sizing:border-box!important;
  position:relative!important;
@@ -7833,8 +7833,9 @@ body:has(#appDateTime) #appDateTime .app-datetime-zone{display:none!important}
 body:has(#appDateTime) #appDateTime #appDateValue,
 body:has(#appDateTime) #appDateTime #appTimeValue{
  display:block!important;position:relative!important;z-index:5!important;
+ align-self:start!important;
  min-width:0!important;margin:0!important;padding:0!important;
- font-size:clamp(16px,4.2vw,23px)!important;line-height:1.25!important;
+ font-size:clamp(16px,4.2vw,23px)!important;line-height:1.2!important;
  font-weight:850!important;font-variant-numeric:tabular-nums!important;
  white-space:nowrap!important;
 }
@@ -7848,22 +7849,28 @@ body:has(#appDateTime) #appDateTime #appHolidayValue{
 body:has(#appDateTime) #pdkStaffDateTimeControls{
  grid-column:1/-1!important;grid-row:3!important;
  display:flex!important;align-items:center!important;justify-content:space-between!important;
- gap:10px!important;width:100%!important;min-width:0!important;
+ gap:8px!important;width:100%!important;min-width:0!important;
+ margin-top:2px!important;padding-top:4px!important;
+ border-top:1px solid rgba(255,255,255,.16)!important;
  position:relative!important;z-index:20!important;
 }
 body:has(#appDateTime) #pdkStaffDateTimeControls #openMenu,
 body:has(#appDateTime) #pdkStaffDateTimeControls #staffAlarmHeaderButton{
  position:relative!important;inset:auto!important;transform:none!important;
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
- flex:0 0 44px!important;width:44px!important;height:40px!important;
- min-width:44px!important;min-height:40px!important;max-width:44px!important;
- margin:0!important;padding:6px!important;border-radius:11px!important;
+ flex:0 0 34px!important;width:34px!important;height:30px!important;
+ min-width:34px!important;min-height:30px!important;max-width:34px!important;
+ margin:0!important;padding:3px!important;border-radius:8px!important;
+ font-size:16px!important;line-height:1!important;
+ box-shadow:0 2px 5px rgba(0,0,0,.28)!important;
 }
 body:has(#appDateTime) #pdkStaffDateTimeControls #staffAlarmHeaderButton[hidden]{display:none!important}
 @media(max-width:360px){
- body:has(#appDateTime) #appDateTime{column-gap:7px!important;padding-left:11px!important;padding-right:11px!important}
+ body:has(#appDateTime) #appDateTime{column-gap:7px!important;padding-left:9px!important;padding-right:9px!important}
  body:has(#appDateTime) #appDateTime #appDateValue,
  body:has(#appDateTime) #appDateTime #appTimeValue{font-size:clamp(14px,4vw,17px)!important}
+ body:has(#appDateTime) #pdkStaffDateTimeControls #openMenu,
+ body:has(#appDateTime) #pdkStaffDateTimeControls #staffAlarmHeaderButton{flex-basis:32px!important;width:32px!important;height:28px!important;min-width:32px!important;min-height:28px!important}
 }
 </style>
 <script id="pdk-staff-datetime-controls-layout-v2">
