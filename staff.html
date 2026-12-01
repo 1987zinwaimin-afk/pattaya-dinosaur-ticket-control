@@ -3546,7 +3546,7 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 
 <div id="staffSiteAccessOverlay" hidden role="alert" aria-live="assertive"><div class="staff-site-access-card"><p id="staffSiteAccessMessage">We apologize. The Staff Account is currently unavailable while maintenance is in progress. Please wait a little longer. Once access is restored, everyone will receive a notification on their phones.</p><h1 id="staffSiteAccessTitle" hidden></h1><p id="staffSiteAccessDetail" hidden></p><button type="button" id="staffSiteAccessRetry" hidden>Check again</button><div id="staffSubscriptionPaymentPanel" hidden></div></div></div><div class="auth-screen" id="authScreen" style="display:none" aria-hidden="true"><div class="auth-card">
 <h2>Welcome Back</h2><p id="authIntro">Staff Login · Owner login is not available on this link.</p>
-<form id="authForm"><label for="authStaffId">Staff ID</label><input id="authStaffId" maxlength="32" required autocomplete="username" placeholder="Enter your Staff ID"><label for="authName">Name</label><input id="authName" maxlength="80" required autocomplete="name" placeholder="Enter your name"><label for="authBirthDate">Date of Birth</label><input id="authBirthDate" type="date" autocomplete="bday" aria-describedby="authBirthDateHint"><small id="authBirthDateHint" style="display:block;margin:-5px 0 12px;color:#aebed0;font-size:12px">Tap this field to select your Date of Birth. A previously saved date will load after Staff ID verification.</small><label for="staffDepartment">Department</label><select id="staffDepartment" required><option value="all">All Departments</option><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option><option value="event">Event Department</option></select><div class="auth-actions"><button class="gold" type="submit" id="authSubmit">Continue to Tickets</button></div></form>
+<form id="authForm" novalidate><label for="authStaffId">Staff ID</label><input id="authStaffId" maxlength="32" required autocomplete="username" placeholder="Enter your Staff ID"><label for="authName">Name</label><input id="authName" maxlength="80" required autocomplete="name" placeholder="Enter your name"><label for="authBirthDate">Date of Birth</label><input id="authBirthDate" type="date" autocomplete="bday" aria-describedby="authBirthDateHint"><small id="authBirthDateHint" style="display:block;margin:-5px 0 12px;color:#aebed0;font-size:12px">Tap this field to select your Date of Birth. A previously saved date will load after Staff ID verification.</small><label for="staffDepartment">Department</label><select id="staffDepartment" required><option value="all">All Departments</option><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option><option value="event">Event Department</option></select><div class="auth-actions"><button class="gold" type="submit" id="authSubmit">Continue to Tickets</button></div></form>
 <div id="authError" class="auth-error"></div><div class="auth-meta">STAFF WEBSITE · Owner login is not available on this link.</div>
 </div></div>
 
@@ -4523,8 +4523,14 @@ document.getElementById('authForm').onsubmit=async e=>{
  const nameInput=document.getElementById('authName');
  const staffIdInput=document.getElementById('authStaffId');
  const staffId=staffIdInput.value.trim();
+ const enteredName=nameInput.value.trim();
+ const departmentValue=document.getElementById('staffDepartment').value;
+ // Validate locally before any network request so the button always gives an immediate, useful response.
+ if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId))throw new Error('Staff ID must be 2–32 characters using letters, numbers, hyphens or underscores.');
+ if(!enteredName||enteredName.length>80)throw new Error('Please enter your registered Staff name (maximum 80 characters).');
+ if(!['all','sale','entry','playing','event'].includes(departmentValue))throw new Error('Please select a valid department.');
  // Freeze department before asynchronous lookup/session calls.
- const chosenDepartment=['all','sale','entry','playing','event'].includes(document.getElementById('staffDepartment').value)?document.getElementById('staffDepartment').value:'sale';
+ const chosenDepartment=departmentValue;
  try{
   const accessOpen=await Promise.race([
    checkStaffSiteAccess(),
@@ -4532,10 +4538,6 @@ document.getElementById('authForm').onsubmit=async e=>{
   ]);
   if(!accessOpen)throw new Error('Staff website is currently unavailable or access could not be verified. Please try again later.');
   err.textContent='Verifying Staff ID…';
-  if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId)){
-   err.textContent='Staff ID must be 2–32 characters using letters, numbers, hyphens or underscores.';
-   return;
-  }
   // Cancel the debounce timer and finish the latest ID lookup before claiming the identity.
   // This prevents a fast tap on Continue from racing the 650ms lookup on mobile.
   clearTimeout(staffNameLookupTimer);
