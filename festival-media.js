@@ -173,7 +173,27 @@
     video.dataset.festivalPlaybackBound='1';
   }
 
+  let staffMediaRealtimeChannel = null;
+  function ensureStaffMediaRealtime() {
+    if (String(currentRole || '').toLowerCase() !== 'staff' || !currentUser || !sb || staffMediaRealtimeChannel) return;
+    staffMediaRealtimeChannel = sb.channel('staff-date-time-video-live')
+      .on('postgres_changes', {event:'*', schema:'public', table:'festival_media'}, payload => {
+        // Invalidate the 30-second cache immediately when the Owner saves a video.
+        mediaRows = [];
+        lastMediaFetch = 0;
+        // Start the signed-URL lookup and video load as soon as Supabase delivers the row event.
+        syncDateTimeVideo(true);
+      })
+      .subscribe(status => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          console.warn('Staff Date & Time video realtime status:', status);
+          staffMediaRealtimeChannel = null;
+        }
+      });
+  }
+
   async function syncDateTimeVideo(force) {
+    ensureStaffMediaRealtime();
     const card = document.getElementById('appDateTime');
     if (!card || !currentUser) return;
     const selected = activeDateAndTitle();
@@ -484,12 +504,16 @@
       alert(t('Choose a date and a video file.','ရက်စွဲနှင့် Video ဖိုင်ကို ရွေးပါ။'));
       return false;
     }
-    if (!/^video\/(mp4|webm|quicktime)$/.test(file.type) || file.size > MAX_BYTES) {
-      alert(t('Use MP4, WebM or MOV video up to 50 MB.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အောက်ကိုသာ အသုံးပြုပါ။')); return false;
+    const extension = String(file.name || '').split('.').pop().toLowerCase();
+    const mimeByExtension = {mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
+    const acceptedMime = /^video\/(mp4|webm|quicktime)$/.test(file.type || '');
+    const resolvedMime = acceptedMime ? file.type : (mimeByExtension[extension] || '');
+    if (!resolvedMime || file.size <= 0 || file.size > MAX_BYTES) {
+      alert(t('Choose a valid MP4, WebM or MOV video up to 50 MB.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အထိကို ရွေးပါ။')); return false;
     }
     const [date,name] = choice.split('|');
     if (mediaRows.some(r=>r.festival_date===date && r.festival_name===name)) {
-      alert(t('A video already exists. Delete it before uploading a replacement.','Video ရှိပြီးသားဖြစ်သည်။ အသစ်မတင်မီ အဟောင်းကို ဖျက်ပါ။')); return;
+      alert(t('A video already exists. Delete it before uploading a replacement.','Video ရှိပြီးသားဖြစ်သည်။ အသစ်မတင်မီ အဟောင်းကို ဖျက်ပါ။')); return false;
     }
     busy = true;
     const isNormalDayUpload = name.startsWith('Normal-day: ');
@@ -515,7 +539,7 @@
           removeFingerprintOnSuccess:true,
           storeFingerprintForResuming:false,
           chunkSize:6*1024*1024,
-          metadata:{bucketName:BUCKET,objectName:path,contentType:file.type,cacheControl:'0'},
+          metadata:{bucketName:BUCKET,objectName:path,contentType:resolvedMime,cacheControl:'0'},
           onError:error=>{try{tusUpload.abort(true).catch(()=>{})}catch(_){};reject(error)},
           onProgress:(uploaded,total)=>{
             const percent=Math.min(100,Math.round(uploaded/total*100));
@@ -532,7 +556,7 @@
         festival_theme:isNormalDayUpload ? 'normal' : (selectedEvent.theme || 'national'),
         display_time:'00:00:00',timezone:TZ,
         blob_url:'storage://'+BUCKET+'/'+path,blob_path:path,
-        content_type:file.type,file_size_bytes:file.size,created_by:currentUser.id
+        content_type:resolvedMime,file_size_bytes:file.size,created_by:currentUser.id
       }).select('id,festival_date,festival_name,blob_path,content_type,file_size_bytes').single();
       if (insertError) {
         await sb.storage.from(BUCKET).remove([path]);

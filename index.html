@@ -5295,6 +5295,7 @@ async function startCloudSession(session){
   const {data:profile,error:profileError}=profileResult;
   if(profileError||!profile){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error(profileError?'Owner profile lookup error: '+profileError.message:'This account has no profile record. Existing data was not changed.')}
   currentRole=String(profile.role||'').trim().toLowerCase();
+  document.documentElement.classList.toggle('pdk-owner-hide-brand-header',currentRole==='owner');
   // Restore the Owner's Festival Calendar after a browser/app refresh, but only after the authenticated profile is verified as Owner. This preference never grants access or changes database records.
   if(currentRole==='owner'){try{if(localStorage.getItem('tctl-owner-last-page-v1')==='festivals')page='festivals'}catch(storageError){console.warn('Owner page preference could not be read:',storageError)}}
   const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader){ownerAlarmHeader.hidden=currentRole!=='owner';ownerAlarmHeader.onclick=()=>sendOwnerEmergencyAlarm(ownerAlarmHeader)}
@@ -7924,7 +7925,7 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
   if(cloudChannel){await sb.removeChannel(cloudChannel);cloudChannel=null}
   if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}
   if(staffNotifyTimer){clearInterval(staffNotifyTimer);staffNotifyTimer=null}
-  currentUser=null;currentRole='staff';const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
+  currentUser=null;currentRole='staff';document.documentElement.classList.remove('pdk-owner-hide-brand-header');const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
   document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');
   document.getElementById('authError').textContent='You have been logged out safely.';
   document.getElementById('authScreen').style.display='grid';
@@ -8935,7 +8936,7 @@ function openThailandFestivalDate(date){
  #appDateTime.app-datetime,#appDateTime.app-datetime:after{transition:none!important;animation:none!important}
 }
 </style>
-<script src="/festival-media.js?v=20261130-normal-day-manager-4"></script>
+<script src="/festival-media.js?v=20261130-owner-layout-5"></script>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
@@ -9469,3 +9470,109 @@ function openThailandFestivalDate(date){
 
 
 
+
+<style id="pdk-owner-datetime-reference-layout-v1">
+/* Owner Date & Time dock: compact Menu and Alarm controls sit below the resizable Date & Time card. */
+#pdkDateTimeDock{width:100%!important;max-width:none!important;margin:0!important;display:flex;flex-direction:column;gap:0;position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:20!important;isolation:isolate;box-sizing:border-box;background:#071a33}
+#pdkDateTimeDock{align-items:center!important}
+#pdkDateTimeDock #appDateTime.app-datetime{width:100vw!important;max-width:100vw!important;height:clamp(250px,34vw,470px)!important;min-width:min(240px,100vw)!important;min-height:190px!important;max-height:calc(100vh - 90px)!important;flex:0 0 auto!important;align-self:center!important;margin:0!important;padding:0!important;display:block!important;position:relative!important;overflow:hidden!important;border:2px solid rgba(225,190,111,.9)!important;border-radius:26px!important;background:#071a33!important;box-shadow:0 10px 28px rgba(0,0,0,.3),inset 0 0 0 2px rgba(255,224,154,.18)!important;box-sizing:border-box!important;touch-action:pan-y}
+#pdkDateTimeDock #appDateTime .pdk-datetime-resize-handle{position:absolute!important;z-index:30!important;display:block!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;background:rgba(255,224,154,.28)!important;border:1px solid rgba(255,224,154,.85)!important;box-shadow:0 1px 5px #0008!important}
+#pdkDateTimeDock #appDateTime .pdk-datetime-resize-width{right:0!important;top:35%!important;bottom:35%!important;width:12px!important;border-radius:9px 0 0 9px!important;cursor:ew-resize!important}
+#pdkDateTimeDock #appDateTime .pdk-datetime-resize-height{left:35%!important;right:35%!important;bottom:0!important;height:12px!important;border-radius:9px 9px 0 0!important;cursor:ns-resize!important}
+#pdkDateTimeDock #appDateTime .pdk-datetime-resize-corner{right:0!important;bottom:0!important;width:27px!important;height:27px!important;border-radius:12px 0 0 0!important;cursor:nwse-resize!important;background:linear-gradient(135deg,transparent 38%,rgba(255,224,154,.82) 40%,rgba(255,224,154,.82) 47%,transparent 49%,transparent 59%,rgba(255,224,154,.82) 61%,rgba(255,224,154,.82) 68%,transparent 70%)!important}
+#pdkDateTimeDock #appDateTime .pdk-festival-art{position:absolute!important;left:0!important;right:0!important;top:0!important;height:68%!important;overflow:hidden!important;border-radius:23px 23px 0 0!important}
+#pdkDateTimeDock #appDateTime .app-datetime-date,#pdkDateTimeDock #appDateTime .app-datetime-clock{position:absolute!important;bottom:0!important;top:auto!important;width:50%!important;height:32%!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:2px!important;padding:9px 18px!important;background:linear-gradient(110deg,#071a31,#102b46)!important;z-index:8!important}
+#pdkDateTimeDock #appDateTime .app-datetime-date{left:0!important;align-items:flex-start!important;text-align:left!important}
+#pdkDateTimeDock #appDateTime .app-datetime-clock{right:0!important;align-items:flex-end!important;text-align:right!important}
+#pdkDateTimeDock #appDateTime .app-datetime-caption{font-size:clamp(10px,1.6vw,16px)!important;color:#e9c778!important;letter-spacing:.5px!important}
+#pdkDateTimeDock #appDateTime .app-datetime-date strong{font-size:clamp(22px,3vw,38px)!important;line-height:1.05!important}
+#pdkDateTimeDock #appDateTime .app-datetime-clock strong{font-size:clamp(22px,3.2vw,40px)!important;line-height:1.05!important}
+#pdkDateTimeDock #appDateTime #appWeekdayValue,#pdkDateTimeDock #appDateTime .app-datetime-zone{font-size:clamp(10px,1.45vw,16px)!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#pdkDateTimeDock .pdk-datetime-controlbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 0;min-height:52px;width:100%;box-sizing:border-box}
+#pdkDateTimeDock #openMenu,#pdkDateTimeDock #ownerEmergencyAlarmHeader{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;z-index:15!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border-radius:14px!important;box-shadow:0 3px 9px rgba(0,0,0,.24)!important}
+#pdkDateTimeDock #openMenu{font-size:22px!important}
+#pdkDateTimeDock #ownerEmergencyAlarmHeader{font-size:21px!important}
+@media(max-width:700px){
+ #pdkDateTimeDock{width:100%!important;max-width:none!important;margin:0!important;top:0!important;left:0!important;right:0!important}
+ #pdkDateTimeDock #appDateTime.app-datetime{height:clamp(250px,66vw,390px)!important;min-height:190px!important;max-height:calc(100vh - 90px)!important;border-radius:22px!important}
+ #pdkDateTimeDock #appDateTime .pdk-festival-art{height:67%!important}
+ #pdkDateTimeDock #appDateTime .app-datetime-date,#pdkDateTimeDock #appDateTime .app-datetime-clock{height:33%!important;padding:7px 12px!important}
+ #pdkDateTimeDock #appDateTime .app-datetime-date strong{font-size:clamp(20px,5.2vw,28px)!important}
+ #pdkDateTimeDock #appDateTime .app-datetime-clock strong{font-size:clamp(20px,5.2vw,29px)!important}
+ #pdkDateTimeDock #appDateTime .app-datetime-zone{white-space:normal!important;text-align:right!important}
+ #pdkDateTimeDock .pdk-datetime-controlbar{min-height:50px;padding:6px 8px 0}
+ #pdkDateTimeDock #openMenu,#pdkDateTimeDock #ownerEmergencyAlarmHeader{flex-basis:44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border-radius:14px!important}
+}
+
+/* Owner-only: remove the large banner header after authentication. The existing Menu and Alarm controls are moved into the Date & Time dock; Staff layout remains unchanged. */
+html.pdk-owner-hide-brand-header header.brand-header{display:none!important}
+</style>
+<script id="pdk-owner-datetime-reference-layout-v1">
+(function(){
+ let observer=null, mounted=false;
+ function mountPdkDateTimeDock(){
+  let role='';
+  try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():'';}catch(_){}
+  if(role!=='owner')return false;
+  const card=document.getElementById('appDateTime');
+  const menu=document.getElementById('openMenu');
+  const alarm=document.getElementById('ownerEmergencyAlarmHeader');
+  if(!card||!menu||!alarm)return false;
+  let dock=document.getElementById('pdkDateTimeDock');
+  if(!dock){
+   dock=document.createElement('section');dock.id='pdkDateTimeDock';
+   dock.setAttribute('aria-label','Date, time and quick controls');
+   const bar=document.createElement('div');bar.className='pdk-datetime-controlbar';
+   const parent=card.parentNode;
+   if(!parent)return false;
+   parent.insertBefore(dock,card);dock.appendChild(card);dock.appendChild(bar);
+  }
+  let bar=dock.querySelector('.pdk-datetime-controlbar');
+  if(!bar){bar=document.createElement('div');bar.className='pdk-datetime-controlbar';}
+  if(card.parentNode!==dock)dock.appendChild(card);
+  if(bar.parentNode!==dock||card.nextElementSibling!==bar)dock.insertBefore(bar,card.nextElementSibling);
+  if(menu.parentNode!==bar)bar.appendChild(menu);
+  if(alarm.parentNode!==bar)bar.appendChild(alarm);
+  if(!card.querySelector('.pdk-datetime-resize-handle')){
+   const makeHandle=(kind,label)=>{const h=document.createElement('div');h.className='pdk-datetime-resize-handle pdk-datetime-resize-'+kind;h.setAttribute('role','separator');h.setAttribute('aria-label',label);h.setAttribute('title',label);h.dataset.resizeAxis=kind;card.appendChild(h);return h;};
+   const resizeHandles=[makeHandle('width','Drag to make Date & Time wider or narrower'),makeHandle('height','Drag to make Date & Time taller or shorter'),makeHandle('corner','Drag to resize Date & Time in both directions')];
+   resizeHandles.forEach(handle=>{
+    handle.addEventListener('pointerdown',event=>{
+     if(event.button!==0&&event.pointerType==='mouse')return;
+     event.preventDefault();event.stopPropagation();
+     const axis=handle.dataset.resizeAxis;
+     const startX=event.clientX,startY=event.clientY;
+     const startWidth=card.getBoundingClientRect().width,startHeight=card.getBoundingClientRect().height;
+     const move=moveEvent=>{
+      const dx=moveEvent.clientX-startX,dy=moveEvent.clientY-startY;
+      const width=Math.max(240,Math.min(window.innerWidth,startWidth+(axis==='height'?0:dx)));
+      const height=Math.max(190,Math.min(window.innerHeight-90,startHeight+(axis==='width'?0:dy)));
+      if(axis!=='height')card.style.setProperty('width',width+'px','important');
+      if(axis!=='width')card.style.setProperty('height',height+'px','important');
+     };
+     const stop=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);window.removeEventListener('pointercancel',stop);};
+     window.addEventListener('pointermove',move,{passive:false});
+     window.addEventListener('pointerup',stop,{once:true});
+     window.addEventListener('pointercancel',stop,{once:true});
+    },{passive:false});
+   });
+  }
+  mounted=true;
+  const syncDockHeight=()=>{const h=Math.ceil(dock.getBoundingClientRect().height);if(h>0)document.documentElement.style.setProperty('--pdk-header-height',h+'px');};
+  syncDockHeight();
+  if(!dock.__pdkTopDockResizeObserver&&'ResizeObserver'in window){dock.__pdkTopDockResizeObserver=new ResizeObserver(syncDockHeight);dock.__pdkTopDockResizeObserver.observe(dock);}
+  if(observer){observer.disconnect();observer=null;}
+  return true;
+ }
+ function start(){
+  if(mountPdkDateTimeDock())return;
+  if(!observer&&document.documentElement){
+   observer=new MutationObserver(()=>mountPdkDateTimeDock());
+   observer.observe(document.documentElement,{childList:true,subtree:true});
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+ else start();
+ window.addEventListener('load',start,{once:true});
+})();
+</script>

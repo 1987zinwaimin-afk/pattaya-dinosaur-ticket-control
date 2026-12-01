@@ -3546,10 +3546,32 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 
 <div id="staffSiteAccessOverlay" hidden role="alert" aria-live="assertive"><div class="staff-site-access-card"><p id="staffSiteAccessMessage">We apologize. The Staff Account is currently unavailable while maintenance is in progress. Please wait a little longer. Once access is restored, everyone will receive a notification on their phones.</p><h1 id="staffSiteAccessTitle" hidden></h1><p id="staffSiteAccessDetail" hidden></p><button type="button" id="staffSiteAccessRetry" hidden>Check again</button><div id="staffSubscriptionPaymentPanel" hidden></div></div></div><div class="auth-screen" id="authScreen" style="display:none" aria-hidden="true"><div class="auth-card">
 <h2>Welcome Back</h2><p id="authIntro">Staff Login · Owner login is not available on this link.</p>
-<form id="authForm"><label for="authStaffId">Staff ID</label><input id="authStaffId" maxlength="32" required autocomplete="username" placeholder="Enter your Staff ID"><label for="authName">Name</label><input id="authName" maxlength="80" required autocomplete="name" placeholder="Enter your name"><label for="authBirthDate">Date of Birth</label><input id="authBirthDate" type="date" autocomplete="bday" aria-describedby="authBirthDateHint"><small id="authBirthDateHint" style="display:block;margin:-5px 0 12px;color:#aebed0;font-size:12px">Enter your birthday to receive your annual Birthday Postcard. You can leave this blank and add it later.</small><label for="staffDepartment">Department</label><select id="staffDepartment" required><option value="all">All Departments</option><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option></select><div class="auth-actions"><button class="gold" type="submit" id="authSubmit">Continue to Tickets</button></div></form>
+<form id="authForm" novalidate><label for="authStaffId">Staff ID</label><input id="authStaffId" maxlength="32" required autocomplete="username" placeholder="Enter your Staff ID"><label for="authName">Name</label><input id="authName" maxlength="80" required autocomplete="name" placeholder="Enter your name"><label for="authBirthDate">Date of Birth</label><input id="authBirthDate" type="date" autocomplete="bday" aria-describedby="authBirthDateHint"><small id="authBirthDateHint" style="display:block;margin:-5px 0 12px;color:#aebed0;font-size:12px">Tap this field to select your Date of Birth. A previously saved date will load after Staff ID verification.</small><label for="staffDepartment">Department</label><select id="staffDepartment" required><option value="all">All Departments</option><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option><option value="event">Event Department</option></select><div class="auth-actions"><button class="gold" type="submit" id="authSubmit">Continue to Tickets</button></div></form>
 <div id="authError" class="auth-error"></div><div class="auth-meta">STAFF WEBSITE · Owner login is not available on this link.</div>
 </div></div>
 
+<style id="pdk-staff-required-birthday-modal-v1">
+#staffBirthdayRequiredModal{display:none;position:fixed;inset:0;z-index:2147483600;place-items:center;padding:18px;background:rgba(2,9,19,.82);backdrop-filter:blur(7px)}
+#staffBirthdayRequiredModal .birthday-required-card{width:min(100%,420px);padding:24px;border:1px solid rgba(232,195,110,.72);border-radius:20px;background:linear-gradient(155deg,#123b59,#071a30 88%);box-shadow:0 22px 70px rgba(0,0,0,.55);color:#fff}
+#staffBirthdayRequiredModal h2{margin:0 0 9px;color:#ffdc91;font-size:22px}
+#staffBirthdayRequiredModal p{margin:0 0 17px;color:#dce8f2;line-height:1.5}
+#staffBirthdayRequiredModal label{display:block;margin:0 0 7px;font-weight:750}
+#staffBirthdayRequiredModal input{width:100%;min-height:48px;margin-bottom:12px;padding:10px 12px;border:1px solid rgba(232,195,110,.55);border-radius:11px;background:#061a30;color:#fff;font:inherit}
+#staffBirthdayRequiredModal button{width:100%;min-height:46px;border:1px solid #ffe4a2;border-radius:11px;background:linear-gradient(135deg,#fff0b5,#ffd05d 58%,#f0a93c);color:#17283d;font-weight:850}
+#staffBirthdayRequiredError{min-height:20px;margin:0 0 8px;color:#ffb5bd;font-size:13px}
+</style>
+<div id="staffBirthdayRequiredModal" role="dialog" aria-modal="true" aria-labelledby="staffBirthdayRequiredTitle">
+ <div class="birthday-required-card">
+  <h2 id="staffBirthdayRequiredTitle">Date of Birth Required</h2>
+  <p>Please enter your Date of Birth to complete Staff Account setup. You only need to do this once.</p>
+  <form id="staffBirthdayRequiredForm">
+   <label for="staffBirthdayRequiredInput">Date of Birth</label>
+   <input id="staffBirthdayRequiredInput" type="date" required autocomplete="bday">
+   <div id="staffBirthdayRequiredError" role="alert" aria-live="polite"></div>
+   <button type="submit" id="staffBirthdayRequiredSave">Save Date of Birth</button>
+  </form>
+ </div>
+</div>
 <div class="modal" id="ticketModal"><div class="modalbox"><h2 id="modalTitle">Add ticket</h2><form id="ticketForm"><input type="hidden" id="editId"><label id="imageLabel">Ticket image</label><input type="file" id="imageFile" accept="image/*"><div id="imageHint" class="subtle">Ticket images are uploaded to secure cloud storage.</div><label id="ticketDepartmentLabel" class="hidden" for="ticketDepartment">Department</label><select id="ticketDepartment" class="hidden"><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option><option value="event">Event Department</option></select><label for="ticketName" id="nameLabel">Ticket name *</label><input id="ticketName" required maxlength="100" placeholder="e.g. Adult admission"><label for="ticketPrice" id="priceLabel">Price (THB)</label><input id="ticketPrice" type="number" min="0" step="0.01" placeholder="100"><label for="ticketInitial" id="initialLabel">Initial quantity</label><input id="ticketInitial" type="number" min="0" step="1" value="0"><label id="eventLocationLabel" class="hidden" for="eventLocation">Event location</label><input id="eventLocation" class="hidden" maxlength="160" placeholder="Event location"><div class="modal-actions"><button type="button" id="cancelModal">Cancel</button><button class="gold" type="submit" id="saveTicket">Save ticket</button></div></form></div></div>
 <div class="modal" id="actionModal"><div class="modalbox"><h2 id="actionTitle">More options</h2><div id="actionBody"></div><div class="modal-actions"><button id="closeAction">Close</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -4281,7 +4303,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  const enteredName=document.getElementById('authName').value.trim();
  const enteredStaffId=document.getElementById('authStaffId').value.trim();
  const requestedDepartmentRaw=departmentOverride||document.getElementById('staffDepartment').value||'sale';
- const requestedDepartment=['all','sale','entry','playing'].includes(requestedDepartmentRaw)?requestedDepartmentRaw:'sale';
+ const requestedDepartment=['all','sale','entry','playing','event'].includes(requestedDepartmentRaw)?requestedDepartmentRaw:'sale';
  // Read the active identity and automatically replace a stale anonymous session on shared staff phones.
  let profile=knownProfile;
  if(!profile){
@@ -4316,7 +4338,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  // Ensure the Normal Staff emergency-alarm control is initialized after authentication, even if the first render happened before its script loaded.
  setTimeout(()=>{try{window.renderStaffAlarmSetupBanner?.()}catch(error){console.warn('Staff emergency alarm control initialization failed:',error)}},0);
  const previousDepartment=localStorage.getItem('tctl-staff-department')||'';
- const selectedDepartment=['all','sale','entry','playing'].includes(requestedDepartment)?requestedDepartment:(['all','sale','entry','playing'].includes(previousDepartment)?previousDepartment:'sale');
+ const selectedDepartment=['all','sale','entry','playing','event'].includes(requestedDepartment)?requestedDepartment:(['all','sale','entry','playing','event'].includes(previousDepartment)?previousDepartment:'sale');
  selectedStaffDepartment=selectedDepartment;
  localStorage.setItem('tctl-staff-department',selectedStaffDepartment);
  page=selectedStaffDepartment==='all'?'dashboard':selectedStaffDepartment;
@@ -4439,6 +4461,7 @@ document.getElementById('authStaffId').addEventListener('input',()=>{
  clearTimeout(staffNameLookupTimer);
  // Clear the previous employee's date on shared devices; the signed-in ID's saved date is reloaded after verification.
  const birthday=document.getElementById('authBirthDate');if(birthday)birthday.value='';
+ const birthdayHint=document.getElementById('authBirthDateHint');if(birthdayHint)birthdayHint.textContent='Your Date of Birth is securely retrieved after your Staff ID is verified. If it has not been saved before, you must enter it once.';
  const name=document.getElementById('authName');
  name.value='';name.readOnly=false;name.dataset.resolvedStaffId='';
  name.placeholder='Enter your name';
@@ -4447,31 +4470,84 @@ document.getElementById('authStaffId').addEventListener('input',()=>{
  staffNameLookupTimer=setTimeout(()=>{staffLookupInFlight=lookupStaffNameById()},650);
 });
 
+function staffLoginWait(promise,label,ms=15000){
+ let timer;
+ return Promise.race([
+  Promise.resolve(promise),
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' timed out. Please check your internet connection and try again.')),ms)})
+ ]).finally(()=>clearTimeout(timer));
+}
+async function requireStaffBirthday(enteredDate=''){
+ const input=document.getElementById('authBirthDate');
+ const today=localToday();
+ const staffKey=String(currentStaffId||'').trim().toUpperCase();
+ if(!staffKey)throw new Error('Please verify your Staff ID before entering your Date of Birth.');
+ const {data:savedBirthday,error:readError}=await staffLoginWait(sb.rpc('get_my_staff_birthday'),'Date of Birth check');
+ if(readError)throw readError;
+ const saved=savedBirthday?String(savedBirthday).slice(0,10):'';
+ const entered=String(enteredDate||'').trim().slice(0,10);
+ if(input)input.max=today;
+ // Existing verified DOB is retrieved securely after the Staff ID has been claimed.
+ // A legacy DOB equal to today's date is treated as unverified and must be corrected.
+ if(saved&&saved!==today&&!entered){
+  if(input)input.value=saved;
+  const hint=document.getElementById('authBirthDateHint');
+  if(hint)hint.textContent='✓ Saved Date of Birth loaded securely for this Staff ID.';
+  return saved;
+ }
+ if(!entered){
+  if(input){input.focus();if(typeof input.showPicker==='function'){try{input.showPicker()}catch(pickerError){}}}
+  const hint=document.getElementById('authBirthDateHint');
+  if(hint)hint.textContent='Please select your actual Date of Birth here, then tap Continue to Tickets. Login is blocked until it is saved.';
+  throw new Error('Please enter your Date of Birth in the login form before continuing.');
+ }
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(entered))throw new Error('Please select a valid Date of Birth.');
+ if(entered>today)throw new Error('Date of Birth cannot be in the future.');
+ if(saved&&saved!==today&&entered!==saved){
+  if(input)input.value=saved;
+  throw new Error('The Date of Birth does not match the saved record for this Staff ID. Please contact Owner if it needs correction.');
+ }
+ const {data:savedResult,error:saveError}=await staffLoginWait(sb.rpc('save_my_staff_birthday',{p_birth_date:entered}),'Date of Birth save');
+ if(saveError)throw saveError;
+ if(!savedResult)throw new Error('The server did not confirm saving your Date of Birth. Please try again.');
+ if(input)input.value=entered;
+ const hint=document.getElementById('authBirthDateHint');
+ if(hint)hint.textContent='✓ Date of Birth saved securely. You will not need to enter it again.';
+ return entered;
+}
+// Prevent the Staff login submit handler from failing before it can show feedback.
 let staffLoginSubmitting=false;
 document.getElementById('authForm').onsubmit=async e=>{
  e.preventDefault();
- if(!(await checkStaffSiteAccess()))return;
  if(staffLoginSubmitting)return;
  staffLoginSubmitting=true;
  const submitButton=document.getElementById('authSubmit');
+ const err=document.getElementById('authError');
+ // Give immediate feedback before waiting for any network request.
  submitButton.disabled=true;
  submitButton.textContent='Checking…';
+ err.textContent='Checking Staff website access…';
  const nameInput=document.getElementById('authName');
  const staffIdInput=document.getElementById('authStaffId');
  const staffId=staffIdInput.value.trim();
+ const departmentValue=document.getElementById('staffDepartment').value;
  // Freeze department before asynchronous lookup/session calls.
- const chosenDepartment=['all','sale','entry','playing'].includes(document.getElementById('staffDepartment').value)?document.getElementById('staffDepartment').value:'sale';
- const err=document.getElementById('authError');
+ const chosenDepartment=departmentValue;
  try{
-  if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId)){
-   err.textContent='Staff ID must be 2–32 characters using letters, numbers, hyphens or underscores.';
-   return;
-  }
+  // Validate locally before any network request so failures are shown and the button is restored.
+  if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId))throw new Error('Staff ID must be 2–32 characters using letters, numbers, hyphens or underscores.');
+  if(!['all','sale','entry','playing','event'].includes(departmentValue))throw new Error('Please select a valid department.');
+  const accessOpen=await Promise.race([
+   checkStaffSiteAccess(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('Staff website access check timed out. Please check your internet connection and try again.')),12000))
+  ]);
+  if(!accessOpen)throw new Error('Staff website is currently unavailable or access could not be verified. Please try again later.');
+  err.textContent='Verifying Staff ID…';
   // Cancel the debounce timer and finish the latest ID lookup before claiming the identity.
   // This prevents a fast tap on Continue from racing the 650ms lookup on mobile.
   clearTimeout(staffNameLookupTimer);
   staffLookupInFlight=lookupStaffNameById();
-  await staffLookupInFlight;
+  await staffLoginWait(staffLookupInFlight,'Staff ID lookup',10000);
   // Never continue with a stale result if another blur/input lookup superseded this request.
   if(staffIdInput.value.trim().toUpperCase()!==staffId.toUpperCase())throw new Error('Staff ID changed while it was being checked. Please verify it again.');
   // If the read-only lookup is slow/unavailable, allow the user-entered name to reach
@@ -4480,11 +4556,11 @@ document.getElementById('authForm').onsubmit=async e=>{
   if(staffLookupError&&!nameInput.value.trim())throw staffLookupError;
   if(staffLookupCompletedId!==staffId.toUpperCase()&&!nameInput.value.trim())throw new Error('Staff ID verification has not finished yet. Please wait and try again.');
   const name=nameInput.value.trim();
- if(!staffId||!name){err.textContent='Please enter a Staff ID. Existing IDs fill the name automatically; for a new ID, enter your name.';return}
- if(document.getElementById('authName').dataset.resolvedStaffId&&document.getElementById('authName').dataset.resolvedStaffId!==staffId.toUpperCase()){err.textContent='Staff ID changed. Please verify the ID again.';return}
+  if(!name||name.length>80)throw new Error('Please wait for your registered Staff name to load, or enter your name for a new Staff ID (maximum 80 characters).');
+  if(document.getElementById('authName').dataset.resolvedStaffId&&document.getElementById('authName').dataset.resolvedStaffId!==staffId.toUpperCase())throw new Error('Staff ID changed. Please verify the ID again.');
  err.textContent='Checking Staff ID…';
   // Reuse the saved anonymous identity after a failed attempt; never create a new Auth user on every retry.
-  const {data:existingSession,error:sessionError}=await sb.auth.getSession();
+  const {data:existingSession,error:sessionError}=await staffLoginWait(sb.auth.getSession(),'Staff session check');
   if(sessionError)throw sessionError;
   let session=existingSession?.session||null,knownProfile=null;
   if(session?.user?.id){
@@ -4511,30 +4587,18 @@ document.getElementById('authForm').onsubmit=async e=>{
    session=data.session||null;
   }
   if(!session)throw new Error('Could not start a staff session. Please try again.');
-  const {data:claimed,error:claimError}=await sb.rpc('claim_staff_identity',{p_staff_id:staffId,p_display_name:name,p_department:chosenDepartment});
+  const {data:claimed,error:claimError}=await staffLoginWait(sb.rpc('claim_staff_identity',{p_staff_id:staffId,p_display_name:name,p_department:chosenDepartment}),'Staff ID verification');
   if(claimError)throw claimError;
   if(!claimed)throw new Error('Staff ID could not be verified.');
   currentStaffId=claimed;
-  // Birthday is optional for existing Staff login. Retrieve the saved value, then
-  // securely save only when this Staff member supplied/changed their own date.
-  const birthdayInput=document.getElementById('authBirthDate');
-  const enteredBirthday=birthdayInput?.value||'';
-  const {data:savedBirthday,error:birthdayReadError}=await sb.rpc('get_my_staff_birthday');
-  if(birthdayReadError)throw birthdayReadError;
-  if(enteredBirthday){
-   if(enteredBirthday>new Date().toISOString().slice(0,10))throw new Error('Date of Birth cannot be in the future.');
-   const {error:birthdaySaveError}=await sb.rpc('save_my_staff_birthday',{p_birth_date:enteredBirthday});
-   if(birthdaySaveError)throw birthdaySaveError;
-   if(birthdayInput)birthdayInput.value=enteredBirthday;
-  }else if(birthdayInput&&savedBirthday){
-   birthdayInput.value=String(savedBirthday).slice(0,10);
-  }
+  // Require a birthday once per Staff identity; if it is missing, pause login with a blocking popup.
+  await requireStaffBirthday(document.getElementById('authBirthDate')?.value||'');
   if(!knownProfile){
    const {data:verifiedProfile,error:verifiedProfileError}=await sb.from('profiles').select('role,display_name,avatar_url,is_archived,staff_id').eq('id',session.user.id).maybeSingle();
    if(verifiedProfileError)throw verifiedProfileError;
    knownProfile=verifiedProfile;
   }
-  await startCloudSession(session,true,knownProfile,'login',chosenDepartment);
+  await staffLoginWait(startCloudSession(session,true,knownProfile,'login',chosenDepartment),'Opening Staff tickets',20000);
  }catch(e){
   console.error('Staff login failed:',e);
   err.textContent=e.message||'Could not connect. Please check Staff ID and Name.';
@@ -4568,23 +4632,37 @@ async function restoreSavedSession(){
   if(profile?.role==='staff'){
    document.getElementById('authName').value=profile.display_name||'';
    document.getElementById('authStaffId').value=profile.staff_id||'';
-   // Load the signed-in Staff member's own saved birthday into the login form for next time.
-   try{
-    const {data:birthday,error:birthdayError}=await sb.rpc('get_my_staff_birthday');
-    if(!birthdayError&&birthday)document.getElementById('authBirthDate').value=String(birthday).slice(0,10);
-   }catch(birthdayLoadError){console.warn('Staff birthday could not be loaded:',birthdayLoadError)}
-   if(!staffLoginSubmitting){const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';document.getElementById('staffDepartment').value=['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale';}
+   // Restore the verified Staff identity before checking the securely saved birthday.
+   // Without this assignment the DOB guard sees an empty Staff ID and blocks auto-login.
+   currentStaffId=profile.staff_id||null;
+   // A restored session must also complete the one-time birthday step before entering the app.
+   await requireStaffBirthday('');
+   if(!staffLoginSubmitting){const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';document.getElementById('staffDepartment').value=['sale','entry','playing','event','all'].includes(savedDepartment)?savedDepartment:'sale';}
    const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';
-   await startCloudSession(data.session,true,profile,'app_open',['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale');
+   await startCloudSession(data.session,true,profile,'app_open',['sale','entry','playing','event','all'].includes(savedDepartment)?savedDepartment:'sale');
   }else if(profile && profile.role!=='staff'){
    await sb.auth.signOut();
    const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}
   }else{
-   // Do not destroy a valid persisted session just because the profile request is temporarily unavailable.
+   // Keep the persisted session and stay out of the login screen while a temporary profile read is retried.
    console.warn('Saved Staff session profile is temporarily unavailable:',lastProfileError?.message||'No profile returned');
-   document.getElementById('authError').textContent='Saved login is kept. Please check your connection and reopen the app.';
+   document.getElementById('authError').textContent='Saved login is kept. Reconnecting…';
+   const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='none';authScreen.setAttribute('aria-hidden','true')}
   }
- }catch(e){console.error('Could not restore saved Staff session',e);document.getElementById('authError').textContent='Saved login is kept. Please check your connection and reopen the app.';if(staffSiteAccessOpen===true){const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}}}finally{restoringSavedSession=false}
+ }catch(e){
+  console.error('Could not restore saved Staff session',e);
+  const authError=document.getElementById('authError');
+  if(authError)authError.textContent='Saved login is kept. Reconnecting…';
+  // DOB must remain visible when a first-time/legacy Staff record still needs verification.
+  const needsBirthday=/Date of Birth|birthday/i.test(e?.message||'');
+  let savedSession=null;
+  try{const check=await sb.auth.getSession();if(!check.error)savedSession=check.data?.session||null}catch(sessionCheckError){console.warn('Could not recheck saved Staff session:',sessionCheckError)}
+  const authScreen=document.getElementById('authScreen');
+  if(authScreen){
+   if(savedSession&&!needsBirthday){currentUser=null;currentRole=null;authScreen.style.display='none';authScreen.setAttribute('aria-hidden','true')}
+   else if(staffSiteAccessOpen===true){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}
+  }
+ }finally{restoringSavedSession=false}
 }
 let staffForegroundNotificationAt=0;
 async function handleStaffAppForeground(){
@@ -6321,7 +6399,7 @@ installUILanguageObserver();applyUILanguage();
 (function(){
  const dateEl=document.getElementById('appDateValue'),dayEl=document.getElementById('appWeekdayValue'),timeEl=document.getElementById('appTimeValue'),holidayEl=document.getElementById('appHolidayValue');
  if(!dateEl||!dayEl||!timeEl)return;
- const dateFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',day:'2-digit',month:'2-digit',year:'numeric'});
+ const dateFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',day:'numeric',month:'numeric',year:'numeric'});
  const dayFmt=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',weekday:'long'});
  const timeFmt=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
  const keyFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -7774,5 +7852,124 @@ body.theme-light #side #closeMenu{background:#fff!important;color:#344d63!import
  }
  function scan(){const card=document.getElementById('appDateTime');if(card){const art=card.querySelector('.pdk-festival-art');if(art)mount(art);}}
  new MutationObserver(scan).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-festival-theme','class']});scan();
+})();
+</script>
+
+<style id="pdk-staff-datetime-top-layout-v1">
+/* Staff only: remove the banner header and make Date & Time the first visible app element. */
+body:has(#appDateTime) header.brand-header{display:none!important}
+body:has(#appDateTime) #appDateTime{display:block!important;position:relative!important;top:auto!important;left:auto!important;right:auto!important;width:100%!important;max-width:none!important;margin:0!important;transform:none!important}
+body:has(#appDateTime) #appDateTime #openMenu{position:absolute!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;top:12px!important;left:12px!important;right:auto!important;bottom:auto!important;transform:none!important;z-index:50!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:7px!important;border-radius:12px!important;background:rgba(5,24,43,.84)!important;backdrop-filter:blur(8px)!important}
+@media(max-width:520px){
+ body:has(#appDateTime) #appDateTime{margin:0!important}
+ body:has(#appDateTime) #appDateTime #openMenu{top:9px!important;left:9px!important}
+}
+</style>
+<script id="pdk-staff-datetime-top-layout-v1">
+(function(){
+ function placeStaffDateTime(){
+  const card=document.getElementById('appDateTime');
+  const header=document.querySelector('header.brand-header');
+  const menu=document.getElementById('openMenu');
+  if(!card)return false;
+  if(header)header.style.setProperty('display','none','important');
+  // Keep the existing menu button and its click handlers; move it into the Date & Time card.
+  if(menu&&menu.parentNode!==card)card.insertBefore(menu,card.firstChild);
+  card.style.setProperty('position','relative','important');
+  // Let the final responsive CSS center the card; do not pin it to the left edge.
+  card.style.removeProperty('margin');
+  return true;
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',placeStaffDateTime,{once:true});
+ else placeStaffDateTime();
+})();
+</script>
+
+<style id="pdk-staff-datetime-controls-layout-v6">
+/* Staff only: pin Date and Time to the card's top edge and keep compact controls on its bottom edge. */
+body:has(#appDateTime) #appDateTime{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ grid-template-rows:auto minmax(0,1fr) auto!important;
+ align-items:start!important;
+ align-content:stretch!important;
+ column-gap:12px!important;
+ row-gap:0!important;
+ width:calc(100% - 20px)!important;
+ max-width:760px!important;
+ min-width:0!important;
+ min-height:92px!important;
+ padding:0 10px 2px!important;
+ margin:0 auto 12px!important;
+ box-sizing:border-box!important;
+ position:relative!important;
+}
+body:has(#appDateTime) #appDateTime .pdk-festival-art{position:absolute!important;inset:0!important;z-index:0!important}
+body:has(#appDateTime) #appDateTime .app-datetime-date,
+body:has(#appDateTime) #appDateTime .app-datetime-clock{display:contents!important}
+body:has(#appDateTime) #appDateTime .app-datetime-caption,
+body:has(#appDateTime) #appDateTime #appWeekdayValue,
+body:has(#appDateTime) #appDateTime .app-datetime-zone{display:none!important}
+body:has(#appDateTime) #appDateTime #appDateValue,
+body:has(#appDateTime) #appDateTime #appTimeValue{
+ display:block!important;position:relative!important;z-index:5!important;
+ align-self:start!important;
+ min-width:0!important;margin:0!important;padding:0!important;
+ font-size:clamp(16px,4.2vw,23px)!important;line-height:1.15!important;
+ font-weight:850!important;font-variant-numeric:tabular-nums!important;
+ white-space:nowrap!important;
+}
+body:has(#appDateTime) #appDateTime #appDateValue{grid-column:1!important;grid-row:1!important;text-align:left!important;justify-self:start!important}
+body:has(#appDateTime) #appDateTime #appTimeValue{grid-column:2!important;grid-row:1!important;text-align:right!important;justify-self:end!important}
+body:has(#appDateTime) #appDateTime #appHolidayValue{
+ grid-column:1/-1!important;grid-row:2!important;
+ position:relative!important;z-index:5!important;
+ max-width:100%!important;margin:0!important;
+}
+body:has(#appDateTime) #pdkStaffDateTimeControls{
+ grid-column:1/-1!important;grid-row:3!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ align-self:end!important;
+ gap:6px!important;width:100%!important;min-width:0!important;
+ margin:0!important;padding:2px 0 0!important;
+ border-top:1px solid rgba(255,255,255,.18)!important;
+ position:relative!important;z-index:20!important;
+}
+body:has(#appDateTime) #pdkStaffDateTimeControls #openMenu,
+body:has(#appDateTime) #pdkStaffDateTimeControls #staffAlarmHeaderButton{
+ position:relative!important;inset:auto!important;transform:none!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 28px!important;width:28px!important;height:25px!important;
+ min-width:28px!important;min-height:25px!important;max-width:28px!important;
+ margin:0!important;padding:1px!important;border-radius:7px!important;
+ font-size:13px!important;line-height:1!important;
+ box-shadow:0 1px 4px rgba(0,0,0,.25)!important;
+}
+body:has(#appDateTime) #pdkStaffDateTimeControls #staffAlarmHeaderButton[hidden]{display:none!important}
+@media(max-width:360px){
+ body:has(#appDateTime) #appDateTime{column-gap:7px!important;padding-left:8px!important;padding-right:8px!important}
+ body:has(#appDateTime) #appDateTime #appDateValue,
+ body:has(#appDateTime) #appDateTime #appTimeValue{font-size:clamp(14px,4vw,17px)!important}
+ body:has(#appDateTime) #pdkStaffDateTimeControls #openMenu,
+ body:has(#appDateTime) #pdkStaffDateTimeControls #staffAlarmHeaderButton{flex-basis:26px!important;width:26px!important;height:24px!important;min-width:26px!important;min-height:24px!important}
+}
+</style>
+<script id="pdk-staff-datetime-controls-layout-v2">
+(function(){
+ function placeStaffDateTimeControls(){
+  const card=document.getElementById('appDateTime');
+  const header=document.querySelector('header.brand-header');
+  const menu=document.getElementById('openMenu');
+  const alarm=document.getElementById('staffAlarmHeaderButton');
+  if(!card)return false;
+  if(header)header.style.setProperty('display','none','important');
+  let bar=document.getElementById('pdkStaffDateTimeControls');
+  if(!bar){bar=document.createElement('div');bar.id='pdkStaffDateTimeControls';bar.setAttribute('aria-label','Menu and alarm controls');card.appendChild(bar)}
+  if(menu&&menu.parentNode!==bar)bar.appendChild(menu);
+  if(alarm&&alarm.parentNode!==bar)bar.appendChild(alarm);
+  return true;
+ }
+ function start(){placeStaffDateTimeControls();setTimeout(placeStaffDateTimeControls,0)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
