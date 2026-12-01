@@ -4525,13 +4525,13 @@ document.getElementById('authForm').onsubmit=async e=>{
  const staffId=staffIdInput.value.trim();
  const enteredName=nameInput.value.trim();
  const departmentValue=document.getElementById('staffDepartment').value;
- // Validate locally before any network request so the button always gives an immediate, useful response.
- if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId))throw new Error('Staff ID must be 2–32 characters using letters, numbers, hyphens or underscores.');
- if(!enteredName||enteredName.length>80)throw new Error('Please enter your registered Staff name (maximum 80 characters).');
- if(!['all','sale','entry','playing','event'].includes(departmentValue))throw new Error('Please select a valid department.');
  // Freeze department before asynchronous lookup/session calls.
  const chosenDepartment=departmentValue;
  try{
+  // Validate locally before any network request so failures are shown and the button is restored.
+  if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId))throw new Error('Staff ID must be 2–32 characters using letters, numbers, hyphens or underscores.');
+  if(!enteredName||enteredName.length>80)throw new Error('Please enter your registered Staff name (maximum 80 characters).');
+  if(!['all','sale','entry','playing','event'].includes(departmentValue))throw new Error('Please select a valid department.');
   const accessOpen=await Promise.race([
    checkStaffSiteAccess(),
    new Promise((_,reject)=>setTimeout(()=>reject(new Error('Staff website access check timed out. Please check your internet connection and try again.')),12000))
