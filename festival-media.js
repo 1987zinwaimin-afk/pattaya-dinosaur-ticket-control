@@ -173,7 +173,27 @@
     video.dataset.festivalPlaybackBound='1';
   }
 
+  let staffMediaRealtimeChannel = null;
+  function ensureStaffMediaRealtime() {
+    if (String(currentRole || '').toLowerCase() !== 'staff' || !currentUser || !sb || staffMediaRealtimeChannel) return;
+    staffMediaRealtimeChannel = sb.channel('staff-date-time-video-live')
+      .on('postgres_changes', {event:'*', schema:'public', table:'festival_media'}, payload => {
+        // Invalidate the 30-second cache immediately when the Owner saves a video.
+        mediaRows = [];
+        lastMediaFetch = 0;
+        // Start the signed-URL lookup and video load as soon as Supabase delivers the row event.
+        syncDateTimeVideo(true);
+      })
+      .subscribe(status => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          console.warn('Staff Date & Time video realtime status:', status);
+          staffMediaRealtimeChannel = null;
+        }
+      });
+  }
+
   async function syncDateTimeVideo(force) {
+    ensureStaffMediaRealtime();
     const card = document.getElementById('appDateTime');
     if (!card || !currentUser) return;
     const selected = activeDateAndTitle();
