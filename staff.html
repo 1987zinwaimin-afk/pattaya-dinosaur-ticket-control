@@ -3550,6 +3550,28 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 <div id="authError" class="auth-error"></div><div class="auth-meta">STAFF WEBSITE · Owner login is not available on this link.</div>
 </div></div>
 
+<style id="pdk-staff-required-birthday-modal-v1">
+#staffBirthdayRequiredModal{display:none;position:fixed;inset:0;z-index:2147483600;place-items:center;padding:18px;background:rgba(2,9,19,.82);backdrop-filter:blur(7px)}
+#staffBirthdayRequiredModal .birthday-required-card{width:min(100%,420px);padding:24px;border:1px solid rgba(232,195,110,.72);border-radius:20px;background:linear-gradient(155deg,#123b59,#071a30 88%);box-shadow:0 22px 70px rgba(0,0,0,.55);color:#fff}
+#staffBirthdayRequiredModal h2{margin:0 0 9px;color:#ffdc91;font-size:22px}
+#staffBirthdayRequiredModal p{margin:0 0 17px;color:#dce8f2;line-height:1.5}
+#staffBirthdayRequiredModal label{display:block;margin:0 0 7px;font-weight:750}
+#staffBirthdayRequiredModal input{width:100%;min-height:48px;margin-bottom:12px;padding:10px 12px;border:1px solid rgba(232,195,110,.55);border-radius:11px;background:#061a30;color:#fff;font:inherit}
+#staffBirthdayRequiredModal button{width:100%;min-height:46px;border:1px solid #ffe4a2;border-radius:11px;background:linear-gradient(135deg,#fff0b5,#ffd05d 58%,#f0a93c);color:#17283d;font-weight:850}
+#staffBirthdayRequiredError{min-height:20px;margin:0 0 8px;color:#ffb5bd;font-size:13px}
+</style>
+<div id="staffBirthdayRequiredModal" role="dialog" aria-modal="true" aria-labelledby="staffBirthdayRequiredTitle">
+ <div class="birthday-required-card">
+  <h2 id="staffBirthdayRequiredTitle">Date of Birth Required</h2>
+  <p>Please enter your Date of Birth to complete Staff Account setup. You only need to do this once.</p>
+  <form id="staffBirthdayRequiredForm">
+   <label for="staffBirthdayRequiredInput">Date of Birth</label>
+   <input id="staffBirthdayRequiredInput" type="date" required autocomplete="bday">
+   <div id="staffBirthdayRequiredError" role="alert" aria-live="polite"></div>
+   <button type="submit" id="staffBirthdayRequiredSave">Save Date of Birth</button>
+  </form>
+ </div>
+</div>
 <div class="modal" id="ticketModal"><div class="modalbox"><h2 id="modalTitle">Add ticket</h2><form id="ticketForm"><input type="hidden" id="editId"><label id="imageLabel">Ticket image</label><input type="file" id="imageFile" accept="image/*"><div id="imageHint" class="subtle">Ticket images are uploaded to secure cloud storage.</div><label id="ticketDepartmentLabel" class="hidden" for="ticketDepartment">Department</label><select id="ticketDepartment" class="hidden"><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option><option value="event">Event Department</option></select><label for="ticketName" id="nameLabel">Ticket name *</label><input id="ticketName" required maxlength="100" placeholder="e.g. Adult admission"><label for="ticketPrice" id="priceLabel">Price (THB)</label><input id="ticketPrice" type="number" min="0" step="0.01" placeholder="100"><label for="ticketInitial" id="initialLabel">Initial quantity</label><input id="ticketInitial" type="number" min="0" step="1" value="0"><label id="eventLocationLabel" class="hidden" for="eventLocation">Event location</label><input id="eventLocation" class="hidden" maxlength="160" placeholder="Event location"><div class="modal-actions"><button type="button" id="cancelModal">Cancel</button><button class="gold" type="submit" id="saveTicket">Save ticket</button></div></form></div></div>
 <div class="modal" id="actionModal"><div class="modalbox"><h2 id="actionTitle">More options</h2><div id="actionBody"></div><div class="modal-actions"><button id="closeAction">Close</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -4447,6 +4469,51 @@ document.getElementById('authStaffId').addEventListener('input',()=>{
  staffNameLookupTimer=setTimeout(()=>{staffLookupInFlight=lookupStaffNameById()},650);
 });
 
+async function requireStaffBirthday(enteredDate=''){
+ const input=document.getElementById('authBirthDate');
+ const date=String(enteredDate||'').trim();
+ const today=localToday();
+ const {data:savedBirthday,error:readError}=await sb.rpc('get_my_staff_birthday');
+ if(readError)throw readError;
+ const saved=savedBirthday?String(savedBirthday).slice(0,10):'';
+ if(date){
+  if(date>today)throw new Error('Date of Birth cannot be in the future.');
+  const {error}=await sb.rpc('save_my_staff_birthday',{p_birth_date:date});
+  if(error)throw error;
+  if(input)input.value=date;
+  return date;
+ }
+ if(saved){if(input)input.value=saved;return saved;}
+ const modal=document.getElementById('staffBirthdayRequiredModal');
+ const form=document.getElementById('staffBirthdayRequiredForm');
+ const dateInput=document.getElementById('staffBirthdayRequiredInput');
+ const errorBox=document.getElementById('staffBirthdayRequiredError');
+ const saveButton=document.getElementById('staffBirthdayRequiredSave');
+ if(!modal||!form||!dateInput)throw new Error('Date of Birth form could not be opened. Please refresh and try again.');
+ dateInput.max=today;dateInput.value='';errorBox.textContent='';
+ modal.style.display='grid';
+ dateInput.focus();
+ return await new Promise((resolve,reject)=>{
+  const handler=async event=>{
+   event.preventDefault();
+   const value=dateInput.value;
+   if(!value){errorBox.textContent='Please select your Date of Birth.';return;}
+   if(value>today){errorBox.textContent='Date of Birth cannot be in the future.';return;}
+   saveButton.disabled=true;saveButton.textContent='Saving…';errorBox.textContent='';
+   try{
+    const {error}=await sb.rpc('save_my_staff_birthday',{p_birth_date:value});
+    if(error)throw error;
+    if(input)input.value=value;
+    modal.style.display='none';
+    form.removeEventListener('submit',handler);
+    resolve(value);
+   }catch(error){
+    errorBox.textContent=error?.message||'Could not save your Date of Birth. Please try again.';
+   }finally{saveButton.disabled=false;saveButton.textContent='Save Date of Birth';}
+  };
+  form.addEventListener('submit',handler);
+ });
+}
 let staffLoginSubmitting=false;
 document.getElementById('authForm').onsubmit=async e=>{
  e.preventDefault();
@@ -4515,20 +4582,8 @@ document.getElementById('authForm').onsubmit=async e=>{
   if(claimError)throw claimError;
   if(!claimed)throw new Error('Staff ID could not be verified.');
   currentStaffId=claimed;
-  // Birthday is optional for existing Staff login. Retrieve the saved value, then
-  // securely save only when this Staff member supplied/changed their own date.
-  const birthdayInput=document.getElementById('authBirthDate');
-  const enteredBirthday=birthdayInput?.value||'';
-  const {data:savedBirthday,error:birthdayReadError}=await sb.rpc('get_my_staff_birthday');
-  if(birthdayReadError)throw birthdayReadError;
-  if(enteredBirthday){
-   if(enteredBirthday>new Date().toISOString().slice(0,10))throw new Error('Date of Birth cannot be in the future.');
-   const {error:birthdaySaveError}=await sb.rpc('save_my_staff_birthday',{p_birth_date:enteredBirthday});
-   if(birthdaySaveError)throw birthdaySaveError;
-   if(birthdayInput)birthdayInput.value=enteredBirthday;
-  }else if(birthdayInput&&savedBirthday){
-   birthdayInput.value=String(savedBirthday).slice(0,10);
-  }
+  // Require a birthday once per Staff identity; if it is missing, pause login with a blocking popup.
+  await requireStaffBirthday(document.getElementById('authBirthDate')?.value||'');
   if(!knownProfile){
    const {data:verifiedProfile,error:verifiedProfileError}=await sb.from('profiles').select('role,display_name,avatar_url,is_archived,staff_id').eq('id',session.user.id).maybeSingle();
    if(verifiedProfileError)throw verifiedProfileError;
@@ -4568,11 +4623,8 @@ async function restoreSavedSession(){
   if(profile?.role==='staff'){
    document.getElementById('authName').value=profile.display_name||'';
    document.getElementById('authStaffId').value=profile.staff_id||'';
-   // Load the signed-in Staff member's own saved birthday into the login form for next time.
-   try{
-    const {data:birthday,error:birthdayError}=await sb.rpc('get_my_staff_birthday');
-    if(!birthdayError&&birthday)document.getElementById('authBirthDate').value=String(birthday).slice(0,10);
-   }catch(birthdayLoadError){console.warn('Staff birthday could not be loaded:',birthdayLoadError)}
+   // A restored session must also complete the one-time birthday step before entering the app.
+   await requireStaffBirthday('');
    if(!staffLoginSubmitting){const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';document.getElementById('staffDepartment').value=['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale';}
    const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';
    await startCloudSession(data.session,true,profile,'app_open',['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale');
