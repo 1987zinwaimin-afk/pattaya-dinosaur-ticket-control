@@ -7798,7 +7798,8 @@ body:has(#appDateTime) #appDateTime #openMenu{position:absolute!important;displa
   // Keep the existing menu button and its click handlers; move it into the Date & Time card.
   if(menu&&menu.parentNode!==card)card.insertBefore(menu,card.firstChild);
   card.style.setProperty('position','relative','important');
-  card.style.setProperty('margin','0','important');
+  // Let the final responsive CSS center the card; do not pin it to the left edge.
+  card.style.removeProperty('margin');
   return true;
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',placeStaffDateTime,{once:true});
