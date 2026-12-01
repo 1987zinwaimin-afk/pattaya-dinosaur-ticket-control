@@ -3546,7 +3546,7 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 
 <div id="staffSiteAccessOverlay" hidden role="alert" aria-live="assertive"><div class="staff-site-access-card"><p id="staffSiteAccessMessage">We apologize. The Staff Account is currently unavailable while maintenance is in progress. Please wait a little longer. Once access is restored, everyone will receive a notification on their phones.</p><h1 id="staffSiteAccessTitle" hidden></h1><p id="staffSiteAccessDetail" hidden></p><button type="button" id="staffSiteAccessRetry" hidden>Check again</button><div id="staffSubscriptionPaymentPanel" hidden></div></div></div><div class="auth-screen" id="authScreen" style="display:none" aria-hidden="true"><div class="auth-card">
 <h2>Welcome Back</h2><p id="authIntro">Staff Login · Owner login is not available on this link.</p>
-<form id="authForm"><label for="authStaffId">Staff ID</label><input id="authStaffId" maxlength="32" required autocomplete="username" placeholder="Enter your Staff ID"><label for="authName">Name</label><input id="authName" maxlength="80" required autocomplete="name" placeholder="Enter your name"><label for="authBirthDate">Date of Birth</label><input id="authBirthDate" type="date" autocomplete="bday" aria-describedby="authBirthDateHint"><small id="authBirthDateHint" style="display:block;margin:-5px 0 12px;color:#aebed0;font-size:12px">Enter your birthday to receive your annual Birthday Postcard. You can leave this blank and add it later.</small><label for="staffDepartment">Department</label><select id="staffDepartment" required><option value="all">All Departments</option><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option></select><div class="auth-actions"><button class="gold" type="submit" id="authSubmit">Continue to Tickets</button></div></form>
+<form id="authForm"><label for="authStaffId">Staff ID</label><input id="authStaffId" maxlength="32" required autocomplete="username" placeholder="Enter your Staff ID"><label for="authName">Name</label><input id="authName" maxlength="80" required autocomplete="name" placeholder="Enter your name"><label for="authBirthDate">Date of Birth</label><input id="authBirthDate" type="date" autocomplete="bday" readonly aria-readonly="true" aria-describedby="authBirthDateHint"><small id="authBirthDateHint" style="display:block;margin:-5px 0 12px;color:#aebed0;font-size:12px">Your Date of Birth is securely retrieved after your Staff ID is verified. If it has not been saved before, you must enter it once.</small><label for="staffDepartment">Department</label><select id="staffDepartment" required><option value="all">All Departments</option><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option><option value="event">Event Department</option></select><div class="auth-actions"><button class="gold" type="submit" id="authSubmit">Continue to Tickets</button></div></form>
 <div id="authError" class="auth-error"></div><div class="auth-meta">STAFF WEBSITE · Owner login is not available on this link.</div>
 </div></div>
 
@@ -4461,6 +4461,7 @@ document.getElementById('authStaffId').addEventListener('input',()=>{
  clearTimeout(staffNameLookupTimer);
  // Clear the previous employee's date on shared devices; the signed-in ID's saved date is reloaded after verification.
  const birthday=document.getElementById('authBirthDate');if(birthday)birthday.value='';
+ const birthdayHint=document.getElementById('authBirthDateHint');if(birthdayHint)birthdayHint.textContent='Your Date of Birth is securely retrieved after your Staff ID is verified. If it has not been saved before, you must enter it once.';
  const name=document.getElementById('authName');
  name.value='';name.readOnly=false;name.dataset.resolvedStaffId='';
  name.placeholder='Enter your name';
@@ -4483,7 +4484,7 @@ async function requireStaffBirthday(enteredDate=''){
   if(input)input.value=date;
   return date;
  }
- if(saved){if(input)input.value=saved;return saved;}
+ if(saved){if(input)input.value=saved;const hint=document.getElementById('authBirthDateHint');if(hint)hint.textContent='✓ Date of Birth loaded securely from this Staff ID. You do not need to enter it again.';return saved;}
  const modal=document.getElementById('staffBirthdayRequiredModal');
  const form=document.getElementById('staffBirthdayRequiredForm');
  const dateInput=document.getElementById('staffBirthdayRequiredInput');
@@ -4504,6 +4505,7 @@ async function requireStaffBirthday(enteredDate=''){
     const {error}=await sb.rpc('save_my_staff_birthday',{p_birth_date:value});
     if(error)throw error;
     if(input)input.value=value;
+    const hint=document.getElementById('authBirthDateHint');if(hint)hint.textContent='✓ Date of Birth saved securely to this Staff ID. You will not need to enter it again.';
     modal.style.display='none';
     form.removeEventListener('submit',handler);
     resolve(value);
