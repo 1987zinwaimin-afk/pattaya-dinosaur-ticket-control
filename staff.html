@@ -4632,11 +4632,14 @@ async function restoreSavedSession(){
   if(profile?.role==='staff'){
    document.getElementById('authName').value=profile.display_name||'';
    document.getElementById('authStaffId').value=profile.staff_id||'';
+   // Restore the verified Staff identity before checking the securely saved birthday.
+   // Without this assignment the DOB guard sees an empty Staff ID and blocks auto-login.
+   currentStaffId=profile.staff_id||null;
    // A restored session must also complete the one-time birthday step before entering the app.
    await requireStaffBirthday('');
-   if(!staffLoginSubmitting){const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';document.getElementById('staffDepartment').value=['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale';}
+   if(!staffLoginSubmitting){const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';document.getElementById('staffDepartment').value=['sale','entry','playing','event','all'].includes(savedDepartment)?savedDepartment:'sale';}
    const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';
-   await startCloudSession(data.session,true,profile,'app_open',['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale');
+   await startCloudSession(data.session,true,profile,'app_open',['sale','entry','playing','event','all'].includes(savedDepartment)?savedDepartment:'sale');
   }else if(profile && profile.role!=='staff'){
    await sb.auth.signOut();
    const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}
