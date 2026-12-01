@@ -3546,7 +3546,7 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 
 <div id="staffSiteAccessOverlay" hidden role="alert" aria-live="assertive"><div class="staff-site-access-card"><p id="staffSiteAccessMessage">We apologize. The Staff Account is currently unavailable while maintenance is in progress. Please wait a little longer. Once access is restored, everyone will receive a notification on their phones.</p><h1 id="staffSiteAccessTitle" hidden></h1><p id="staffSiteAccessDetail" hidden></p><button type="button" id="staffSiteAccessRetry" hidden>Check again</button><div id="staffSubscriptionPaymentPanel" hidden></div></div></div><div class="auth-screen" id="authScreen" style="display:none" aria-hidden="true"><div class="auth-card">
 <h2>Welcome Back</h2><p id="authIntro">Staff Login · Owner login is not available on this link.</p>
-<form id="authForm"><label for="authStaffId">Staff ID</label><input id="authStaffId" maxlength="32" required autocomplete="username" placeholder="Enter your Staff ID"><label for="authName">Name</label><input id="authName" maxlength="80" required autocomplete="name" placeholder="Enter your name"><label for="authBirthDate">Date of Birth</label><input id="authBirthDate" type="date" autocomplete="bday" readonly aria-readonly="true" aria-describedby="authBirthDateHint"><small id="authBirthDateHint" style="display:block;margin:-5px 0 12px;color:#aebed0;font-size:12px">Your Date of Birth is securely retrieved after your Staff ID is verified. If it has not been saved before, you must enter it once.</small><label for="staffDepartment">Department</label><select id="staffDepartment" required><option value="all">All Departments</option><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option><option value="event">Event Department</option></select><div class="auth-actions"><button class="gold" type="submit" id="authSubmit">Continue to Tickets</button></div></form>
+<form id="authForm"><label for="authStaffId">Staff ID</label><input id="authStaffId" maxlength="32" required autocomplete="username" placeholder="Enter your Staff ID"><label for="authName">Name</label><input id="authName" maxlength="80" required autocomplete="name" placeholder="Enter your name"><label for="authBirthDate">Date of Birth</label><input id="authBirthDate" type="date" autocomplete="bday" aria-describedby="authBirthDateHint" max=""><small id="authBirthDateHint" style="display:block;margin:-5px 0 12px;color:#aebed0;font-size:12px">Your Date of Birth is securely retrieved after your Staff ID is verified. If it has not been saved before, you must enter it once.</small><label for="staffDepartment">Department</label><select id="staffDepartment" required><option value="all">All Departments</option><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option><option value="event">Event Department</option></select><div class="auth-actions"><button class="gold" type="submit" id="authSubmit">Continue to Tickets</button></div></form>
 <div id="authError" class="auth-error"></div><div class="auth-meta">STAFF WEBSITE · Owner login is not available on this link.</div>
 </div></div>
 
@@ -4470,69 +4470,44 @@ document.getElementById('authStaffId').addEventListener('input',()=>{
  staffNameLookupTimer=setTimeout(()=>{staffLookupInFlight=lookupStaffNameById()},650);
 });
 
-async function requireStaffBirthday(enteredDate=''){
+async function requireSasync function requireStaffBirthday(enteredDate=''){
  const input=document.getElementById('authBirthDate');
- // Never trust a value supplied by browser autofill or the read-only login field.
- // DOB may only be accepted from the protected saved record or the explicit DOB dialog.
  const today=localToday();
+ const staffKey=String(currentStaffId||'').trim().toUpperCase();
+ if(!staffKey)throw new Error('Please verify your Staff ID before entering your Date of Birth.');
  const {data:savedBirthday,error:readError}=await sb.rpc('get_my_staff_birthday');
  if(readError)throw readError;
  const saved=savedBirthday?String(savedBirthday).slice(0,10):'';
- const staffKey=String(currentStaffId||'').trim().toUpperCase();
- const confirmationKey='pdk-staff-dob-confirmed:'+staffKey+':'+saved;
- let confirmedToday=false;
- if(saved===today){
-  try{confirmedToday=localStorage.getItem(confirmationKey)==='yes'}catch(storageError){}
- }
- // A legacy value equal to today's date is treated as unverified and must be checked once.
- if(saved&&!(saved===today&&!confirmedToday)){
+ const entered=String(enteredDate||'').trim().slice(0,10);
+ if(input)input.max=today;
+ // Existing verified DOB is retrieved securely after the Staff ID has been claimed.
+ // A legacy DOB equal to today's date is treated as unverified and must be corrected.
+ if(saved&&saved!==today&&!entered){
   if(input)input.value=saved;
   const hint=document.getElementById('authBirthDateHint');
-  if(hint)hint.textContent='✓ Date of Birth loaded securely from this Staff ID. You do not need to enter it again.';
+  if(hint)hint.textContent='✓ Saved Date of Birth loaded securely for this Staff ID.';
   return saved;
  }
- if(input)input.value='';
- const modal=document.getElementById('staffBirthdayRequiredModal');
- const form=document.getElementById('staffBirthdayRequiredForm');
- const dateInput=document.getElementById('staffBirthdayRequiredInput');
- const errorBox=document.getElementById('staffBirthdayRequiredError');
- const saveButton=document.getElementById('staffBirthdayRequiredSave');
- if(!modal||!form||!dateInput||!errorBox||!saveButton)throw new Error('Date of Birth form could not be opened. Please refresh and try again.');
- dateInput.max=today;
- dateInput.value='';
- dateInput.setAttribute('autocomplete','off');
- errorBox.textContent=saved===today?'The saved date matches today and needs your confirmation. Please enter your actual Date of Birth.':'';
- modal.style.display='grid';
- modal.setAttribute('aria-hidden','false');
- dateInput.focus();
- return await new Promise((resolve,reject)=>{
-  const handler=async event=>{
-   event.preventDefault();
-   const value=String(dateInput.value||'').trim();
-   if(!value){errorBox.textContent='Please select your Date of Birth. Login is blocked until it is entered.';return;}
-   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)){errorBox.textContent='Please enter a valid Date of Birth.';return;}
-   if(value>today){errorBox.textContent='Date of Birth cannot be in the future.';return;}
-   saveButton.disabled=true;saveButton.textContent='Saving…';errorBox.textContent='';
-   try{
-    const {data,error}=await sb.rpc('save_my_staff_birthday',{p_birth_date:value});
-    if(error)throw error;
-    if(!data)throw new Error('The server did not confirm the Date of Birth save. Please try again.');
-    if(input)input.value=value;
-    try{localStorage.setItem('pdk-staff-dob-confirmed:'+staffKey+':'+value,'yes')}catch(storageError){}
-    const hint=document.getElementById('authBirthDateHint');
-    if(hint)hint.textContent='✓ Date of Birth saved securely to this Staff ID. You will not need to enter it again.';
-    modal.style.display='none';
-    modal.setAttribute('aria-hidden','true');
-    form.removeEventListener('submit',handler);
-    resolve(value);
-   }catch(error){
-    errorBox.textContent=error?.message||'Could not save your Date of Birth. Please try again.';
-   }finally{saveButton.disabled=false;saveButton.textContent='Save Date of Birth';}
-  };
-  form.addEventListener('submit',handler);
- });
-}
-let staffLoginSubmitting=false;
+ if(!entered){
+  if(input){input.focus();if(typeof input.showPicker==='function'){try{input.showPicker()}catch(pickerError){}}}
+  const hint=document.getElementById('authBirthDateHint');
+  if(hint)hint.textContent='Please select your actual Date of Birth here, then tap Continue to Tickets. Login is blocked until it is saved.';
+  throw new Error('Please enter your Date of Birth in the login form before continuing.');
+ }
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(entered))throw new Error('Please select a valid Date of Birth.');
+ if(entered>today)throw new Error('Date of Birth cannot be in the future.');
+ if(saved&&saved!==today&&entered!==saved){
+  if(input)input.value=saved;
+  throw new Error('The Date of Birth does not match the saved record for this Staff ID. Please contact Owner if it needs correction.');
+ }
+ const {data:savedResult,error:saveError}=await sb.rpc('save_my_staff_birthday',{p_birth_date:entered});
+ if(saveError)throw saveError;
+ if(!savedResult)throw new Error('The server did not confirm saving your Date of Birth. Please try again.');
+ if(input)input.value=entered;
+ const hint=document.getElementById('authBirthDateHint');
+ if(hint)hint.textContent='✓ Date of Birth saved securely. You will not need to enter it again.';
+ return entered;
+}ng=false;
 document.getElementById('authForm').onsubmit=async e=>{
  e.preventDefault();
  if(!(await checkStaffSiteAccess()))return;
