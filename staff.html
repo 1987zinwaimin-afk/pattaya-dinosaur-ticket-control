@@ -4508,6 +4508,8 @@ async function requireStaffBirthday(enteredDate=''){
  if(hint)hint.textContent='✓ Date of Birth saved securely. You will not need to enter it again.';
  return entered;
 }
+// Prevent the Staff login submit handler from failing before it can show feedback.
+let staffLoginSubmitting=false;
 document.getElementById('authForm').onsubmit=async e=>{
  e.preventDefault();
  if(staffLoginSubmitting)return;
