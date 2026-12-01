@@ -4470,12 +4470,19 @@ document.getElementById('authStaffId').addEventListener('input',()=>{
  staffNameLookupTimer=setTimeout(()=>{staffLookupInFlight=lookupStaffNameById()},650);
 });
 
+function staffLoginWait(promise,label,ms=15000){
+ let timer;
+ return Promise.race([
+  Promise.resolve(promise),
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' timed out. Please check your internet connection and try again.')),ms)})
+ ]).finally(()=>clearTimeout(timer));
+}
 async function requireStaffBirthday(enteredDate=''){
  const input=document.getElementById('authBirthDate');
  const today=localToday();
  const staffKey=String(currentStaffId||'').trim().toUpperCase();
  if(!staffKey)throw new Error('Please verify your Staff ID before entering your Date of Birth.');
- const {data:savedBirthday,error:readError}=await sb.rpc('get_my_staff_birthday');
+ const {data:savedBirthday,error:readError}=await staffLoginWait(sb.rpc('get_my_staff_birthday'),'Date of Birth check');
  if(readError)throw readError;
  const saved=savedBirthday?String(savedBirthday).slice(0,10):'';
  const entered=String(enteredDate||'').trim().slice(0,10);
@@ -4500,7 +4507,7 @@ async function requireStaffBirthday(enteredDate=''){
   if(input)input.value=saved;
   throw new Error('The Date of Birth does not match the saved record for this Staff ID. Please contact Owner if it needs correction.');
  }
- const {data:savedResult,error:saveError}=await sb.rpc('save_my_staff_birthday',{p_birth_date:entered});
+ const {data:savedResult,error:saveError}=await staffLoginWait(sb.rpc('save_my_staff_birthday',{p_birth_date:entered}),'Date of Birth save');
  if(saveError)throw saveError;
  if(!savedResult)throw new Error('The server did not confirm saving your Date of Birth. Please try again.');
  if(input)input.value=entered;
@@ -4542,7 +4549,7 @@ document.getElementById('authForm').onsubmit=async e=>{
   // This prevents a fast tap on Continue from racing the 650ms lookup on mobile.
   clearTimeout(staffNameLookupTimer);
   staffLookupInFlight=lookupStaffNameById();
-  await staffLookupInFlight;
+  await staffLoginWait(staffLookupInFlight,'Staff ID lookup',10000);
   // Never continue with a stale result if another blur/input lookup superseded this request.
   if(staffIdInput.value.trim().toUpperCase()!==staffId.toUpperCase())throw new Error('Staff ID changed while it was being checked. Please verify it again.');
   // If the read-only lookup is slow/unavailable, allow the user-entered name to reach
@@ -4555,7 +4562,7 @@ document.getElementById('authForm').onsubmit=async e=>{
  if(document.getElementById('authName').dataset.resolvedStaffId&&document.getElementById('authName').dataset.resolvedStaffId!==staffId.toUpperCase()){err.textContent='Staff ID changed. Please verify the ID again.';return}
  err.textContent='Checking Staff ID…';
   // Reuse the saved anonymous identity after a failed attempt; never create a new Auth user on every retry.
-  const {data:existingSession,error:sessionError}=await sb.auth.getSession();
+  const {data:existingSession,error:sessionError}=await staffLoginWait(sb.auth.getSession(),'Staff session check');
   if(sessionError)throw sessionError;
   let session=existingSession?.session||null,knownProfile=null;
   if(session?.user?.id){
@@ -4582,7 +4589,7 @@ document.getElementById('authForm').onsubmit=async e=>{
    session=data.session||null;
   }
   if(!session)throw new Error('Could not start a staff session. Please try again.');
-  const {data:claimed,error:claimError}=await sb.rpc('claim_staff_identity',{p_staff_id:staffId,p_display_name:name,p_department:chosenDepartment});
+  const {data:claimed,error:claimError}=await staffLoginWait(sb.rpc('claim_staff_identity',{p_staff_id:staffId,p_display_name:name,p_department:chosenDepartment}),'Staff ID verification');
   if(claimError)throw claimError;
   if(!claimed)throw new Error('Staff ID could not be verified.');
   currentStaffId=claimed;
@@ -4593,7 +4600,7 @@ document.getElementById('authForm').onsubmit=async e=>{
    if(verifiedProfileError)throw verifiedProfileError;
    knownProfile=verifiedProfile;
   }
-  await startCloudSession(session,true,knownProfile,'login',chosenDepartment);
+  await staffLoginWait(startCloudSession(session,true,knownProfile,'login',chosenDepartment),'Opening Staff tickets',20000);
  }catch(e){
   console.error('Staff login failed:',e);
   err.textContent=e.message||'Could not connect. Please check Staff ID and Name.';
