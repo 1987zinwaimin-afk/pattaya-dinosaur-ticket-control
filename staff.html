@@ -4510,19 +4510,26 @@ async function requireStaffBirthday(enteredDate=''){
 }
 document.getElementById('authForm').onsubmit=async e=>{
  e.preventDefault();
- if(!(await checkStaffSiteAccess()))return;
  if(staffLoginSubmitting)return;
  staffLoginSubmitting=true;
  const submitButton=document.getElementById('authSubmit');
+ const err=document.getElementById('authError');
+ // Give immediate feedback before waiting for any network request.
  submitButton.disabled=true;
  submitButton.textContent='Checking…';
+ err.textContent='Checking Staff website access…';
  const nameInput=document.getElementById('authName');
  const staffIdInput=document.getElementById('authStaffId');
  const staffId=staffIdInput.value.trim();
  // Freeze department before asynchronous lookup/session calls.
  const chosenDepartment=['all','sale','entry','playing','event'].includes(document.getElementById('staffDepartment').value)?document.getElementById('staffDepartment').value:'sale';
- const err=document.getElementById('authError');
  try{
+  const accessOpen=await Promise.race([
+   checkStaffSiteAccess(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('Staff website access check timed out. Please check your internet connection and try again.')),12000))
+  ]);
+  if(!accessOpen)throw new Error('Staff website is currently unavailable or access could not be verified. Please try again later.');
+  err.textContent='Verifying Staff ID…';
   if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId)){
    err.textContent='Staff ID must be 2–32 characters using letters, numbers, hyphens or underscores.';
    return;
