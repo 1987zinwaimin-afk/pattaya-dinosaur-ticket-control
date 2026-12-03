@@ -9469,22 +9469,25 @@ function openThailandFestivalDate(date){
   if(!host)return;
   const theme=themeFor(host);
   if(!theme){unmount(host);return;}
-  // A single media layer is allowed in the live Date & Time artwork.
-  // Explicit calendar preview footage takes priority over generated effects and the default footage.
+  // Keep only one live video in Date & Time; remove stale/duplicate preview layers.
   if(host.classList.contains('pdk-festival-art')){
    const card=host.closest('#appDateTime');
-   const previewVideos=host.querySelectorAll('.pdk-calendar-preview-video');
-   if(previewVideos.length){
+   const previews=Array.from(host.querySelectorAll('video.pdk-calendar-preview-video'));
+   const baseVideos=Array.from(host.querySelectorAll('video.pdk-festival-video'));
+   const ownerSelected=!!(card&&card.classList.contains('has-owner-festival-video'));
+   const chosen=previews[0] || baseVideos[0] || null;
+   host.querySelectorAll('video').forEach(video=>{
+    if(video!==chosen){video.pause();video.remove();}
+   });
+   if(chosen){
     unmount(host);
-    previewVideos.forEach((video,index)=>{video.style.display=index===0?'block':'none';if(index>0)video.remove();});
-    host.querySelectorAll('.pdk-festival-video,.pdk-festival-scene').forEach(el=>{el.style.display='none';});
-    return;
-   }
-   const ownerVideo=card&&card.classList.contains('has-owner-festival-video')&&host.querySelector('.pdk-festival-video');
-   if(ownerVideo){
-    unmount(host);
-    ownerVideo.style.display='block';
-    host.querySelectorAll('.pdk-festival-scene').forEach(el=>el.style.display='none');
+    chosen.style.display='block';
+    chosen.style.visibility='visible';
+    if(previews.length||ownerSelected){
+     host.querySelectorAll('.pdk-festival-scene').forEach(el=>el.style.display='none');
+    }else if(theme!=='loy'){
+     chosen.pause();chosen.style.display='none';
+    }
     return;
    }
   }
