@@ -7015,8 +7015,39 @@ async function createReportBlob(list,titleText,periodLabel){
 }
 async function saveReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ticket-report-'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){alert('Could not save report image: '+(e.message||e))}}
 async function shareReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const file=new File([blob], 'ticket-report-'+new Date().toISOString().slice(0,10)+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:titleText||(lang==='th'?'รายงานตั๋ว':'Ticket Report')});return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.')}catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e))}}
-async function saveReport(){try{const list=dep()?departmentTickets():tickets;const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');const blob=await createReportBlob(list,reportTitle);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(dep()?page:'all')+'-ticket-report-'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){alert('Could not save report image: '+(e.message||e))}}
-async function shareReport(){try{const list=dep()?departmentTickets():tickets;const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');const blob=await createReportBlob(list,reportTitle);if(!blob)throw new Error('Could not create image');const file=new File([blob], 'ticket-report-'+new Date().toISOString().slice(0,10)+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Ticket Report'});return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.')}catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e))}}
+function getDepartmentReportSnapshot(){
+ const baseList=dep()?departmentTickets():tickets;
+ const reportDate=backdateEntryDate||'';
+ const list=reportDate?baseList.map(t=>({...t,quantity:Number(backdateSalesByTicket[t.id]||0)})):baseList;
+ const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');
+ const periodLabel=reportDate?reportText('Missed ticket sales · ','အရောင်းကျန်စာရင်း · ')+formatReportDate(reportDate):'';
+ const datePart=reportDate||new Date().toISOString().slice(0,10);
+ return {list,reportTitle,periodLabel,datePart,reportDate};
+}
+async function saveReport(){
+ try{
+  const snapshot=getDepartmentReportSnapshot();
+  const blob=await createReportBlob(snapshot.list,snapshot.reportTitle,snapshot.periodLabel);
+  if(!blob)throw new Error('Could not create image');
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=(dep()?page:'all')+'-ticket-report-'+snapshot.datePart+'.png';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }catch(e){alert('Could not save report image: '+(e.message||e))}
+}
+async function shareReport(){
+ try{
+  const snapshot=getDepartmentReportSnapshot();
+  const blob=await createReportBlob(snapshot.list,snapshot.reportTitle,snapshot.periodLabel);
+  if(!blob)throw new Error('Could not create image');
+  const file=new File([blob],(dep()?page:'all')+'-ticket-report-'+snapshot.datePart+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:snapshot.reportTitle+(snapshot.reportDate?' · '+snapshot.reportDate:'')});return;
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  alert('Report image downloaded. You can share the PNG from your Downloads folder.');
+ }catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e))}
+}
 
 async function renderPayroll(){
  const root=document.getElementById('pageContent');
