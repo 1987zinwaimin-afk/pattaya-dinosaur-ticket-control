@@ -8761,7 +8761,7 @@ function openThailandFestivalDate(date){
   const holidayLabel=document.getElementById('appHolidayValue');
   if(holidayLabel){holidayLabel.textContent=title;holidayLabel.hidden=false;holidayLabel.classList.add('is-special');}
   const art=card.querySelector('.pdk-festival-art');
-  if(art){art.querySelector('.pdk-calendar-preview-art')?.remove();art.querySelector('.pdk-calendar-preview-video')?.remove();art.querySelector('.pdk-calendar-preview-gif')?.remove();if(dateTheme!=='loy-krathong'){
+  if(art){art.querySelectorAll('.pdk-calendar-preview-art,.pdk-calendar-preview-video,.pdk-calendar-preview-gif').forEach(el=>el.remove());if(dateTheme!=='loy-krathong'){
    if(dateTheme==='new-year'||dateTheme==='children'){
     const video=document.createElement('video');video.className='pdk-calendar-preview-video';video.src=dateTheme==='new-year'?'/Happy%20NewYear%E2%80%99s.mp4?v=20261125-1':'/Thailand%20National%20Children%E2%80%99s%20Day.mp4?v=20261125-1';video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.setAttribute('aria-hidden','true');video.setAttribute('autoplay','');video.setAttribute('muted','');video.setAttribute('loop','');video.setAttribute('playsinline','');video.addEventListener('error',()=>video.classList.add('pdk-calendar-preview-video-failed'),{once:true});art.appendChild(video);const playAttempt=video.play();if(playAttempt&&typeof playAttempt.catch==='function')playAttempt.catch(()=>{});
    }else{
@@ -9469,6 +9469,25 @@ function openThailandFestivalDate(date){
   if(!host)return;
   const theme=themeFor(host);
   if(!theme){unmount(host);return;}
+  // A single media layer is allowed in the live Date & Time artwork.
+  // Explicit calendar preview footage takes priority over generated effects and the default footage.
+  if(host.classList.contains('pdk-festival-art')){
+   const card=host.closest('#appDateTime');
+   const previewVideos=host.querySelectorAll('.pdk-calendar-preview-video');
+   if(previewVideos.length){
+    unmount(host);
+    previewVideos.forEach((video,index)=>{video.style.display=index===0?'block':'none';if(index>0)video.remove();});
+    host.querySelectorAll('.pdk-festival-video,.pdk-festival-scene').forEach(el=>{el.style.display='none';});
+    return;
+   }
+   const ownerVideo=card&&card.classList.contains('has-owner-festival-video')&&host.querySelector('.pdk-festival-video');
+   if(ownerVideo){
+    unmount(host);
+    ownerVideo.style.display='block';
+    host.querySelectorAll('.pdk-festival-scene').forEach(el=>el.style.display='none');
+    return;
+   }
+  }
   // Calendar hero videos are real footage; never layer generated canvas particles over them.
   if(host.classList.contains('pdk-fc-hero')&&host.querySelector('.pdk-fc-hero-video')){unmount(host);return;}
   // Existing Loy Krathong MP4 + SVG fallback is the only animation layer for this theme.
