@@ -9601,7 +9601,7 @@ html.pdk-owner-hide-brand-header header.brand-header{display:none!important}
      const move=moveEvent=>{
       const dx=moveEvent.clientX-startX,dy=moveEvent.clientY-startY;
       const width=Math.max(240,Math.min(window.innerWidth,startWidth+(axis==='height'?0:dx)));
-      const height=Math.max(190,Math.min(window.innerHeight-90,startHeight+(axis==='width'?0:dy)));
+      const height=Math.max(145,Math.min(window.innerHeight-90,startHeight+(axis==='width'?0:dy)));
       if(axis!=='height')card.style.setProperty('width',width+'px','important');
       if(axis!=='width')card.style.setProperty('height',height+'px','important');
      };
@@ -9631,3 +9631,74 @@ html.pdk-owner-hide-brand-header header.brand-header{display:none!important}
  window.addEventListener('load',start,{once:true});
 })();
 </script>
+
+
+<style id="pdk-owner-datetime-compact-v1">
+/* Owner-only compact Date & Time card. Preserve the existing dock, menu/alarm bar, video, and resize handles. */
+#pdkDateTimeDock #appDateTime.app-datetime{
+ height:clamp(180px,22vw,260px)!important;
+ min-height:145px!important;
+ max-height:calc(100vh - 90px)!important;
+ border-radius:20px!important;
+}
+#pdkDateTimeDock #appDateTime .pdk-festival-art{
+ height:60%!important;
+ border-radius:18px 18px 0 0!important;
+}
+#pdkDateTimeDock #appDateTime .app-datetime-date,
+#pdkDateTimeDock #appDateTime .app-datetime-clock{
+ height:40%!important;
+ padding:5px 12px!important;
+ gap:1px!important;
+}
+#pdkDateTimeDock #appDateTime .app-datetime-date strong,
+#pdkDateTimeDock #appDateTime .app-datetime-clock strong{
+ font-size:clamp(19px,2.5vw,30px)!important;
+ line-height:1.02!important;
+}
+#pdkDateTimeDock #appDateTime .app-datetime-caption{
+ font-size:clamp(9px,1.2vw,13px)!important;
+ letter-spacing:.2px!important;
+}
+#pdkDateTimeDock #appDateTime #appWeekdayValue,
+#pdkDateTimeDock #appDateTime .app-datetime-zone{
+ font-size:clamp(9px,1.1vw,12px)!important;
+ line-height:1.1!important;
+}
+#pdkDateTimeDock .pdk-datetime-controlbar{
+ min-height:48px!important;
+ padding:4px 8px 0!important;
+}
+@media(max-width:700px){
+ #pdkDateTimeDock #appDateTime.app-datetime{
+  height:clamp(150px,43vw,210px)!important;
+  min-height:145px!important;
+  max-height:calc(100vh - 90px)!important;
+  border-radius:18px!important;
+ }
+ #pdkDateTimeDock #appDateTime .pdk-festival-art{
+  height:59%!important;
+  border-radius:16px 16px 0 0!important;
+ }
+ #pdkDateTimeDock #appDateTime .app-datetime-date,
+ #pdkDateTimeDock #appDateTime .app-datetime-clock{
+  height:41%!important;
+  padding:4px 9px!important;
+ }
+ #pdkDateTimeDock #appDateTime .app-datetime-date strong,
+ #pdkDateTimeDock #appDateTime .app-datetime-clock strong{
+  font-size:clamp(17px,4.7vw,24px)!important;
+ }
+ #pdkDateTimeDock #appDateTime .app-datetime-caption{
+  font-size:9px!important;
+ }
+ #pdkDateTimeDock #appDateTime #appWeekdayValue,
+ #pdkDateTimeDock #appDateTime .app-datetime-zone{
+  font-size:9px!important;
+ }
+ #pdkDateTimeDock .pdk-datetime-controlbar{
+  min-height:46px!important;
+  padding:3px 8px 0!important;
+ }
+}
+</style>
