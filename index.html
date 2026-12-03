@@ -587,6 +587,12 @@ input:focus,select:focus,textarea:focus{
 #pageContent[data-ui-page="monthly"] .report-dept-stats small{display:block;color:var(--muted);font-size:10px;line-height:1.2}
 #pageContent[data-ui-page="monthly"] .report-dept-stats b{display:block;margin-top:5px;font-size:14px;color:#f4f7fb;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #pageContent[data-ui-page="monthly"] .report-dept-stats>div:last-child b{color:var(--gold)}
+#pageContent[data-ui-page="monthly"] .report-dept-ticket-list{display:grid;gap:5px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+#pageContent[data-ui-page="monthly"] .report-dept-ticket-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;background:rgba(2,16,30,.32);font-size:11px}
+#pageContent[data-ui-page="monthly"] .report-dept-ticket-row span{min-width:0;overflow-wrap:anywhere}
+#pageContent[data-ui-page="monthly"] .report-dept-ticket-row small{color:var(--muted);white-space:nowrap}
+#pageContent[data-ui-page="monthly"] .report-dept-ticket-row b{color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+#pageContent[data-ui-page="monthly"] .report-dept-no-sales{padding:7px 8px;color:var(--muted);font-size:11px}
 #pageContent[data-ui-page="monthly"] .report-empty{padding:24px 14px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted)}
 #pageContent[data-ui-page="monthly"] .report-footnote{margin:0;padding:0 4px;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:390px){
@@ -7412,7 +7418,8 @@ function renderMonthly(){
     const rows=data.monthlyList.filter(x=>x.department===d.id);
     const qty=rows.reduce((sum,x)=>sum+(Number(x.quantity)||0),0);
     const amount=rows.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
-    return '<article class="report-dept"><div class="report-dept-title"><span class="report-dept-icon">'+d.icon+'</span><strong>'+esc(d[lang]||d.en)+'</strong></div><div class="report-dept-stats"><div><small>'+reportText('Ticket types','ประเภทตั๋ว')+'</small><b>'+rows.length.toLocaleString()+'</b></div><div><small>'+reportText('Tickets sold','ตั๋วที่ขายได้')+'</small><b>'+qty.toLocaleString()+'</b></div><div><small>'+reportText('Sales total','ยอดขาย')+'</small><b>'+monthlyReportMoney(amount)+'</b></div></div></article>';
+    const ticketRows=rows.length?rows.map(x=>'<div class="report-dept-ticket-row"><span>'+esc(x.name)+'</span><small>'+Number(x.quantity||0).toLocaleString()+' × '+(x.priceVaries?reportText('Varies','အမျိုးမျိုး'):monthlyReportMoney(x.price))+'</small><b>'+monthlyReportMoney(x.amount)+'</b></div>').join(''):'<div class="report-dept-no-sales">'+reportText('No tickets sold','လက်မှတ်ရောင်းချမှု မရှိပါ')+'</div>';
+    return '<article class="report-dept"><div class="report-dept-title"><span class="report-dept-icon">'+d.icon+'</span><strong>'+esc(d[lang]||d.en)+'</strong></div><div class="report-dept-stats"><div><small>'+reportText('Ticket types','ประเภทตั๋ว')+'</small><b>'+rows.length.toLocaleString()+'</b></div><div><small>'+reportText('Tickets sold','ตั๋วที่ขายได้')+'</small><b>'+qty.toLocaleString()+'</b></div><div><small>'+reportText('Sales total','ยอดขาย')+'</small><b>'+monthlyReportMoney(amount)+'</b></div></div><div class="report-dept-ticket-list">'+ticketRows+'</div></article>';
    }).join('');
    results.innerHTML='<div class="report-range"><span>'+reportText('REPORT PERIOD · ','ช่วงเวลารายงาน · ')+esc((document.getElementById('reportDepartment')?.selectedOptions[0]?.textContent)||reportText('All Departments','ทุกแผนก'))+'</span><strong>'+formatReportDate(data.from)+' – '+formatReportDate(data.to)+'</strong></div>'+
     '<div class="report-kpis"><article class="report-kpi"><span>'+reportText('Ticket types','ประเภทตั๋ว')+'</span><strong>'+data.monthlyList.length.toLocaleString()+'</strong></article><article class="report-kpi"><span>'+reportText('Tickets sold','ตั๋วที่ขายได้')+'</span><strong>'+quantity.toLocaleString()+'</strong></article><article class="report-kpi report-kpi-gold"><span>'+reportText('Sales total','ยอดขายรวม')+'</span><strong>'+monthlyReportMoney(value)+'</strong></article></div>'+
