@@ -9475,10 +9475,11 @@ function openThailandFestivalDate(date){
    const previews=Array.from(host.querySelectorAll('video.pdk-calendar-preview-video'));
    const baseVideos=Array.from(host.querySelectorAll('video.pdk-festival-video'));
    const ownerSelected=!!(card&&card.classList.contains('has-owner-festival-video'));
-   const chosen=previews[0] || baseVideos[0] || null;
+   const chosen=previews[0] || ((ownerSelected||theme==='loy')?baseVideos[0]:null);
    host.querySelectorAll('video').forEach(video=>{
     if(video!==chosen){video.pause();video.remove();}
    });
+   if(!chosen)baseVideos.forEach(video=>{video.pause();video.remove();});
    if(chosen){
     unmount(host);
     chosen.style.display='block';
