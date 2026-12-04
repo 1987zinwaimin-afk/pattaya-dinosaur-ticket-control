@@ -5829,15 +5829,25 @@ if(file){
  const {data:urlData}=sb.storage.from('ticket-images').getPublicUrl(imagePath);imageUrl=urlData.publicUrl;
 }
 let chosenDepartment=(STAFF_MODE&&selectedStaffDepartment==='all')?document.getElementById('ticketDepartment').value:(old?old.department:page==='event'?'event':selectedStaffDepartment);if(chosenDepartment==='event'&&!selectedStaffEventLocationId){alert('Please create or select an Event Location first.');return}let obj={id:ticketId,department:chosenDepartment,name,price:priceText===''?null:Number(priceText),quantity,image:imageUrl,imageUrl,imagePath,location:chosenDepartment==='event'?'event:'+selectedStaffEventLocationId:'',createdAt:old?old.createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),createdBy:old?.createdBy||currentUser.id};if(old){tickets=tickets.map(t=>t.id===ticketId?obj:t)}else tickets.push(obj);save();document.getElementById('ticketModal').classList.remove('open');render()};
+function getCurrentEventReportLocationName(){
+ const selectedId=String(selectedStaffEventLocationId||'').trim();
+ const selected=staffEventLocations.find(x=>String(x.id)===selectedId);
+ let locationName=String(selected?.location_name||'').trim();
+ if(!locationName){
+  const eventTicket=(Array.isArray(tickets)?tickets:[]).find(t=>t&&t.department==='event'&&String(t.location||'').trim()==='event:'+selectedId);
+  if(eventTicket)locationName=String(staffEventLocations.find(x=>String(x.id)===selectedId)?.location_name||'').trim();
+ }
+ return locationName;
+}
 function getDepartmentReportTitle(){
  const department=dep();
  if(!department)return 'All Ticket Departments';
+ const departmentName=String(department[lang]||department.en||'Event Department');
  if(page==='event'){
-  const selected=staffEventLocations.find(x=>String(x.id)===String(selectedStaffEventLocationId));
-  const locationName=String(selected?.location_name||'').trim();
-  return locationName?(department.en+' · '+locationName):department.en;
+  const locationName=getCurrentEventReportLocationName();
+  return locationName?(departmentName+' · '+locationName):departmentName;
  }
- return department.en;
+ return departmentName;
 }
 async function createReportBlob(list,titleText){
  const items=Array.isArray(list)?list:[],width=1200,pad=30,gap=18,cols=2,cardW=(width-pad*2-gap)/2,cardH=142;
@@ -5852,8 +5862,8 @@ async function createReportBlob(list,titleText){
  ctx.fillStyle='#e8b94f';ctx.fillRect(30,234,width-60,5);
  // Reference-style department/date panel and total-count panel directly below the banner.
  ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.roundRect(30,infoY,805,infoH,24);ctx.fill();ctx.strokeStyle='#f5d48b';ctx.lineWidth=4;ctx.stroke();
- ctx.fillStyle='#10213b';ctx.textAlign='left';let heading=String(lang==='th'?({ 'Monthly Ticket Inventory Report':'รายงานสต็อกตั๋วประจำเดือน','Ticket Report':'รายงานตั๋ว','All Ticket Departments':'ทุกแผนก' }[titleText]||(dep()?(dep()[lang]||dep().en):'รายงานตั๋ว')):(titleText||(dep()?dep().en:'Ticket Report')));let headingFont=31;ctx.font='bold '+headingFont+'px Arial';while(ctx.measureText(heading).width>745&&headingFont>18){headingFont--;ctx.font='bold '+headingFont+'px Arial'}ctx.fillText(heading,60,infoY+49);
- ctx.fillStyle='#63758b';ctx.font='24px Arial';ctx.fillText(reportText('Daily Ticket Report · ','รายงานตั๋วประจำวัน · ')+formatReportDate(new Date()),60,infoY+94);
+ ctx.fillStyle='#10213b';ctx.textAlign='left';let heading=String(titleText|| (dep()?(dep()[lang]||dep().en):(lang==='th'?'รายงานตั๋ว':'Ticket Report')));let headingFont=31;ctx.font='bold '+headingFont+'px Arial';while(ctx.measureText(heading).width>745&&headingFont>18){headingFont--;ctx.font='bold '+headingFont+'px Arial'}ctx.fillText(heading,60,infoY+49);
+ ctx.fillStyle='#63758b';ctx.font='24px Arial';const eventLocationName=page==='event'?getCurrentEventReportLocationName():'';if(eventLocationName){ctx.fillText(reportText('Event Location · ','สถานที่จัดงาน · ')+eventLocationName,60,infoY+94);ctx.font='20px Arial';ctx.fillText(reportText('Daily Ticket Report · ','รายงานตั๋วประจำวัน · ')+formatReportDate(new Date()),60,infoY+128)}else{ctx.fillText(reportText('Daily Ticket Report · ','รายงานตั๋วประจำวัน · ')+formatReportDate(new Date()),60,infoY+94)}
  const total=items.reduce((s,t)=>s+(Number(t.quantity)||0),0);
  ctx.fillStyle='#f5d48b';ctx.beginPath();ctx.roundRect(850,infoY,320,infoH,24);ctx.fill();ctx.strokeStyle='#f5d48b';ctx.lineWidth=4;ctx.stroke();
  ctx.fillStyle='#10213b';ctx.textAlign='center';ctx.font='bold 25px Arial';ctx.fillText(reportText('TOTAL TICKETS','จำนวนตั๋วทั้งหมด'),1010,infoY+43);ctx.font='bold 66px Arial';ctx.fillText(String(total),1010,infoY+110);
