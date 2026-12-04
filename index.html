@@ -4970,7 +4970,7 @@ async function loadCloud(){
  }catch(e){console.warn('Could not inspect local ticket caches',e)}
  // Do not write a duplicate backup to localStorage; it can exceed mobile browser quota.
  // Read existing cache/backup if present, but leave them untouched.
- const {data,error}=await sb.from('tickets').select('*').order('sort_order',{ascending:true,nullsFirst:false}).order('created_at',{ascending:true}).order('id',{ascending:true});
+ const {data,error}=await sb.from('tickets').select('*').order('sort_order',{ascending:true,nullsFirst:false}).order('created_at',{ascending:true}).order('id',{ascending:true}).order('id',{ascending:true});
  if(error)throw error;
  let cloudRows=data||[];
  // One-time recovery: when the cloud table is empty but this browser has tickets, migrate that local copy to Cloud.
@@ -5040,10 +5040,25 @@ async function refreshCloudTickets(force=false){
  }catch(e){console.error('Auto-refresh cloud tickets failed',e)}
  finally{cloudLoadBusy=false}
 }
+let ownerTicketRealtimeTimer=null,ownerTicketRealtimeRetryTimer=null;
+function scheduleOwnerTicketRealtimeRefresh(){
+ if(ownerTicketRealtimeTimer)clearTimeout(ownerTicketRealtimeTimer);
+ ownerTicketRealtimeTimer=setTimeout(async()=>{
+  ownerTicketRealtimeTimer=null;
+  if(currentRole!=='owner')return;
+  if(syncBusy||cloudLoadBusy){
+   if(ownerTicketRealtimeRetryTimer)clearTimeout(ownerTicketRealtimeRetryTimer);
+   ownerTicketRealtimeRetryTimer=setTimeout(scheduleOwnerTicketRealtimeRefresh,80);
+   return;
+  }
+  await refreshCloudTickets(true);
+  if(currentRole==='owner')await refreshEventLocations(true);
+ },80);
+}
 function listenRealtime(){
  if(cloudChannel)sb.removeChannel(cloudChannel);
  cloudChannel=sb.channel('ticket-control-live-'+(currentUser?.id||'session'))
-  .on('postgres_changes',{event:'*',schema:'public',table:'tickets'},async()=>{await refreshCloudTickets(true);if(currentRole==='owner')await refreshEventLocations(true)})
+  .on('postgres_changes',{event:'*',schema:'public',table:'tickets'},()=>{scheduleOwnerTicketRealtimeRefresh()})
   .on('postgres_changes',{event:'*',schema:'public',table:'event_locations'},()=>{refreshEventLocations(true)})
   .on('postgres_changes',{event:'*',schema:'public',table:'event_location_sessions'},()=>{if(currentRole==='owner')refreshEventLocations(true)})
   // Staff login rows are written by the separate Staff website. Listen for the
