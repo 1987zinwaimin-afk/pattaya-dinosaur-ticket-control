@@ -7155,6 +7155,7 @@ async function renderPayroll(){
  async function load(){
   const nextTargetUserId=owner?(document.getElementById('payrollPerson').value||currentUser.id):currentUser.id;
   const targetChanged=nextTargetUserId!==loadedTargetUserId;
+  if(targetChanged)payrollManualPeriodSelection=false;
   const previousCalendarScroll=calendar.querySelector('#payrollCalendarScroller')?.scrollLeft||0;
   targetUserId=nextTargetUserId;
   let payrollAliasIds=[targetUserId],payrollStaffId=null;
