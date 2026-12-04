@@ -7079,7 +7079,7 @@ async function renderPayroll(){
  // Example: 26 Oct–25 Nov automatically becomes 26 Nov–25 Dec on 26 Nov.
  const addPayrollMonthClamped=d=>{const year=d.getFullYear(),month=d.getMonth()+1,day=d.getDate(),lastDay=new Date(year,month+1,0,12).getDate();return new Date(year,month,Math.min(day,lastDay),12)};
  const rollPayrollPeriodForward=(startValue,endValue,referenceDate=new Date())=>{
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(startValue||''))||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(endValue||'')))return null;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(startValue||''))||!/^\d{4}-\d{2}-\d{2}$/.test(String(endValue||'')))return null;
   let periodStart=new Date(startValue+'T12:00:00'),periodEnd=new Date(endValue+'T12:00:00');
   if(!Number.isFinite(periodStart.getTime())||!Number.isFinite(periodEnd.getTime())||periodStart>periodEnd)return null;
   const todayKey=iso(new Date(referenceDate.getFullYear(),referenceDate.getMonth(),referenceDate.getDate(),12));
