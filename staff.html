@@ -4161,12 +4161,32 @@ function listenRealtime(){
  if(cloudChannel)sb.removeChannel(cloudChannel);
  cloudChannel=sb.channel('ticket-control-live-'+(currentUser?.id||'session'))
   .on('postgres_changes',{event:'*',schema:'public',table:'tickets'},async()=>{await refreshCloudTickets(true)})
+  // Owner-created Event Locations are shared through the existing table.
+  // Refresh only the selector; do not rebuild the Staff ticket page or disturb unsaved work.
+  .on('postgres_changes',{event:'*',schema:'public',table:'event_location_sessions'},async()=>{await loadStaffEventLocations(true)})
   .on('postgres_changes',{event:'*',schema:'public',table:'train_time_logs'},async()=>{if(page==='train')await loadTrainData(false)})
   .subscribe(status=>{console.log('Ticket and Garden Train realtime status:',status)});
  if(cloudPollTimer)clearInterval(cloudPollTimer);
- cloudPollTimer=setInterval(()=>{refreshCloudTickets(false);if(page==='train'&&document.visibilityState==='visible'&&!trainLoading)loadTrainData(false)},5000);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshCloudTickets(true)});
- window.addEventListener('focus',()=>refreshCloudTickets(true));
+ let lastEventLocationPoll=0;
+ cloudPollTimer=setInterval(()=>{
+  refreshCloudTickets(false);
+  if(page==='train'&&document.visibilityState==='visible'&&!trainLoading)loadTrainData(false);
+  // Fallback in case Realtime delivery is unavailable for this database/table.
+  if(document.visibilityState==='visible'&&Date.now()-lastEventLocationPoll>=15000){
+   lastEventLocationPoll=Date.now();
+   loadStaffEventLocations(true);
+  }
+ },5000);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){
+   refreshCloudTickets(true);
+   loadStaffEventLocations(true);
+  }
+ });
+ window.addEventListener('focus',()=>{
+  refreshCloudTickets(true);
+  loadStaffEventLocations(true);
+ });
 }
 async function recordStaffActivity(active,firstLogin){
  if(!sb||!currentUser)return;
@@ -5660,7 +5680,36 @@ function renderStaffDashboard(visible){
 }
 function renderDashboard(){let all=tickets.reduce((s,t)=>s+t.quantity,0),val=tickets.reduce((s,t)=>s+t.quantity*(t.price||0),0);document.getElementById('pageContent').innerHTML='<div class="section-title"><h2>Ticket Control Overview</h2><span class="subtle">New workspace</span></div><div class="cards">'+DEPTS.map(d=>{let a=tickets.filter(t=>t.department===d.id),q=a.reduce((s,t)=>s+t.quantity,0),v=a.reduce((s,t)=>s+t.quantity*(t.price||0),0);return '<button class="panel" data-page="'+d.id+'" style="text-align:left;min-height:130px"><div style="font-size:28px">'+d.icon+'</div><b>'+(d[lang]||d.en)+'</b><div class="subtle">'+a.length+' '+tr('types')+'</div><strong style="color:var(--gold);font-size:1.25rem">'+q+' · '+money(v)+'</strong></button>'}).join('')+'</div><div class="panel" style="margin-top:16px"><h3>Quick actions</h3><div class="actions"><button class="gold" id="dashAdd">＋ Add ticket</button><button id="dashReport">'+tr('save')+'</button></div><p class="subtle">'+tr('cloudMsg')+'</p></div>';document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));document.getElementById('dashAdd').onclick=()=>{page='sale';openTicket()};document.getElementById('dashReport').onclick=saveReport}
 
-async function loadStaffEventLocations(){if(staffEventLocationsLoaded||staffEventLocationsLoading)return;staffEventLocationsLoading=true;try{const [{data,error},{data:archived,error:archivedError}]=await Promise.all([sb.from('event_location_sessions').select('id,location_name,staff_id,created_at').eq('is_archived',false).order('created_at',{ascending:false}),sb.from('event_location_sessions').select('id,location_name,created_at').eq('is_archived',true).order('created_at',{ascending:false})]);if(error)throw error;if(archivedError)throw archivedError;staffEventLocations=data||[];staffArchivedEventLocations=archived||[];staffEventLocationsLoaded=true;const select=document.getElementById('staffEventLocationSelect');if(select){const current=selectedStaffEventLocationId;select.innerHTML='<option value="">Select your Event Location</option>'+staffEventLocations.map(x=>'<option value="'+escapeHtml(x.id)+'" '+(String(x.id)===String(current)?'selected':'')+'>'+escapeHtml(x.location_name)+'</option>').join('');if(current&&!staffEventLocations.some(x=>String(x.id)===String(current))){selectedStaffEventLocationId='';localStorage.removeItem('tctl-staff-event-location');select.value=''}}if(page==='event'&&selectedStaffEventLocationId)render()}catch(error){const status=document.getElementById('staffEventLocationStatus');if(status)status.textContent='Could not load Event Locations: '+(error.message||error)}finally{staffEventLocationsLoading=false}}
+async function loadStaffEventLocations(force=false){
+ if(staffEventLocationsLoading||(!force&&staffEventLocationsLoaded))return;
+ staffEventLocationsLoading=true;
+ try{
+  const [{data,error},{data:archived,error:archivedError}]=await Promise.all([
+   sb.from('event_location_sessions').select('id,location_name,staff_id,created_at').eq('is_archived',false).order('created_at',{ascending:false}),
+   sb.from('event_location_sessions').select('id,location_name,created_at').eq('is_archived',true).order('created_at',{ascending:false})
+  ]);
+  if(error)throw error;
+  if(archivedError)throw archivedError;
+  staffEventLocations=data||[];
+  staffArchivedEventLocations=archived||[];
+  staffEventLocationsLoaded=true;
+  const current=selectedStaffEventLocationId;
+  if(current&&!staffEventLocations.some(x=>String(x.id)===String(current))){
+   selectedStaffEventLocationId='';
+   localStorage.removeItem('tctl-staff-event-location');
+  }
+  const select=document.getElementById('staffEventLocationSelect');
+  if(select){
+   select.innerHTML='<option value="">Select your Event Location</option>'+staffEventLocations.map(x=>'<option value="'+escapeHtml(x.id)+'" '+(String(x.id)===String(selectedStaffEventLocationId)?'selected':'')+'>'+escapeHtml(x.location_name)+'</option>').join('');
+   select.value=selectedStaffEventLocationId||'';
+  }
+  const status=document.getElementById('staffEventLocationStatus');
+  if(status&&page==='event')status.textContent='Event Locations synced · '+staffEventLocations.length+' available';
+ }catch(error){
+  const status=document.getElementById('staffEventLocationStatus');
+  if(status)status.textContent='Could not load Event Locations: '+(error.message||error);
+ }finally{staffEventLocationsLoading=false}
+}
 
 function renderDepartmentMediaPanel(){
  const isEvent=page==='event';
