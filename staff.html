@@ -5685,7 +5685,7 @@ async function loadStaffEventLocations(force=false){
  staffEventLocationsLoading=true;
  try{
   const [{data,error},{data:archived,error:archivedError}]=await Promise.all([
-   sb.from('event_location_sessions').select('id,location_name,staff_id,created_at').eq('is_archived',false).order('created_at',{ascending:false}),
+   sb.from('event_location_sessions').select('id,location_name,staff_id,created_at').or('is_archived.is.null,is_archived.eq.false').order('created_at',{ascending:false}),
    sb.from('event_location_sessions').select('id,location_name,created_at').eq('is_archived',true).order('created_at',{ascending:false})
   ]);
   if(error)throw error;
