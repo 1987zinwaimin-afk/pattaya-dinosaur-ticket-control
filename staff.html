@@ -4024,7 +4024,7 @@ async function reconcileStaffPendingWithCloud(cloudRows){
  if(replay.length){
   const {error}=await sb.from('tickets').upsert(replay,{onConflict:'id'});
   if(error){writeStaffDurableSyncQueue(mergeStaffDurableSyncQueue(replay));throw new Error('Pending ticket changes are safely stored on this device, but Cloud replay failed: '+error.message)}
-  const {data,error:reloadError}=await sb.from('tickets').select('*').order('created_at',{ascending:true});
+  const {data,error:reloadError}=await sb.from('tickets').select('*').order('created_at',{ascending:true}).order('id',{ascending:true});
   if(reloadError)throw reloadError;
   cloudRows=data||[];
  }
@@ -4095,7 +4095,7 @@ async function loadCloud(){
  try{localTicketsBeforeCloud=JSON.parse(localStorage.getItem('tctl-new-tickets')||'[]');if(!Array.isArray(localTicketsBeforeCloud))localTicketsBeforeCloud=[]}catch(e){console.warn('Could not parse local ticket cache',e)}
  // Do not write a duplicate backup to localStorage; it can exceed mobile browser quota.
  // Read existing cache/backup if present, but leave them untouched.
- const {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:true});
+ const {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:true}).order('id',{ascending:true});
  if(error)throw error;
  let cloudRows=data||[];
  // Reconcile durable offline edits before legacy empty-cloud recovery or replacing the local cache.
@@ -4124,7 +4124,7 @@ async function loadCloud(){
   if(recovered.length){
    const {error:migrateError}=await sb.from('tickets').upsert(recovered,{onConflict:'id'});
    if(migrateError)throw new Error('Cloud is empty and local tickets were found, but recovery upload failed: '+migrateError.message);
-   const {data:reloaded,error:reloadError}=await sb.from('tickets').select('*').order('created_at',{ascending:true});
+   const {data:reloaded,error:reloadError}=await sb.from('tickets').select('*').order('created_at',{ascending:true}).order('id',{ascending:true});
    if(reloadError)throw reloadError;
    cloudRows=reloaded||[];
   }
@@ -4144,7 +4144,7 @@ async function refreshCloudTickets(force=false){
  if(cloudLoadBusy)return;
  cloudLoadBusy=true;
  try{
-  const {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:true});
+  const {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:true}).order('id',{ascending:true});
   if(error)throw error;
   const rows=data||[];
   const fingerprint=JSON.stringify(rows.map(r=>[r.id,r.department,r.name,r.price,r.quantity,r.image_path,r.image_url,r.location,r.updated_at,r.is_archived,r.archived_at,r.archived_by]));
@@ -4803,7 +4803,7 @@ function eventTicketMatchesLocation(ticket,id){
  }
  return false;
 }
-function departmentTickets(){return tickets.filter(t=>!t.isArchived&&t.department===page&&(page!=='event'||eventTicketMatchesLocation(t,selectedStaffEventLocationId)))}
+function departmentTickets(){const rows=tickets.filter(t=>!t.isArchived&&t.department===page&&(page!=='event'||eventTicketMatchesLocation(t,selectedStaffEventLocationId)));if(page!=='event')return rows;return rows.sort((a,b)=>{const at=Date.parse(a.createdAt||'')||0,bt=Date.parse(b.createdAt||'')||0;return at-bt||String(a.id||'').localeCompare(String(b.id||''),undefined,{numeric:true})})}
 function navRender(){
  const visiblePages=PAGES.filter(p=>p.id==='dashboard'||p.id==='chat'||p.id==='archive'||p.id==='payroll'||p.id==='settings'||(p.id==='event'&&staffCanUseEventTickets)||(p.id==='customer-visits'&&['entry','all'].includes(selectedStaffDepartment))||(p.id==='train'&&['playing','all'].includes(selectedStaffDepartment))||(['sale','entry','playing'].includes(p.id)&&(selectedStaffDepartment==='all'||p.id===selectedStaffDepartment)));
  const fixedLabels={sale:{en:'Sale Ticket Department',th:'แผนกจำหน่ายตั๋ว',my:'လက်မှတ်အရောင်းဌာန'},entry:{en:'Entry Ticket Department',th:'แผนกบัตรเข้าชม',my:'ဝင်ခွင့်လက်မှတ်ဌာန'},playing:{en:'Playing Ticket Department',th:'แผนกบัตรเครื่องเล่น',my:'ကစားစရာလက်မှတ်ဌာန'},event:{en:'Event Ticket Department',th:'แผนกบัตรกิจกรรม',my:'ပွဲလက်မှတ်ဌာန'},payroll:{en:'My Payroll',th:'เงินเดือนของฉัน',my:'ကျွန်ုပ်၏လစာ'},settings:{en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်များ'},'customer-visits':{en:'Customer Visits',th:'บันทึกผู้เข้าชม',my:'ဧည့်သည်မှတ်တမ်း'},train:{en:'Garden Train',th:'Garden Train',my:'Garden Train'}};
