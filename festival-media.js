@@ -455,7 +455,10 @@
     const dateInput = modal.querySelector('#pdkNormalDayDate');
     const everyDayToggle = modal.querySelector('#pdkNormalDayEveryDay');
     const syncDateInput = () => { dateInput.disabled = !!everyDayToggle?.checked; };
-    everyDayToggle?.addEventListener('change', syncDateInput);
+    if (everyDayToggle && !everyDayToggle.dataset.dateSyncBound) {
+      everyDayToggle.addEventListener('change', syncDateInput);
+      everyDayToggle.dataset.dateSyncBound = '1';
+    }
     syncDateInput();
     if (!dateInput.value) dateInput.value = today().key;
     renderNormalDayVideoList();
