@@ -7075,6 +7075,22 @@ async function renderPayroll(){
  const defaultStart=new Date(today.getFullYear(),today.getMonth()-(today.getDate()<26?1:0),26);
  const defaultEnd=new Date(defaultStart.getFullYear(),defaultStart.getMonth()+1,25);
  const iso=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+ // Keep the configured payroll cycle length, but advance stale saved periods by whole calendar months.
+ // Example: 26 Oct–25 Nov automatically becomes 26 Nov–25 Dec on 26 Nov.
+ const addPayrollMonthClamped=d=>{const year=d.getFullYear(),month=d.getMonth()+1,day=d.getDate(),lastDay=new Date(year,month+1,0,12).getDate();return new Date(year,month,Math.min(day,lastDay),12)};
+ const rollPayrollPeriodForward=(startValue,endValue,referenceDate=new Date())=>{
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(startValue||''))||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(endValue||'')))return null;
+  let periodStart=new Date(startValue+'T12:00:00'),periodEnd=new Date(endValue+'T12:00:00');
+  if(!Number.isFinite(periodStart.getTime())||!Number.isFinite(periodEnd.getTime())||periodStart>periodEnd)return null;
+  const todayKey=iso(new Date(referenceDate.getFullYear(),referenceDate.getMonth(),referenceDate.getDate(),12));
+  let changed=false;
+  for(let month=0;month<240&&todayKey>iso(periodEnd);month++){
+   periodStart=addPayrollMonthClamped(periodStart);
+   periodEnd=addPayrollMonthClamped(periodEnd);
+   changed=true;
+  }
+  return changed?{start:iso(periodStart),end:iso(periodEnd)}:null;
+ };
  const money=n=>'฿'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
  root.innerHTML='<div class="report-page"><section class="panel"><div class="report-heading"><div><span class="report-eyebrow">'+reportText('STAFF & OWNER · PAYROLL','พนักงานและเจ้าของ · เงินเดือน')+'</span><h2>'+reportText('Staff Payroll','เงินเดือนพนักงาน')+'</h2><p class="subtle">'+reportText('Daily attendance and salary calculation','บันทึกการเข้างานและคำนวณเงินเดือนรายวัน')+'</p></div><span class="report-icon">฿</span></div>'+
  (owner?'<label for="payrollPerson">Staff / Owner account</label><select id="payrollPerson" style="width:100%;margin:6px 0 8px"><option value="'+esc(currentUser.id)+'">My Owner Payroll</option></select><label style="display:flex;align-items:center;gap:8px;margin:4px 0 8px;color:var(--muted);font-size:13px"><input id="showRemovedPayrollAccounts" type="checkbox" style="width:auto"> Show removed test accounts (restore)</label><div class="actions" style="margin:0 0 14px"><button id="archivePayrollAccount" class="red" type="button" style="display:none">Remove test account</button></div>':'<div class="notice" style="margin:8px 0 14px">Your attendance is saved under your signed-in staff account. Owner can view it in Staff Database → Staff Payroll.</div>')+
@@ -7160,6 +7176,12 @@ async function renderPayroll(){
    rate.value='';
    if(targetChanged||!start.value)start.value=iso(defaultStart);
    if(targetChanged||!end.value)end.value=iso(defaultEnd);
+  }
+  // A saved period is a template for the recurring cycle, not a permanent month.
+  // Advance it when its closing date has passed; manual historical date selection remains available.
+  if(targetChanged){
+   const nextPeriod=rollPayrollPeriodForward(start.value,end.value,new Date());
+   if(nextPeriod){start.value=nextPeriod.start;end.value=nextPeriod.end}
   }
   loadedTargetUserId=targetUserId;
   rate.readOnly=false;rate.disabled=false;
@@ -7307,8 +7329,20 @@ async function renderPayroll(){
   finally{button.disabled=false;button.textContent=reportText('Save monthly payroll image','บันทึกรายงานเงินเดือนประจำเดือน')}
  };
  document.getElementById('refreshPayroll').onclick=()=>load().catch(e=>alert(e.message));
- start.onchange=async()=>{await attendanceQueue;if(start.value&&end.value&&start.value<=end.value)load().catch(e=>alert(e.message));else{calendar.innerHTML='<p class="auth-error">'+reportText('Please select a valid salary period.','กรุณาเลือกช่วงเงินเดือนที่ถูกต้อง')+'</p>';summary.textContent='Choose a valid start date and closing date.'}};
- end.onchange=async()=>{await attendanceQueue;if(start.value&&end.value&&start.value<=end.value)load().catch(e=>alert(e.message));else{calendar.innerHTML='<p class="auth-error">'+reportText('Please select a valid salary period.','กรุณาเลือกช่วงเงินเดือนที่ถูกต้อง')+'</p>';summary.textContent='Choose a valid start date and closing date.'}};
+ let payrollManualPeriodSelection=false;
+ start.onchange=async()=>{payrollManualPeriodSelection=true;await attendanceQueue;if(start.value&&end.value&&start.value<=end.value)load().catch(e=>alert(e.message));else{calendar.innerHTML='<p class="auth-error">'+reportText('Please select a valid salary period.','กรุณาเลือกช่วงเงินเดือนที่ถูกต้อง')+'</p>';summary.textContent='Choose a valid start date and closing date.'}};
+ end.onchange=async()=>{payrollManualPeriodSelection=true;await attendanceQueue;if(start.value&&end.value&&start.value<=end.value)load().catch(e=>alert(e.message));else{calendar.innerHTML='<p class="auth-error">'+reportText('Please select a valid salary period.','กรุณาเลือกช่วงเงินเดือนที่ถูกต้อง')+'</p>';summary.textContent='Choose a valid start date and closing date.'}};
+ // Also handle a Payroll page that stays open across midnight on the 26th.
+ if(window.__pdkPayrollCycleTimer)clearInterval(window.__pdkPayrollCycleTimer);
+ window.__pdkPayrollCycleTimer=setInterval(async()=>{
+  if(root.dataset.uiPage!=='payroll'||!document.getElementById('payrollStart')){clearInterval(window.__pdkPayrollCycleTimer);window.__pdkPayrollCycleTimer=null;return}
+  if(payrollManualPeriodSelection||!start.value||!end.value)return;
+  const nextPeriod=rollPayrollPeriodForward(start.value,end.value,new Date());
+  if(!nextPeriod)return;
+  await attendanceQueue;
+  start.value=nextPeriod.start;end.value=nextPeriod.end;
+  try{await load()}catch(error){const status=document.getElementById('payrollAutoSaveStatus');if(status)status.textContent=reportText('Could not advance payroll period: ','รอบเงินเดือนไม่ပြောင်းနိုင်ပါ: ')+error.message}
+ },60000);
  if(owner)document.getElementById('payrollPerson').onchange=async()=>{await attendanceQueue;load().catch(e=>alert(e.message))};
  try{await load()}catch(e){calendar.innerHTML='<p class="auth-error">Could not load payroll: '+esc(e.message)+'</p>';summary.textContent='Please refresh and try again.'}
 }
