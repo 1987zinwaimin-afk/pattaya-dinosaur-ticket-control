@@ -7243,6 +7243,83 @@ async function renderPayroll(){
   }).join('');
   const calendarScroller=calendar.querySelector('#payrollCalendarScroller');if(calendarScroller){calendarScroller.scrollLeft=targetChanged?0:previousCalendarScroll;requestAnimationFrame(()=>{const currentScroller=calendar.querySelector('#payrollCalendarScroller');if(currentScroller)currentScroller.scrollLeft=targetChanged?0:previousCalendarScroll})}
   summary.innerHTML='<div class="summary-row"><span>'+reportText('Salary period','รอบเงินเดือน')+'</span><b>'+formatReportDate(start.value)+' → '+formatReportDate(end.value)+'</b></div><div class="summary-row"><span>'+reportText('Work days','วันทำงาน')+'</span><b>'+work+' / '+days.length+' '+reportText('days','วัน')+'</b></div><div class="summary-row"><span>'+reportText('Days off','วันหยุด')+'</span><b>'+off+' '+reportText('days','วัน')+'</b></div><div class="summary-row"><span>'+reportText('Not marked','ยังไม่ได้ระบุ')+'</span><b>'+unmarked+' '+reportText('days','วัน')+'</b></div><div class="summary-row"><span>'+reportText('Salary type','ประเภทเงินเดือน')+'</span><b>'+salaryMode+'</b></div><div class="summary-row"><span>'+reportText('Daily wage total','รวมค่าจ้างรายวัน')+'</span><b>'+money(dailyAmount)+'</b></div><div class="summary-row"><span>'+reportText('Monthly base salary','เงินเดือนประจำ')+'</span><b>'+money(monthlyAmount)+'</b></div><div class="summary-row"><span>'+reportText('Overtime','ค่าล่วงเวลา')+'</span><b>'+money(overtimeAmount)+' · '+Number(adjustmentTotals.hours||0)+' h</b></div><div class="summary-row"><span>'+reportText('Bonus','โบนัส')+'</span><b>'+money(bonusAmount)+'</b></div><div class="summary-row"><span>'+reportText('Deduction','หักเงิน')+'</span><b>'+money(deductionAmount)+'</b></div><div class="summary-row"><span>'+reportText('Salary advance','เงินเบิกล่วงหน้า')+'</span><b>'+money(advanceAmount)+'</b></div><div class="summary-row"><span>'+reportText('Gross salary','เงินเดือนก่อนหัก')+'</span><b>'+money(grossAmount)+'</b></div><div style="margin-top:12px;padding:14px;border-radius:14px;background:var(--panel2,#102b45);border:1px solid var(--line)"><span class="subtle">'+reportText('Estimated net salary','เงินเดือนสุทธิโดยประมาณ')+'</span><div style="font-size:clamp(25px,6vw,34px);font-weight:900;color:var(--gold)">'+money(netAmount)+'</div></div><details style="margin-top:12px"><summary style="cursor:pointer;font-weight:750;color:var(--gold);padding:8px 0">'+reportText('View daily wage breakdown','ดูรายละเอียดค่าจ้างรายวัน')+' ('+days.length+' '+reportText('days','วัน')+')</summary><div style="overflow-x:auto"><table style="width:100%;min-width:300px;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Date','วันที่')+'</th><th style="text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Attendance','การเข้างาน')+'</th><th style="text-align:right;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Wage','ค่าจ้าง')+'</th></tr></thead><tbody>'+detailRows+'</tbody></table></div></details><p class="subtle" style="font-size:12px">'+reportText('Salary is calculated from saved Work day entries only. Day off and unmarked dates are not included.','คำนวณเงินเดือนจากวันที่บันทึกเป็นวันทำงานเท่านั้น ไม่รวมวันหยุดและวันที่ยังไม่ได้ระบุ')+'</p>';
+
+  if(owner){
+   const {data:periodRecord,error:periodError}=await sb.from('payroll_periods').select('*').eq('user_id',targetUserId).eq('period_start',start.value).eq('period_end',end.value).maybeSingle();
+   if(periodError)throw periodError;
+   const adjustmentList=document.getElementById('payrollAdjustmentList');
+   adjustmentList.innerHTML=(adjustments||[]).length?'<div style="overflow-x:auto"><table style="width:100%;min-width:420px;border-collapse:collapse"><thead><tr><th>Type</th><th>Details</th><th style="text-align:right">Amount</th><th></th></tr></thead><tbody>'+(adjustments||[]).map(row=>'<tr><td>'+esc(row.adjustment_type)+'</td><td>'+esc(row.description||'')+(Number(row.hours||0)?' · '+Number(row.hours)+' h':'')+'</td><td style="text-align:right">'+money(row.amount)+'</td><td><button type="button" class="red payroll-adjustment-delete" data-id="'+esc(row.id)+'" '+(periodRecord?.is_locked?'disabled':'')+'>Delete</button></td></tr>').join('')+'</tbody></table></div>':'<p class="subtle">No adjustments for this payroll period yet.</p>';
+   const paidAmount=Number(periodRecord?.paid_amount||0),savedNet=Number(periodRecord?.net_amount??netAmount);
+   const paidStatus=periodRecord?.payment_status||'pending';
+   document.getElementById('payrollPeriodControl').innerHTML='<div class="summary-row"><span>Approval</span><b>'+(periodRecord?.approval_status||'draft')+'</b></div><div class="summary-row"><span>Period lock</span><b>'+(periodRecord?.is_locked?'Locked':'Open')+'</b></div><div class="report-filters"><label>Payment status<select id="payrollPaymentStatus"><option value="pending" '+(paidStatus==='pending'?'selected':'')+'>Pending</option><option value="partial" '+(paidStatus==='partial'?'selected':'')+'>Partially paid</option><option value="paid" '+(paidStatus==='paid'?'selected':'')+'>Paid</option></select></label><label>Paid amount (THB)<input id="payrollPaidAmount" type="number" min="0" max="'+savedNet+'" step="0.01" value="'+paidAmount+'"></label><label style="grid-column:1/-1">Payroll note<input id="payrollPeriodNote" maxlength="300" value="'+esc(periodRecord?.notes||'')+'" placeholder="Optional note"></label></div><div class="actions" style="margin-top:10px"><button id="savePayrollPayment" type="button" '+(!periodRecord||periodRecord.is_locked?'disabled':'')+'>Save payment status</button><button id="approvePayrollPeriod" type="button" '+(periodRecord?.approval_status==='approved'?'disabled':'')+'>Approve payroll</button><button id="togglePayrollLock" type="button" '+(!periodRecord?'disabled':'')+'>'+(periodRecord?.is_locked?'Unlock period':'Lock period')+'</button></div><p class="subtle" style="font-size:12px">Locking prevents changes to adjustments and the saved payroll snapshot. Unlock only when a correction is needed.</p>';
+   const {data:historyRows,error:historyError}=await sb.from('payroll_periods').select('id,period_start,period_end,net_amount,paid_amount,payment_status,approval_status,is_locked').eq('user_id',targetUserId).order('period_start',{ascending:false}).limit(12);
+   if(historyError)throw historyError;
+   document.getElementById('payrollHistory').innerHTML=(historyRows||[]).length?'<div style="overflow-x:auto"><table style="width:100%;min-width:480px;border-collapse:collapse"><thead><tr><th>Period</th><th>Net</th><th>Payment</th><th>Approval / Lock</th></tr></thead><tbody>'+(historyRows||[]).map(row=>'<tr><td>'+formatReportDate(row.period_start)+' – '+formatReportDate(row.period_end)+'</td><td>'+money(row.net_amount)+'</td><td>'+esc(row.payment_status)+' · '+money(row.paid_amount)+'</td><td>'+esc(row.approval_status)+(row.is_locked?' · Locked':'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="subtle">No saved payroll history yet.</p>';
+   const managementLocked=!!periodRecord?.is_locked;
+   document.getElementById('addPayrollAdjustment').disabled=managementLocked;
+   document.getElementById('savePayrollPeriod').disabled=managementLocked;
+   document.getElementById('payrollAdjustmentType').disabled=managementLocked;
+   document.getElementById('payrollAdjustmentAmount').disabled=managementLocked;
+   document.getElementById('payrollAdjustmentHours').disabled=managementLocked;
+   document.getElementById('payrollAdjustmentDescription').disabled=managementLocked;
+   adjustmentList.querySelectorAll('.payroll-adjustment-delete').forEach(button=>button.onclick=async()=>{
+    if(managementLocked||!confirm('Delete this payroll adjustment?'))return;
+    const {error}=await sb.from('payroll_adjustments').delete().eq('id',button.dataset.id).eq('user_id',targetUserId);
+    if(error){alert(error.message);return}await load();
+   });
+   document.getElementById('addPayrollAdjustment').onclick=async()=>{
+    if(managementLocked)return;
+    const type=document.getElementById('payrollAdjustmentType').value;
+    const hours=Number(document.getElementById('payrollAdjustmentHours').value||0);
+    let amount=Number(document.getElementById('payrollAdjustmentAmount').value||0);
+    if(type==='overtime'&&amount<=0)amount=hours*Number(setting?.overtime_rate||0);
+    if(!Number.isFinite(amount)||amount<=0||!Number.isFinite(hours)||hours<0){alert('Enter a valid amount and hours.');return}
+    const description=document.getElementById('payrollAdjustmentDescription').value.trim();
+    const {error}=await sb.from('payroll_adjustments').insert({user_id:targetUserId,period_start:start.value,period_end:end.value,adjustment_type:type,amount,hours,description,created_by:currentUser.id,updated_by:currentUser.id});
+    if(error){alert('Could not add payroll adjustment: '+error.message);return}
+    document.getElementById('payrollAdjustmentAmount').value='';document.getElementById('payrollAdjustmentHours').value='0';document.getElementById('payrollAdjustmentDescription').value='';
+    await load();
+   };
+   document.getElementById('savePayrollPeriod').onclick=async()=>{
+    if(managementLocked)return;
+    const payload={user_id:targetUserId,period_start:start.value,period_end:end.value,salary_type:salaryMode,base_salary:baseAmount,overtime_hours:Number(adjustmentTotals.hours||0),overtime_amount:overtimeAmount,bonus_amount:bonusAmount,deduction_amount:deductionAmount,advance_deduction:advanceAmount,gross_amount:grossAmount,net_amount:netAmount,paid_amount:Math.min(paidAmount,netAmount),payment_status:paidAmount>=netAmount&&netAmount>0?'paid':paidAmount>0?'partial':'pending',approval_status:periodRecord?.approval_status||'draft',is_locked:false,notes:document.getElementById('payrollPeriodNote')?.value||'',updated_by:currentUser.id};
+    const {error}=await sb.from('payroll_periods').upsert(payload,{onConflict:'user_id,period_start,period_end'});
+    if(error){alert('Could not save payroll history: '+error.message);return}
+    alert('Payroll history saved.');await load();
+   };
+   const paymentButton=document.getElementById('savePayrollPayment');
+   if(paymentButton)paymentButton.onclick=async()=>{
+    if(!periodRecord||managementLocked)return;
+    const paid=Number(document.getElementById('payrollPaidAmount').value||0);
+    if(!Number.isFinite(paid)||paid<0||paid>savedNet){alert('Paid amount must be between 0 and the net salary.');return}
+    const status=paid>=savedNet&&savedNet>0?'paid':paid>0?'partial':'pending';
+    const {error}=await sb.from('payroll_periods').update({paid_amount:paid,payment_status:status,notes:document.getElementById('payrollPeriodNote').value,updated_by:currentUser.id,updated_at:new Date().toISOString()}).eq('id',periodRecord.id);
+    if(error){alert('Could not update payment status: '+error.message);return}await load();
+   };
+   const approveButton=document.getElementById('approvePayrollPeriod');
+   if(approveButton)approveButton.onclick=async()=>{
+    if(!periodRecord||managementLocked)return;
+    if(!confirm('Approve this payroll period?'))return;
+    const {error}=await sb.from('payroll_periods').update({approval_status:'approved',approved_by:currentUser.id,approved_at:new Date().toISOString(),updated_by:currentUser.id,updated_at:new Date().toISOString()}).eq('id',periodRecord.id);
+    if(error){alert('Could not approve payroll: '+error.message);return}await load();
+   };
+   const lockButton=document.getElementById('togglePayrollLock');
+   if(lockButton)lockButton.onclick=async()=>{
+    if(!periodRecord)return;
+    const lock=!periodRecord.is_locked;
+    if(lock&&!confirm('Lock this payroll period? Changes will be disabled until it is unlocked.'))return;
+    const {error}=await sb.from('payroll_periods').update({is_locked:lock,locked_by:lock?currentUser.id:null,locked_at:lock?new Date().toISOString():null,updated_by:currentUser.id,updated_at:new Date().toISOString()}).eq('id',periodRecord.id);
+    if(error){alert('Could not change payroll lock: '+error.message);return}await load();
+   };
+   document.getElementById('printPayrollSlip').onclick=()=>{
+    const slip=window.open('','_blank','width=900,height=720');
+    if(!slip){alert('Allow pop-ups to print the payslip.');return}
+    const staff=owner?(targetUserId===currentUser.id?'Owner':(people.find(p=>p.id===targetUserId)?.display_name||'Staff')):(currentUser.display_name||'Staff');
+    slip.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Payroll payslip</title><style>body{font:14px Arial,sans-serif;color:#172536;padding:32px}h1{margin:0 0 8px}table{width:100%;border-collapse:collapse;margin-top:20px}td{padding:10px;border-bottom:1px solid #ddd}td:last-child{text-align:right;font-weight:700}.total{font-size:22px;font-weight:800;margin-top:20px;text-align:right}@media print{button{display:none}}</style></head><body><h1>Pattaya Dinosaur Kingdom</h1><h2>Payroll payslip</h2><p>Employee: '+esc(staff)+'</p><p>Period: '+formatReportDate(start.value)+' – '+formatReportDate(end.value)+'</p><table><tr><td>Base salary</td><td>'+money(baseAmount)+'</td></tr><tr><td>Overtime</td><td>'+money(overtimeAmount)+'</td></tr><tr><td>Bonus</td><td>'+money(bonusAmount)+'</td></tr><tr><td>Deduction</td><td>− '+money(deductionAmount)+'</td></tr><tr><td>Salary advance</td><td>− '+money(advanceAmount)+'</td></tr></table><div class="total">Net salary: '+money(netAmount)+'</div><p>Approval: '+esc(periodRecord?.approval_status||'draft')+' · Payment: '+esc(periodRecord?.payment_status||'pending')+'</p><button onclick="window.print()">Print / Save PDF</button></body></html>');
+    slip.document.close();slip.focus();
+   };
+  }
+
  }
  document.getElementById('savePayrollSettings').onclick=async()=>{
   if(owner&&(!start.value||!end.value||start.value>end.value)){alert(reportText('Enter a valid salary period.','กรุณาระบุช่วงเงินเดือนให้ถูกต้อง'));return}
