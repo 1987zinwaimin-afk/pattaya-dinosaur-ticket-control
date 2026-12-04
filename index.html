@@ -9819,3 +9819,43 @@ html.pdk-owner-hide-brand-header header.brand-header{display:none!important}
  #pageContent[data-ui-page="festivals"] .pdk-fvm-actions button{flex:1 1 0!important}
 }
 </style>
+
+
+<style id="pdk-menu-alarm-compact-v1">
+/* Compact only the existing Owner Menu and Alarm controls inside the Date & Time dock. */
+#pdkDateTimeDock .pdk-datetime-controlbar{
+ min-height:44px!important;
+ gap:6px!important;
+ padding:3px 7px 0!important;
+}
+#pdkDateTimeDock #openMenu,
+#pdkDateTimeDock #ownerEmergencyAlarmHeader{
+ flex:0 0 38px!important;
+ width:38px!important;
+ height:38px!important;
+ min-width:38px!important;
+ min-height:38px!important;
+ padding:0!important;
+ border-radius:11px!important;
+}
+#pdkDateTimeDock #openMenu{font-size:18px!important;line-height:1!important}
+#pdkDateTimeDock #ownerEmergencyAlarmHeader{font-size:18px!important;line-height:1!important}
+@media(max-width:700px){
+ #pdkDateTimeDock .pdk-datetime-controlbar{
+  min-height:42px!important;
+  gap:5px!important;
+  padding:2px 7px 0!important;
+ }
+ #pdkDateTimeDock #openMenu,
+ #pdkDateTimeDock #ownerEmergencyAlarmHeader{
+  flex:0 0 36px!important;
+  width:36px!important;
+  height:36px!important;
+  min-width:36px!important;
+  min-height:36px!important;
+  border-radius:10px!important;
+ }
+ #pdkDateTimeDock #openMenu,
+ #pdkDateTimeDock #ownerEmergencyAlarmHeader{font-size:17px!important}
+}
+</style>
