@@ -7379,7 +7379,14 @@ async function renderPayroll(){
    await load();
    const rows=[...document.querySelectorAll('.payroll-day')].map(x=>({date:x.dataset.date,status:x.value}));
    const work=rows.filter(x=>x.status==='work').length,off=rows.filter(x=>x.status==='off').length;
-   const dayRate=Number(rate.value||0),total=work*dayRate;
+   const dayRate=Number(rate.value||0),monthlyBase=Number(monthlySalaryEl.value||0),mode=salaryTypeEl.value||'daily';
+   let total=mode==='monthly'?monthlyBase:mode==='both'?monthlyBase+work*dayRate:work*dayRate;
+   if(owner){
+    const {data:adjustmentRows,error:adjustmentError}=await sb.from('payroll_adjustments').select('adjustment_type,amount').eq('user_id',targetUserId).eq('period_start',start.value).eq('period_end',end.value);
+    if(adjustmentError)throw adjustmentError;
+    const sums=(adjustmentRows||[]).reduce((a,x)=>{a[x.adjustment_type]=(a[x.adjustment_type]||0)+Number(x.amount||0);return a},{});
+    total=Math.max(0,total+Number(sums.overtime||0)+Number(sums.bonus||0)-Number(sums.deduction||0)-Number(sums.advance||0));
+   }
    const selectedPerson=owner?people.find(p=>p.id===targetUserId):null;
    const personName=owner?(targetUserId===currentUser.id?'My Owner Payroll':(selectedPerson?.display_name||'Staff')):(currentUser.display_name||currentUser.email||'Staff');
    const width=1080,rowHeight=54,top=390,height=top+rows.length*rowHeight+150;
