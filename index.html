@@ -7775,7 +7775,37 @@ async function renderCustomerVisits(){
   root.innerHTML='<section class="panel"><h2>Customer Visits</h2><p class="subtle">Owner access only.</p></section>';return
  }
  const today=customerVisitBangkokDate();
- root.innerHTML='<section class="panel" style="padding:12px">'+
+ root.innerHTML='<style id="customerVisitsCompactStyles">
+#pageContent[data-ui-page="customervisits"] > section{padding:8px!important}
+#pageContent[data-ui-page="customervisits"] .section-title{gap:6px!important}
+#pageContent[data-ui-page="customervisits"] .section-title h2{font-size:1.12rem!important}
+#pageContent[data-ui-page="customervisits"] .section-title p{font-size:11px!important;line-height:1.3!important}
+#pageContent[data-ui-page="customervisits"] .cards{gap:6px!important;margin:6px 0 8px!important}
+#pageContent[data-ui-page="customervisits"] .cards>.panel{padding:6px!important;border-radius:14px!important}
+#pageContent[data-ui-page="customervisits"] .cards>.panel strong{font-size:1rem!important;line-height:1.15!important}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm{padding:8px!important;margin:6px 0!important}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm label{font-size:11px!important;line-height:1.25!important}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm input,
+#pageContent[data-ui-page="customervisits"] #visitSingleForm select{padding:7px!important;min-height:38px!important;font-size:14px!important;border-radius:10px!important}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm #visitPeopleCount{font-size:15px!important}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm #visitPeopleMinus,
+#pageContent[data-ui-page="customervisits"] #visitSingleForm #visitPeoplePlus{min-width:36px!important;padding:5px 9px!important;min-height:38px!important}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm button[type="submit"]{padding:8px!important;min-height:40px!important}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm #visitUseNow{padding:7px 9px!important;min-height:40px!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory{font-size:13px!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-card]{padding:7px!important;margin:5px 0!important;border-radius:12px!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-card] button{padding:5px 7px!important;font-size:11px!important;min-height:30px!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory .section-title{margin-bottom:6px!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory~*{gap:5px!important}
+@media(max-width:520px){
+ #pageContent[data-ui-page="customervisits"] .section-title{align-items:center!important}
+ #pageContent[data-ui-page="customervisits"] .section-title>div:last-child{gap:5px!important}
+ #pageContent[data-ui-page="customervisits"] .section-title>div:last-child button{padding:6px 8px!important;font-size:12px!important}
+ #pageContent[data-ui-page="customervisits"] #visitSingleForm>div[style*="grid-template-columns:1fr 1fr"]{gap:6px!important}
+ #pageContent[data-ui-page="customervisits"] #visitSingleForm>div[style*="grid-column:1/-1"]{gap:6px!important}
+}
+</style>'+ 
+ '<section class="panel" style="padding:12px">'+
  '<div class="section-title" style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px"><div style="min-width:0;flex:1"><h2 style="color:var(--gold);margin:0">👥 '+reportText('Customer Visits','ဧည့်သည်မှတ်တမ်း')+'</h2><p class="subtle" style="margin:3px 0 0">'+reportText('One group at a time · numbered automatically','တစ်ဖွဲ့ချင်းစီ ထည့်ပါ · နံပါတ် အလိုအလျောက်တပ်မည်')+'</p></div><div style="display:flex;gap:6px"><button type="button" class="gold" id="visitScanQr" style="padding:7px 9px">📷 '+reportText('Scan QR','QR ဖတ်ရန်')+'</button><button type="button" class="blue" id="visitRefresh" style="padding:7px 10px">↻</button></div></div>'+
  '<div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 10px">'+
  '<div class="panel" style="padding:8px"><span class="subtle" style="font-size:11px">'+reportText('Visitors','ဧည့်သည်')+'</span><strong id="visitTotal" style="display:block;font-size:1.15rem;color:var(--gold)">0</strong></div>'+
