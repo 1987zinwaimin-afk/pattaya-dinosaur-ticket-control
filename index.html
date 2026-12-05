@@ -7870,27 +7870,19 @@ async function createCustomerVisitReportBlob(rows,date){
   if(!subset.length){ctx.fillStyle='#fffaf0';ctx.font='24px Arial';ctx.textAlign='center';ctx.fillText('No customer visit records for this date.',W/2,detailStart+150)}
   pages.push(c);
  }
- // Convert each rendered page into a JPEG-backed PDF page.
- const images=[];for(const c of pages){const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.88));if(!blob)throw new Error('Could not render report page');images.push(new Uint8Array(await blob.arrayBuffer()))}
- const enc=new TextEncoder(),objects=[];
- const add=(id,bytes)=>{objects[id]=bytes instanceof Uint8Array?bytes:enc.encode(bytes)};
- add(1,'<< /Type /Catalog /Pages 2 0 R >>');
- const kids=pages.map((_,i)=>(3+i*3)+' 0 R').join(' ');
- add(2,'<< /Type /Pages /Kids ['+kids+'] /Count '+pages.length+' >>');
- pages.forEach((_,i)=>{
-  const pageId=3+i*3,imgId=pageId+1,contentId=pageId+2,jpg=images[i];
-  add(pageId,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+imgId+' 0 R >> >> /Contents '+contentId+' 0 R >>');
-  const imgHead=enc.encode('<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+H+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');
-  const imgTail=enc.encode('\nendstream');const img=new Uint8Array(imgHead.length+jpg.length+imgTail.length);img.set(imgHead);img.set(jpg,imgHead.length);img.set(imgTail,imgHead.length+jpg.length);add(imgId,img);
-  const stream=enc.encode('q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ\n');
-  const content=enc.encode('<< /Length '+stream.length+' >>\nstream\n');const tail=enc.encode('endstream');
-  const cb=new Uint8Array(content.length+stream.length+1+tail.length);cb.set(content);cb.set(stream,content.length);cb[content.length+stream.length]=10;cb.set(tail,content.length+stream.length+1);add(contentId,cb);
- });
- const chunks=[enc.encode('%PDF-1.4\n%PDK\n')],offsets=[0];let offset=chunks[0].length;
- for(let id=1;id<objects.length;id++){offsets[id]=offset;const head=enc.encode(id+' 0 obj\n'),tail=enc.encode('\nendobj\n');chunks.push(head,objects[id],tail);offset+=head.length+objects[id].length+tail.length}
- const xrefOffset=offset,xref=['xref\n0 '+objects.length+'\n','0000000000 65535 f \n'];for(let id=1;id<objects.length;id++)xref.push(String(offsets[id]).padStart(10,'0')+' 00000 n \n');xref.push('trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xrefOffset+'\n%%EOF');
- chunks.push(enc.encode(xref.join('')));return new Blob(chunks,{type:'application/pdf'});
+ // Export every designed report page as a separate PNG image.
+ const images=[];
+ for(const c of pages){
+  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+  if(!blob)throw new Error('Could not render report image');
+  images.push(blob);
+ }
+ return images;
 }
+async function getCustomerVisitReportData(){const date=document.getElementById('visitDateFilter')?.value||customerVisitBangkokDate();const {data,error}=await sb.from('customer_visit_logs').select('id,visit_date,group_name,group_number,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status').eq('visit_date',date).order('group_number',{ascending:true});if(error)throw error;return {rows:data||[],date}}
+async function saveCustomerVisitReport(){try{const {rows,date}=await getCustomerVisitReportData(),images=await createCustomerVisitReportBlob(rows,date);for(let i=0;i<images.length;i++){const url=URL.createObjectURL(images[i]),a=document.createElement('a');a.href=url;a.download='customer-visits-'+date+'-page-'+(i+1)+'.png';document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,180));URL.revokeObjectURL(url)}}catch(e){alert('Could not save Customer Visits report images: '+(e.message||e))}}
+async function shareCustomerVisitReport(){try{const {rows,date}=await getCustomerVisitReportData(),images=await createCustomerVisitReportBlob(rows,date),files=images.map((blob,i)=>new File([blob],'customer-visits-'+date+'-page-'+(i+1)+'.png',{type:'image/png'}));if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:'Customer Visits Report'});return}await saveCustomerVisitReport();alert('Report images downloaded. You can share the PNG images from your gallery or Downloads.')}catch(e){if(e.name!=='AbortError')alert('Could not share Customer Visits report images: '+(e.message||e))}}
+
 async function getCustomerVisitReportData(){const date=document.getElementById('visitDateFilter')?.value||customerVisitBangkokDate();const {data,error}=await sb.from('customer_visit_logs').select('id,visit_date,group_name,group_number,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status').eq('visit_date',date).order('group_number',{ascending:true});if(error)throw error;return {rows:data||[],date}}
 async function saveCustomerVisitReport(){try{const {rows,date}=await getCustomerVisitReportData(),blob=await createCustomerVisitReportBlob(rows,date);if(!blob)throw new Error('Could not create report PDF');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='customer-visits-'+date+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}catch(e){alert('Could not save Customer Visits report: '+(e.message||e))}}
 async function shareCustomerVisitReport(){try{const {rows,date}=await getCustomerVisitReportData(),blob=await createCustomerVisitReportBlob(rows,date);if(!blob)throw new Error('Could not create report PDF');const file=new File([blob],'customer-visits-'+date+'.pdf',{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Customer Visits Report'});return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);alert('Report PDF downloaded. You can share it from Downloads.')}catch(e){if(e.name!=='AbortError')alert('Could not share Customer Visits report: '+(e.message||e))}}
