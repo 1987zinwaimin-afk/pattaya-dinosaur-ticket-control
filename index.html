@@ -10098,3 +10098,33 @@ html.pdk-owner-hide-brand-header header.brand-header{display:none!important}
  #pdkDateTimeDock #ownerEmergencyAlarmHeader{font-size:17px!important}
 }
 </style>
+
+
+<style id="pdk-owner-datetime-transparent-video-v1">
+/* Owner only: remove the opaque navy panels so the existing Date & Time media remains visible behind the text. */
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.app-datetime{
+ background:transparent!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art{
+ top:0!important;left:0!important;right:0!important;bottom:0!important;
+ width:100%!important;height:100%!important;max-height:none!important;
+ border-radius:inherit!important;z-index:0!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-video,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-scene{
+ width:100%!important;height:100%!important;object-fit:cover!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-date,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-clock{
+ background:transparent!important;
+ background-image:none!important;
+ box-shadow:none!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-date strong,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-clock strong,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime #appWeekdayValue,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-zone,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-holiday-label{
+ text-shadow:0 2px 7px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.55)!important;
+}
+</style>
