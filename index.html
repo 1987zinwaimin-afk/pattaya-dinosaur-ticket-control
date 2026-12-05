@@ -7831,54 +7831,40 @@ async function renderCustomerVisits(){
  await loadCustomerVisits();
 }
 async function createCustomerVisitReportBlob(rows,date){
- const list=Array.isArray(rows)?rows:[],W=1200,H=1697,pad=64,headerY=245,detailStart=430,rowH=82,rowsPerPage=10;
- const total=list.reduce((n,x)=>n+(Number(x.total_visitors)||0),0),thai=list.reduce((n,x)=>n+(Number(x.thai_visitors)||0),0),foreign=list.reduce((n,x)=>n+(Number(x.foreign_visitors)||0),0),review=list.reduce((n,x)=>n+(Number(x.review_visitors)||0),0);
- const pending=list.filter(x=>x.status!=='completed').length,completed=list.filter(x=>x.status==='completed').length;
- const detailPages=Math.max(1,Math.ceil(list.length/rowsPerPage)),pageCount=1+detailPages,pages=[];
- const parts=String(date).split('-'),dateLabel=parts.length===3?parts[2]+'.'+parts[1]+'.'+parts[0]:date;
+ const list=Array.isArray(rows)?rows:[],W=1200,pad=30,tableTop=320,headH=64,rowH=58;
+ const H=tableTop+headH+Math.max(1,list.length)*rowH+125;
+ const total=list.reduce((n,x)=>n+(Number(x.total_visitors)||0),0);
+ const parts=String(date||'').split('-');
+ const dateLabel=parts.length===3?parts[2]+'.'+parts[1]+'.'+parts[0]:String(date||'');
  const timeFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const durationLabel=r=>{if(!r.exit_at)return 'Pending';const mins=Math.max(0,Math.floor((new Date(r.exit_at)-new Date(r.entry_at))/60000)),h=Math.floor(mins/60),m=mins%60;return h?String(h)+' hr '+String(m)+' min':String(m)+' min'};
- const rounded=(ctx,x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
- const drawBase=(ctx,pageNo,subtitle)=>{
-  ctx.fillStyle='#071a33';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#e8b94f';ctx.lineWidth=4;ctx.strokeRect(18,18,W-36,H-36);
-  const g=ctx.createLinearGradient(25,25,W-25,220);g.addColorStop(0,'#123c5b');g.addColorStop(1,'#071a33');ctx.fillStyle=g;rounded(ctx,30,30,W-60,175,18);
-  ctx.fillStyle='#f5d48b';ctx.font='bold 26px Arial';ctx.textAlign='left';ctx.fillText('PATTAYA DINOSAUR KINGDOM',65,92);
-  ctx.fillStyle='#fffaf0';ctx.font='bold 38px Arial';ctx.fillText('CUSTOMER VISITS REPORT',65,145);
-  ctx.font='22px Arial';ctx.fillStyle='#f5d48b';ctx.fillText(dateLabel+' · THAILAND TIME (UTC+7)',65,183);
-  ctx.fillStyle='#fffaf0';ctx.font='bold 22px Arial';ctx.fillText(subtitle,65,headerY);
-  ctx.strokeStyle='#e8b94f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad,H-95);ctx.lineTo(W-pad,H-95);ctx.stroke();
-  ctx.fillStyle='#f5d48b';ctx.font='bold 20px Arial';ctx.textAlign='left';ctx.fillText('CUSTOMER VISITS · '+dateLabel, pad,H-58);
-  ctx.textAlign='right';ctx.fillText('PAGE '+pageNo+' OF '+pageCount,W-pad,H-58);
- };
- // Summary page
- {
-  const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');drawBase(ctx,1,'DAILY SUMMARY');
-  const metrics=[['TOTAL VISITORS',total],['TOTAL GROUPS',list.length],['THAI VISITORS',thai],['FOREIGN VISITORS',foreign],['REVIEW VISITORS',review],['PENDING GROUPS',pending],['COMPLETED GROUPS',completed]];
-  const cols=2,gap=24,cardW=(W-pad*2-gap)/2,cardH=150;
-  metrics.forEach((m,i)=>{const x=pad+(i%cols)*(cardW+gap),y=315+Math.floor(i/cols)*(cardH+22);ctx.fillStyle=i===0?'#f5d48b':'#eaf0f5';rounded(ctx,x,y,cardW,cardH,18);ctx.fillStyle='#10213b';ctx.textAlign='left';ctx.font='bold 20px Arial';ctx.fillText(m[0],x+28,y+48);ctx.font='bold 48px Arial';ctx.fillText(Number(m[1]).toLocaleString(),x+28,y+112)});
-  ctx.fillStyle='#f5d48b';ctx.font='bold 24px Arial';ctx.textAlign='left';ctx.fillText('REPORT OVERVIEW',pad,990);
-  ctx.fillStyle='#fffaf0';ctx.font='22px Arial';ctx.fillText('All customer visit groups recorded for this date are included',pad,1040);ctx.fillText('in the detailed pages that follow.',pad,1078);
-  pages.push(c);
- }
- // Detail pages, 10 groups per page to preserve the previously approved report layout
- for(let p=0;p<detailPages;p++){
-  const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');drawBase(ctx,p+2,'CUSTOMER VISIT DETAILS · GROUPS '+(p*rowsPerPage+1)+'–'+Math.min((p+1)*rowsPerPage,list.length));
-  const labels=['GROUP','TYPE','PEOPLE','ENTRY','EXIT','STATUS / DURATION'],xs=[pad,230,430,590,760,930,W-pad];
-  ctx.fillStyle='#f5d48b';rounded(ctx,pad,detailStart,W-pad*2,58,10);ctx.fillStyle='#10213b';ctx.font='bold 19px Arial';ctx.textAlign='center';labels.forEach((v,i)=>ctx.fillText(v,(xs[i]+xs[i+1])/2,detailStart+37));
-  const subset=list.slice(p*rowsPerPage,(p+1)*rowsPerPage);
-  subset.forEach((r,i)=>{const y=detailStart+58+i*rowH;ctx.fillStyle=i%2?'#eaf0f5':'#fffdf7';ctx.fillRect(pad,y,W-pad*2,rowH);ctx.fillStyle='#10213b';ctx.font='bold 19px Arial';ctx.textAlign='center';const vals=[String(r.group_number||r.group_name||'-'),({thai:'Thai',foreign:'Foreign',review:'Review'})[r.visitor_type]||'Thai',String(Number(r.total_visitors)||0),r.entry_at?timeFmt.format(new Date(r.entry_at)):'—',r.exit_at?timeFmt.format(new Date(r.exit_at)):'—',(r.status==='completed'?'Completed':'Pending')+(r.exit_at?' · '+durationLabel(r):'')];vals.forEach((v,j)=>ctx.fillText(String(v).slice(0,24),(xs[j]+xs[j+1])/2,y+36))});
-  if(!subset.length){ctx.fillStyle='#fffaf0';ctx.font='24px Arial';ctx.textAlign='center';ctx.fillText('No customer visit records for this date.',W/2,detailStart+150)}
-  if(p<detailPages-1){ctx.fillStyle='#f5d48b';ctx.font='bold 20px Arial';ctx.textAlign='right';ctx.fillText('CONTINUED ON NEXT PAGE',W-pad,detailStart+58+subset.length*rowH+48)}
-  pages.push(c);
- }
- // Export every designed report page as a separate PNG image.
- const images=[];
- for(const c of pages){
-  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
-  if(!blob)throw new Error('Could not render report image');
-  images.push(blob);
- }
- return images;
+ const c=document.createElement('canvas');c.width=W;c.height=H;
+ const ctx=c.getContext('2d');if(!ctx)throw new Error('Could not create report canvas');
+ ctx.fillStyle='#071a33';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#e8b94f';ctx.lineWidth=4;ctx.strokeRect(18,18,W-36,H-36);
+ const banner=new Image();banner.src='/file_000000002a408207ab0d9bef49f92c89.png';
+ try{await new Promise((resolve,reject)=>{banner.onload=resolve;banner.onerror=reject}) ;ctx.drawImage(banner,20,20,W-40,185)}
+ catch(e){ctx.fillStyle='#123c5b';ctx.fillRect(20,20,W-40,185);ctx.fillStyle='#f5d48b';ctx.textAlign='center';ctx.font='bold 42px Arial';ctx.fillText('PATTAYA DINOSAUR KINGDOM',W/2,128)}
+ ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.roundRect(30,222,W-60,88,18);ctx.fill();
+ ctx.fillStyle='#182c49';ctx.textAlign='left';ctx.font='bold 30px Arial';ctx.fillText('CUSTOMER VISITS REPORT',56,262);
+ ctx.font='22px Arial';ctx.fillText(dateLabel+' · Asia/Bangkok (UTC+7)',56,292);
+ const cols=[{label:'Group',width:.20},{label:'Type',width:.18},{label:'People',width:.16},{label:'Entry',width:.16},{label:'Exit',width:.16},{label:'Duration',width:.14}];
+ let x=pad;ctx.fillStyle='#f5d48b';ctx.beginPath();ctx.roundRect(pad,tableTop,W-pad*2,headH,16);ctx.fill();
+ ctx.fillStyle='#182c49';ctx.font='bold 18px Arial';ctx.textAlign='center';
+ cols.forEach(col=>{const w=(W-pad*2)*col.width;ctx.fillText(col.label,x+w/2,tableTop+39);x+=w});
+ list.forEach((r,i)=>{
+  const y=tableTop+headH+i*rowH;ctx.fillStyle=i%2?'#eaf1f6':'#fffdf7';ctx.fillRect(pad,y,W-pad*2,rowH);
+  const vals=[String(r.group_number||r.group_name||i+1),({thai:'Thai',foreign:'Foreign',review:'Review'})[r.visitor_type]||'Thai',String(Number(r.total_visitors)||0),r.entry_at?timeFmt.format(new Date(r.entry_at)):'-',r.exit_at?timeFmt.format(new Date(r.exit_at)):'-',durationLabel(r)];
+  ctx.fillStyle='#182c49';ctx.font='bold 18px Arial';ctx.textAlign='center';x=pad;
+  vals.forEach((v,j)=>{const w=(W-pad*2)*cols[j].width;ctx.fillText(v,x+w/2,y+36);x+=w});
+ });
+ const footerY=tableTop+headH+Math.max(1,list.length)*rowH+26;
+ ctx.strokeStyle='#e8b94f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(36,footerY);ctx.lineTo(W-36,footerY);ctx.stroke();
+ ctx.fillStyle='#f5d48b';ctx.font='bold 22px Arial';ctx.textAlign='center';
+ ctx.fillText('GROUPS: '+list.length+'   ·   TOTAL VISITORS: '+total,W/2,footerY+48);
+ const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+ if(!blob)throw new Error('Could not render report image');
+ return [blob];
 }
 async function getCustomerVisitReportData(){const date=document.getElementById('visitDateFilter')?.value||customerVisitBangkokDate();const {data,error}=await sb.from('customer_visit_logs').select('id,visit_date,group_name,group_number,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status').eq('visit_date',date).order('group_number',{ascending:true});if(error)throw error;return {rows:data||[],date}}
 async function saveCustomerVisitReport(){try{const {rows,date}=await getCustomerVisitReportData(),images=await createCustomerVisitReportBlob(rows,date);for(let i=0;i<images.length;i++){const url=URL.createObjectURL(images[i]),a=document.createElement('a');a.href=url;a.download='customer-visits-'+date+'-page-'+(i+1)+'.png';document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,180));URL.revokeObjectURL(url)}}catch(e){alert('Could not save Customer Visits report images: '+(e.message||e))}}
