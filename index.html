@@ -7831,7 +7831,7 @@ async function renderCustomerVisits(){
  await loadCustomerVisits();
 }
 async function createCustomerVisitReportBlob(rows,date){
- const list=Array.isArray(rows)?rows:[],W=1200,H=1697,pad=64,headerY=245,detailStart=430,rowH=58,rowsPerPage=18;
+ const list=Array.isArray(rows)?rows:[],W=1200,H=1697,pad=64,headerY=245,detailStart=430,rowH=82,rowsPerPage=10;
  const total=list.reduce((n,x)=>n+(Number(x.total_visitors)||0),0),thai=list.reduce((n,x)=>n+(Number(x.thai_visitors)||0),0),foreign=list.reduce((n,x)=>n+(Number(x.foreign_visitors)||0),0),review=list.reduce((n,x)=>n+(Number(x.review_visitors)||0),0);
  const pending=list.filter(x=>x.status!=='completed').length,completed=list.filter(x=>x.status==='completed').length;
  const detailPages=Math.max(1,Math.ceil(list.length/rowsPerPage)),pageCount=1+detailPages,pages=[];
@@ -7860,7 +7860,7 @@ async function createCustomerVisitReportBlob(rows,date){
   ctx.fillStyle='#fffaf0';ctx.font='22px Arial';ctx.fillText('All customer visit groups recorded for this date are included',pad,1040);ctx.fillText('in the detailed pages that follow.',pad,1078);
   pages.push(c);
  }
- // Detail pages, 18 groups per page
+ // Detail pages, 10 groups per page to preserve the previously approved report layout
  for(let p=0;p<detailPages;p++){
   const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');drawBase(ctx,p+2,'CUSTOMER VISIT DETAILS · GROUPS '+(p*rowsPerPage+1)+'–'+Math.min((p+1)*rowsPerPage,list.length));
   const labels=['GROUP','TYPE','PEOPLE','ENTRY','EXIT','STATUS / DURATION'],xs=[pad,230,430,590,760,930,W-pad];
@@ -7868,6 +7868,7 @@ async function createCustomerVisitReportBlob(rows,date){
   const subset=list.slice(p*rowsPerPage,(p+1)*rowsPerPage);
   subset.forEach((r,i)=>{const y=detailStart+58+i*rowH;ctx.fillStyle=i%2?'#eaf0f5':'#fffdf7';ctx.fillRect(pad,y,W-pad*2,rowH);ctx.fillStyle='#10213b';ctx.font='bold 19px Arial';ctx.textAlign='center';const vals=[String(r.group_number||r.group_name||'-'),({thai:'Thai',foreign:'Foreign',review:'Review'})[r.visitor_type]||'Thai',String(Number(r.total_visitors)||0),r.entry_at?timeFmt.format(new Date(r.entry_at)):'—',r.exit_at?timeFmt.format(new Date(r.exit_at)):'—',(r.status==='completed'?'Completed':'Pending')+(r.exit_at?' · '+durationLabel(r):'')];vals.forEach((v,j)=>ctx.fillText(String(v).slice(0,24),(xs[j]+xs[j+1])/2,y+36))});
   if(!subset.length){ctx.fillStyle='#fffaf0';ctx.font='24px Arial';ctx.textAlign='center';ctx.fillText('No customer visit records for this date.',W/2,detailStart+150)}
+  if(p<detailPages-1){ctx.fillStyle='#f5d48b';ctx.font='bold 20px Arial';ctx.textAlign='right';ctx.fillText('CONTINUED ON NEXT PAGE',W-pad,detailStart+58+subset.length*rowH+48)}
   pages.push(c);
  }
  // Export every designed report page as a separate PNG image.
