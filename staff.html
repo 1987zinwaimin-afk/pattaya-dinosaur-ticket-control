@@ -4754,8 +4754,55 @@ function renderStaffCustomerVisits(){
  document.getElementById('staffCvReport').onclick=()=>staffCustomerVisitExport(false);document.getElementById('staffCvShare').onclick=()=>staffCustomerVisitExport(true);
  loadStaffCustomerVisits();
 }
-async function loadStaffCustomerVisits(){const host=document.getElementById('staffCvHistory');if(!host)return;const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;host.textContent=t('Loading visitor records…','กำลังโหลดบันทึกผู้เข้าชม…','ဖတ်နေသည်…');try{const date=document.getElementById('staffCvFilter')?.value||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());const [{data:rows,error},{data:pending,error:pendingError}]=await Promise.all([sb.from('customer_visit_logs').select('id,visit_date,group_number,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status').eq('visit_date',date).order('group_number',{ascending:true}),sb.from('customer_visit_logs').select('id,total_visitors').eq('status','pending')]);if(error)throw error;if(pendingError)throw pendingError;staffCustomerVisitRows=rows||[];const sum=k=>staffCustomerVisitRows.reduce((n,r)=>n+Number(r[k]||0),0),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v)};set('staffCvTotal',sum('total_visitors'));set('staffCvThai',sum('thai_visitors'));set('staffCvForeign',sum('foreign_visitors'));set('staffCvReview',sum('review_visitors'));set('staffCvNext',Math.max(0,...staffCustomerVisitRows.map(r=>Number(r.group_number)||0))+1);const inside=pending.reduce((n,r)=>n+Number(r.total_visitors||0),0);host.innerHTML='<div class="subtle" style="font-size:12px;margin-bottom:7px">'+t('Pending groups: ','กลุ่มที่รอดำเนินการ: ','ဆိုင်းငံ့အဖွဲ့: ')+pending.length+' · '+t('People inside: ','จำนวนคนภายใน: ','အတွင်းရှိသူ: ')+inside+'</div>'+(staffCustomerVisitRows.length?staffCustomerVisitRows.map(r=>{const fmt=v=>v?new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';const mins=r.duration_minutes;const dur=mins===null?'':mins<60?mins+' min':Math.floor(mins/60)+' h '+(mins%60)+' min';return '<article class="panel" style="padding:9px;margin:6px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--gold)">#'+Number(r.group_number||0)+' · '+({thai:'🇹🇭 '+t('Thai','ชาวไทย','ထိုင်း'),foreign:'🌐 '+t('Foreign','ชาวต่างชาติ','နိုင်ငံခြား'),review:'⭐ '+t('Review','รอตรวจสอบ','စစ်ဆေးရန်')})[r.visitor_type]+'</b><strong>'+Number(r.total_visitors)+' '+t('people','คน','ဦး')+'</strong></div><div class="subtle" style="font-size:12px;margin-top:4px">'+t('Entry','เข้า','ဝင်')+': '+fmt(r.entry_at)+' · '+t('Exit','ออก','ထွက်')+': '+fmt(r.exit_at)+'</div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px"><span style="font-size:12px">'+(r.status==='completed'?'✓ '+t('Completed','เสร็จสิ้น','ပြီးဆုံး')+(dur?' · '+dur:''):'● '+t('Pending','รอดำเนินการ','ဆိုင်းငံ့'))+'</span><div style="display:flex;gap:5px">'+'<button type="button" class="blue" data-staff-cv-qr="'+esc(r.id)+'">▣ QR</button>'+(r.status==='pending'?'<button type="button" class="gold" data-staff-cv-out="'+esc(r.id)+'">✓ '+t('Check-out','เช็กเอาต์','ထွက်စာရင်း')+'</button>':'')+'<button type="button" class="blue" data-staff-cv-edit="'+esc(r.id)+'">✎</button><button type="button" class="red" data-staff-cv-del="'+esc(r.id)+'">🗑</button></div></div></article>'}).join(''):'<p class="subtle">'+t('No visitor records for this date.','ไม่มีบันทึกในวันที่เลือก','ဤရက်စွဲအတွက် မှတ်တမ်းမရှိပါ။')+'</p>');host.querySelectorAll('[data-staff-cv-qr]').forEach(b=>b.onclick=async()=>{const row=staffCustomerVisitRows.find(r=>String(r.id)===b.dataset.staffCvQr);if(row)try{await showStaffCvQr(row)}catch(e){alert(e.message||e)}});host.querySelectorAll('[data-staff-cv-out]').forEach(b=>b.onclick=async()=>{if(!confirm(t('Mark this group completed and set exit time to now?','ยืนยันเช็กเอาต์กลุ่มนี้และบันทึกเวลาปัจจุบันหรือไม่?','ဤအဖွဲ့ကို ပြီးဆုံးအဖြစ် သတ်မှတ်ပြီး လက်ရှိအချိန်ကို ထွက်ချိန်အဖြစ် မှတ်မလား။')))return;b.disabled=true;try{const {error}=await sb.from('customer_visit_logs').update({status:'completed',exit_at:new Date().toISOString()}).eq('id',b.dataset.staffCvOut);if(error)throw error;await loadStaffCustomerVisits()}catch(e){b.disabled=false;alert(e.message||e)}});host.querySelectorAll('[data-staff-cv-edit]').forEach(b=>b.onclick=()=>openStaffCustomerVisitEditor(staffCustomerVisitRows.find(r=>String(r.id)===b.dataset.staffCvEdit)));host.querySelectorAll('[data-staff-cv-del]').forEach(b=>b.onclick=async()=>{if(!confirm(t('Delete this Customer Visit record only?','ลบเฉพาะบันทึกผู้เข้าชมนี้หรือไม่?','ဤ Customer Visits မှတ်တမ်းတစ်ခုတည်းကို ဖျက်မလား။')))return;b.disabled=true;try{const {error}=await sb.from('customer_visit_logs').delete().eq('id',b.dataset.staffCvDel);if(error)throw error;await loadStaffCustomerVisits()}catch(e){b.disabled=false;alert(e.message||e)}})}catch(e){host.innerHTML='<p style="color:#ff9aa9">'+t('Could not load Customer Visits: ','ไม่สามารถโหลดข้อมูลได้: ','Customer Visits ဖတ်မရပါ: ')+esc(e.message||e)+'</p><button type="button" class="blue" id="staffCvRetry">'+t('Retry','ลองอีกครั้ง','ထပ်ကြိုးစားရန်')+'</button>';document.getElementById('staffCvRetry').onclick=loadStaffCustomerVisits}}
+async function loadStaffCustomerVisits(){
+ const host=document.getElementById('staffCvHistory');if(!host)return;
+ const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
+ host.textContent=t('Loading visitor records…','กำลังโหลดบันทึกผู้เข้าชม…','ဖတ်နေသည်…');
+ try{
+  const date=document.getElementById('staffCvFilter')?.value||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
+  const [{data:rows,error},{data:pending,error:pendingError}]=await Promise.all([
+   sb.from('customer_visit_logs').select('id,visit_date,group_number,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status').eq('visit_date',date).order('group_number',{ascending:true}),
+   sb.from('customer_visit_logs').select('id,total_visitors').eq('status','pending')
+  ]);
+  if(error)throw error;if(pendingError)throw pendingError;
+  staffCustomerVisitRows=rows||[];
+  const sum=k=>staffCustomerVisitRows.reduce((n,r)=>n+Number(r[k]||0),0),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v)};
+  set('staffCvTotal',sum('total_visitors'));set('staffCvThai',sum('thai_visitors'));set('staffCvForeign',sum('foreign_visitors'));set('staffCvReview',sum('review_visitors'));
+  set('staffCvNext',Math.max(0,...staffCustomerVisitRows.map(r=>Number(r.group_number)||0))+1);
+  const inside=pending.reduce((n,r)=>n+Number(r.total_visitors||0),0);
+  const pendingRows=staffCustomerVisitRows.filter(r=>r.status==='pending');
+  const completedRows=staffCustomerVisitRows.filter(r=>r.status==='completed');
+  const selected=staffCustomerVisitStatusView==='completed'?completedRows:pendingRows;
+  const countLabel=(n)=>String(n);
+  host.innerHTML='<div class="staff-cv-status-tabs" role="tablist" aria-label="Visit status">'+
+   '<button type="button" role="tab" aria-selected="'+(staffCustomerVisitStatusView==='pending'?'true':'false')+'" class="'+(staffCustomerVisitStatusView==='pending'?'active':'')+'" data-staff-cv-view="pending">⏳ '+t('Pending','ဆိုင်းငံ့','รอดำเนินการ')+' <b>'+countLabel(pendingRows.length)+'</b></button>'+
+   '<button type="button" role="tab" aria-selected="'+(staffCustomerVisitStatusView==='completed'?'true':'false')+'" class="'+(staffCustomerVisitStatusView==='completed'?'active':'')+'" data-staff-cv-view="completed">✓ '+t('Completed','ပြီးဆုံး','เสร็จสิ้น')+' <b>'+countLabel(completedRows.length)+'</b></button>'+
+  '</div><div class="subtle" style="font-size:12px;margin:5px 0 8px">'+
+   (staffCustomerVisitStatusView==='pending'?t('People currently inside: ','လက်ရှိအတွင်းရှိသူ: ','จำนวนคนที่อยู่ภายใน: ')+inside:t('Completed groups for selected date','ရွေးထားသောရက်စွဲတွင် ပြီးဆုံးသောအဖွဲ့များ','กลุ่มที่เสร็จสิ้นในวันที่เลือก'))+
+  '</div>'+
+  (selected.length?selected.map(r=>{
+   const fmt=v=>v?new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';
+   const mins=r.duration_minutes;const dur=mins===null?'':mins<60?mins+' min':Math.floor(mins/60)+' h '+(mins%60)+' min';
+   return '<article class="panel" style="padding:9px;margin:6px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--gold)">#'+Number(r.group_number||0)+' · '+({thai:'🇹🇭 '+t('Thai','ထိုင်း','ชาวไทย'),foreign:'🌐 '+t('Foreign','နိုင်ငံခြား','ชาวต่างชาติ'),review:'⭐ '+t('Review','စစ်ဆေးရန်','รอตรวจสอบ')})[r.visitor_type]+'</b><strong>'+Number(r.total_visitors)+' '+t('people','ဦး','คน')+'</strong></div><div class="subtle" style="font-size:12px;margin-top:4px">'+t('Entry','ဝင်','เข้า')+': '+fmt(r.entry_at)+' · '+t('Exit','ထွက်','ออก')+': '+fmt(r.exit_at)+'</div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px"><span style="font-size:12px">'+(r.status==='completed'?'✓ '+t('Completed','ပြီးဆုံး','เสร็จสิ้น')+(dur?' · '+dur:''):'● '+t('Pending','ဆိုင်းငံ့','รอดำเนินการ'))+'</span><div style="display:flex;gap:5px"><button type="button" class="blue" data-staff-cv-qr="'+esc(r.id)+'">▣ QR</button>'+(r.status==='pending'?'<button type="button" class="gold" data-staff-cv-out="'+esc(r.id)+'">✓ '+t('Check-out','ထွက်စာရင်း','เช็กเอาต์')+'</button>':'')+'<button type="button" class="blue" data-staff-cv-edit="'+esc(r.id)+'">✎</button><button type="button" class="red" data-staff-cv-del="'+esc(r.id)+'">🗑</button></div></div></article>'
+  }).join(''):'<p class="subtle">'+(staffCustomerVisitStatusView==='pending'?t('No pending visits for this date.','ဤရက်စွဲတွင် Pending မှတ်တမ်းမရှိပါ။','ไม่มีรายการรอดำเนินการในวันนี้'):t('No completed visits for this date.','ဤရက်စွဲတွင် Completed မှတ်တမ်းမရှိပါ။','ไม่มีรายการเสร็จสิ้นในวันนี้'))+'</p>');
+  host.querySelectorAll('[data-staff-cv-view]').forEach(btn=>btn.onclick=()=>{staffCustomerVisitStatusView=btn.dataset.staffCvView;loadStaffCustomerVisits()});
+  host.querySelectorAll('[data-staff-cv-qr]').forEach(btn=>btn.onclick=async()=>{const row=staffCustomerVisitRows.find(r=>String(r.id)===btn.dataset.staffCvQr);if(row)try{await showStaffCvQr(row)}catch(e){alert(e.message||e)}});
+  host.querySelectorAll('[data-staff-cv-out]').forEach(btn=>btn.onclick=async()=>{
+   if(!confirm(t('Mark this group completed and set exit time to now?','ဤအဖွဲ့ကို Completed အဖြစ်သတ်မှတ်ပြီး လက်ရှိအချိန်ကို ထွက်ချိန်အဖြစ် မှတ်မလား။','ยืนยันเช็กเอาต์กลุ่มนี้และบันทึกเวลาปัจจุบันหรือไม่?')))return;
+   btn.disabled=true;try{const {error}=await sb.from('customer_visit_logs').update({status:'completed',exit_at:new Date().toISOString()}).eq('id',btn.dataset.staffCvOut);if(error)throw error;await loadStaffCustomerVisits()}catch(e){btn.disabled=false;alert(e.message||e)}
+  });
+  host.querySelectorAll('[data-staff-cv-edit]').forEach(btn=>btn.onclick=()=>openStaffCustomerVisitEditor(staffCustomerVisitRows.find(r=>String(r.id)===btn.dataset.staffCvEdit)));
+  host.querySelectorAll('[data-staff-cv-del]').forEach(btn=>btn.onclick=async()=>{
+   if(!confirm(t('Delete this Customer Visit record only?','ဤ Customer Visits မှတ်တမ်းတစ်ခုတည်းကို ဖျက်မလား။','ลบเฉพาะบันทึกผู้เข้าชมนี้หรือไม่?')))return;
+   btn.disabled=true;try{const {error}=await sb.from('customer_visit_logs').delete().eq('id',btn.dataset.staffCvDel);if(error)throw error;await loadStaffCustomerVisits()}catch(e){btn.disabled=false;alert(e.message||e)}
+  });
+ }catch(e){
+  host.innerHTML='<p style="color:#ff9aa9">'+t('Could not load Customer Visits: ','Customer Visits ဖတ်မရပါ: ','ไม่สามารถโหลดข้อมูลได้: ')+esc(e.message||e)+'</p><button type="button" class="blue" id="staffCvRetry">'+t('Retry','ထပ်ကြိုးစားရန်','ลองอีกครั้ง')+'</button>';
+  document.getElementById('staffCvRetry').onclick=loadStaffCustomerVisits;
+ }
+}
 function openStaffCustomerVisitEditor(r){if(!r)return;const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;const fmt=v=>{if(!v)return '';const d=new Date(v);return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)+'T'+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)};const entry=fmt(r.entry_at).split('T');const exit=r.exit_at?fmt(r.exit_at).split('T')[1]:'';const modal=document.createElement('div');modal.style.cssText='position:fixed;inset:0;z-index:10050;background:#000b;display:grid;place-items:center;padding:16px';modal.innerHTML='<section class="panel" style="width:min(100%,440px);padding:16px"><h3 style="color:var(--gold)">'+t('Edit group #','แก้ไขกลุ่ม #','အဖွဲ့ပြင်ဆင်ရန် #')+esc(r.group_number)+'</h3><form id="staffCvEditForm" style="display:grid;gap:9px"><label>'+t('People','จำนวนคน','လူဦးရေ')+'<input id="staffCvEditCount" type="number" min="1" max="1000" required value="'+Number(r.total_visitors)+'"></label><label>'+t('Visitor type','ประเภทผู้เข้าชม','ဧည့်သည်အမျိုးအစား')+'<select id="staffCvEditType"><option value="thai">Thai</option><option value="foreign">Foreign</option><option value="review">Review</option></select></label><label>'+t('Entry date','วันที่เข้า','ဝင်ရက်စွဲ')+'<input id="staffCvEditDate" type="date" required value="'+entry[0]+'"></label><label>'+t('Entry time','เวลาเข้า','ဝင်ချိန်')+'<input id="staffCvEditTime" type="time" required value="'+entry[1]+'"></label><label>'+t('Exit time (optional)','เวลาออก (ไม่บังคับ)','ထွက်ချိန် (မဖြစ်မနေမဟုတ်ပါ)')+'<input id="staffCvEditExit" type="time" value="'+exit+'"></label><div style="display:flex;gap:8px"><button type="button" class="blue" id="staffCvEditCancel">'+t('Cancel','ยกเลิก','မလုပ်တော့ပါ')+'</button><button type="submit" class="gold" id="staffCvEditSave" style="flex:1">'+t('Save changes','บันทึกการเปลี่ยนแปลง','ပြင်ဆင်ချက်သိမ်းရန်')+'</button></div><p id="staffCvEditError" class="auth-error"></p></form></section>';document.body.appendChild(modal);document.getElementById('staffCvEditType').value=r.visitor_type||'thai';document.getElementById('staffCvEditCancel').onclick=()=>modal.remove();modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const count=Number(document.getElementById('staffCvEditCount').value),kind=document.getElementById('staffCvEditType').value,date=document.getElementById('staffCvEditDate').value,time=document.getElementById('staffCvEditTime').value,exitTime=document.getElementById('staffCvEditExit').value,err=document.getElementById('staffCvEditError'),btn=document.getElementById('staffCvEditSave');if(!Number.isInteger(count)||count<1||count>1000){err.textContent=t('Enter 1–1000 people.','กรุณาระบุจำนวน 1–1,000 คน','လူဦးရေ ၁ မှ ၁၀၀၀ ထည့်ပါ။');return}const entryAt=new Date(date+'T'+time+':00+07:00');const exitAt=exitTime?new Date(date+'T'+exitTime+':00+07:00'):null;if(Number.isNaN(entryAt.getTime())||(exitAt&&Number.isNaN(exitAt.getTime()))||(exitAt&&exitAt<entryAt)){err.textContent=t('Check entry and exit times.','กรุณาตรวจสอบเวลาเข้าและออก','ဝင်ချိန်နှင့်ထွက်ချိန်ကို စစ်ဆေးပါ။');return}btn.disabled=true;try{const patch={total_visitors:count,visitor_type:kind,thai_visitors:kind==='thai'?count:0,foreign_visitors:kind==='foreign'?count:0,review_visitors:kind==='review'?count:0,entry_at:entryAt.toISOString(),exit_at:exitAt?exitAt.toISOString():null,status:exitAt?'completed':'pending'};const {error}=await sb.from('customer_visit_logs').update(patch).eq('id',r.id);if(error)throw error;modal.remove();await loadStaffCustomerVisits()}catch(error){err.textContent=error.message||String(error);btn.disabled=false}}}
+let staffCustomerVisitStatusView='pending';
 let staffCustomerVisitRows=[];
 async function staffCustomerVisitExport(share){const date=document.getElementById('staffCvFilter')?.value||'';const rows=staffCustomerVisitRows||[];const lines=[['Group','Type','People','Entry','Exit','Duration'],...rows.map(r=>[r.group_number,r.visitor_type,r.total_visitors,r.entry_at,r.exit_at,r.duration_minutes])];const csv='\uFEFF'+lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const file=new File([blob],'customer-visits-'+date+'.csv',{type:'text/csv'});if(share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Customer Visits Report'});return}catch(e){if(e.name==='AbortError')return}}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 async function archiveTicket(id){
@@ -7776,3 +7823,558 @@ body.theme-light #side #closeMenu{background:#fff!important;color:#344d63!import
  new MutationObserver(scan).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-festival-theme','class']});scan();
 })();
 </script>
+
+
+<style id="pdk-staff-header-datetime-dock-v1">
+/* Staff-only header replacement. Owner index.html is intentionally untouched. */
+html.pdk-staff-hide-brand-header header.brand-header{display:none!important}
+#pdkStaffDateTimeDock{
+ position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:40!important;
+ width:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+ gap:0!important;margin:0!important;padding:0!important;box-sizing:border-box!important;
+ background:linear-gradient(110deg,#06172a,#0b2c49)!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.24)!important;
+}
+#pdkStaffDateTimeDock #appDateTime{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ width:100%!important;max-width:none!important;height:clamp(142px,20vw,190px)!important;
+ min-height:142px!important;max-height:220px!important;flex:0 0 auto!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ box-shadow:none!important;box-sizing:border-box!important;
+}
+#pdkStaffDateTimeDock #appDateTime::before,
+#pdkStaffDateTimeDock #appDateTime::after{background:transparent!important;opacity:0!important;box-shadow:none!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-scene,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;z-index:0!important;pointer-events:none!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art{overflow:hidden!important;border-radius:0!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(2,10,27,.24),transparent 34%,transparent 66%,rgba(2,10,27,.24)),linear-gradient(180deg,rgba(2,10,27,.08),transparent 45%,rgba(2,10,27,.28))}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{
+ position:absolute!important;top:0!important;bottom:0!important;width:50%!important;height:100%!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;gap:3px!important;
+ padding:12px clamp(12px,3vw,28px)!important;box-sizing:border-box!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;z-index:5!important;
+}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date{left:0!important;align-items:flex-start!important;text-align:left!important}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{right:0!important;align-items:flex-end!important;text-align:right!important}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-caption{font-size:clamp(9px,1.6vw,13px)!important;color:#ffe2a0!important;letter-spacing:.7px!important;text-shadow:0 2px 5px #000!important}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-date strong,
+#pdkStaffDateTimeDock #appDateTime .app-datetime-clock strong{font-size:clamp(19px,4vw,30px)!important;line-height:1.08!important;color:#fff!important;text-shadow:0 2px 8px #000,0 0 14px #0008!important}
+#pdkStaffDateTimeDock #appDateTime #appWeekdayValue,
+#pdkStaffDateTimeDock #appDateTime .app-datetime-zone,
+#pdkStaffDateTimeDock #appDateTime .app-holiday-label{font-size:clamp(9px,1.5vw,12px)!important;color:#fff!important;background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:0 2px 6px #000!important;padding:0!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-controlbar{
+ width:100%!important;min-height:44px!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;padding:4px 10px!important;box-sizing:border-box!important;
+ background:#071a33!important;border-top:1px solid rgba(255,224,154,.28)!important;
+}
+#pdkStaffDateTimeDock #openMenu,
+#pdkStaffDateTimeDock #staffAlarmHeaderButton{
+ position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ transform:none!important;z-index:45!important;flex:0 0 38px!important;width:38px!important;height:38px!important;
+ min-width:38px!important;min-height:38px!important;padding:0!important;border-radius:12px!important;
+}
+#pdkStaffDateTimeDock #openMenu{font-size:20px!important}
+#pdkStaffDateTimeDock #staffAlarmHeaderButton[hidden]{display:none!important}
+html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff-header-height,190px) + 14px)!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-datetime-resize-handle{position:absolute!important;z-index:35!important;display:block!important;touch-action:none!important;user-select:none!important;background:rgba(255,224,154,.25)!important;border:1px solid rgba(255,224,154,.8)!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-datetime-resize-width{right:0!important;top:35%!important;bottom:35%!important;width:10px!important;cursor:ew-resize!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-datetime-resize-height{left:35%!important;right:35%!important;bottom:0!important;height:10px!important;cursor:ns-resize!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-datetime-resize-corner{right:0!important;bottom:0!important;width:22px!important;height:22px!important;cursor:nwse-resize!important}
+@media(max-width:600px){
+ #pdkStaffDateTimeDock #appDateTime{height:150px!important;min-height:150px!important}
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{padding:8px 10px!important}
+ #pdkStaffDateTimeDock #appDateTime .app-datetime-date strong,
+ #pdkStaffDateTimeDock #appDateTime .app-datetime-clock strong{font-size:clamp(17px,5vw,24px)!important}
+ #pdkStaffDateTimeDock .pdk-staff-datetime-controlbar{min-height:42px!important;padding:3px 8px!important}
+}
+</style>
+<script id="pdk-staff-header-datetime-dock-v1">
+(function(){
+ let observer=null,mounted=false;
+ function mountStaffDateTimeDock(){
+  let role='';
+  try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
+  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
+  const auth=document.getElementById('authScreen');
+  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
+  const card=document.getElementById('appDateTime');
+  const menu=document.getElementById('openMenu');
+  const alarm=document.getElementById('staffAlarmHeaderButton');
+  if(!card||!menu)return false;
+  let dock=document.getElementById('pdkStaffDateTimeDock');
+  if(!dock){
+   dock=document.createElement('section');dock.id='pdkStaffDateTimeDock';
+   dock.setAttribute('aria-label','Staff Date, Time and Menu');
+   const bar=document.createElement('div');bar.className='pdk-staff-datetime-controlbar';
+   const parent=card.parentNode;if(!parent)return false;
+   parent.insertBefore(dock,card);dock.appendChild(card);dock.appendChild(bar);
+  }
+  let bar=dock.querySelector('.pdk-staff-datetime-controlbar');
+  if(!bar){bar=document.createElement('div');bar.className='pdk-staff-datetime-controlbar';dock.appendChild(bar)}
+  if(card.parentNode!==dock)dock.insertBefore(card,bar);
+  if(menu.parentNode!==bar)bar.appendChild(menu);
+  if(alarm&&alarm.parentNode!==bar)bar.appendChild(alarm);
+  if(!card.querySelector('.pdk-datetime-resize-handle')){
+   const makeHandle=(kind,label)=>{const h=document.createElement('div');h.className='pdk-datetime-resize-handle pdk-datetime-resize-'+kind;h.setAttribute('role','separator');h.setAttribute('aria-label',label);h.title=label;h.dataset.resizeAxis=kind;card.appendChild(h);return h};
+   ['width','height','corner'].forEach(kind=>{
+    const label=kind==='width'?'Resize Date & Time width':kind==='height'?'Resize Date & Time height':'Resize Date & Time';
+    makeHandle(kind,label).addEventListener('pointerdown',event=>{
+     if(event.button!==0&&event.pointerType==='mouse')return;
+     event.preventDefault();event.stopPropagation();
+     const axis=kind,startX=event.clientX,startY=event.clientY,rect=card.getBoundingClientRect(),startWidth=rect.width,startHeight=rect.height;
+     const move=e=>{const dx=e.clientX-startX,dy=e.clientY-startY;
+      const width=Math.max(240,Math.min(window.innerWidth,startWidth+(axis==='height'?0:dx)));
+      const height=Math.max(120,Math.min(window.innerHeight-70,startHeight+(axis==='width'?0:dy)));
+      if(axis!=='height')card.style.setProperty('width',width+'px','important');
+      if(axis!=='width')card.style.setProperty('height',height+'px','important');
+      syncHeight();
+     };
+     const stop=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);window.removeEventListener('pointercancel',stop)};
+     window.addEventListener('pointermove',move,{passive:false});window.addEventListener('pointerup',stop,{once:true});window.addEventListener('pointercancel',stop,{once:true});
+    },{passive:false});
+   });
+  }
+  function syncHeight(){const h=Math.ceil(dock.getBoundingClientRect().height);if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px')}
+  syncHeight();
+  if(!dock.__pdkStaffDockObserver&&'ResizeObserver'in window){dock.__pdkStaffDockObserver=new ResizeObserver(syncHeight);dock.__pdkStaffDockObserver.observe(dock)}
+  document.documentElement.classList.add('pdk-staff-hide-brand-header');
+  mounted=true;if(observer){observer.disconnect();observer=null}
+  return true;
+ }
+ function start(){if(mountStaffDateTimeDock())return;if(!observer&&document.documentElement){observer=new MutationObserver(()=>{if(!mounted)mountStaffDateTimeDock()});observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('load',start,{once:true});
+})();
+</script>
+
+<style id="pdk-staff-date-time-lowerbar-v1">
+/* Staff only: keep the visual Date & Time panel above, with live date/time in its lower bar. */
+#pdkStaffDateTimeDock #appDateTime{height:clamp(88px,13vw,126px)!important;min-height:88px!important;max-height:126px!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values{width:100%!important;min-height:66px!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center!important;gap:12px!important;padding:8px clamp(12px,3vw,24px)!important;box-sizing:border-box!important;background:linear-gradient(110deg,#0b2944,#123d5c)!important;border-top:1px solid rgba(255,224,154,.36)!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values>.app-datetime-date,#pdkStaffDateTimeDock .pdk-staff-datetime-values>.app-datetime-clock{position:relative!important;inset:auto!important;width:auto!important;height:auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:2px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;z-index:2!important;box-sizing:border-box!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values>.app-datetime-date{align-items:flex-start!important;text-align:left!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values>.app-datetime-clock{align-items:flex-end!important;text-align:right!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-caption{color:#ffe2a0!important;font-size:9px!important;letter-spacing:.8px!important;text-shadow:none!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-date strong,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-clock strong{color:#fff!important;font-size:clamp(17px,3.5vw,24px)!important;line-height:1.12!important;text-shadow:none!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values #appWeekdayValue,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-zone,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-holiday-label{color:#d7e5f1!important;font-size:10px!important;text-shadow:none!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+@media(max-width:600px){#pdkStaffDateTimeDock #appDateTime{height:90px!important;min-height:90px!important}#pdkStaffDateTimeDock .pdk-staff-datetime-values{min-height:62px!important;padding:7px 10px!important;gap:7px!important}#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-date strong,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-clock strong{font-size:clamp(15px,4.3vw,21px)!important}#pdkStaffDateTimeDock .pdk-staff-datetime-values #appWeekdayValue,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-zone,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-holiday-label{font-size:9px!important}}
+</style>
+<script id="pdk-staff-date-time-lowerbar-v1">
+(function(){
+ let attempts=0,observer=null;
+ function placeValues(){
+  let role='';try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
+  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
+  const auth=document.getElementById('authScreen');
+  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
+  const dock=document.getElementById('pdkStaffDateTimeDock'),card=document.getElementById('appDateTime');
+  if(!dock||!card)return false;
+  let values=dock.querySelector('.pdk-staff-datetime-values');
+  const date=card.querySelector(':scope > .app-datetime-date'),clock=card.querySelector(':scope > .app-datetime-clock');
+  if(!date||!clock)return false;
+  if(!values){values=document.createElement('div');values.className='pdk-staff-datetime-values';values.setAttribute('aria-label','Date and Thailand time');dock.insertBefore(values,dock.querySelector('.pdk-staff-datetime-controlbar'))}
+  if(date.parentNode!==values)values.appendChild(date);
+  if(clock.parentNode!==values)values.appendChild(clock);
+  const bar=dock.querySelector('.pdk-staff-datetime-controlbar');
+  if(bar&&values.nextElementSibling!==bar)dock.insertBefore(values,bar);
+  const h=Math.ceil(dock.getBoundingClientRect().height);
+  if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px');
+  return true;
+ }
+ function start(){
+  if(placeValues()){if(observer)observer.disconnect();return}
+  if(!observer&&document.documentElement){observer=new MutationObserver(()=>{attempts++;if(placeValues()||attempts>120){observer.disconnect();observer=null}});observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('load',start,{once:true});
+})();
+</script>
+
+<style id="pdk-staff-datetime-video-through-lowerbar-v2">
+/* Staff only: let the festival video continue behind the lower Date/Time bar. */
+#pdkStaffDateTimeDock{background:transparent!important;box-shadow:none!important}
+#pdkStaffDateTimeDock #appDateTime{height:clamp(180px,31vw,240px)!important;min-height:180px!important;max-height:240px!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-video,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-scene{height:100%!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values{
+ position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:7!important;
+ width:100%!important;min-height:76px!important;display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center!important;
+ gap:12px!important;padding:8px clamp(12px,3vw,24px)!important;box-sizing:border-box!important;
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;border-top:1px solid rgba(255,224,154,.26)!important;box-shadow:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values>.app-datetime-date,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values>.app-datetime-clock{
+ position:relative!important;inset:auto!important;width:auto!important;height:auto!important;min-width:0!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;gap:2px!important;
+ padding:0!important;margin:0!important;background:transparent!important;background-color:transparent!important;
+ border:0!important;box-shadow:none!important;z-index:1!important;box-sizing:border-box!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values>.app-datetime-date{align-items:flex-start!important;text-align:left!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values>.app-datetime-clock{align-items:flex-end!important;text-align:right!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-caption{color:#ffe2a0!important;font-size:clamp(9px,1.7vw,12px)!important;text-shadow:0 2px 6px #000,0 1px 2px #000!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-date strong,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-clock strong{color:#fff!important;font-size:clamp(17px,4vw,26px)!important;line-height:1.12!important;text-shadow:0 2px 7px #000,0 0 12px #000!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values #appWeekdayValue,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-zone,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-holiday-label{color:#fff!important;font-size:clamp(9px,1.6vw,11px)!important;text-shadow:0 2px 6px #000,0 1px 2px #000!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+@media(max-width:600px){
+ #pdkStaffDateTimeDock #appDateTime{height:190px!important;min-height:190px!important}
+ #pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values{min-height:72px!important;padding:7px 10px!important;gap:7px!important}
+ #pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-date strong,
+ #pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-clock strong{font-size:clamp(16px,4.4vw,22px)!important}
+}
+</style>
+<script id="pdk-staff-datetime-video-through-lowerbar-v2">
+(function(){
+ let tries=0,observer=null;
+ function moveIntoVideo(){
+  let role='';try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
+  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
+  const auth=document.getElementById('authScreen');
+  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
+  const dock=document.getElementById('pdkStaffDateTimeDock'),card=document.getElementById('appDateTime');
+  if(!dock||!card)return false;
+  let values=card.querySelector('.pdk-staff-datetime-values');
+  const date=card.querySelector(':scope > .app-datetime-date'),clock=card.querySelector(':scope > .app-datetime-clock');
+  if(!date||!clock)return false;
+  if(!values){values=document.createElement('div');values.className='pdk-staff-datetime-values';values.setAttribute('aria-label','Date and Thailand time');card.appendChild(values)}
+  if(date.parentNode!==values)values.appendChild(date);
+  if(clock.parentNode!==values)values.appendChild(clock);
+  const h=Math.ceil(dock.getBoundingClientRect().height);
+  if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px');
+  return true;
+ }
+ function start(){
+  if(moveIntoVideo()){if(observer)observer.disconnect();return}
+  if(!observer&&document.documentElement){observer=new MutationObserver(()=>{tries++;if(moveIntoVideo()||tries>160){observer.disconnect();observer=null}});observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('load',start,{once:true});
+})();
+</script>
+
+<style id="pdk-staff-datetime-clear-card-bg-v3">
+/* Staff only: clear the navy fill of the Date & Time card itself, not just the lower text strip. */
+#pdkStaffDateTimeDock #appDateTime.app-datetime,
+#pdkStaffDateTimeDock #appDateTime.app-datetime.has-festival-theme,
+#pdkStaffDateTimeDock #appDateTime.app-datetime[data-festival-theme],
+#pdkStaffDateTimeDock #appDateTime.app-datetime[data-festival-theme="loy-krathong"]{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border-color:transparent!important;box-shadow:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime::before,
+#pdkStaffDateTimeDock #appDateTime::after,
+#pdkStaffDateTimeDock #appDateTime.app-datetime::before,
+#pdkStaffDateTimeDock #appDateTime.app-datetime::after{
+ background:transparent!important;background-image:none!important;opacity:0!important;box-shadow:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values::before,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values::after{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ box-shadow:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values>.app-datetime-date,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values>.app-datetime-clock{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+}
+</style>
+
+<style id="pdk-staff-match-owner-video-card-v3">
+/* Staff-only mirror of the existing Owner video-backed Date & Time card. */
+#pdkStaffDateTimeDock{background:transparent!important;box-shadow:none!important}
+#pdkStaffDateTimeDock #appDateTime{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:1px solid rgba(255,255,255,.24)!important;
+ box-shadow:0 8px 28px rgba(0,0,0,.16)!important;isolation:isolate!important;
+ height:clamp(250px,66vw,390px)!important;min-height:190px!important;
+ max-height:calc(100vh - 90px)!important;border-radius:22px!important;
+}
+#pdkStaffDateTimeDock #appDateTime::before,
+#pdkStaffDateTimeDock #appDateTime::after{background:transparent!important;opacity:0!important;box-shadow:none!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art{
+ top:0!important;left:0!important;right:0!important;width:100%!important;height:100%!important;
+ border-radius:inherit!important;z-index:0!important;pointer-events:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art video,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art img,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art .pdk-festival-video,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-video,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-scene{
+ width:100%!important;height:100%!important;object-fit:cover!important;z-index:0!important;
+}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{
+ position:absolute!important;bottom:0!important;top:auto!important;width:50%!important;height:32%!important;
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:center!important;
+ gap:2px!important;padding:9px 18px!important;background:transparent!important;
+ background-color:transparent!important;background-image:none!important;backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important;z-index:8!important;
+}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date{left:0!important;align-items:flex-start!important;text-align:left!important}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{right:0!important;align-items:flex-end!important;text-align:right!important}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-caption{font-size:clamp(10px,1.6vw,16px)!important;color:#e9c778!important;letter-spacing:.5px!important;text-shadow:0 2px 7px rgba(0,0,0,.78),0 1px 2px rgba(0,0,0,.9)!important}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-date strong{font-size:clamp(22px,3vw,38px)!important;line-height:1.05!important;color:#fff!important;text-shadow:0 2px 7px rgba(0,0,0,.78),0 1px 2px rgba(0,0,0,.9)!important}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-clock strong{font-size:clamp(22px,3.2vw,40px)!important;line-height:1.05!important;color:#fff!important;text-shadow:0 2px 7px rgba(0,0,0,.78),0 1px 2px rgba(0,0,0,.9)!important}
+#pdkStaffDateTimeDock #appDateTime #appWeekdayValue,
+#pdkStaffDateTimeDock #appDateTime .app-datetime-zone,
+#pdkStaffDateTimeDock #appDateTime .app-holiday-label{
+ font-size:clamp(10px,1.45vw,16px)!important;color:#fff!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+ text-shadow:0 2px 7px rgba(0,0,0,.78),0 1px 2px rgba(0,0,0,.9)!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values{display:contents!important;position:static!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-controlbar{background:transparent!important;border-top:0!important;box-shadow:none!important}
+@media(max-width:700px){
+ #pdkStaffDateTimeDock #appDateTime{height:clamp(250px,66vw,390px)!important;min-height:190px!important;max-height:calc(100vh - 90px)!important;border-radius:22px!important}
+ #pdkStaffDateTimeDock #appDateTime .pdk-festival-art{height:100%!important}
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{height:33%!important;padding:7px 12px!important}
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-date strong{font-size:clamp(20px,5.2vw,28px)!important}
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-clock strong{font-size:clamp(20px,5.2vw,29px)!important}
+ #pdkStaffDateTimeDock #appDateTime .app-datetime-zone{white-space:normal!important;text-align:right!important}
+}
+</style>
+<script id="pdk-staff-match-owner-video-card-v3">
+(function(){
+ let count=0,mo=null;
+ function restoreOwnerLikeStructure(){
+  let role='';try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
+  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
+  const auth=document.getElementById('authScreen');
+  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
+  const dock=document.getElementById('pdkStaffDateTimeDock'),card=document.getElementById('appDateTime');
+  if(!dock||!card)return false;
+  const values=card.querySelector('.pdk-staff-datetime-values');
+  const date=values?.querySelector('.app-datetime-date')||dock.querySelector('#appDateTime>.app-datetime-date');
+  const clock=values?.querySelector('.app-datetime-clock')||dock.querySelector('#appDateTime>.app-datetime-clock');
+  if(date&&date.parentNode!==card)card.appendChild(date);
+  if(clock&&clock.parentNode!==card)card.appendChild(clock);
+  if(values&&!values.children.length)values.remove();
+  const h=Math.ceil(dock.getBoundingClientRect().height);
+  if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px');
+  return !!(date&&clock);
+ }
+ function run(){
+  if(restoreOwnerLikeStructure()){if(mo){mo.disconnect();mo=null}return}
+  if(!mo&&document.documentElement){mo=new MutationObserver(()=>{count++;if(restoreOwnerLikeStructure()||count>180){mo.disconnect();mo=null}});mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
+ window.addEventListener('load',run,{once:true});
+})();
+</script>
+
+<style id="pdk-staff-date-time-inside-card-v4">
+/* Final Staff layout: date and clock must be children of the video card itself. */
+#pdkStaffDateTimeDock #appDateTime{position:relative!important;overflow:hidden!important;isolation:isolate!important}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{
+ position:absolute!important;top:auto!important;bottom:0!important;height:34%!important;min-height:0!important;
+ width:50%!important;display:flex!important;flex-direction:column!important;justify-content:center!important;
+ gap:3px!important;padding:8px 14px!important;margin:0!important;box-sizing:border-box!important;
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;z-index:10!important;
+}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date{left:0!important;right:auto!important;align-items:flex-start!important;text-align:left!important}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{right:0!important;left:auto!important;align-items:flex-end!important;text-align:right!important}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-caption,
+#pdkStaffDateTimeDock #appDateTime #appWeekdayValue,
+#pdkStaffDateTimeDock #appDateTime .app-datetime-zone,
+#pdkStaffDateTimeDock #appDateTime .app-holiday-label{
+ background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;
+ color:#fff!important;text-shadow:0 2px 7px #000,0 0 12px #000!important;
+}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-date strong,
+#pdkStaffDateTimeDock #appDateTime .app-datetime-clock strong{
+ color:#fff!important;text-shadow:0 2px 7px #000,0 0 12px #000!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values{display:contents!important}
+@media(max-width:600px){
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{height:35%!important;padding:6px 10px!important}
+}
+</style>
+<script id="pdk-staff-date-time-inside-card-v4">
+(function(){
+ let mo=null,tries=0;
+ function fix(){
+  let role='';try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
+  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
+  const auth=document.getElementById('authScreen');
+  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
+  const dock=document.getElementById('pdkStaffDateTimeDock'),card=document.getElementById('appDateTime');
+  if(!dock||!card)return false;
+  const date=dock.querySelector('.app-datetime-date'),clock=dock.querySelector('.app-datetime-clock');
+  if(!date||!clock)return false;
+  if(date.parentNode!==card)card.appendChild(date);
+  if(clock.parentNode!==card)card.appendChild(clock);
+  const wrapper=dock.querySelector('.pdk-staff-datetime-values');
+  if(wrapper&&!wrapper.querySelector('.app-datetime-date,.app-datetime-clock'))wrapper.remove();
+  const h=Math.ceil(dock.getBoundingClientRect().height);
+  if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px');
+  return date.parentNode===card&&clock.parentNode===card;
+ }
+ function start(){
+  if(fix()){if(mo){mo.disconnect();mo=null}return}
+  if(!mo&&document.documentElement){mo=new MutationObserver(()=>{tries++;if(fix()||tries>240){mo.disconnect();mo=null}});mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('load',start,{once:true});
+})();
+</script>
+
+<style id="pdk-staff-datetime-compact-v5">
+/* Staff-only compact Date & Time card; preserve full video background and in-card labels. */
+#pdkStaffDateTimeDock{gap:6px!important}
+#pdkStaffDateTimeDock #appDateTime{
+ height:clamp(150px,24vw,205px)!important;
+ min-height:150px!important;max-height:205px!important;
+ border-radius:16px!important;
+}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{
+ height:37%!important;min-height:0!important;padding:5px 12px!important;gap:1px!important;
+}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-caption{
+ font-size:clamp(9px,1.2vw,12px)!important;line-height:1.05!important;
+}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-date strong{
+ font-size:clamp(18px,2.5vw,29px)!important;line-height:1.02!important;
+}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-clock strong{
+ font-size:clamp(18px,2.6vw,30px)!important;line-height:1.02!important;
+}
+#pdkStaffDateTimeDock #appDateTime #appWeekdayValue,
+#pdkStaffDateTimeDock #appDateTime .app-datetime-zone,
+#pdkStaffDateTimeDock #appDateTime .app-holiday-label{
+ font-size:clamp(8px,1.1vw,11px)!important;line-height:1.05!important;
+}
+@media(max-width:700px){
+ #pdkStaffDateTimeDock #appDateTime{
+  height:clamp(138px,43vw,170px)!important;
+  min-height:138px!important;max-height:170px!important;border-radius:14px!important;
+ }
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{
+  height:39%!important;padding:4px 9px!important;gap:1px!important;
+ }
+ #pdkStaffDateTimeDock #appDateTime .app-datetime-caption{font-size:9px!important}
+ #pdkStaffDateTimeDock #appDateTime .app-datetime-date strong,
+ #pdkStaffDateTimeDock #appDateTime .app-datetime-clock strong{font-size:clamp(17px,4.5vw,22px)!important}
+ #pdkStaffDateTimeDock #appDateTime #appWeekdayValue,
+ #pdkStaffDateTimeDock #appDateTime .app-datetime-zone,
+ #pdkStaffDateTimeDock #appDateTime .app-holiday-label{font-size:8px!important}
+}
+</style>
+
+<style id="pdk-staff-customer-visits-split-v1">
+#pageContent[data-ui-page="customer-visits"] .staff-cv-status-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-status-tabs button{min-height:40px;padding:7px 10px;border:1px solid var(--line,rgba(255,255,255,.16));border-radius:11px;background:rgba(255,255,255,.06);color:var(--text,#fff);font-weight:700}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-status-tabs button.active{background:rgba(220,173,76,.18);border-color:var(--gold);color:var(--gold)}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-status-tabs button b{display:inline-grid;place-items:center;min-width:21px;height:21px;margin-left:4px;padding:0 5px;border-radius:99px;background:rgba(255,255,255,.12);font-size:11px}
+</style>
+
+<style id="pdk-staff-menu-reference-layout-v1">
+/* Staff menu drawer styled to match the supplied mobile reference. */
+#shade.side-shade{
+ position:fixed!important;inset:0!important;z-index:10000!important;
+ background:rgba(0,7,16,.66)!important;backdrop-filter:blur(2px)!important;
+}
+#shade.side-shade.open{display:block!important}
+#side.side{
+ position:fixed!important;inset:0 auto 0 0!important;
+ width:min(81vw,570px)!important;max-width:88vw!important;height:100dvh!important;
+ min-height:100vh!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;gap:12px!important;
+ padding:calc(18px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))!important;
+ overflow:hidden!important;overscroll-behavior:contain!important;
+ transform:translate3d(-105%,0,0)!important;transition:transform .24s ease!important;
+ z-index:10001!important;border-right:2px solid rgba(232,185,79,.35)!important;
+ background:linear-gradient(165deg,#102e49 0%,#0a2239 58%,#06182a 100%)!important;
+ box-shadow:18px 0 48px rgba(0,0,0,.46)!important;
+}
+#side.side.open{transform:translate3d(0,0,0)!important}
+#side h2{
+ flex:0 0 auto!important;margin:8px 7px 2px!important;padding:12px 12px 14px!important;
+ color:#ffdc91!important;font-size:clamp(20px,4.8vw,27px)!important;
+ line-height:1.2!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+#side .menu-language-wrap{
+ flex:0 0 auto!important;margin:0 7px!important;padding:10px!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+}
+#side .menu-language-label{font-size:14px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;margin-bottom:8px!important;color:#c8d7e4!important}
+#side select.menu-language{
+ width:100%!important;min-height:48px!important;border-radius:15px!important;
+ border:1px solid #37627e!important;background:#071c30!important;color:#fff!important;
+ font-size:16px!important;padding:10px 14px!important;
+}
+#side .nav{
+ flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;display:flex!important;flex-direction:column!important;
+ gap:10px!important;padding:2px 3px 12px!important;
+}
+#side .nav .pdk-nav-group{
+ padding:10px!important;border-radius:18px!important;
+ border:1px solid rgba(150,184,211,.16)!important;
+ background:rgba(7,25,43,.3)!important;gap:8px!important;
+}
+#side .nav .pdk-nav-group-title{
+ color:#a8bfd1!important;font-size:11px!important;letter-spacing:.13em!important;
+ padding:2px 8px 5px!important;
+}
+#side .nav .pdk-nav-group button{
+ min-height:58px!important;padding:12px 14px!important;border-radius:17px!important;
+ border:1px solid rgba(99,190,224,.48)!important;
+ background:linear-gradient(115deg,#1d5b7d 0%,#123d60 100%)!important;
+ color:#f4f7fb!important;font-size:15px!important;font-weight:750!important;
+ text-align:left!important;box-shadow:inset 0 1px rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.15)!important;
+}
+#side .nav .pdk-nav-group button.active{
+ background:linear-gradient(115deg,#ffe8a7,#e7b956)!important;
+ color:#142b40!important;border-color:#ffe5a0!important;
+}
+#side #staffInstallBtn{
+ flex:0 0 auto!important;margin:0 4px!important;min-height:50px!important;
+ border-radius:15px!important;background:linear-gradient(115deg,#1d5b7d,#123d60)!important;
+}
+#side>div:last-child{flex:0 0 auto!important;margin:0!important;padding-top:8px!important}
+#side #closeMenu{min-height:46px!important;border-radius:13px!important}
+@media(max-width:520px){
+ #side.side{width:81vw!important;max-width:88vw!important;padding-left:11px!important;padding-right:11px!important}
+ #side .nav .pdk-nav-group button{min-height:56px!important;font-size:14px!important}
+}
+</style>
+
+<style id="pdk-staff-menu-compact-v2">
+/* Compact menu buttons only; retain the drawer, grouping, labels and navigation actions. */
+#side.side{gap:8px!important}
+#side h2{margin:4px 7px 0!important;padding:7px 10px 9px!important;font-size:clamp(19px,4.5vw,24px)!important}
+#side .menu-language-wrap{padding:6px 9px!important}
+#side .menu-language-label{margin-bottom:5px!important;font-size:12px!important}
+#side select.menu-language{min-height:42px!important;padding:7px 12px!important;font-size:15px!important;border-radius:12px!important}
+#side .nav{gap:7px!important;padding:1px 3px 8px!important}
+#side .nav .pdk-nav-group{padding:7px!important;border-radius:15px!important;gap:6px!important}
+#side .nav .pdk-nav-group-title{font-size:10px!important;padding:1px 7px 3px!important}
+#side .nav .pdk-nav-group button{
+ min-height:44px!important;padding:8px 11px!important;border-radius:13px!important;
+ font-size:13px!important;line-height:1.15!important;font-weight:700!important;
+}
+#side #staffInstallBtn{min-height:42px!important;border-radius:12px!important}
+#side>div:last-child{padding-top:5px!important}
+#side #closeMenu{min-height:40px!important;border-radius:11px!important}
+@media(max-width:520px){
+ #side.side{gap:7px!important;padding-top:calc(12px + env(safe-area-inset-top))!important;padding-bottom:calc(9px + env(safe-area-inset-bottom))!important}
+ #side .nav{gap:6px!important}
+ #side .nav .pdk-nav-group{padding:6px!important;gap:5px!important}
+ #side .nav .pdk-nav-group button{min-height:41px!important;padding:7px 10px!important;font-size:12.5px!important;border-radius:12px!important}
+}
+</style>
