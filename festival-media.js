@@ -431,7 +431,7 @@
           const rows = await fetchMedia(true);
           // Do not replace the native file input while Android's picker is returning
           // or while the selected File is being uploaded.
-          if (dateUploadInProgress || filePickerActive || selectedFiles.size || thisPaint !== paintVersion || !list.isConnected) return;
+          if (dateUploadInProgress || filePickerActive || thisPaint !== paintVersion || !list.isConnected) return;
           list.innerHTML = events.map((event,index) => {
             const row = rows.find(item => item.festival_date === date && item.festival_name === event.title && item.festival_kind !== 'normal');
             const pendingFile = selectedFiles.get(fileKey(index));
@@ -465,7 +465,7 @@
           window.addEventListener('focus',()=>{
             setTimeout(()=>{
               filePickerActive = false;
-              if (!selectedFiles.size && !dateUploadInProgress && list.isConnected) paint();
+              if (!dateUploadInProgress && list.isConnected) paint();
             },700);
           },{once:true});
           list.querySelectorAll('[data-date-upload]').forEach(button => {
