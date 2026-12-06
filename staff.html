@@ -4465,8 +4465,9 @@ document.getElementById('authStaffId').addEventListener('input',()=>{
 let staffLoginSubmitting=false;
 document.getElementById('authForm').onsubmit=async e=>{
  e.preventDefault();
- if(!(await checkStaffSiteAccess()))return;
  if(staffLoginSubmitting)return;
+ // Lock manual login synchronously before the asynchronous Site Access check.
+ // Otherwise restoreSavedSession() can start during this await and race the form.
  staffLoginSubmitting=true;
  const submitButton=document.getElementById('authSubmit');
  submitButton.disabled=true;
@@ -4478,6 +4479,7 @@ document.getElementById('authForm').onsubmit=async e=>{
  const chosenDepartment=['all','sale','entry','playing'].includes(document.getElementById('staffDepartment').value)?document.getElementById('staffDepartment').value:'sale';
  const err=document.getElementById('authError');
  try{
+  if(!(await checkStaffSiteAccess()))return;
   if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId)){
    err.textContent='Staff ID must be 2–32 characters using letters, numbers, hyphens or underscores.';
    return;
