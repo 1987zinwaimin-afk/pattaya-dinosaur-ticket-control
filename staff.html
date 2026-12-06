@@ -7946,3 +7946,69 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
  window.addEventListener('load',start,{once:true});
 })();
 </script>
+
+<style id="pdk-staff-datetime-video-through-lowerbar-v2">
+/* Staff only: let the festival video continue behind the lower Date/Time bar. */
+#pdkStaffDateTimeDock{background:transparent!important;box-shadow:none!important}
+#pdkStaffDateTimeDock #appDateTime{height:clamp(180px,31vw,240px)!important;min-height:180px!important;max-height:240px!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-video,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-scene{height:100%!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values{
+ position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:7!important;
+ width:100%!important;min-height:76px!important;display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center!important;
+ gap:12px!important;padding:8px clamp(12px,3vw,24px)!important;box-sizing:border-box!important;
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;border-top:1px solid rgba(255,224,154,.26)!important;box-shadow:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values>.app-datetime-date,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values>.app-datetime-clock{
+ position:relative!important;inset:auto!important;width:auto!important;height:auto!important;min-width:0!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;gap:2px!important;
+ padding:0!important;margin:0!important;background:transparent!important;background-color:transparent!important;
+ border:0!important;box-shadow:none!important;z-index:1!important;box-sizing:border-box!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values>.app-datetime-date{align-items:flex-start!important;text-align:left!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values>.app-datetime-clock{align-items:flex-end!important;text-align:right!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-caption{color:#ffe2a0!important;font-size:clamp(9px,1.7vw,12px)!important;text-shadow:0 2px 6px #000,0 1px 2px #000!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-date strong,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-clock strong{color:#fff!important;font-size:clamp(17px,4vw,26px)!important;line-height:1.12!important;text-shadow:0 2px 7px #000,0 0 12px #000!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values #appWeekdayValue,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-zone,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-holiday-label{color:#fff!important;font-size:clamp(9px,1.6vw,11px)!important;text-shadow:0 2px 6px #000,0 1px 2px #000!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+@media(max-width:600px){
+ #pdkStaffDateTimeDock #appDateTime{height:190px!important;min-height:190px!important}
+ #pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values{min-height:72px!important;padding:7px 10px!important;gap:7px!important}
+ #pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-date strong,
+ #pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-clock strong{font-size:clamp(16px,4.4vw,22px)!important}
+}
+</style>
+<script id="pdk-staff-datetime-video-through-lowerbar-v2">
+(function(){
+ let tries=0,observer=null;
+ function moveIntoVideo(){
+  let role='';try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
+  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
+  const auth=document.getElementById('authScreen');
+  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
+  const dock=document.getElementById('pdkStaffDateTimeDock'),card=document.getElementById('appDateTime');
+  if(!dock||!card)return false;
+  let values=card.querySelector('.pdk-staff-datetime-values');
+  const date=card.querySelector(':scope > .app-datetime-date'),clock=card.querySelector(':scope > .app-datetime-clock');
+  if(!date||!clock)return false;
+  if(!values){values=document.createElement('div');values.className='pdk-staff-datetime-values';values.setAttribute('aria-label','Date and Thailand time');card.appendChild(values)}
+  if(date.parentNode!==values)values.appendChild(date);
+  if(clock.parentNode!==values)values.appendChild(clock);
+  const h=Math.ceil(dock.getBoundingClientRect().height);
+  if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px');
+  return true;
+ }
+ function start(){
+  if(moveIntoVideo()){if(observer)observer.disconnect();return}
+  if(!observer&&document.documentElement){observer=new MutationObserver(()=>{tries++;if(moveIntoVideo()||tries>160){observer.disconnect();observer=null}});observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('load',start,{once:true});
+})();
+</script>
