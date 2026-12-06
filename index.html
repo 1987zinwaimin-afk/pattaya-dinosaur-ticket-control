@@ -7627,7 +7627,14 @@ function customerVisitElapsedMinutes(entryAt){const start=Date.parse(entryAt||''
 function customerVisitElapsedText(entryAt){const mins=customerVisitElapsedMinutes(entryAt);if(mins===null)return '—';return mins<60?mins+' Min':Math.floor(mins/60)+' Hr '+String(mins%60).padStart(2,'0')+' Min'}
 function customerVisitElapsedDisplay(entryAt){const mins=customerVisitElapsedMinutes(entryAt);return (mins>=30?'⚠ ':'')+customerVisitElapsedText(entryAt)}
 function customerVisitElapsedColor(entryAt){const mins=customerVisitElapsedMinutes(entryAt);return mins>=60?'#ff5b62':mins>=30?'#ffb020':'#f5d48b'}
-function applyCustomerVisitElapsedStyle(el){const mins=customerVisitElapsedMinutes(el.dataset.cvElapsedEntry),urgent=mins!==null&&mins>=60,warning=mins!==null&&mins>=30;el.textContent=customerVisitElapsedDisplay(el.dataset.cvElapsedEntry);el.style.setProperty('color',urgent?'#ffffff':warning?'#3b2500':'#f5d48b','important');el.style.setProperty('background-color',urgent?'#c62836':warning?'#ffca55':'transparent','important');el.style.setProperty('border',urgent?'1px solid #ff7b83':warning?'1px solid #ffb020':'1px solid transparent','important');el.style.setProperty('padding',warning?'3px 8px':'0','important');el.style.setProperty('border-radius',warning?'999px':'0','important');el.style.setProperty('font-weight',warning?'800':'700','important');el.style.setProperty('box-shadow',urgent?'0 0 0 2px #c6283633':warning?'0 0 0 2px #ffb02033':'none','important')}
+function applyCustomerVisitElapsedStyle(el){
+ const mins=customerVisitElapsedMinutes(el.dataset.cvElapsedEntry),urgent=mins!==null&&mins>=60,warning=mins!==null&&mins>=30;
+ const css=warning
+  ?(urgent?'display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:3px 10px;border-radius:8px;border:2px solid #b71c1c;background:#d32f2f;color:#fff;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #d32f2f66'
+  :'display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:3px 10px;border-radius:8px;border:2px solid #a85b00;background:#ffb020;color:#241500;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #ffb02066')
+  :'display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#f5d48b;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap';
+ el.textContent=customerVisitElapsedDisplay(el.dataset.cvElapsedEntry);el.setAttribute('style',css.split(';').map(x=>x+' !important').join(';'));
+}
 function startCustomerVisitElapsedTicker(){if(window.__pdkCustomerVisitElapsedTicker)return;window.__pdkCustomerVisitElapsedTicker=setInterval(()=>document.querySelectorAll('[data-cv-elapsed-entry]').forEach(applyCustomerVisitElapsedStyle),5000)}
 async function loadCustomerVisits(){
  const host=document.getElementById('visitHistory');if(!host)return;
