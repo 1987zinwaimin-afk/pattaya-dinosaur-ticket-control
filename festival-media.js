@@ -185,13 +185,14 @@
       // Festival media always takes priority on an event date. On ordinary dates,
       // Owner uses the most recently applicable Normal-day video as the persistent
       // daily background instead of requiring an upload for every calendar date.
+      // Festival-day media has strict priority and must match the selected event.
+      // On every ordinary day, keep the latest configured Normal-day video active
+      // for both Owner and Staff instead of requiring a separate upload per date.
       let row = selected.title
         ? rows.find(x => x.festival_date === selected.date && x.festival_name === selected.title && x.festival_kind !== 'normal')
-        : (currentRole === 'owner'
-          ? (normalRows.find(x => x.festival_date === selected.date)
-            || normalRows.find(x => x.festival_date <= selected.date)
-            || normalRows[0])
-          : rows.find(x => x.festival_date === selected.date && x.festival_kind === 'normal'));
+        : (normalRows.find(x => x.festival_date === selected.date)
+          || normalRows.find(x => x.festival_date <= selected.date)
+          || normalRows[0]);
       const video = card.querySelector('.pdk-festival-video');
       if (!video) return;
       const source = video.querySelector('source');
