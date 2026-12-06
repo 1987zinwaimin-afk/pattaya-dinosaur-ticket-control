@@ -8012,3 +8012,30 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
  window.addEventListener('load',start,{once:true});
 })();
 </script>
+
+<style id="pdk-staff-datetime-clear-card-bg-v3">
+/* Staff only: clear the navy fill of the Date & Time card itself, not just the lower text strip. */
+#pdkStaffDateTimeDock #appDateTime.app-datetime,
+#pdkStaffDateTimeDock #appDateTime.app-datetime.has-festival-theme,
+#pdkStaffDateTimeDock #appDateTime.app-datetime[data-festival-theme],
+#pdkStaffDateTimeDock #appDateTime.app-datetime[data-festival-theme="loy-krathong"]{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border-color:transparent!important;box-shadow:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime::before,
+#pdkStaffDateTimeDock #appDateTime::after,
+#pdkStaffDateTimeDock #appDateTime.app-datetime::before,
+#pdkStaffDateTimeDock #appDateTime.app-datetime::after{
+ background:transparent!important;background-image:none!important;opacity:0!important;box-shadow:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values::before,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values::after{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ box-shadow:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values>.app-datetime-date,
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values>.app-datetime-clock{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+}
+</style>
