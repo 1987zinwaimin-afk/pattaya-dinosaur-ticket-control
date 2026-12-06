@@ -421,7 +421,9 @@
 
       let dateUploadInProgress = false;
       let filePickerActive = false;
-      const selectedFiles = new Map();
+      // Preserve the native File when Android recreates the festival modal.
+      const selectedFiles = window.__pdkFestivalPendingFiles || (window.__pdkFestivalPendingFiles = new Map());
+      const fileKey = index => date+'|'+index;
       let paintVersion = 0;
       const paint = async () => {
         const thisPaint = ++paintVersion;
@@ -432,11 +434,12 @@
           if (dateUploadInProgress || filePickerActive || selectedFiles.size || thisPaint !== paintVersion || !list.isConnected) return;
           list.innerHTML = events.map((event,index) => {
             const row = rows.find(item => item.festival_date === date && item.festival_name === event.title && item.festival_kind !== 'normal');
+            const pendingFile = selectedFiles.get(fileKey(index));
             return '<article class="pdk-fvm-date-item" data-date-event="'+index+'">' +
               '<div class="pdk-fvm-date-copy"><strong>'+escapeHtml(event.icon+' '+event.title)+'</strong><small>'+escapeHtml(dateLabel(date))+'</small></div>' +
               (row
                 ? '<span class="pdk-fvm-date-status">'+t('Video uploaded','Video တင်ပြီး')+'</span><div class="pdk-fvm-actions"><button type="button" data-date-preview="'+escapeHtml(row.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-date-delete="'+escapeHtml(row.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div>'
-                : '<label class="pdk-fvm-native-picker">'+t('Video file','Video ဖိုင်')+'<input type="file" accept="'+accept+'" data-date-file="'+index+'" aria-label="'+escapeHtml(t('Choose festival video','ပွဲတော် Video ရွေးရန်'))+'"></label><button type="button" class="gold" data-date-upload="'+index+'">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><small class="pdk-fvm-date-status" data-date-status="'+index+'">'+t('Choose a video file, then press Upload · Auto-compress over 50 MB','Video ဖိုင်ရွေးပြီး Upload နှိပ်ပါ · 50 MB ကျော်လျှင် အလိုအလျောက်ချုံ့မည်')+'</small>') +
+                : '<label class="pdk-fvm-native-picker">'+t('Video file','Video ဖိုင်')+'<input type="file" accept="'+accept+'" data-date-file="'+index+'" aria-label="'+escapeHtml(t('Choose festival video','ပွဲတော် Video ရွေးရန်'))+'"></label><button type="button" class="gold" data-date-upload="'+index+'">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><small class="pdk-fvm-date-status" data-date-status="'+index+'">'+(pendingFile ? t('Selected: ','ရွေးထားသည်: ')+escapeHtml(pendingFile.name)+' · '+(pendingFile.size/1048576).toFixed(1)+' MB · '+t('Ready to upload','Upload တင်ရန် အသင့်ဖြစ်ပါပြီ') : t('Choose a video file, then press Upload · Auto-compress over 50 MB','Video ဖိုင်ရွေးပြီး Upload နှိပ်ပါ · 50 MB ကျော်လျှင် အလိုအလျောက်ချုံ့မည်'))+'</small>') +
               '</article>';
           }).join('');
 
@@ -450,7 +453,7 @@
               const index = Number(input.dataset.dateFile);
               const file = input.files?.item(0);
               if (file) {
-                selectedFiles.set(index,file);
+                selectedFiles.set(fileKey(index),file);
                 const status = list.querySelector('[data-date-status="'+index+'"]');
                 if (status) status.textContent = t('Selected: ','ရွေးထားသည်: ')+file.name+' · '+(file.size/1048576).toFixed(1)+' MB · '+t('Ready to upload','Upload တင်ရန် အသင့်ဖြစ်ပါပြီ');
               }
@@ -472,7 +475,7 @@
               if (dateUploadInProgress || busy) return;
               const index=Number(button.dataset.dateUpload);
               const input=list.querySelector('[data-date-file="'+index+'"]');
-              const file=selectedFiles.get(index) || input?.files?.item(0);
+              const file=selectedFiles.get(fileKey(index)) || input?.files?.item(0);
               const festival=events[index];
               const status=list.querySelector('[data-date-status="'+index+'"]');
               if (!festival || !file) {
@@ -489,7 +492,7 @@
                 if(ok) {
                   if(status) status.textContent=t('Upload complete.','Upload ပြီးပါပြီ။');
                   input.value='';
-                  selectedFiles.delete(index);
+                  selectedFiles.delete(fileKey(index));
                 } else if(status) {
                   status.textContent=t('Upload failed. Check the error message, then try again.','Upload မအောင်မြင်ပါ။ အမှားစာကိုစစ်ပြီး ပြန်ကြိုးစားပါ။');
                 }
