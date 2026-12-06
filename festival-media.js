@@ -421,16 +421,74 @@
 
       let dateUploadInProgress = false;
       let filePickerActive = false;
-      // Preserve the native File when Android recreates the festival modal.
+      let activePickerInput = null;
+      let pickerReturnCheckScheduled = false;
+      // Keep the selected File in memory and IndexedDB. Android may recreate the
+      // modal or reload the page while returning from the system document picker.
       const selectedFiles = window.__pdkFestivalPendingFiles || (window.__pdkFestivalPendingFiles = new Map());
       const fileKey = index => date+'|'+index;
+      const pendingDbName = 'pdk-festival-pending-files-v1';
+      let pendingDbPromise = null;
+      const openPendingDb = () => {
+        if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB is unavailable'));
+        if (!pendingDbPromise) pendingDbPromise = new Promise((resolve,reject) => {
+          const request = indexedDB.open(pendingDbName,1);
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains('files')) request.result.createObjectStore('files',{keyPath:'key'});
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error || new Error('Could not open pending video storage'));
+          request.onblocked = () => reject(new Error('Pending video storage is blocked'));
+        });
+        return pendingDbPromise;
+      };
+      const savePendingFile = async (key,file) => {
+        try {
+          const db = await openPendingDb();
+          await new Promise((resolve,reject) => {
+            const tx = db.transaction('files','readwrite');
+            tx.objectStore('files').put({key,file,name:file.name,size:file.size,type:file.type,savedAt:Date.now()});
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error || new Error('Could not save selected video'));
+            tx.onabort = () => reject(tx.error || new Error('Saving selected video was aborted'));
+          });
+        } catch (error) { console.warn('Could not persist selected festival video:',error); }
+      };
+      const readPendingFile = async key => {
+        try {
+          const db = await openPendingDb();
+          return await new Promise((resolve,reject) => {
+            const tx = db.transaction('files','readonly');
+            const request = tx.objectStore('files').get(key);
+            request.onsuccess = () => resolve(request.result?.file || null);
+            request.onerror = () => reject(request.error || new Error('Could not restore selected video'));
+          });
+        } catch (error) { console.warn('Could not restore pending festival video:',error); return null; }
+      };
+      const deletePendingFile = async key => {
+        try {
+          const db = await openPendingDb();
+          await new Promise((resolve,reject) => {
+            const tx = db.transaction('files','readwrite');
+            tx.objectStore('files').delete(key);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error || new Error('Could not clear uploaded video selection'));
+          });
+        } catch (error) { console.warn('Could not clear pending festival video:',error); }
+      };
       let paintVersion = 0;
       const paint = async () => {
         const thisPaint = ++paintVersion;
         try {
           const rows = await fetchMedia(true);
-          // Do not replace the native file input while Android's picker is returning
-          // or while the selected File is being uploaded.
+          await Promise.all(events.map(async (_event,index) => {
+            const key = fileKey(index);
+            if (!selectedFiles.has(key)) {
+              const restored = await readPendingFile(key);
+              if (restored) selectedFiles.set(key,restored);
+            }
+          }));
+          // Never replace the native input while the system picker is active.
           if (dateUploadInProgress || filePickerActive || thisPaint !== paintVersion || !list.isConnected) return;
           list.innerHTML = events.map((event,index) => {
             const row = rows.find(item => item.festival_date === date && item.festival_name === event.title && item.festival_kind !== 'normal');
@@ -447,27 +505,26 @@
             input.addEventListener('click',event=>{
               event.stopPropagation();
               filePickerActive = true;
+              activePickerInput = input;
             });
-            input.addEventListener('change',()=>{
-              filePickerActive = false;
+            input.addEventListener('change',async()=>{
               const index = Number(input.dataset.dateFile);
               const file = input.files?.item(0);
               if (file) {
                 selectedFiles.set(fileKey(index),file);
+                await savePendingFile(fileKey(index),file);
                 const status = list.querySelector('[data-date-status="'+index+'"]');
                 if (status) status.textContent = t('Selected: ','ရွေးထားသည်: ')+file.name+' · '+(file.size/1048576).toFixed(1)+' MB · '+t('Ready to upload','Upload တင်ရန် အသင့်ဖြစ်ပါပြီ');
               }
+              filePickerActive = false;
+              activePickerInput = null;
+              if (!dateUploadInProgress && list.isConnected) await paint();
+            });
+            input.addEventListener('cancel',()=>{
+              filePickerActive = false;
+              activePickerInput = null;
             });
           });
-          // Android returns from the system picker with a window-focus event.
-          // Keep the selected File object outside the DOM so a delayed repaint
-          // cannot discard it after the picker closes.
-          window.addEventListener('focus',()=>{
-            setTimeout(()=>{
-              filePickerActive = false;
-              if (!dateUploadInProgress && list.isConnected) paint();
-            },700);
-          },{once:true});
           list.querySelectorAll('[data-date-upload]').forEach(button => {
             button.addEventListener('click',async event=>{
               event.preventDefault();
@@ -493,6 +550,7 @@
                   if(status) status.textContent=t('Upload complete.','Upload ပြီးပါပြီ။');
                   input.value='';
                   selectedFiles.delete(fileKey(index));
+                  await deletePendingFile(fileKey(index));
                 } else if(status) {
                   status.textContent=t('Upload failed. Check the error message, then try again.','Upload မအောင်မြင်ပါ။ အမှားစာကိုစစ်ပြီး ပြန်ကြိုးစားပါ။');
                 }
@@ -520,6 +578,34 @@
         }
       };
 
+      // Android can fire window focus before the file input's change event.
+      // Wait briefly, inspect the original input, and never repaint an empty input:
+      // the still-pending change event must be allowed to arrive on that same node.
+      const recoverPickerReturn = () => {
+        const input = activePickerInput;
+        if (!input || pickerReturnCheckScheduled) return;
+        pickerReturnCheckScheduled = true;
+        setTimeout(async()=>{
+          pickerReturnCheckScheduled = false;
+          if (activePickerInput !== input) return;
+          const file = input.files?.item(0);
+          if (file) {
+            const index = Number(input.dataset.dateFile);
+            selectedFiles.set(fileKey(index),file);
+            await savePendingFile(fileKey(index),file);
+            filePickerActive = false;
+            activePickerInput = null;
+            if (!dateUploadInProgress && list.isConnected) await paint();
+          } else {
+            // Picker was likely cancelled or its change event is still pending.
+            // Keep the original input attached so a late change event is not lost.
+            filePickerActive = false;
+            activePickerInput = null;
+          }
+        },1800);
+      };
+      window.addEventListener('focus',recoverPickerReturn);
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)recoverPickerReturn();});
       paint();
       return result;
     };
