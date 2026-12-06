@@ -179,9 +179,19 @@
     const selected = activeDateAndTitle();
     try {
       const rows = await fetchMedia(!!force);
+      const normalRows = rows
+        .filter(x => x.festival_kind === 'normal')
+        .sort((a,b) => b.festival_date.localeCompare(a.festival_date));
+      // Festival media always takes priority on an event date. On ordinary dates,
+      // Owner uses the most recently applicable Normal-day video as the persistent
+      // daily background instead of requiring an upload for every calendar date.
       let row = selected.title
         ? rows.find(x => x.festival_date === selected.date && x.festival_name === selected.title && x.festival_kind !== 'normal')
-        : rows.find(x => x.festival_date === selected.date && x.festival_kind === 'normal');
+        : (currentRole === 'owner'
+          ? (normalRows.find(x => x.festival_date === selected.date)
+            || normalRows.find(x => x.festival_date <= selected.date)
+            || normalRows[0])
+          : rows.find(x => x.festival_date === selected.date && x.festival_kind === 'normal'));
       const video = card.querySelector('.pdk-festival-video');
       if (!video) return;
       const source = video.querySelector('source');
