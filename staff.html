@@ -4562,14 +4562,19 @@ document.getElementById('authForm').onsubmit=async e=>{
 };
 let restoringSavedSession=false;
 async function restoreSavedSession(){
- if(restoringSavedSession||currentUser)return;
+ // Never let automatic session restoration overwrite fields while a person is
+ // actively submitting the Staff login form. Check again after async reads because
+ // the submit can begin while a network request is in flight.
+ if(restoringSavedSession||currentUser||staffLoginSubmitting)return;
  // Acquire the restore lock before any asynchronous access check. INITIAL_SESSION,
  // the explicit startup call, and foreground events can otherwise race here.
  restoringSavedSession=true;
  try{
   if(!(await checkStaffSiteAccess()))return;
+  if(staffLoginSubmitting||currentUser)return;
   const {data,error}=await sb.auth.getSession();
   if(error)throw error;
+  if(staffLoginSubmitting||currentUser)return;
   if(!data.session){const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}return;}
   let profile=null,lastProfileError=null;
   // A freshly reopened phone may need a moment for the network/profile query to become available.
@@ -4579,6 +4584,7 @@ async function restoreSavedSession(){
    lastProfileError=result.error||new Error('Staff profile is not ready yet.');
    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
   }
+  if(staffLoginSubmitting||currentUser)return;
   if(profile?.is_archived){await sb.auth.signOut();document.getElementById('authScreen').style.display='grid';document.getElementById('authError').textContent='This staff account has been removed by Owner. Please contact Owner.';return}
   if(profile?.role==='staff'){
    document.getElementById('authName').value=profile.display_name||'';
