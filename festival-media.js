@@ -434,12 +434,16 @@
 
           list.querySelectorAll('[data-date-upload]').forEach(button => {
             button.addEventListener('click',() => {
-              const input = list.querySelector('[data-date-file="'+button.dataset.dateUpload+'"]');
+              const index = button.dataset.dateUpload;
+              const input = list.querySelector('[data-date-file="'+index+'"]');
+              const status = list.querySelector('[data-date-status="'+index+'"]');
               if (!input) {
-                const status = list.querySelector('[data-date-status="'+button.dataset.dateUpload+'"]');
                 if (status) status.textContent = t('File picker is unavailable. Close and reopen this date.','ဖိုင်ရွေးချယ်မှု မရပါ။ ဤရက်စွဲကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။');
                 return;
               }
+              // Clear the previous selection before opening Android's picker so
+              // selecting the same video again still emits a fresh change event.
+              input.value = '';
               try {
                 if (typeof input.showPicker === 'function') input.showPicker();
                 else input.click();
@@ -451,9 +455,11 @@
           list.querySelectorAll('[data-date-file]').forEach(input => {
             let processing = false;
             const handleFileSelection = async () => {
+              // Android Chrome can dispatch both input and change for one pick.
+              // Listen to change only, and capture the File before touching the UI.
               if (processing) return;
-              const file = input.files && input.files[0];
-              if (!file) return;
+              const file = input.files && input.files.item(0);
+              if (!file || typeof file.size !== 'number') return;
               processing = true;
               const index = Number(input.dataset.dateFile);
               const event = events[index];
@@ -464,27 +470,29 @@
                 processing = false;
                 return;
               }
-              if (chooseButton) { chooseButton.disabled = true; chooseButton.textContent = t('Preparing upload…','Upload ပြင်ဆင်နေသည်…'); }
-              if (status) status.textContent = t('Selected: ','ရွေးထားသည်: ')+file.name+' · '+(file.size/1048576).toFixed(1)+' MB · '+t('Starting upload…','Upload စတင်နေသည်…');
+              if (chooseButton) { chooseButton.disabled = true; chooseButton.textContent = t('Uploading…','တင်နေသည်…'); }
+              if (status) status.textContent = t('Selected: ','ရွေးထားသည်: ')+file.name+' · '+(file.size/1048576).toFixed(1)+' MB · '+t('Upload starting…','Upload စတင်နေသည်…');
               try {
                 const ok = await uploadVideo(file,date+'|'+event.title);
                 if (ok) {
+                  if (status) status.textContent = t('Upload complete.','Upload ပြီးပါပြီ။');
                   await paint();
                 } else {
                   if (chooseButton) { chooseButton.disabled = false; chooseButton.textContent = t('＋ Choose & Upload Video','＋ Video ရွေးပြီးတင်မည်'); }
-                  if (status) status.textContent = t('Upload did not finish. Select the video again to retry.','Upload မပြီးပါ။ Video ကို ပြန်ရွေးပြီး ထပ်ကြိုးစားပါ။');
+                  if (status) status.textContent = t('Upload failed. Check the error message, then select the video again.','Upload မအောင်မြင်ပါ။ အမှားစာကိုစစ်ပြီး Video ပြန်ရွေးပါ။');
                 }
               } catch (error) {
                 console.error('Festival date video selection failed:',error);
                 if (chooseButton) { chooseButton.disabled = false; chooseButton.textContent = t('＋ Choose & Upload Video','＋ Video ရွေးပြီးတင်မည်'); }
                 if (status) status.textContent = t('Upload error: ','Upload အမှား: ')+error.message;
               } finally {
-                input.value = '';
+                if (!input.isConnected || !list.isConnected) return;
+                // Keep the selected file on failure; clear it only after success.
+                if (status && status.textContent.includes('Upload complete')) input.value = '';
                 processing = false;
               }
             };
             input.addEventListener('change',handleFileSelection);
-            input.addEventListener('input',handleFileSelection);
           });
           list.querySelectorAll('[data-date-preview]').forEach(button => {
             button.addEventListener('click',() => previewManagedVideo(button.dataset.datePreview));
