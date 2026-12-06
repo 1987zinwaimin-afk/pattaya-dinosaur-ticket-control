@@ -9569,6 +9569,73 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-clo
   html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art{height:100%!important}
 }
 </style>
+<style id="pdk-owner-datetime-compact-v1">
+/* Compact Owner Date & Time card; retain resize handles and the full-card video background. */
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.app-datetime{
+  height:clamp(190px,22vw,300px)!important;
+  min-height:170px!important;
+  max-height:calc(100vh - 72px)!important;
+  border-radius:20px!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-date,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-clock{
+  height:30%!important;
+  padding:5px 14px!important;
+  gap:1px!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-caption{
+  font-size:clamp(9px,1.25vw,13px)!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-date strong,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-clock strong{
+  font-size:clamp(19px,2.5vw,32px)!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime #appWeekdayValue,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-zone{
+  font-size:clamp(9px,1.15vw,13px)!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock .pdk-datetime-controlbar{
+  min-height:40px!important;
+  padding:3px 7px 0!important;
+  gap:6px!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #openMenu,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #ownerEmergencyAlarmHeader{
+  flex-basis:38px!important;
+  width:38px!important;
+  height:38px!important;
+  min-width:38px!important;
+  min-height:38px!important;
+  border-radius:11px!important;
+}
+@media(max-width:700px){
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.app-datetime{
+    height:clamp(170px,48vw,250px)!important;
+    min-height:160px!important;
+    max-height:calc(100vh - 66px)!important;
+    border-radius:18px!important;
+  }
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-date,
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-clock{
+    height:32%!important;
+    padding:4px 9px!important;
+  }
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-date strong,
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-clock strong{
+    font-size:clamp(17px,4.7vw,25px)!important;
+  }
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-caption,
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime #appWeekdayValue,
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-zone{
+    font-size:clamp(8px,2.5vw,11px)!important;
+  }
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock .pdk-datetime-controlbar{min-height:38px!important;padding:2px 6px 0!important}
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #openMenu,
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #ownerEmergencyAlarmHeader{
+    flex-basis:36px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+  }
+}
+</style>
 <script id="pdk-owner-datetime-reference-layout-v1">
 (function(){
  let observer=null, mounted=false;
