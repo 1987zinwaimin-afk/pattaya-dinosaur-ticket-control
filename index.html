@@ -9554,6 +9554,7 @@ html.pdk-owner-hide-brand-header header.brand-header{display:none!important}
    });
   }
   mounted=true;
+  document.documentElement.classList.add('pdk-owner-hide-brand-header');
   const syncDockHeight=()=>{const h=Math.ceil(dock.getBoundingClientRect().height);if(h>0)document.documentElement.style.setProperty('--pdk-header-height',h+'px');};
   syncDockHeight();
   if(!dock.__pdkTopDockResizeObserver&&'ResizeObserver'in window){dock.__pdkTopDockResizeObserver=new ResizeObserver(syncDockHeight);dock.__pdkTopDockResizeObserver.observe(dock);}
