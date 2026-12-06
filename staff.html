@@ -7903,3 +7903,46 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
  window.addEventListener('load',start,{once:true});
 })();
 </script>
+
+<style id="pdk-staff-date-time-lowerbar-v1">
+/* Staff only: keep the visual Date & Time panel above, with live date/time in its lower bar. */
+#pdkStaffDateTimeDock #appDateTime{height:clamp(88px,13vw,126px)!important;min-height:88px!important;max-height:126px!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values{width:100%!important;min-height:66px!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center!important;gap:12px!important;padding:8px clamp(12px,3vw,24px)!important;box-sizing:border-box!important;background:linear-gradient(110deg,#0b2944,#123d5c)!important;border-top:1px solid rgba(255,224,154,.36)!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values>.app-datetime-date,#pdkStaffDateTimeDock .pdk-staff-datetime-values>.app-datetime-clock{position:relative!important;inset:auto!important;width:auto!important;height:auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:2px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;z-index:2!important;box-sizing:border-box!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values>.app-datetime-date{align-items:flex-start!important;text-align:left!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values>.app-datetime-clock{align-items:flex-end!important;text-align:right!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-caption{color:#ffe2a0!important;font-size:9px!important;letter-spacing:.8px!important;text-shadow:none!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-date strong,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-clock strong{color:#fff!important;font-size:clamp(17px,3.5vw,24px)!important;line-height:1.12!important;text-shadow:none!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-values #appWeekdayValue,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-zone,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-holiday-label{color:#d7e5f1!important;font-size:10px!important;text-shadow:none!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+@media(max-width:600px){#pdkStaffDateTimeDock #appDateTime{height:90px!important;min-height:90px!important}#pdkStaffDateTimeDock .pdk-staff-datetime-values{min-height:62px!important;padding:7px 10px!important;gap:7px!important}#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-date strong,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-clock strong{font-size:clamp(15px,4.3vw,21px)!important}#pdkStaffDateTimeDock .pdk-staff-datetime-values #appWeekdayValue,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-zone,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-holiday-label{font-size:9px!important}}
+</style>
+<script id="pdk-staff-date-time-lowerbar-v1">
+(function(){
+ let attempts=0,observer=null;
+ function placeValues(){
+  let role='';try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
+  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
+  const auth=document.getElementById('authScreen');
+  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
+  const dock=document.getElementById('pdkStaffDateTimeDock'),card=document.getElementById('appDateTime');
+  if(!dock||!card)return false;
+  let values=dock.querySelector('.pdk-staff-datetime-values');
+  const date=card.querySelector(':scope > .app-datetime-date'),clock=card.querySelector(':scope > .app-datetime-clock');
+  if(!date||!clock)return false;
+  if(!values){values=document.createElement('div');values.className='pdk-staff-datetime-values';values.setAttribute('aria-label','Date and Thailand time');dock.insertBefore(values,dock.querySelector('.pdk-staff-datetime-controlbar'))}
+  if(date.parentNode!==values)values.appendChild(date);
+  if(clock.parentNode!==values)values.appendChild(clock);
+  const bar=dock.querySelector('.pdk-staff-datetime-controlbar');
+  if(bar&&values.nextElementSibling!==bar)dock.insertBefore(values,bar);
+  const h=Math.ceil(dock.getBoundingClientRect().height);
+  if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px');
+  return true;
+ }
+ function start(){
+  if(placeValues()){if(observer)observer.disconnect();return}
+  if(!observer&&document.documentElement){observer=new MutationObserver(()=>{attempts++;if(placeValues()||attempts>120){observer.disconnect();observer=null}});observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('load',start,{once:true});
+})();
+</script>
