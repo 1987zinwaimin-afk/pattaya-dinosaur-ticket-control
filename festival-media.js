@@ -434,59 +434,48 @@
               '<div class="pdk-fvm-date-copy"><strong>'+escapeHtml(event.icon+' '+event.title)+'</strong><small>'+escapeHtml(dateLabel(date))+'</small></div>' +
               (row
                 ? '<span class="pdk-fvm-date-status">'+t('Video uploaded','Video တင်ပြီး')+'</span><div class="pdk-fvm-actions"><button type="button" data-date-preview="'+escapeHtml(row.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-date-delete="'+escapeHtml(row.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div>'
-                : '<label class="pdk-fvm-native-picker">'+t('Select video file','Video ဖိုင်ရွေးရန်')+'<input type="file" accept="'+accept+'" data-date-file="'+index+'" aria-label="'+escapeHtml(t('Choose festival video','ပွဲတော် Video ရွေးရန်'))+'"></label><small class="pdk-fvm-date-status" data-date-status="'+index+'">'+t('Choose a video to start upload · Auto-compress over 50 MB','Video ရွေးလိုက်သည်နှင့် Upload စတင်မည် · 50 MB ကျော်လျှင် အလိုအလျောက်ချုံ့မည်')+'</small>') +
+                : '<label class="pdk-fvm-native-picker">'+t('Video file','Video ဖိုင်')+'<input type="file" accept="'+accept+'" data-date-file="'+index+'" aria-label="'+escapeHtml(t('Choose festival video','ပွဲတော် Video ရွေးရန်'))+'"></label><button type="button" class="gold" data-date-upload="'+index+'">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><small class="pdk-fvm-date-status" data-date-status="'+index+'">'+t('Choose a video file, then press Upload · Auto-compress over 50 MB','Video ဖိုင်ရွေးပြီး Upload နှိပ်ပါ · 50 MB ကျော်လျှင် အလိုအလျောက်ချုံ့မည်')+'</small>') +
               '</article>';
           }).join('');
 
           list.querySelectorAll('[data-date-file]').forEach(input => {
-            let processing = false;
-            const handleFileSelection = async () => {
-              // Android Chrome can dispatch both input and change for one pick.
-              // Listen to change only, and capture the File before touching the UI.
-              if (processing || dateUploadInProgress) return;
-              const file = input.files && input.files.item(0);
-              if (!file || typeof file.size !== 'number') return;
-              // Freeze list rendering before awaiting anything: Android may still be
-              // handing the selected file back to the page at this point.
-              processing = true;
-              dateUploadInProgress = true;
-              paintVersion++;
-              const index = Number(input.dataset.dateFile);
-              const event = events[index];
-              const status = list.querySelector('[data-date-status="'+index+'"]');
-              const chooseButton = null;
-              if (!event) {
-                if (status) status.textContent = t('Festival date could not be identified. Reopen the date and try again.','ပွဲနေ့ကို မသိရှိနိုင်ပါ။ ရက်စွဲကို ပြန်ဖွင့်ပြီး ထပ်လုပ်ပါ။');
-                processing = false;
+            input.addEventListener('click',event=>event.stopPropagation());
+          });
+          list.querySelectorAll('[data-date-upload]').forEach(button => {
+            button.addEventListener('click',async event=>{
+              event.preventDefault();
+              event.stopPropagation();
+              if (dateUploadInProgress || busy) return;
+              const index=Number(button.dataset.dateUpload);
+              const input=list.querySelector('[data-date-file="'+index+'"]');
+              const file=input?.files?.item(0);
+              const festival=events[index];
+              const status=list.querySelector('[data-date-status="'+index+'"]');
+              if (!festival || !file) {
+                if(status) status.textContent=t('Choose a video file first.','အရင်ဆုံး Video ဖိုင်ရွေးပါ။');
                 return;
               }
-              if (status) status.textContent = t('Selected: ','ရွေးထားသည်: ')+file.name+' · '+(file.size/1048576).toFixed(1)+' MB · '+t('Upload starting…','Upload စတင်နေသည်…');
+              dateUploadInProgress=true;
+              paintVersion++;
+              button.disabled=true;
+              const originalText=button.textContent;
+              if(status) status.textContent=t('Selected: ','ရွေးထားသည်: ')+file.name+' · '+(file.size/1048576).toFixed(1)+' MB · '+t('Upload starting…','Upload စတင်နေသည်…');
               try {
-                const ok = await uploadVideo(file,date+'|'+event.title);
-                if (ok) {
-                  if (status) status.textContent = t('Upload complete.','Upload ပြီးပါပြီ။');
-                  await paint();
-                } else {
-                  if (status) status.textContent = t('Upload failed. Check the error message, then select the video again.','Upload မအောင်မြင်ပါ။ အမှားစာကိုစစ်ပြီး Video ပြန်ရွေးပါ။');
+                const ok=await uploadVideo(file,date+'|'+festival.title,button);
+                if(ok) {
+                  if(status) status.textContent=t('Upload complete.','Upload ပြီးပါပြီ။');
+                  input.value='';
+                } else if(status) {
+                  status.textContent=t('Upload failed. Check the error message, then try again.','Upload မအောင်မြင်ပါ။ အမှားစာကိုစစ်ပြီး ပြန်ကြိုးစားပါ။');
                 }
-              } catch (error) {
-                console.error('Festival date video selection failed:',error);
-                if (status) status.textContent = t('Upload error: ','Upload အမှား: ')+error.message;
+              } catch(error) {
+                console.error('Festival date video upload failed:',error);
+                if(status) status.textContent=t('Upload error: ','Upload အမှား: ')+error.message;
               } finally {
-                // Release the render lock only after upload has fully settled.
-                if (input.isConnected && list.isConnected) {
-                  if (status && status.textContent.includes('Upload complete')) input.value = '';
-                  processing = false;
-                }
-                dateUploadInProgress = false;
-                // Repaint only after the selected File has been consumed.
-                if (list.isConnected) paint();
+                dateUploadInProgress=false;
+                if(button.isConnected) { button.disabled=false; button.textContent=originalText; }
+                if(list.isConnected) await paint();
               }
-            };
-            input.addEventListener('click',event=>event.stopPropagation());
-            input.addEventListener('change',event=>{
-              event.stopPropagation();
-              handleFileSelection();
             });
           });
           list.querySelectorAll('[data-date-preview]').forEach(button => {
@@ -676,7 +665,7 @@
     }
   }
 
-  async function uploadVideo(fileOverride, choiceOverride) {
+  async function uploadVideo(fileOverride, choiceOverride, buttonOverride) {
     if (busy) return false;
     if (!currentUser || currentRole !== 'owner') { alert(t('Owner access required.','Owner ခွင့်ပြုချက်လိုအပ်ပါသည်။')); return false; }
     const host = document.getElementById('pdkFestivalVideoManagerBody');
@@ -705,9 +694,9 @@
       alert(t('A video already exists. Delete it before uploading a replacement.','Video ရှိပြီးသားဖြစ်သည်။ အသစ်မတင်မီ အဟောင်းကို ဖျက်ပါ။')); return false;
     }
     busy = true;
-    const button = isNormalDayUpload
+    const button = buttonOverride || (isNormalDayUpload
       ? (document.getElementById('pdkNormalDayUploadBtn') || host?.querySelector('#pdkFestivalUploadBtn'))
-      : host?.querySelector('#pdkFestivalUploadBtn');
+      : host?.querySelector('#pdkFestivalUploadBtn'));
     const originalButtonText = button?.textContent || '';
     if (button) { button.disabled = true; button.textContent = file.size > MAX_BYTES ? t('Compressing…','ချုံ့နေသည်…') : t('Uploading…','တင်နေသည်…'); }
     let uploadedPath = '';
