@@ -419,9 +419,15 @@
       const list = panel.querySelector('.pdk-fvm-date-list');
       const accept = 'video/*,.mp4,.webm,.mov,.m4v';
 
+      let dateUploadInProgress = false;
+      let paintVersion = 0;
       const paint = async () => {
+        const thisPaint = ++paintVersion;
         try {
           const rows = await fetchMedia(true);
+          // Do not replace the native file input while Android's picker is returning
+          // or while the selected File is being uploaded.
+          if (dateUploadInProgress || thisPaint !== paintVersion || !list.isConnected) return;
           list.innerHTML = events.map((event,index) => {
             const row = rows.find(item => item.festival_date === date && item.festival_name === event.title && item.festival_kind !== 'normal');
             return '<article class="pdk-fvm-date-item" data-date-event="'+index+'">' +
@@ -437,10 +443,14 @@
             const handleFileSelection = async () => {
               // Android Chrome can dispatch both input and change for one pick.
               // Listen to change only, and capture the File before touching the UI.
-              if (processing) return;
+              if (processing || dateUploadInProgress) return;
               const file = input.files && input.files.item(0);
               if (!file || typeof file.size !== 'number') return;
+              // Freeze list rendering before awaiting anything: Android may still be
+              // handing the selected file back to the page at this point.
               processing = true;
+              dateUploadInProgress = true;
+              paintVersion++;
               const index = Number(input.dataset.dateFile);
               const event = events[index];
               const status = list.querySelector('[data-date-status="'+index+'"]');
@@ -463,13 +473,21 @@
                 console.error('Festival date video selection failed:',error);
                 if (status) status.textContent = t('Upload error: ','Upload အမှား: ')+error.message;
               } finally {
-                if (!input.isConnected || !list.isConnected) return;
-                // Keep the selected file on failure; clear it only after success.
-                if (status && status.textContent.includes('Upload complete')) input.value = '';
-                processing = false;
+                // Release the render lock only after upload has fully settled.
+                if (input.isConnected && list.isConnected) {
+                  if (status && status.textContent.includes('Upload complete')) input.value = '';
+                  processing = false;
+                }
+                dateUploadInProgress = false;
+                // Repaint only after the selected File has been consumed.
+                if (list.isConnected) paint();
               }
             };
-            input.addEventListener('change',handleFileSelection);
+            input.addEventListener('click',event=>event.stopPropagation());
+            input.addEventListener('change',event=>{
+              event.stopPropagation();
+              handleFileSelection();
+            });
           });
           list.querySelectorAll('[data-date-preview]').forEach(button => {
             button.addEventListener('click',() => previewManagedVideo(button.dataset.datePreview));
