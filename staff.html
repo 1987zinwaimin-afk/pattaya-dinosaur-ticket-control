@@ -8353,3 +8353,28 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
  #side .nav .pdk-nav-group button{min-height:56px!important;font-size:14px!important}
 }
 </style>
+
+<style id="pdk-staff-menu-compact-v2">
+/* Compact menu buttons only; retain the drawer, grouping, labels and navigation actions. */
+#side.side{gap:8px!important}
+#side h2{margin:4px 7px 0!important;padding:7px 10px 9px!important;font-size:clamp(19px,4.5vw,24px)!important}
+#side .menu-language-wrap{padding:6px 9px!important}
+#side .menu-language-label{margin-bottom:5px!important;font-size:12px!important}
+#side select.menu-language{min-height:42px!important;padding:7px 12px!important;font-size:15px!important;border-radius:12px!important}
+#side .nav{gap:7px!important;padding:1px 3px 8px!important}
+#side .nav .pdk-nav-group{padding:7px!important;border-radius:15px!important;gap:6px!important}
+#side .nav .pdk-nav-group-title{font-size:10px!important;padding:1px 7px 3px!important}
+#side .nav .pdk-nav-group button{
+ min-height:44px!important;padding:8px 11px!important;border-radius:13px!important;
+ font-size:13px!important;line-height:1.15!important;font-weight:700!important;
+}
+#side #staffInstallBtn{min-height:42px!important;border-radius:12px!important}
+#side>div:last-child{padding-top:5px!important}
+#side #closeMenu{min-height:40px!important;border-radius:11px!important}
+@media(max-width:520px){
+ #side.side{gap:7px!important;padding-top:calc(12px + env(safe-area-inset-top))!important;padding-bottom:calc(9px + env(safe-area-inset-bottom))!important}
+ #side .nav{gap:6px!important}
+ #side .nav .pdk-nav-group{padding:6px!important;gap:5px!important}
+ #side .nav .pdk-nav-group button{min-height:41px!important;padding:7px 10px!important;font-size:12.5px!important;border-radius:12px!important}
+}
+</style>
