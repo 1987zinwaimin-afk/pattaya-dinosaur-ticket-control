@@ -8039,3 +8039,87 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
  background:transparent!important;background-color:transparent!important;background-image:none!important;
 }
 </style>
+
+<style id="pdk-staff-match-owner-video-card-v3">
+/* Staff-only mirror of the existing Owner video-backed Date & Time card. */
+#pdkStaffDateTimeDock{background:transparent!important;box-shadow:none!important}
+#pdkStaffDateTimeDock #appDateTime{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:1px solid rgba(255,255,255,.24)!important;
+ box-shadow:0 8px 28px rgba(0,0,0,.16)!important;isolation:isolate!important;
+ height:clamp(250px,66vw,390px)!important;min-height:190px!important;
+ max-height:calc(100vh - 90px)!important;border-radius:22px!important;
+}
+#pdkStaffDateTimeDock #appDateTime::before,
+#pdkStaffDateTimeDock #appDateTime::after{background:transparent!important;opacity:0!important;box-shadow:none!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art{
+ top:0!important;left:0!important;right:0!important;width:100%!important;height:100%!important;
+ border-radius:inherit!important;z-index:0!important;pointer-events:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art video,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art img,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art .pdk-festival-video,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-video,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-scene{
+ width:100%!important;height:100%!important;object-fit:cover!important;z-index:0!important;
+}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{
+ position:absolute!important;bottom:0!important;top:auto!important;width:50%!important;height:32%!important;
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:center!important;
+ gap:2px!important;padding:9px 18px!important;background:transparent!important;
+ background-color:transparent!important;background-image:none!important;backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important;z-index:8!important;
+}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date{left:0!important;align-items:flex-start!important;text-align:left!important}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{right:0!important;align-items:flex-end!important;text-align:right!important}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-caption{font-size:clamp(10px,1.6vw,16px)!important;color:#e9c778!important;letter-spacing:.5px!important;text-shadow:0 2px 7px rgba(0,0,0,.78),0 1px 2px rgba(0,0,0,.9)!important}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-date strong{font-size:clamp(22px,3vw,38px)!important;line-height:1.05!important;color:#fff!important;text-shadow:0 2px 7px rgba(0,0,0,.78),0 1px 2px rgba(0,0,0,.9)!important}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-clock strong{font-size:clamp(22px,3.2vw,40px)!important;line-height:1.05!important;color:#fff!important;text-shadow:0 2px 7px rgba(0,0,0,.78),0 1px 2px rgba(0,0,0,.9)!important}
+#pdkStaffDateTimeDock #appDateTime #appWeekdayValue,
+#pdkStaffDateTimeDock #appDateTime .app-datetime-zone,
+#pdkStaffDateTimeDock #appDateTime .app-holiday-label{
+ font-size:clamp(10px,1.45vw,16px)!important;color:#fff!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+ text-shadow:0 2px 7px rgba(0,0,0,.78),0 1px 2px rgba(0,0,0,.9)!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values{display:contents!important;position:static!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#pdkStaffDateTimeDock .pdk-staff-datetime-controlbar{background:transparent!important;border-top:0!important;box-shadow:none!important}
+@media(max-width:700px){
+ #pdkStaffDateTimeDock #appDateTime{height:clamp(250px,66vw,390px)!important;min-height:190px!important;max-height:calc(100vh - 90px)!important;border-radius:22px!important}
+ #pdkStaffDateTimeDock #appDateTime .pdk-festival-art{height:100%!important}
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{height:33%!important;padding:7px 12px!important}
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-date strong{font-size:clamp(20px,5.2vw,28px)!important}
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-clock strong{font-size:clamp(20px,5.2vw,29px)!important}
+ #pdkStaffDateTimeDock #appDateTime .app-datetime-zone{white-space:normal!important;text-align:right!important}
+}
+</style>
+<script id="pdk-staff-match-owner-video-card-v3">
+(function(){
+ let count=0,mo=null;
+ function restoreOwnerLikeStructure(){
+  let role='';try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
+  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
+  const auth=document.getElementById('authScreen');
+  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
+  const dock=document.getElementById('pdkStaffDateTimeDock'),card=document.getElementById('appDateTime');
+  if(!dock||!card)return false;
+  const values=card.querySelector('.pdk-staff-datetime-values');
+  const date=values?.querySelector('.app-datetime-date')||dock.querySelector('#appDateTime>.app-datetime-date');
+  const clock=values?.querySelector('.app-datetime-clock')||dock.querySelector('#appDateTime>.app-datetime-clock');
+  if(date&&date.parentNode!==card)card.appendChild(date);
+  if(clock&&clock.parentNode!==card)card.appendChild(clock);
+  if(values&&!values.children.length)values.remove();
+  const h=Math.ceil(dock.getBoundingClientRect().height);
+  if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px');
+  return !!(date&&clock);
+ }
+ function run(){
+  if(restoreOwnerLikeStructure()){if(mo){mo.disconnect();mo=null}return}
+  if(!mo&&document.documentElement){mo=new MutationObserver(()=>{count++;if(restoreOwnerLikeStructure()||count>180){mo.disconnect();mo=null}});mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
+ window.addEventListener('load',run,{once:true});
+})();
+</script>
