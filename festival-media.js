@@ -423,6 +423,7 @@
       let filePickerActive = false;
       let activePickerInput = null;
       let pickerReturnCheckScheduled = false;
+      let pickerReturnListenersBound = false;
       // Keep the selected File in memory and IndexedDB. Android may recreate the
       // modal or reload the page while returning from the system document picker.
       const selectedFiles = window.__pdkFestivalPendingFiles || (window.__pdkFestivalPendingFiles = new Map());
@@ -604,8 +605,11 @@
           }
         },1800);
       };
-      window.addEventListener('focus',recoverPickerReturn);
-      document.addEventListener('visibilitychange',()=>{if(!document.hidden)recoverPickerReturn();});
+      if (!pickerReturnListenersBound) {
+        window.addEventListener('focus',recoverPickerReturn);
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden)recoverPickerReturn();});
+        pickerReturnListenersBound = true;
+      }
       paint();
       return result;
     };
