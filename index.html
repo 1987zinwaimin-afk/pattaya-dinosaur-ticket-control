@@ -9503,6 +9503,37 @@ function openThailandFestivalDate(date){
 /* Owner-only: remove the large banner header after authentication. The existing Menu and Alarm controls are moved into the Date & Time dock; Staff layout remains unchanged. */
 html.pdk-owner-hide-brand-header header.brand-header{display:none!important}
 </style>
+<style id="pdk-owner-datetime-video-through-v1">
+/* Owner Date & Time: remove the navy card fill so the existing video is visible behind the date/time content. */
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:rgba(255,255,255,.24)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.16)!important;
+  isolation:isolate!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime::before,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime::after{
+  background:transparent!important;
+  opacity:0!important;
+  box-shadow:none!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-scene,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-video{
+  z-index:0!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime > :not(.pdk-festival-art):not(.pdk-festival-scene):not(.pdk-festival-video):not(.pdk-datetime-resize-handle){
+  position:relative;
+  z-index:2;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-scene,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-video{
+  pointer-events:none!important;
+}
+</style>
 <script id="pdk-owner-datetime-reference-layout-v1">
 (function(){
  let observer=null, mounted=false;
