@@ -7571,6 +7571,7 @@ async function renderCustomerVisits(){
 }
 
 async function showCustomerVisitStaffPerformance(){
+ if(currentRole!=='owner')throw new Error('Owner access only.');
  const date=document.getElementById('visitDateFilter')?.value||customerVisitBangkokDate();
  const {data:rows,error}=await sb.from('customer_visit_logs').select('created_by,total_visitors,entry_at,exit_at,duration_minutes,status').eq('visit_date',date);
  if(error)throw error;
@@ -7637,7 +7638,7 @@ async function loadCustomerVisits(){
    sb.from('customer_visit_logs').select('id,total_visitors').eq('status','pending')
   ]);
   if(error)throw error;if(openError)throw openError;customerVisitRows=rows||[];
-  const sum=(k,a)=>a.reduce((n,x)=>n+(Number(x[k])||0),0),set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=Number(v||0).toLocaleString()};
+  const sum=(k,a)=>a.reduce((n,x)=>n+(Number(x[k])||0),0),set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=typeof v==='number'?v.toLocaleString():String(v??'—')};
   set('visitTotal',sum('total_visitors',customerVisitRows));set('visitThai',sum('thai_visitors',customerVisitRows));set('visitForeign',sum('foreign_visitors',customerVisitRows));set('visitReview',sum('review_visitors',customerVisitRows));
   const pendingForDate=customerVisitRows.filter(x=>x.status==='pending'),completedForDate=customerVisitRows.filter(x=>x.status==='completed');
   set('visitPendingGroups',pendingForDate.length);set('visitCompletedGroups',completedForDate.length);
@@ -7656,6 +7657,8 @@ async function loadCustomerVisits(){
    '<div class="subtle" style="font-size:12px;margin-bottom:7px">'+(statusPage==='pending'?reportText('Pending groups: ','Pending အဖွဲ့: ')+pendingRows.length+' · '+reportText('People inside: ','အတွင်းရှိသူ: ')+insidePeople:reportText('Completed groups: ','ပြီးဆုံးအဖွဲ့: ')+completedRows.length)+'</div>'+
    (shownRows.length?shownRows.map(x=>'<article class="panel" data-visit-card data-visit-type="'+esc(x.visitor_type||'')+'" data-visit-search="'+esc([x.group_number,x.group_name,x.total_visitors,x.visitor_type].join(' '))+'" style="padding:9px;margin:6px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="color:var(--gold)">#'+Number(x.group_number||x.group_name||0)+' · '+({thai:'🇹🇭 '+reportText('Thai','ထိုင်း'),foreign:'🌐 '+reportText('Foreign','နိုင်ငံခြား'),review:'⭐ '+reportText('Review','စစ်ဆေးရန်')})[x.visitor_type]+'</b>'+(x.status==='pending'?'<span data-cv-elapsed-entry="'+esc(x.entry_at)+'" style="font-size:12px;font-weight:700;white-space:nowrap">'+customerVisitElapsedDisplay(x.entry_at)+'</span>':'')+'<strong>'+Number(x.total_visitors)+' '+reportText('people','ဦး')+'</strong></div><div class="subtle" style="font-size:12px;margin-top:4px">'+reportText('Entry','ဝင်ချိန်')+': '+customerVisitBangkokDateTime(x.entry_at)+' · '+reportText('Exit','ထွက်ချိန်')+': '+(x.exit_at?customerVisitBangkokDateTime(x.exit_at):'—')+'</div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px"><span style="font-size:12px;color:'+(x.status==='completed'?'#6ee7a8':'#f5d48b')+'">'+(x.status==='completed'?'✓ Completed':'● Pending')+(x.duration_minutes!==null?' · '+duration(Number(x.duration_minutes)):'')+'</span><div style="display:flex;gap:5px;flex-wrap:wrap">'+'<button type="button" class="blue" data-visit-print="'+esc(x.id)+'" style="padding:6px 9px;font-size:12px">▣ QR</button>'+(x.status==='pending'?'<button type="button" class="gold" data-visit-checkout="'+esc(x.id)+'" style="padding:6px 9px;font-size:12px">✓ '+reportText('Completed','ပြီးဆုံးပြီ')+'</button>':'')+'<button type="button" class="blue" data-visit-edit="'+esc(x.id)+'" style="padding:6px 9px;font-size:12px">✎</button><button type="button" class="red" data-visit-delete="'+esc(x.id)+'" style="padding:6px 9px;font-size:12px">🗑</button></div></div></article>').join(''):'<p class="subtle">'+(statusPage==='pending'?reportText('No pending groups for this date.','ဤရက်စွဲတွင် Pending အဖွဲ့မရှိပါ။'):reportText('No completed groups for this date.','ဤရက်စွဲတွင် ပြီးဆုံးသောအဖွဲ့မရှိပါ။'))+'</p>');
   host.querySelectorAll('[data-cv-elapsed-entry]').forEach(el=>el.style.color=customerVisitElapsedColor(el.dataset.cvElapsedEntry));
+  const filterText=(document.getElementById('visitSearch')?.value||'').trim().toLowerCase(),filterType=document.getElementById('visitTypeFilter')?.value||'all';
+  host.querySelectorAll('[data-visit-card]').forEach(card=>{const hay=(card.dataset.visitSearch||'').toLowerCase();card.style.display=(!filterText||hay.includes(filterText))&&(filterType==='all'||filterType===card.dataset.visitType)?'':'none'});
   startCustomerVisitElapsedTicker();
   host.querySelectorAll('[data-visit-status-page]').forEach(btn=>btn.onclick=()=>{host.dataset.statusPage=btn.dataset.visitStatusPage;loadCustomerVisits()});
   host.querySelectorAll('[data-visit-print]').forEach(btn=>btn.onclick=async()=>{const row=customerVisitRows.find(x=>String(x.id)===btn.dataset.visitPrint);if(row)try{await showCustomerVisitQr(row)}catch(e){alert(e.message||e)}});
