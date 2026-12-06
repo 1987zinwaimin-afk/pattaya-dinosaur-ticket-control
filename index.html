@@ -9534,6 +9534,41 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-vid
   pointer-events:none!important;
 }
 </style>
+<style id="pdk-owner-datetime-full-video-background-v2">
+/* Let the existing festival/normal-day video cover the entire Date & Time card. */
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art{
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  width:100%!important;
+  height:100%!important;
+  border-radius:inherit!important;
+  z-index:0!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art video,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art img,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art .pdk-festival-video{
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-date,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-clock{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  z-index:8!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-date *,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-clock *{
+  text-shadow:0 2px 7px rgba(0,0,0,.78),0 1px 2px rgba(0,0,0,.9)!important;
+}
+@media(max-width:700px){
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art{height:100%!important}
+}
+</style>
 <script id="pdk-owner-datetime-reference-layout-v1">
 (function(){
  let observer=null, mounted=false;
