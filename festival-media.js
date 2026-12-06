@@ -420,6 +420,8 @@
       const accept = 'video/*,.mp4,.webm,.mov,.m4v';
 
       let dateUploadInProgress = false;
+      let filePickerActive = false;
+      const selectedFiles = new Map();
       let paintVersion = 0;
       const paint = async () => {
         const thisPaint = ++paintVersion;
@@ -427,7 +429,7 @@
           const rows = await fetchMedia(true);
           // Do not replace the native file input while Android's picker is returning
           // or while the selected File is being uploaded.
-          if (dateUploadInProgress || thisPaint !== paintVersion || !list.isConnected) return;
+          if (dateUploadInProgress || filePickerActive || selectedFiles.size || thisPaint !== paintVersion || !list.isConnected) return;
           list.innerHTML = events.map((event,index) => {
             const row = rows.find(item => item.festival_date === date && item.festival_name === event.title && item.festival_kind !== 'normal');
             return '<article class="pdk-fvm-date-item" data-date-event="'+index+'">' +
@@ -439,8 +441,30 @@
           }).join('');
 
           list.querySelectorAll('[data-date-file]').forEach(input => {
-            input.addEventListener('click',event=>event.stopPropagation());
+            input.addEventListener('click',event=>{
+              event.stopPropagation();
+              filePickerActive = true;
+            });
+            input.addEventListener('change',()=>{
+              filePickerActive = false;
+              const index = Number(input.dataset.dateFile);
+              const file = input.files?.item(0);
+              if (file) {
+                selectedFiles.set(index,file);
+                const status = list.querySelector('[data-date-status="'+index+'"]');
+                if (status) status.textContent = t('Selected: ','ရွေးထားသည်: ')+file.name+' · '+(file.size/1048576).toFixed(1)+' MB · '+t('Ready to upload','Upload တင်ရန် အသင့်ဖြစ်ပါပြီ');
+              }
+            });
           });
+          // Android returns from the system picker with a window-focus event.
+          // Keep the selected File object outside the DOM so a delayed repaint
+          // cannot discard it after the picker closes.
+          window.addEventListener('focus',()=>{
+            setTimeout(()=>{
+              filePickerActive = false;
+              if (!selectedFiles.size && !dateUploadInProgress && list.isConnected) paint();
+            },700);
+          },{once:true});
           list.querySelectorAll('[data-date-upload]').forEach(button => {
             button.addEventListener('click',async event=>{
               event.preventDefault();
@@ -448,7 +472,7 @@
               if (dateUploadInProgress || busy) return;
               const index=Number(button.dataset.dateUpload);
               const input=list.querySelector('[data-date-file="'+index+'"]');
-              const file=input?.files?.item(0);
+              const file=selectedFiles.get(index) || input?.files?.item(0);
               const festival=events[index];
               const status=list.querySelector('[data-date-status="'+index+'"]');
               if (!festival || !file) {
@@ -465,6 +489,7 @@
                 if(ok) {
                   if(status) status.textContent=t('Upload complete.','Upload ပြီးပါပြီ။');
                   input.value='';
+                  selectedFiles.delete(index);
                 } else if(status) {
                   status.textContent=t('Upload failed. Check the error message, then try again.','Upload မအောင်မြင်ပါ။ အမှားစာကိုစစ်ပြီး ပြန်ကြိုးစားပါ။');
                 }
