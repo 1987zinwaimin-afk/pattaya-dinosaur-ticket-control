@@ -179,9 +179,20 @@
     const selected = activeDateAndTitle();
     try {
       const rows = await fetchMedia(!!force);
+      const normalRows = rows
+        .filter(x => x.festival_kind === 'normal')
+        .sort((a,b) => b.festival_date.localeCompare(a.festival_date));
+      // Festival media always takes priority on an event date. On ordinary dates,
+      // Owner uses the most recently applicable Normal-day video as the persistent
+      // daily background instead of requiring an upload for every calendar date.
+      // Festival-day media has strict priority and must match the selected event.
+      // On every ordinary day, keep the latest configured Normal-day video active
+      // for both Owner and Staff instead of requiring a separate upload per date.
       let row = selected.title
         ? rows.find(x => x.festival_date === selected.date && x.festival_name === selected.title && x.festival_kind !== 'normal')
-        : rows.find(x => x.festival_date === selected.date && x.festival_kind === 'normal');
+        : (normalRows.find(x => x.festival_date === selected.date)
+          || normalRows.find(x => x.festival_date <= selected.date)
+          || normalRows[0]);
       const video = card.querySelector('.pdk-festival-video');
       if (!video) return;
       const source = video.querySelector('source');
@@ -394,27 +405,22 @@
       modal.id = 'pdkNormalDayVideoModal';
       modal.innerHTML = '<section class="pdk-ndv-dialog" role="dialog" aria-modal="true" aria-labelledby="pdkNormalDayVideoTitle">' +
         '<header><div><h2 id="pdkNormalDayVideoTitle">🎬 '+t('Normal-day Video Manager','ပုံမှန်ရက် Video စီမံခန့်ခွဲမှု')+'</h2><p>'+t('Upload a video for an ordinary date. It will play only when that date has no festival.','ပွဲတော်မရှိသော ပုံမှန်ရက်တွင်သာ ပြသမည့် Video ကို ထည့်ပါ။')+'</p></div><button type="button" data-ndv-close aria-label="Close">×</button></header>' +
-        '<div class="pdk-ndv-form"><label for="pdkNormalDayDate">'+t('Date','ရက်စွဲ')+'</label><input id="pdkNormalDayDate" type="date"><label for="pdkNormalDayFile">'+t('Video file (MP4, WebM, MOV · max 50 MB)','Video ဖိုင် (MP4, WebM, MOV · 50 MB အထိ)')+'</label><input id="pdkNormalDayFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" class="gold" id="pdkNormalDayUploadBtn">'+t('＋ Upload Normal-day Video','＋ ပုံမှန်ရက် Video တင်မည်')+'</button><p class="pdk-fvm-note">'+t('Normal-day videos never replace festival videos. One video per date.','ပုံမှန်ရက် Video သည် ပွဲတော် Video ကို အစားမထိုးပါ။ တစ်ရက်လျှင် Video တစ်ခုသာ။')+'</p></div>' +
+        '<div class="pdk-ndv-form"><p class="pdk-fvm-note">'+t('Upload one default video. It will play on every ordinary day automatically; festival videos always take priority.','ပုံမှန်ရက်အားလုံးအတွက် Video တစ်ခုသာ တင်ပါ။ ပွဲရက်များတွင် သက်ဆိုင်ရာပွဲ Video က ဦးစားပေးပြသပါမည်။')+'</p><label for="pdkNormalDayFile">'+t('Video file (MP4, WebM, MOV · max 50 MB)','Video ဖိုင် (MP4, WebM, MOV · 50 MB အထိ)')+'</label><input id="pdkNormalDayFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" class="gold" id="pdkNormalDayUploadBtn">'+t('＋ Upload Default Normal-day Video','＋ ပုံမှန်ရက်အတွက် Video တင်မည်')+'</button><p class="pdk-fvm-note">'+t('One default video is used for all non-festival dates. Delete it before replacing.','ပွဲမရှိသော ပုံမှန်ရက်အားလုံးတွင် Video တစ်ခုတည်းကို အသုံးပြုပါမည်။ အစားထိုးရန် အဟောင်းကို ဖျက်ပါ။')+'</p></div>' +
         '<h3>'+t('Uploaded Normal-day Videos','တင်ထားသော ပုံမှန်ရက် Video များ')+'</h3><div id="pdkNormalDayVideoList" class="pdk-fvm-list"><p>'+t('Loading…','ဖတ်နေသည်…')+'</p></div></section>';
       document.body.appendChild(modal);
       modal.addEventListener('click', event => {
         if (event.target === modal || event.target.closest('[data-ndv-close]')) modal.classList.remove('open');
       });
       modal.querySelector('#pdkNormalDayUploadBtn').addEventListener('click', async () => {
-        const date = modal.querySelector('#pdkNormalDayDate').value;
+        const date = today().key;
         const file = modal.querySelector('#pdkNormalDayFile').files?.[0];
-        if (!date || !file) {
-          alert(t('Choose a date and a video file.','ရက်စွဲနှင့် Video ဖိုင်ကို ရွေးပါ။'));
+        if (!file) {
+          alert(t('Choose a video file.','Video ဖိုင်ကို ရွေးပါ။'));
           return;
         }
-        const festivalExists = eventsForYear(Number(date.slice(0,4))).some(event => event.date === date);
-        if (festivalExists) {
-          alert(t('This date is a festival date. Upload its video in Festival Video Manager instead.','ဤရက်သည် ပွဲတော်ရက်ဖြစ်သည်။ Festival Video Manager မှ Video တင်ပါ။'));
-          return;
-        }
-        const exists = mediaRows.some(row => row.festival_date === date && row.festival_kind === 'normal');
+        const exists = mediaRows.some(row => row.festival_kind === 'normal');
         if (exists) {
-          alert(t('A normal-day video already exists for this date. Delete it before replacing.','ဤရက်အတွက် Video ရှိပြီးသားဖြစ်သည်။ အစားထိုးရန် အဟောင်းကို ဖျက်ပါ။'));
+          alert(t('A default Normal-day video already exists. Delete it before replacing.','ပုံမှန်ရက်အတွက် Default Video ရှိပြီးသားဖြစ်သည်။ အစားထိုးရန် အဟောင်းကို ဖျက်ပါ။'));
           return;
         }
         const ok = await uploadVideo(file, date+'|Normal-day: Daily Message');
@@ -425,8 +431,6 @@
       });
     }
     modal.classList.add('open');
-    const dateInput = modal.querySelector('#pdkNormalDayDate');
-    if (!dateInput.value) dateInput.value = today().key;
     renderNormalDayVideoList();
   }
 
@@ -488,11 +492,14 @@
       alert(t('Use MP4, WebM or MOV video up to 50 MB.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အောက်ကိုသာ အသုံးပြုပါ။')); return false;
     }
     const [date,name] = choice.split('|');
+    const isNormalDayUpload = name.startsWith('Normal-day: ');
+    if (isNormalDayUpload && mediaRows.some(r=>r.festival_kind==='normal')) {
+      alert(t('A default Normal-day video already exists. Delete it before uploading a replacement.','ပုံမှန်ရက်အတွက် Default Video ရှိပြီးသားဖြစ်သည်။ အစားထိုးရန် အဟောင်းကို ဖျက်ပါ။')); return false;
+    }
     if (mediaRows.some(r=>r.festival_date===date && r.festival_name===name)) {
-      alert(t('A video already exists. Delete it before uploading a replacement.','Video ရှိပြီးသားဖြစ်သည်။ အသစ်မတင်မီ အဟောင်းကို ဖျက်ပါ။')); return;
+      alert(t('A video already exists. Delete it before uploading a replacement.','Video ရှိပြီးသားဖြစ်သည်။ အသစ်မတင်မီ အဟောင်းကို ဖျက်ပါ။')); return false;
     }
     busy = true;
-    const isNormalDayUpload = name.startsWith('Normal-day: ');
     const button = isNormalDayUpload
       ? (document.getElementById('pdkNormalDayUploadBtn') || host?.querySelector('#pdkFestivalUploadBtn'))
       : host?.querySelector('#pdkFestivalUploadBtn');
