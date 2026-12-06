@@ -9777,3 +9777,51 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #ownerEmergencyAlarmHeader{
  window.addEventListener('load',start,{once:true});
 })();
 </script>
+
+<style id="pdk-customer-visits-compact-stats-v1">
+/* Compact only the seven Customer Visits summary tiles; leave forms, records and data logic untouched. */
+#pageContent .cards:has(#visitTotal),
+#pageContent .cards:has(#staffCvTotal){
+ gap:7px!important;
+ margin:6px 0 8px!important;
+}
+#pageContent .cards:has(#visitTotal)>.panel,
+#pageContent .cards:has(#staffCvTotal)>.panel{
+ box-sizing:border-box!important;
+ min-width:0!important;
+ min-height:0!important;
+ padding:8px 10px!important;
+ border-radius:15px!important;
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:center!important;
+ gap:3px!important;
+}
+#pageContent .cards:has(#visitTotal)>.panel>span,
+#pageContent .cards:has(#staffCvTotal)>.panel>span{
+ display:block!important;
+ margin:0!important;
+ font-size:12px!important;
+ line-height:1.2!important;
+ overflow-wrap:anywhere!important;
+}
+#pageContent .cards:has(#visitTotal)>.panel>strong,
+#pageContent .cards:has(#staffCvTotal)>.panel>strong{
+ display:block!important;
+ margin:0!important;
+ font-size:1.18rem!important;
+ line-height:1.08!important;
+ font-weight:800!important;
+ font-variant-numeric:tabular-nums!important;
+}
+@media(max-width:390px){
+ #pageContent .cards:has(#visitTotal),
+ #pageContent .cards:has(#staffCvTotal){gap:6px!important}
+ #pageContent .cards:has(#visitTotal)>.panel,
+ #pageContent .cards:has(#staffCvTotal)>.panel{padding:7px 8px!important;border-radius:13px!important}
+ #pageContent .cards:has(#visitTotal)>.panel>span,
+ #pageContent .cards:has(#staffCvTotal)>.panel>span{font-size:11px!important}
+ #pageContent .cards:has(#visitTotal)>.panel>strong,
+ #pageContent .cards:has(#staffCvTotal)>.panel>strong{font-size:1.08rem!important}
+}
+</style>
