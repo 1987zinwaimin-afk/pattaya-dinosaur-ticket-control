@@ -4295,7 +4295,7 @@ async function checkStaffBirthdayPostcard(forcePreview=false){
    @media(prefers-reduced-motion:reduce){#staffBirthdayPostcard *{animation:none!important;transition:none!important}}
   `
   document.head.appendChild(birthdayMotionStyle);
-  layer.innerHTML='<div class="pdk-birthday-stage"><div class="pdk-birthday-card-3d" role="dialog" aria-modal="true" aria-label="Birthday postcard"><img class="pdk-birthday-reference-art" src="./assets/birthday-postcard-reference.svg" alt="Pattaya Dinosaur Kingdom Happy Birthday postcard"><div class="pdk-birthday-name" aria-live="polite"></div><button id="closeStaffBirthdayPostcard" type="button" aria-label="Close postcard">×</button></div></div>'
+  layer.innerHTML='<div class="pdk-birthday-stage"><div class="pdk-birthday-card-3d" role="dialog" aria-modal="true" aria-label="Birthday postcard"><img class="pdk-birthday-reference-art" src="./assets/birthday-postcard-original.png" alt="Pattaya Dinosaur Kingdom Happy Birthday postcard"><div class="pdk-birthday-name" aria-live="polite"></div><button id="closeStaffBirthdayPostcard" type="button" aria-label="Close postcard">×</button></div></div>'
   const greeting=layer.querySelector('.pdk-birthday-name');if(greeting)greeting.textContent='Dear '+name+',';
 
   const close=(acknowledged=false)=>{if(acknowledged&&!forcePreview){try{localStorage.setItem(key,'shown')}catch(storageWriteError){}}layer.remove()};
