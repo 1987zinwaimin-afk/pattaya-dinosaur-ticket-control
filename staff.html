@@ -8182,3 +8182,47 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
  window.addEventListener('load',start,{once:true});
 })();
 </script>
+
+<style id="pdk-staff-datetime-compact-v5">
+/* Staff-only compact Date & Time card; preserve full video background and in-card labels. */
+#pdkStaffDateTimeDock{gap:6px!important}
+#pdkStaffDateTimeDock #appDateTime{
+ height:clamp(150px,24vw,205px)!important;
+ min-height:150px!important;max-height:205px!important;
+ border-radius:16px!important;
+}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{
+ height:37%!important;min-height:0!important;padding:5px 12px!important;gap:1px!important;
+}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-caption{
+ font-size:clamp(9px,1.2vw,12px)!important;line-height:1.05!important;
+}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-date strong{
+ font-size:clamp(18px,2.5vw,29px)!important;line-height:1.02!important;
+}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-clock strong{
+ font-size:clamp(18px,2.6vw,30px)!important;line-height:1.02!important;
+}
+#pdkStaffDateTimeDock #appDateTime #appWeekdayValue,
+#pdkStaffDateTimeDock #appDateTime .app-datetime-zone,
+#pdkStaffDateTimeDock #appDateTime .app-holiday-label{
+ font-size:clamp(8px,1.1vw,11px)!important;line-height:1.05!important;
+}
+@media(max-width:700px){
+ #pdkStaffDateTimeDock #appDateTime{
+  height:clamp(138px,43vw,170px)!important;
+  min-height:138px!important;max-height:170px!important;border-radius:14px!important;
+ }
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{
+  height:39%!important;padding:4px 9px!important;gap:1px!important;
+ }
+ #pdkStaffDateTimeDock #appDateTime .app-datetime-caption{font-size:9px!important}
+ #pdkStaffDateTimeDock #appDateTime .app-datetime-date strong,
+ #pdkStaffDateTimeDock #appDateTime .app-datetime-clock strong{font-size:clamp(17px,4.5vw,22px)!important}
+ #pdkStaffDateTimeDock #appDateTime #appWeekdayValue,
+ #pdkStaffDateTimeDock #appDateTime .app-datetime-zone,
+ #pdkStaffDateTimeDock #appDateTime .app-holiday-label{font-size:8px!important}
+}
+</style>
