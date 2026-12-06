@@ -8123,3 +8123,62 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
  window.addEventListener('load',run,{once:true});
 })();
 </script>
+
+<style id="pdk-staff-date-time-inside-card-v4">
+/* Final Staff layout: date and clock must be children of the video card itself. */
+#pdkStaffDateTimeDock #appDateTime{position:relative!important;overflow:hidden!important;isolation:isolate!important}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{
+ position:absolute!important;top:auto!important;bottom:0!important;height:34%!important;min-height:0!important;
+ width:50%!important;display:flex!important;flex-direction:column!important;justify-content:center!important;
+ gap:3px!important;padding:8px 14px!important;margin:0!important;box-sizing:border-box!important;
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;z-index:10!important;
+}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date{left:0!important;right:auto!important;align-items:flex-start!important;text-align:left!important}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{right:0!important;left:auto!important;align-items:flex-end!important;text-align:right!important}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-caption,
+#pdkStaffDateTimeDock #appDateTime #appWeekdayValue,
+#pdkStaffDateTimeDock #appDateTime .app-datetime-zone,
+#pdkStaffDateTimeDock #appDateTime .app-holiday-label{
+ background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;
+ color:#fff!important;text-shadow:0 2px 7px #000,0 0 12px #000!important;
+}
+#pdkStaffDateTimeDock #appDateTime .app-datetime-date strong,
+#pdkStaffDateTimeDock #appDateTime .app-datetime-clock strong{
+ color:#fff!important;text-shadow:0 2px 7px #000,0 0 12px #000!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values{display:contents!important}
+@media(max-width:600px){
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+ #pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{height:35%!important;padding:6px 10px!important}
+}
+</style>
+<script id="pdk-staff-date-time-inside-card-v4">
+(function(){
+ let mo=null,tries=0;
+ function fix(){
+  let role='';try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
+  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
+  const auth=document.getElementById('authScreen');
+  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
+  const dock=document.getElementById('pdkStaffDateTimeDock'),card=document.getElementById('appDateTime');
+  if(!dock||!card)return false;
+  const date=dock.querySelector('.app-datetime-date'),clock=dock.querySelector('.app-datetime-clock');
+  if(!date||!clock)return false;
+  if(date.parentNode!==card)card.appendChild(date);
+  if(clock.parentNode!==card)card.appendChild(clock);
+  const wrapper=dock.querySelector('.pdk-staff-datetime-values');
+  if(wrapper&&!wrapper.querySelector('.app-datetime-date,.app-datetime-clock'))wrapper.remove();
+  const h=Math.ceil(dock.getBoundingClientRect().height);
+  if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px');
+  return date.parentNode===card&&clock.parentNode===card;
+ }
+ function start(){
+  if(fix()){if(mo){mo.disconnect();mo=null}return}
+  if(!mo&&document.documentElement){mo=new MutationObserver(()=>{tries++;if(fix()||tries>240){mo.disconnect();mo=null}});mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('load',start,{once:true});
+})();
+</script>
