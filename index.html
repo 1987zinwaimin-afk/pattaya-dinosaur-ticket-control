@@ -8123,14 +8123,21 @@ window.__ownerBootDiagnostics.stage="main-script-complete";
   const side=document.getElementById('side');
   const shade=document.getElementById('shade');
   if(!btn||!side||!shade)return;
+  const syncOwnerMenuLayer=(isOpen)=>{
+   if(document.documentElement.classList.contains('pdk-owner-hide-brand-header')){
+    document.documentElement.classList.toggle('pdk-owner-menu-open',!!isOpen);
+   }
+  };
   const close=()=>{
    side.classList.remove('open');
    shade.classList.remove('open');
+   syncOwnerMenuLayer(false);
    btn.setAttribute('aria-expanded','false');
   };
   const open=()=>{
    side.classList.add('open');
    shade.classList.add('open');
+   syncOwnerMenuLayer(true);
    btn.setAttribute('aria-expanded','true');
   };
   btn.type='button';
@@ -9842,4 +9849,14 @@ html.pdk-staff-hide-brand-header #pdkStaffDateTimeDock{
 html.pdk-staff-hide-brand-header header.brand-header{display:none!important;visibility:hidden!important}
 html.pdk-owner-hide-brand-header body{padding-top:var(--pdk-header-height,220px)!important}
 html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff-header-height,190px) + 14px)!important}
+</style>
+
+<style id="pdk-owner-menu-overlay-above-datetime-v1">
+/* When the Owner menu opens, its drawer and shade must sit above the fixed Date & Time dock. */
+html.pdk-owner-hide-brand-header.pdk-owner-menu-open #shade{
+ z-index:100002!important;
+}
+html.pdk-owner-hide-brand-header.pdk-owner-menu-open #side{
+ z-index:100003!important;
+}
 </style>
