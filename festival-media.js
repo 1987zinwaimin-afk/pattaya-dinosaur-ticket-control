@@ -596,7 +596,11 @@
             await savePendingFile(fileKey(index),file);
             filePickerActive = false;
             activePickerInput = null;
-            if (!dateUploadInProgress && list.isConnected) await paint();
+            // Do not repaint here. Android may expose input.files before it
+            // dispatches the native change event. Repainting would detach the
+            // original input and swallow that delayed change event.
+            const status = list.querySelector('[data-date-status="'+index+'"]');
+            if (status) status.textContent = t('Selected: ','ရွေးထားသည်: ')+file.name+' · '+(file.size/1048576).toFixed(1)+' MB · '+t('Ready to upload','Upload တင်ရန် အသင့်ဖြစ်ပါပြီ');
           } else {
             // Picker was likely cancelled or its change event is still pending.
             // Keep the original input attached so a late change event is not lost.
