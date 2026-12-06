@@ -4308,6 +4308,21 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
   profile=refreshed.data;
   if(profile.role!=='staff'||!profile.staff_id||String(profile.staff_id).toUpperCase()!==enteredStaffId.toUpperCase())throw new Error('Staff ID verification did not finish. Please contact Owner.');
  }
+ // Reclaim the verified Staff identity for this exact auth session.
+ // A restored browser session may still match the profile while the activity
+ // row belongs to a newer session; without reclaiming it, RLS returns no
+ // Customer Visits rows and blocks permitted Staff updates.
+ const identityStaffId=enteredStaffId||profile.staff_id;
+ const identityDisplayName=enteredName||profile.display_name||'Staff';
+ const {data:claimedIdentity,error:identityClaimError}=await sb.rpc('claim_staff_identity',{
+  p_staff_id:identityStaffId,
+  p_display_name:identityDisplayName,
+  p_department:requestedDepartment
+ });
+ if(identityClaimError)throw identityClaimError;
+ if(!claimedIdentity||String(claimedIdentity).toUpperCase()!==String(identityStaffId).toUpperCase()){
+  throw new Error('Staff session could not be reconnected. Please log in again.');
+ }
  currentRole=profile.role;currentStaffId=profile.staff_id||null;
   chatPresenceStart().catch(error=>console.warn('Staff Team Chat presence startup failed:',error?.message||error));
  // Refresh an existing background push subscription as soon as the Staff identity is verified.
