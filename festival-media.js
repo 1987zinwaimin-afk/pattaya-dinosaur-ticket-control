@@ -371,7 +371,7 @@
       const events = currentEvents();
       const options = events.map(e => '<option value="'+escapeHtml(e.date+'|'+e.title)+'">'+escapeHtml(dateLabel(e.date)+' — '+e.title)+'</option>').join('');
       const existing = rows.filter(r => r.festival_kind !== 'normal' && r.festival_date.slice(0,4) === String(today().year));
-      host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · max 50 MB)','Video ဖိုင် (MP4, WebM, MOV · အများဆုံး 50 MB)')+'</label><input id="pdkFestivalFile" type="file" accept="video/*,.mp4,.webm,.mov,.m4v"><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
+      host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · auto-compress over 50 MB)','Video ဖိုင် (MP4, WebM, MOV · 50 MB ကျော်လျှင် အလိုအလျောက်ချုံ့မည်)')+'</label><input id="pdkFestivalFile" type="file" accept="video/*,.mp4,.webm,.mov,.m4v"><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
       const select = host.querySelector('#pdkFestivalChoice');
       if (select) {
         const current = select.value;
@@ -428,7 +428,7 @@
               '<div class="pdk-fvm-date-copy"><strong>'+escapeHtml(event.icon+' '+event.title)+'</strong><small>'+escapeHtml(dateLabel(date))+'</small></div>' +
               (row
                 ? '<span class="pdk-fvm-date-status">'+t('Video uploaded','Video တင်ပြီး')+'</span><div class="pdk-fvm-actions"><button type="button" data-date-preview="'+escapeHtml(row.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-date-delete="'+escapeHtml(row.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div>'
-                : '<input type="file" accept="'+accept+'" data-date-file="'+index+'" aria-label="'+escapeHtml(t('Choose festival video','ပွဲတော် Video ရွေးရန်'))+'" style="position:absolute;left:-10000px;width:1px;height:1px;opacity:0"><button type="button" class="gold" data-date-upload="'+index+'">'+t('＋ Choose & Upload Video','＋ Video ရွေးပြီးတင်မည်')+'</button><small class="pdk-fvm-date-status" data-date-status="'+index+'">'+t('MP4 / WebM / MOV · max 50 MB','MP4 / WebM / MOV · 50 MB အထိ')+'</small>') +
+                : '<input type="file" accept="'+accept+'" data-date-file="'+index+'" aria-label="'+escapeHtml(t('Choose festival video','ပွဲတော် Video ရွေးရန်'))+'" style="position:absolute;left:-10000px;width:1px;height:1px;opacity:0"><button type="button" class="gold" data-date-upload="'+index+'">'+t('＋ Choose & Upload Video','＋ Video ရွေးပြီးတင်မည်')+'</button><small class="pdk-fvm-date-status" data-date-status="'+index+'">'+t('MP4 / WebM / MOV · auto-compress if over 50 MB','MP4 / WebM / MOV · 50 MB ကျော်လျှင် အလိုအလျောက်ချုံ့မည်')+'</small>') +
               '</article>';
           }).join('');
 
@@ -526,7 +526,7 @@
       modal.id = 'pdkNormalDayVideoModal';
       modal.innerHTML = '<section class="pdk-ndv-dialog" role="dialog" aria-modal="true" aria-labelledby="pdkNormalDayVideoTitle">' +
         '<header><div><h2 id="pdkNormalDayVideoTitle">🎬 '+t('Normal-day Video Manager','ပုံမှန်ရက် Video စီမံခန့်ခွဲမှု')+'</h2><p>'+t('Upload a video for an ordinary date. It will play only when that date has no festival.','ပွဲတော်မရှိသော ပုံမှန်ရက်တွင်သာ ပြသမည့် Video ကို ထည့်ပါ။')+'</p></div><button type="button" data-ndv-close aria-label="Close">×</button></header>' +
-        '<div class="pdk-ndv-form"><p class="pdk-fvm-note">'+t('Upload one default video. It will play on every ordinary day automatically; festival videos always take priority.','ပုံမှန်ရက်အားလုံးအတွက် Video တစ်ခုသာ တင်ပါ။ ပွဲရက်များတွင် သက်ဆိုင်ရာပွဲ Video က ဦးစားပေးပြသပါမည်။')+'</p><label for="pdkNormalDayFile">'+t('Video file (MP4, WebM, MOV · max 50 MB)','Video ဖိုင် (MP4, WebM, MOV · 50 MB အထိ)')+'</label><input id="pdkNormalDayFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" class="gold" id="pdkNormalDayUploadBtn">'+t('＋ Upload Default Normal-day Video','＋ ပုံမှန်ရက်အတွက် Video တင်မည်')+'</button><p class="pdk-fvm-note">'+t('One default video is used for all non-festival dates. Delete it before replacing.','ပွဲမရှိသော ပုံမှန်ရက်အားလုံးတွင် Video တစ်ခုတည်းကို အသုံးပြုပါမည်။ အစားထိုးရန် အဟောင်းကို ဖျက်ပါ။')+'</p></div>' +
+        '<div class="pdk-ndv-form"><p class="pdk-fvm-note">'+t('Upload one default video. It will play on every ordinary day automatically; festival videos always take priority.','ပုံမှန်ရက်အားလုံးအတွက် Video တစ်ခုသာ တင်ပါ။ ပွဲရက်များတွင် သက်ဆိုင်ရာပွဲ Video က ဦးစားပေးပြသပါမည်။')+'</p><label for="pdkNormalDayFile">'+t('Video file (MP4, WebM, MOV · auto-compress over 50 MB)','Video ဖိုင် (MP4, WebM, MOV · 50 MB ကျော်လျှင် အလိုအလျောက်ချုံ့မည်)')+'</label><input id="pdkNormalDayFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" class="gold" id="pdkNormalDayUploadBtn">'+t('＋ Upload Default Normal-day Video','＋ ပုံမှန်ရက်အတွက် Video တင်မည်')+'</button><p class="pdk-fvm-note">'+t('One default video is used for all non-festival dates. Delete it before replacing.','ပွဲမရှိသော ပုံမှန်ရက်အားလုံးတွင် Video တစ်ခုတည်းကို အသုံးပြုပါမည်။ အစားထိုးရန် အဟောင်းကို ဖျက်ပါ။')+'</p></div>' +
         '<h3>'+t('Uploaded Normal-day Videos','တင်ထားသော ပုံမှန်ရက် Video များ')+'</h3><div id="pdkNormalDayVideoList" class="pdk-fvm-list"><p>'+t('Loading…','ဖတ်နေသည်…')+'</p></div></section>';
       document.body.appendChild(modal);
       modal.addEventListener('click', event => {
@@ -594,12 +594,97 @@
     });
   }
 
+
+  // Compress oversized videos locally in the browser before sending them to
+  // Supabase. This avoids uploading the original multi-hundred-MB file.
+  async function compressVideoIfNeeded(file, onProgress) {
+    if (file.size <= MAX_BYTES) return file;
+    const MAX_INPUT_BYTES = 500 * 1024 * 1024;
+    if (file.size > MAX_INPUT_BYTES) {
+      throw new Error(t('This video is over 500 MB. Please trim it to 500 MB or less, then retry.','ဤ Video သည် 500 MB ကျော်နေပါသည်။ 500 MB အောက်ဖြစ်အောင် အပိုင်းဖြတ်ပြီး ပြန်တင်ပါ။'));
+    }
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+      throw new Error(t('Automatic compression is not supported by this browser. Try Chrome or choose a smaller video.','ဤ Browser တွင် Auto Compression မရနိုင်ပါ။ Chrome ဖြင့်စမ်းပါ သို့မဟုတ် ဖိုင်သေးသေးရွေးပါ။'));
+    }
+    onProgress?.(t('Preparing video compression…','Video ချုံ့ရန် ပြင်ဆင်နေသည်…'));
+    const objectUrl = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.src = objectUrl;
+    let recorder;
+    let stream;
+    try {
+      await new Promise((resolve,reject) => {
+        video.onloadedmetadata = resolve;
+        video.onerror = () => reject(new Error(t('This video cannot be decoded on this device.','ဤစက်တွင် Video ဖိုင်ကို ဖတ်မရပါ။')));
+      });
+      const duration = Number(video.duration);
+      if (!Number.isFinite(duration) || duration <= 0 || duration > 1800) {
+        throw new Error(t('Video duration must be 30 minutes or less for automatic compression.','Auto ချုံ့ရန် Video ကြာချိန်သည် မိနစ် 30 အောက် ဖြစ်ရပါမည်။'));
+      }
+      const scale = Math.min(1,1280 / Math.max(video.videoWidth,video.videoHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(2,Math.round(video.videoWidth * scale / 2) * 2);
+      canvas.height = Math.max(2,Math.round(video.videoHeight * scale / 2) * 2);
+      const context = canvas.getContext('2d',{alpha:false});
+      if (!context) throw new Error('Video compression canvas is unavailable.');
+      const videoStream = canvas.captureStream(24);
+      const capture = video.captureStream || video.webkitCaptureStream;
+      const sourceStream = capture ? capture.call(video) : null;
+      const tracks = [...videoStream.getVideoTracks(),...(sourceStream ? sourceStream.getAudioTracks() : [])];
+      stream = new MediaStream(tracks);
+      const durationSeconds = Math.max(1,duration);
+      const audioRate = sourceStream && sourceStream.getAudioTracks().length ? 96000 : 0;
+      const targetTotalRate = Math.floor((46 * 1024 * 1024 * 8) / durationSeconds);
+      const videoRate = Math.max(220000,Math.min(1400000,targetTotalRate-audioRate));
+      const mimeCandidates = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
+      const mimeType = mimeCandidates.find(type => MediaRecorder.isTypeSupported(type));
+      if (!mimeType) throw new Error(t('This browser cannot encode a compressed video format. Try Chrome on Android or Safari on iPhone.','ဤ Browser တွင် ချုံ့ထားသော Video Format မထုတ်နိုင်ပါ။ Android တွင် Chrome သို့မဟုတ် iPhone တွင် Safari ဖြင့်စမ်းပါ။'));
+      const chunks = [];
+      recorder = new MediaRecorder(stream,{mimeType,videoBitsPerSecond:videoRate,audioBitsPerSecond:audioRate || 64000});
+      const stopped = new Promise((resolve,reject) => {
+        recorder.ondataavailable = event => { if (event.data && event.data.size) chunks.push(event.data); };
+        recorder.onerror = event => reject(event.error || new Error('Video compression failed.'));
+        recorder.onstop = resolve;
+      });
+      const drawFrame = () => {
+        if (recorder.state !== 'recording') return;
+        try { context.drawImage(video,0,0,canvas.width,canvas.height); } catch (_) {}
+        onProgress?.(t('Compressing video… ','Video ချုံ့နေသည်… ')+Math.min(99,Math.floor(video.currentTime/durationSeconds*100))+'%');
+        if (!video.ended) requestAnimationFrame(drawFrame);
+      };
+      recorder.start(1000);
+      await video.play();
+      drawFrame();
+      await new Promise(resolve => { video.addEventListener('ended',resolve,{once:true}); });
+      if (recorder.state !== 'inactive') recorder.stop();
+      await stopped;
+      const outputType = recorder.mimeType || mimeType;
+      const extension = outputType.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(chunks,{type:outputType});
+      if (!blob.size) throw new Error(t('Compression produced an empty video.','Video ချုံ့ပြီး ဖိုင်အလွတ်ဖြစ်နေပါသည်။'));
+      if (blob.size > MAX_BYTES) {
+        throw new Error(t('The compressed video is still over 50 MB. Please trim the video length and retry.','ချုံ့ပြီးသော်လည်း 50 MB ကျော်နေသေးပါသည်။ Video ကြာချိန်ကို ဖြတ်တောက်ပြီး ပြန်တင်ပါ။'));
+      }
+      onProgress?.(t('Compression complete · ','ချုံ့ပြီးပါပြီ · ')+(blob.size/1048576).toFixed(1)+' MB');
+      const baseName = file.name.replace(/\.[^.]+$/,'');
+      return new File([blob],baseName+'.'+extension,{type:outputType,lastModified:Date.now()});
+    } finally {
+      try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (_) {}
+      try { stream?.getTracks().forEach(track=>track.stop()); } catch (_) {}
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
   async function uploadVideo(fileOverride, choiceOverride) {
     if (busy) return false;
     if (!currentUser || currentRole !== 'owner') { alert(t('Owner access required.','Owner ခွင့်ပြုချက်လိုအပ်ပါသည်။')); return false; }
     const host = document.getElementById('pdkFestivalVideoManagerBody');
-    // Normal-day uploads pass the file and date directly from their own modal.
-    // A click listener may pass a MouseEvent here, so only accept a real File-like object.
     const suppliedFile = fileOverride && typeof fileOverride.size === 'number' && typeof fileOverride.name === 'string';
     const choice = typeof choiceOverride === 'string'
       ? choiceOverride
@@ -611,10 +696,10 @@
     }
     const extension = String(file.name || '').split('.').pop().toLowerCase();
     const mimeByExtension = {mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
-    const contentType = /^video\/(mp4|webm|quicktime)$/.test(file.type || '')
+    const originalContentType = /^video\/(mp4|webm|quicktime)$/.test(file.type || '')
       ? file.type : (mimeByExtension[extension] || '');
-    if (!contentType || file.size > MAX_BYTES) {
-      alert(t('Choose an MP4, WebM or MOV video up to 50 MB. If this file is larger, compress it before uploading.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အောက်ကို ရွေးပါ။ ဖိုင်ကြီးပါက Upload မလုပ်မီ ချုံ့ပေးပါ။')); return false;
+    if (!originalContentType) {
+      alert(t('Choose an MP4, WebM or MOV video.','MP4, WebM သို့မဟုတ် MOV Video ကို ရွေးပါ။')); return false;
     }
     const [date,name] = choice.split('|');
     const isNormalDayUpload = name.startsWith('Normal-day: ');
@@ -629,20 +714,28 @@
       ? (document.getElementById('pdkNormalDayUploadBtn') || host?.querySelector('#pdkFestivalUploadBtn'))
       : host?.querySelector('#pdkFestivalUploadBtn');
     const originalButtonText = button?.textContent || '';
-    if (button) { button.disabled = true; button.textContent = t('Uploading…','တင်နေသည်…'); }
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90) || 'festival-video.mp4';
-    const uniqueId = window.crypto && typeof window.crypto.randomUUID === 'function'
-      ? window.crypto.randomUUID()
-      : (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12));
-    const path = date+'/'+uniqueId+'-'+safeName;
+    if (button) { button.disabled = true; button.textContent = file.size > MAX_BYTES ? t('Compressing…','ချုံ့နေသည်…') : t('Uploading…','တင်နေသည်…'); }
+    let uploadedPath = '';
     try {
+      const uploadFile = await compressVideoIfNeeded(file,message => {
+        if (button) button.textContent = message;
+      });
+      const contentType = uploadFile.type || originalContentType;
+      if (uploadFile.size > MAX_BYTES) throw new Error(t('The video must be 50 MB or smaller after compression.','ချုံ့ပြီးနောက် Video သည် 50 MB အောက် ဖြစ်ရပါမည်။'));
+      const safeName = uploadFile.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90) || 'festival-video.mp4';
+      const uniqueId = window.crypto && typeof window.crypto.randomUUID === 'function'
+        ? window.crypto.randomUUID()
+        : (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12));
+      const path = date+'/'+uniqueId+'-'+safeName;
+      uploadedPath = path;
       const {data:{session},error:sessionError} = await sb.auth.getSession();
       if (sessionError) throw sessionError;
       if (!session?.access_token) throw new Error('Your login session expired. Sign in again and retry.');
       const tus = await loadTusClient();
+      if (button) button.textContent = t('Uploading…','တင်နေသည်…');
       await new Promise((resolve,reject)=>{
         let tusUpload;
-        tusUpload = new tus.Upload(file,{
+        tusUpload = new tus.Upload(uploadFile,{
           endpoint:'https://tlefnqzpilajeuyysujb.storage.supabase.co/storage/v1/upload/resumable',
           headers:{authorization:'Bearer '+session.access_token,apikey:SUPABASE_KEY},
           retryDelays:[0,3000,5000,10000,20000],
@@ -667,10 +760,11 @@
         festival_theme:isNormalDayUpload ? 'normal' : (selectedEvent.theme || 'national'),
         display_time:'00:00:00',timezone:TZ,
         blob_url:'storage://'+BUCKET+'/'+path,blob_path:path,
-        content_type:contentType,file_size_bytes:file.size,created_by:currentUser.id
+        content_type:contentType,file_size_bytes:uploadFile.size,created_by:currentUser.id
       }).select('id,festival_date,festival_name,blob_path,content_type,file_size_bytes').single();
       if (insertError) {
         await sb.storage.from(BUCKET).remove([path]);
+        uploadedPath = '';
         throw insertError;
       }
       mediaRows.push(data);
@@ -681,6 +775,9 @@
       syncDateTimeVideo(true);
       return true;
     } catch (error) {
+      if (uploadedPath) {
+        try { await sb.storage.from(BUCKET).remove([uploadedPath]); } catch (_) {}
+      }
       alert(t('Upload failed: ','တင်မရပါ: ')+error.message);
       return false;
     } finally {
