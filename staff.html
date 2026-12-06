@@ -7776,3 +7776,72 @@ body.theme-light #side #closeMenu{background:#fff!important;color:#344d63!import
  new MutationObserver(scan).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-festival-theme','class']});scan();
 })();
 </script>
+
+
+
+<style id="pdk-datetime-header-layout-v1">
+/* The old dinosaur image header is retired; Date & Time is the sole top header. */
+header.brand-header,.top.brand-header{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;overflow:hidden!important}
+body{padding-top:0!important}
+#appDateTime.app-datetime{
+ position:-webkit-sticky!important;position:sticky!important;top:0!important;z-index:10000!important;
+ box-sizing:border-box!important;width:min(calc(100% - 16px),760px)!important;max-width:760px!important;
+ height:auto!important;min-height:136px!important;aspect-ratio:auto!important;
+ margin:0 auto 12px!important;padding:12px 14px 48px!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+}
+#pdkDateTimeControlBar{
+ position:absolute!important;left:10px!important;right:10px!important;bottom:6px!important;
+ z-index:30!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;pointer-events:none!important;line-height:1!important
+}
+#pdkDateTimeControlBar>button{
+ position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ transform:none!important;pointer-events:auto!important;display:inline-flex!important;
+ align-items:center!important;justify-content:center!important;width:44px!important;min-width:44px!important;
+ height:34px!important;min-height:34px!important;padding:4px 8px!important;border-radius:11px!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.4)!important;line-height:1!important
+}
+#pdkDateTimeControlBar #ownerEmergencyAlarmHeader,
+#pdkDateTimeControlBar #staffAlarmHeaderButton{
+ font-size:18px!important;border:1px solid rgba(244,202,112,.78)!important;
+ background:rgba(5,24,43,.9)!important;color:#ffe2a0!important
+}
+#pdkDateTimeControlBar [hidden]{display:none!important}
+#appDateTime .app-datetime-date,#appDateTime .app-datetime-clock{z-index:5!important}
+@media(min-width:980px){
+ #appDateTime.app-datetime{width:calc(100% - 294px)!important;max-width:760px!important;margin:0 12px 12px 282px!important}
+ .side{top:0!important;height:100dvh!important}
+ #pdkDateTimeControlBar>button{display:inline-flex!important}
+}
+@media(max-width:520px){
+ #appDateTime.app-datetime{width:calc(100% - 16px)!important;min-height:132px!important;padding:10px 11px 46px!important;margin:0 auto 10px!important}
+ #pdkDateTimeControlBar{left:8px!important;right:8px!important;bottom:5px!important}
+ #pdkDateTimeControlBar>button{width:40px!important;min-width:40px!important;height:32px!important;min-height:32px!important}
+}
+</style>
+
+<script id="pdk-datetime-header-layout-v1">
+(function(){
+ if(window.__pdkDateTimeHeaderLayoutV1)return;
+ window.__pdkDateTimeHeaderLayoutV1=true;
+ function mount(){
+  const card=document.getElementById('appDateTime');
+  const menu=document.getElementById('openMenu');
+  if(!card||!menu)return false;
+  let bar=document.getElementById('pdkDateTimeControlBar');
+  if(!bar){bar=document.createElement('div');bar.id='pdkDateTimeControlBar';bar.setAttribute('aria-label','Header controls');card.appendChild(bar);}
+  menu.classList.remove('header-menu');
+  menu.classList.add('pdk-datetime-menu');
+  if(menu.parentElement!==bar)bar.appendChild(menu);
+  const alarm=document.getElementById('ownerEmergencyAlarmHeader')||document.getElementById('staffAlarmHeaderButton');
+  if(alarm&&alarm.parentElement!==bar)bar.appendChild(alarm);
+  const syncHeight=()=>document.documentElement.style.setProperty('--pdk-header-height',Math.ceil(card.getBoundingClientRect().height)+'px');
+  syncHeight();
+  if(!card.dataset.headerHeightObserver&&'ResizeObserver'in window){new ResizeObserver(syncHeight).observe(card);card.dataset.headerHeightObserver='yes';}
+  window.addEventListener('resize',syncHeight,{passive:true});
+  return true;
+ }
+ if(!mount())document.addEventListener('DOMContentLoaded',mount,{once:true});
+})();
+</script>
