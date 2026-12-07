@@ -9722,7 +9722,7 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #ownerEmergencyAlarmHeader{
   try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():'';}catch(_){}
   if(role!=='owner')return false;
   const card=document.getElementById('appDateTime');
-  if(card&&!card.dataset.pdkCompactDefaultApplied){card.style.setProperty('height',window.innerWidth<=700?'220px':'260px','important');card.dataset.pdkCompactDefaultApplied='1';}
+  if(card&&!card.dataset.pdkCompactDefaultApplied){const mobile=window.innerWidth<=700;card.style.setProperty('width',Math.max(260,window.innerWidth-(mobile?24:32))+'px','important');card.style.setProperty('height',mobile?'180px':'230px','important');card.style.setProperty('margin-left','auto','important');card.style.setProperty('margin-right','auto','important');card.dataset.pdkCompactDefaultApplied='1';}
   const menu=document.getElementById('openMenu');
   const alarm=document.getElementById('ownerEmergencyAlarmHeader');
   if(!card||!menu||!alarm)return false;
