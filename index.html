@@ -9650,6 +9650,7 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-clo
 <style id="pdk-owner-datetime-compact-v1">
 /* Compact Owner Date & Time card; retain resize handles and the full-card video background. */
 html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.app-datetime{
+  width:100vw!important;max-width:100vw!important;min-width:100vw!important;box-sizing:border-box!important;
   height:clamp(190px,22vw,300px)!important;
   min-height:170px!important;
   max-height:calc(100vh - 72px)!important;
@@ -9688,6 +9689,7 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #ownerEmergencyAlarmHeader{
 }
 @media(max-width:700px){
   html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.app-datetime{
+    width:100vw!important;max-width:100vw!important;min-width:100vw!important;box-sizing:border-box!important;
     height:clamp(170px,48vw,250px)!important;
     min-height:160px!important;
     max-height:calc(100vh - 66px)!important;
@@ -9722,7 +9724,7 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #ownerEmergencyAlarmHeader{
   try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():'';}catch(_){}
   if(role!=='owner')return false;
   const card=document.getElementById('appDateTime');
-  if(card&&!card.dataset.pdkCompactDefaultApplied){card.style.setProperty('height',window.innerWidth<=700?'220px':'260px','important');card.dataset.pdkCompactDefaultApplied='1';}
+  if(card&&!card.dataset.pdkCompactDefaultApplied){card.style.setProperty('width','100vw','important');card.style.setProperty('min-width','100vw','important');card.style.setProperty('max-width','100vw','important');card.style.setProperty('height',window.innerWidth<=700?'190px':'220px','important');card.dataset.pdkCompactDefaultApplied='1';}
   const menu=document.getElementById('openMenu');
   const alarm=document.getElementById('ownerEmergencyAlarmHeader');
   if(!card||!menu||!alarm)return false;
