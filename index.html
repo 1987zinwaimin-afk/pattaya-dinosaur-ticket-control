@@ -7287,102 +7287,7 @@ function monthlyReportBuildHtml(data){
  '<h2>Daily ticket details</h2>'+dailySections+
  '<section class="monthly"><h2>Monthly total by ticket type</h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Total tickets</th><th>Total sales (THB)</th></tr></thead><tbody>'+monthlyRows+'</tbody><tfoot><tr><th colspan="3">MONTHLY GRAND TOTAL</th><th class="num">'+data.totalQuantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(data.totalAmount)+'</th></tr></tfoot></table><div class="grand"><strong>MONTHLY GRAND TOTAL</strong><strong>'+data.totalQuantity.toLocaleString('en-US')+' tickets · '+fmtMoney(data.totalAmount)+'</strong></div></section>'+
  '<p class="foot">Generated from saved daily ticket sales records. No ticket or staff data was changed.</p>'+
- '
-<style id="pdk-customer-visits-full-compact-owner-v1">
-/* Owner Customer Visits only: visual spacing and control sizing; no data or event logic changes. */
-#pageContent[data-ui-page="customervisits"]{padding-bottom:22px!important}
-#pageContent[data-ui-page="customervisits"]>section.panel{padding:10px!important;border-radius:18px!important}
-#pageContent[data-ui-page="customervisits"] #visitSingleForm{
-  padding:9px!important;margin:7px 0!important;border-radius:16px!important
-}
-#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:first-child{
-  margin-bottom:6px!important;gap:6px!important
-}
-#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:first-child b{font-size:15px!important}
-#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:first-child #visitNextGroup{font-size:16px!important}
-#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:nth-child(2){
-  gap:7px!important;align-items:end!important
-}
-#pageContent[data-ui-page="customervisits"] #visitSingleForm label{
-  margin:0!important;font-size:11px!important;line-height:1.25!important
-}
-#pageContent[data-ui-page="customervisits"] #visitPeopleMinus,
-#pageContent[data-ui-page="customervisits"] #visitPeoplePlus{
-  min-width:38px!important;width:38px!important;min-height:40px!important;height:40px!important;
-  padding:5px!important;border-radius:11px!important;font-size:17px!important
-}
-#pageContent[data-ui-page="customervisits"] #visitPeopleCount,
-#pageContent[data-ui-page="customervisits"] #visitType,
-#pageContent[data-ui-page="customervisits"] #visitEntryDate,
-#pageContent[data-ui-page="customervisits"] #visitEntryTime{
-  min-height:40px!important;height:40px!important;padding:7px 9px!important;
-  border-radius:11px!important;font-size:14px!important
-}
-#pageContent[data-ui-page="customervisits"] #visitPeopleCount{font-size:16px!important}
-#pageContent[data-ui-page="customervisits"] #visitUseNow,
-#pageContent[data-ui-page="customervisits"] #visitPendingBtn{
-  min-height:42px!important;padding:8px 10px!important;border-radius:12px!important;
-  font-size:13px!important;line-height:1.2!important
-}
-#pageContent[data-ui-page="customervisits"] #visitFormStatus{
-  margin-top:5px!important;font-size:11px!important;line-height:1.35!important
-}
-#pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel{
-  padding:9px!important;margin-top:8px!important;border-radius:16px!important
-}
-#pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel .section-title{
-  gap:7px!important;margin-bottom:6px!important
-}
-#pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel .section-title h3{
-  font-size:16px!important;line-height:1.2!important
-}
-#pageContent[data-ui-page="customervisits"] #visitDateFilter{
-  min-height:38px!important;height:38px!important;padding:6px 8px!important;font-size:13px!important
-}
-#pageContent[data-ui-page="customervisits"] #visitSearch,
-#pageContent[data-ui-page="customervisits"] #visitTypeFilter{
-  min-height:40px!important;height:40px!important;padding:7px 9px!important;
-  font-size:13px!important;border-radius:10px!important
-}
-#pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel .actions{
-  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:7px!important;margin:7px 0!important
-}
-#pageContent[data-ui-page="customervisits"] #visitSaveReport,
-#pageContent[data-ui-page="customervisits"] #visitShareReport,
-#pageContent[data-ui-page="customervisits"] #visitStaffPerformance{
-  min-width:0!important;min-height:42px!important;padding:8px 6px!important;
-  border-radius:11px!important;font-size:12px!important;line-height:1.2!important;
-  white-space:normal!important;overflow-wrap:anywhere!important
-}
-#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-status-page]{
-  min-height:40px!important;padding:7px 8px!important;font-size:12px!important;border-radius:11px!important
-}
-#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-card]{
-  padding:8px!important;margin:5px 0!important;border-radius:13px!important
-}
-#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-card]>div:first-child{
-  gap:5px!important;flex-wrap:wrap!important;font-size:13px!important;line-height:1.25!important
-}
-#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-card]>div:nth-child(2){
-  font-size:11px!important;line-height:1.35!important;margin-top:3px!important
-}
-#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-card]>div:last-child{
-  margin-top:5px!important;gap:5px!important
-}
-#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-card] button{
-  min-height:36px!important;padding:6px 8px!important;font-size:11px!important;border-radius:9px!important
-}
-@media(max-width:420px){
- #pageContent[data-ui-page="customervisits"]>section.panel{padding:8px!important}
- #pageContent[data-ui-page="customervisits"] #visitSingleForm{padding:8px!important}
- #pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel{padding:8px!important}
- #pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel .section-title h3{font-size:15px!important}
- #pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel .actions{gap:6px!important}
-}
-</style>
-
-</body></html>';
+ '</body></html>';
 
 }
 function monthlyReportExcelContent(data){
@@ -9953,5 +9858,100 @@ html.pdk-owner-hide-brand-header.pdk-owner-menu-open #shade{
 }
 html.pdk-owner-hide-brand-header.pdk-owner-menu-open #side{
  z-index:100003!important;
+}
+</style>
+
+
+<style id="pdk-customer-visits-full-compact-owner-v1">
+/* Owner Customer Visits only: visual spacing and control sizing; no data or event logic changes. */
+#pageContent[data-ui-page="customervisits"]{padding-bottom:22px!important}
+#pageContent[data-ui-page="customervisits"]>section.panel{padding:10px!important;border-radius:18px!important}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm{
+  padding:9px!important;margin:7px 0!important;border-radius:16px!important
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:first-child{
+  margin-bottom:6px!important;gap:6px!important
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:first-child b{font-size:15px!important}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:first-child #visitNextGroup{font-size:16px!important}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:nth-child(2){
+  gap:7px!important;align-items:end!important
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm label{
+  margin:0!important;font-size:11px!important;line-height:1.25!important
+}
+#pageContent[data-ui-page="customervisits"] #visitPeopleMinus,
+#pageContent[data-ui-page="customervisits"] #visitPeoplePlus{
+  min-width:38px!important;width:38px!important;min-height:40px!important;height:40px!important;
+  padding:5px!important;border-radius:11px!important;font-size:17px!important
+}
+#pageContent[data-ui-page="customervisits"] #visitPeopleCount,
+#pageContent[data-ui-page="customervisits"] #visitType,
+#pageContent[data-ui-page="customervisits"] #visitEntryDate,
+#pageContent[data-ui-page="customervisits"] #visitEntryTime{
+  min-height:40px!important;height:40px!important;padding:7px 9px!important;
+  border-radius:11px!important;font-size:14px!important
+}
+#pageContent[data-ui-page="customervisits"] #visitPeopleCount{font-size:16px!important}
+#pageContent[data-ui-page="customervisits"] #visitUseNow,
+#pageContent[data-ui-page="customervisits"] #visitPendingBtn{
+  min-height:42px!important;padding:8px 10px!important;border-radius:12px!important;
+  font-size:13px!important;line-height:1.2!important
+}
+#pageContent[data-ui-page="customervisits"] #visitFormStatus{
+  margin-top:5px!important;font-size:11px!important;line-height:1.35!important
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel{
+  padding:9px!important;margin-top:8px!important;border-radius:16px!important
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel .section-title{
+  gap:7px!important;margin-bottom:6px!important
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel .section-title h3{
+  font-size:16px!important;line-height:1.2!important
+}
+#pageContent[data-ui-page="customervisits"] #visitDateFilter{
+  min-height:38px!important;height:38px!important;padding:6px 8px!important;font-size:13px!important
+}
+#pageContent[data-ui-page="customervisits"] #visitSearch,
+#pageContent[data-ui-page="customervisits"] #visitTypeFilter{
+  min-height:40px!important;height:40px!important;padding:7px 9px!important;
+  font-size:13px!important;border-radius:10px!important
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel .actions{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;margin:7px 0!important
+}
+#pageContent[data-ui-page="customervisits"] #visitSaveReport,
+#pageContent[data-ui-page="customervisits"] #visitShareReport,
+#pageContent[data-ui-page="customervisits"] #visitStaffPerformance{
+  min-width:0!important;min-height:42px!important;padding:8px 6px!important;
+  border-radius:11px!important;font-size:12px!important;line-height:1.2!important;
+  white-space:normal!important;overflow-wrap:anywhere!important
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-status-page]{
+  min-height:40px!important;padding:7px 8px!important;font-size:12px!important;border-radius:11px!important
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-card]{
+  padding:8px!important;margin:5px 0!important;border-radius:13px!important
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-card]>div:first-child{
+  gap:5px!important;flex-wrap:wrap!important;font-size:13px!important;line-height:1.25!important
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-card]>div:nth-child(2){
+  font-size:11px!important;line-height:1.35!important;margin-top:3px!important
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-card]>div:last-child{
+  margin-top:5px!important;gap:5px!important
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory [data-visit-card] button{
+  min-height:36px!important;padding:6px 8px!important;font-size:11px!important;border-radius:9px!important
+}
+@media(max-width:420px){
+ #pageContent[data-ui-page="customervisits"]>section.panel{padding:8px!important}
+ #pageContent[data-ui-page="customervisits"] #visitSingleForm{padding:8px!important}
+ #pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel{padding:8px!important}
+ #pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel .section-title h3{font-size:15px!important}
+ #pageContent[data-ui-page="customervisits"] #visitSingleForm+.panel .actions{gap:6px!important}
 }
 </style>
