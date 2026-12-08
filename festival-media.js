@@ -173,10 +173,14 @@
     video.addEventListener('playing',()=>{
       card.classList.remove('pdk-video-fallback','pdk-media-sync-pending');
       card.classList.add('pdk-video-ready','has-owner-festival-video');
+      const scene=card.querySelector('.pdk-festival-scene');
+      if(scene) scene.style.display='none';
     });
     video.addEventListener('error',()=>{
       card.classList.remove('pdk-video-ready','has-owner-festival-video');
       card.classList.add('pdk-video-fallback');
+      const scene=card.querySelector('.pdk-festival-scene');
+      if(scene) scene.style.display='';
     });
     video.dataset.festivalPlaybackBound='1';
   }
@@ -283,7 +287,7 @@
           holidayLabel.classList.add('is-special');
           holidayLabel.classList.remove('is-holiday');
         }
-        if (scene) scene.style.display = 'none';
+        // The playing event hides the fallback scene after the first decoded video frame.
         // Video becomes visible from the 'playing' event after a decoded frame is available.
         return;
       }
@@ -309,7 +313,7 @@
         const play = video.play();
         if (play && play.catch) play.catch(() => {});
       }
-      if (scene) scene.style.display = 'none';
+      // The playing event hides the fallback scene after the first decoded video frame.
       // Video becomes visible from the 'playing' event after a decoded frame is available.
     } catch (error) {
       console.warn('Festival video sync failed:',error);
