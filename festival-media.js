@@ -188,7 +188,7 @@
   async function syncDateTimeVideo(force) {
     const card = document.getElementById('appDateTime');
     if (!card) return;
-    if (!currentUser) { card.classList.add('pdk-media-sync-complete'); return; }
+    if (!currentUser) { card.classList.remove('pdk-media-sync-pending'); card.classList.add('pdk-media-sync-complete'); return; }
     const selected = activeDateAndTitle();
     try {
       const rows = await fetchMedia(!!force);
@@ -695,9 +695,13 @@
     const holidayLabel=document.getElementById('appHolidayValue');
     if(holidayLabel){new MutationObserver(()=>{const selected=activeDateAndTitle();const row=mediaRows.find(x=>x.festival_date===selected.date&&(selected.title?x.festival_name===selected.title:true))||mediaRows.find(x=>x.festival_date===selected.date);if(row&&(holidayLabel.textContent!==row.festival_name||holidayLabel.hidden)){holidayLabel.textContent=row.festival_name;holidayLabel.hidden=false;holidayLabel.classList.add('is-special');holidayLabel.classList.remove('is-holiday');}}).observe(holidayLabel,{childList:true,characterData:true,subtree:true});}
     if (sb && sb.auth) {
-      sb.auth.onAuthStateChange(() => {
+      sb.auth.onAuthStateChange((_event, session) => {
         mediaRows=[];lastMediaFetch=0;
-        setTimeout(()=>{if(document.getElementById('appDateTime'))syncDateTimeVideo(true);},0);
+        // Let the main Owner app finish assigning currentUser/currentRole before
+        // the media module queries the private festival-videos bucket.
+        if (session && session.user) {
+          setTimeout(()=>{if(document.getElementById('appDateTime'))syncDateTimeVideo(true);},1200);
+        }
       });
     }
     setInterval(()=>{
