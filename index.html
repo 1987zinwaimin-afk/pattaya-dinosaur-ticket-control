@@ -5295,6 +5295,8 @@ async function startCloudSession(session){
   const {data:profile,error:profileError}=profileResult;
   if(profileError||!profile){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error(profileError?'Owner profile lookup error: '+profileError.message:'This account has no profile record. Existing data was not changed.')}
   currentRole=String(profile.role||'').trim().toLowerCase();
+  // Notify the Owner header dock immediately after the authenticated role is verified, before theme and ticket data loading.
+  if(currentRole==='owner')window.dispatchEvent(new Event('pdk-owner-role-ready'));
   // Restore the Owner's Festival Calendar after a browser/app refresh, but only after the authenticated profile is verified as Owner. This preference never grants access or changes database records.
   if(currentRole==='owner'){try{if(localStorage.getItem('tctl-owner-last-page-v1')==='festivals')page='festivals'}catch(storageError){console.warn('Owner page preference could not be read:',storageError)}}
   const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader){ownerAlarmHeader.hidden=currentRole!=='owner';ownerAlarmHeader.onclick=()=>sendOwnerEmergencyAlarm(ownerAlarmHeader)}
@@ -9853,6 +9855,7 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #ownerEmergencyAlarmHeader{
    observer.observe(document.documentElement,{childList:true,subtree:true});
   }
  }
+ window.addEventListener('pdk-owner-role-ready',start,{passive:true});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
  else start();
  window.addEventListener('load',start,{once:true});
