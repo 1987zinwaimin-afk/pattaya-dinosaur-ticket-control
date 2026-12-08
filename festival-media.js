@@ -175,7 +175,8 @@
 
   async function syncDateTimeVideo(force) {
     const card = document.getElementById('appDateTime');
-    if (!card || !currentUser) return;
+    if (!card) return;
+    if (!currentUser) { card.classList.add('pdk-media-sync-complete'); return; }
     const selected = activeDateAndTitle();
     try {
       const rows = await fetchMedia(!!force);
@@ -304,6 +305,10 @@
       card.classList.add('has-owner-festival-video');
     } catch (error) {
       console.warn('Festival video sync failed:',error);
+    } finally {
+      // Do not reveal any stale/placeholder festival footage before the first media decision.
+      card.classList.add('pdk-media-sync-complete');
+      card.classList.remove('pdk-media-sync-pending');
     }
   }
 
@@ -653,6 +658,8 @@
       #pdkFestivalManagedPreview video{width:100%;max-height:76dvh;object-fit:contain}
       #pdkFestivalManagedPreview button{position:absolute;right:18px;top:18px;z-index:2;width:44px;height:44px;border-radius:50%;font-size:25px}
       #pdkFestivalManagedPreview p{color:#fff;text-align:center}
+      #appDateTime.pdk-media-sync-pending .pdk-festival-art{opacity:0!important;visibility:hidden!important}
+      #appDateTime.pdk-media-sync-pending .pdk-festival-video{display:none!important;opacity:0!important;visibility:hidden!important}
       #appDateTime.has-owner-festival-video .pdk-festival-video{display:block!important;opacity:1!important;visibility:visible!important;z-index:2;object-fit:cover}
       #appDateTime.has-owner-festival-video .pdk-festival-scene{display:none!important}
       #appDateTime.has-owner-festival-video.pdk-video-fallback .pdk-festival-video{display:none!important}
@@ -663,6 +670,8 @@
   }
 
   function boot() {
+    const initialDateTimeCard=document.getElementById('appDateTime');
+    if(initialDateTimeCard){initialDateTimeCard.classList.remove('pdk-media-sync-complete');initialDateTimeCard.classList.add('pdk-media-sync-pending');}
     installStyles();
     seed2027 = Array.isArray(window.__pdkThailandFestivalEvents) ? window.__pdkThailandFestivalEvents.map(e=>({...e})) : [];
     lastCalendarYear = today().year;
