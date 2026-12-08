@@ -6290,13 +6290,13 @@ async function renderOwnerMonthlyRecordCleanup(){
     const month=button.dataset.cleanupMonth;
     const item=rows.find(x=>String(x.month_start||'').slice(0,7)===month);if(!item||button.disabled)return;
     const label=month;
-    if(!confirm(label+'\\n'+copy.confirm+'\\n\\n'+copy.visits+': '+item.customer_visit_count+'\\n'+copy.daily+': '+item.daily_ticket_sales_count+'\\n'+copy.manual+': '+item.manual_ticket_sales_count))return;
+    if(!confirm(label+'\n'+copy.confirm+'\n\n'+copy.visits+': '+item.customer_visit_count+'\n'+copy.daily+': '+item.daily_ticket_sales_count+'\n'+copy.manual+': '+item.manual_ticket_sales_count))return;
     button.disabled=true;status.textContent=copy.loading;
     try{
      const {data:deleted,error:deleteError}=await sb.rpc('owner_delete_monthly_operational_records',{p_month:month+'-01'});
      if(deleteError)throw deleteError;
      const result=Array.isArray(deleted)?deleted[0]:deleted;
-     alert(copy.done+'\\n'+label+'\\n'+copy.total+': '+Number(result?.total_deleted||0).toLocaleString());
+     alert(copy.done+'\n'+label+'\n'+copy.total+': '+Number(result?.total_deleted||0).toLocaleString());
      await load();
     }catch(error){
      console.error('Owner monthly record cleanup failed:',error);
@@ -7840,7 +7840,7 @@ async function deleteEventStaffAccount(eventStaffId,displayName,button){
   alert('Event Staff account '+displayName+' and its login history have been deleted. Ticket and Event data were kept.');
   await loadEventStaffAccounts();
  }catch(e){
-  alert('Could not delete Event Staff account: '+(e.message||e)+'\\nNo Ticket or Event data was intentionally changed.');
+  alert('Could not delete Event Staff account: '+(e.message||e)+'\nNo Ticket or Event data was intentionally changed.');
   button.disabled=false;button.textContent=original;
  }
 }
