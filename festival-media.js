@@ -683,6 +683,17 @@
   function boot() {
     const initialDateTimeCard=document.getElementById('appDateTime');
     if(initialDateTimeCard){initialDateTimeCard.classList.remove('pdk-media-sync-complete');initialDateTimeCard.classList.add('pdk-media-sync-pending');}
+    // Warm the Supabase connection while the Owner session is being restored.
+    const storageOrigin='https://tlefnqzpilajeuyysujb.supabase.co';
+    if(!document.querySelector('link[rel="preconnect"][href="'+storageOrigin+'"]')){
+      const preconnect=document.createElement('link');
+      preconnect.rel='preconnect';preconnect.href=storageOrigin;preconnect.crossOrigin='anonymous';
+      document.head.appendChild(preconnect);
+    }
+    if(!document.querySelector('link[rel="dns-prefetch"][href="'+storageOrigin+'"]')){
+      const dns=document.createElement('link');dns.rel='dns-prefetch';dns.href=storageOrigin;
+      document.head.appendChild(dns);
+    }
     installStyles();
     seed2027 = Array.isArray(window.__pdkThailandFestivalEvents) ? window.__pdkThailandFestivalEvents.map(e=>({...e})) : [];
     lastCalendarYear = today().year;
@@ -697,11 +708,14 @@
     if (sb && sb.auth) {
       sb.auth.onAuthStateChange((_event, session) => {
         mediaRows=[];lastMediaFetch=0;
-        // Let the main Owner app finish assigning currentUser/currentRole before
-        // the media module queries the private festival-videos bucket.
-        if (session && session.user) {
-          setTimeout(()=>{if(document.getElementById('appDateTime'))syncDateTimeVideo(true);},1200);
+        // The Owner-role-ready event below starts media loading as soon as the
+        // main app has verified the profile. Do not add an arbitrary startup delay.
+        if (session && session.user && currentRole === 'owner') {
+          syncDateTimeVideo(true);
         }
+      });
+      window.addEventListener('pdk-owner-role-ready',()=>{
+        if(currentUser && currentRole === 'owner') syncDateTimeVideo(true);
       });
     }
     setInterval(()=>{
@@ -715,8 +729,9 @@
       if(event.target.closest('[data-fc-datetime-preview]')) setTimeout(()=>syncDateTimeVideo(true),120);
       if(event.target.closest('[data-fc-close],.pdk-fc-close')) setTimeout(()=>syncDateTimeVideo(true),180);
     });
-    // Start selecting today's video immediately when an authenticated session is already available.
-    if (currentUser) syncDateTimeVideo(true);
+    // If the media module loads after the Owner profile has already been verified,
+    // start immediately; otherwise pdk-owner-role-ready above starts it at that moment.
+    if (currentUser && currentRole === 'owner') syncDateTimeVideo(true);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
