@@ -736,11 +736,11 @@
         // The Owner-role-ready event below starts media loading as soon as the
         // main app has verified the profile. Do not add an arbitrary startup delay.
         if (session && session.user && currentRole === 'owner') {
-          syncDateTimeVideo(true);
+          syncDateTimeVideo(false);
         }
       });
       window.addEventListener('pdk-owner-role-ready',()=>{
-        if(currentUser && currentRole === 'owner') syncDateTimeVideo(true);
+        if(currentUser && currentRole === 'owner') syncDateTimeVideo(false);
       });
     }
     setInterval(()=>{
@@ -756,7 +756,7 @@
     });
     // If the media module loads after the Owner profile has already been verified,
     // start immediately; otherwise pdk-owner-role-ready above starts it at that moment.
-    if (currentUser && currentRole === 'owner') syncDateTimeVideo(true);
+    if (currentUser && currentRole === 'owner') syncDateTimeVideo(false);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
