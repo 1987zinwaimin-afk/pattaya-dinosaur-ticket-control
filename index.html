@@ -6286,7 +6286,7 @@ async function renderOwnerMonthlyRecordCleanup(){
    if(!confirm(label+'\n'+copy.confirm+'\n\n'+copy.visits+': '+visits+'\n'+copy.daily+': '+daily+'\n'+copy.manual+': '+manual+'\n'+copy.total+': '+total))return;
    busy=true;del.disabled=true;refresh.disabled=true;select.disabled=true;status.textContent=copy.loading;
    try{
-    const {data:deleted,error:deleteError}=await sb.rpc('owner_delete_monthly_operational_records',{p_month:month+'-01'});
+    const {data:deleted,error:deleteError}=await sb.rpc('owner_delete_selected_month_operational_records',{p_month:month+'-01'});
     if(deleteError)throw deleteError;
     const result=Array.isArray(deleted)?deleted[0]:deleted;
     alert(copy.done+'\n'+label+'\n'+copy.total+': '+Number(result?.total_deleted||0).toLocaleString());
@@ -6301,7 +6301,7 @@ async function renderOwnerMonthlyRecordCleanup(){
  const load=async()=>{
   if(busy)return;busy=true;refresh.disabled=true;select.disabled=true;status.textContent=copy.loading;details.innerHTML='';
   try{
-   const {data,error}=await sb.rpc('owner_monthly_cleanup_candidates');
+   const {data,error}=await sb.rpc('owner_selected_month_cleanup_candidates');
    if(error)throw error;
    rows=Array.isArray(data)?data:[];
    if(!rows.length){select.innerHTML='<option value="">—</option>';status.textContent=copy.empty;return}
