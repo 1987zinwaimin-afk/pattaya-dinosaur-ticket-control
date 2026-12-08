@@ -8,7 +8,22 @@
   const MAX_BYTES = 50 * 1024 * 1024;
   const TZ = 'Asia/Bangkok';
   const signedUrlCache = new Map();
+  const MEDIA_CACHE_KEY = 'pdk-owner-date-time-media-v1';
+  const SIGNED_CACHE_KEY = 'pdk-owner-date-time-signed-v1';
   let mediaRows = [];
+  let mediaRowsExpires = 0;
+  try {
+    const cachedRows = JSON.parse(sessionStorage.getItem(MEDIA_CACHE_KEY) || 'null');
+    if (cachedRows && Array.isArray(cachedRows.rows) && cachedRows.expires > Date.now()) {
+      mediaRows = cachedRows.rows;
+      mediaRowsExpires = cachedRows.expires;
+      lastMediaFetch = Date.now();
+    }
+    const cachedUrls = JSON.parse(sessionStorage.getItem(SIGNED_CACHE_KEY) || '[]');
+    if (Array.isArray(cachedUrls)) cachedUrls.forEach(([path, url, expires]) => {
+      if (path && url && expires > Date.now() + 60000) signedUrlCache.set(path, {url, expires});
+    });
+  } catch (_) { /* Private session cache is optional; continue with live Supabase reads. */ }
   let seed2027 = [];
   let lastCalendarYear = null;
   let lastMediaFetch = 0;
@@ -128,22 +143,32 @@
 
   async function fetchMedia(force) {
     if (!currentUser || !sb) return [];
-    if (!force && Date.now() - lastMediaFetch < 30000) return mediaRows;
+    const now = Date.now();
+    // Reuse the current tab's short-lived metadata cache immediately after Owner
+    // sign-in/reload, avoiding a blocking round trip before the Date/Time video starts.
+    if (!force && mediaRows.length && mediaRowsExpires > now) return mediaRows;
     const {data,error} = await sb.from('festival_media')
       .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes')
       .order('festival_date',{ascending:true});
-    if (error) throw error;
+    if (error) {
+      if (mediaRows.length && mediaRowsExpires > now) return mediaRows;
+      throw error;
+    }
     mediaRows = data || [];
-    lastMediaFetch = Date.now();
+    lastMediaFetch = now;
+    mediaRowsExpires = now + 5 * 60 * 1000;
+    try { sessionStorage.setItem(MEDIA_CACHE_KEY, JSON.stringify({rows:mediaRows,expires:mediaRowsExpires})); } catch (_) {}
     return mediaRows;
   }
 
   async function signedUrl(path) {
     const cached = signedUrlCache.get(path);
-    if (cached && cached.expires > Date.now()) return cached.url;
+    if (cached && cached.expires > Date.now() + 60000) return cached.url;
     const {data,error} = await sb.storage.from(BUCKET).createSignedUrl(path,3600);
     if (error) throw error;
-    signedUrlCache.set(path,{url:data.signedUrl,expires:Date.now()+3300000});
+    const entry={url:data.signedUrl,expires:Date.now()+3300000};
+    signedUrlCache.set(path,entry);
+    try { sessionStorage.setItem(SIGNED_CACHE_KEY, JSON.stringify(Array.from(signedUrlCache, ([key,value]) => [key,value.url,value.expires]))); } catch (_) {}
     return data.signedUrl;
   }
 
