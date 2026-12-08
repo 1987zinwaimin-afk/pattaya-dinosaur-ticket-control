@@ -4610,7 +4610,7 @@ const SUPABASE_KEY="sb_publishable_7A7k-Dh3I7r3Gxk7EaakOQ_GLDon5wm";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'ticket-control-owner-auth-v1'}});
 let authMode="signin",currentUser=null,currentRole="staff",cloudReady=false,cloudChannel=null;
 const DEPTS=[{id:'sale',en:'Sale Ticket Department',th:'แผนกจำหน่ายตั๋ว',my:'လက်မှတ်အရောင်းဌာန',icon:'🎟️'},{id:'entry',en:'Entry Ticket Department',th:'แผนกบัตรเข้าชม',my:'ဝင်ခွင့်လက်မှတ်ဌာန',icon:'🎫'},{id:'playing',en:'Playing Ticket Department',th:'แผนกบัตรเครื่องเล่น',my:'ကစားစရာလက်မှတ်ဌာန',icon:'🎮'},{id:'event',en:'Event Ticket Department',th:'แผนกบัตรกิจกรรม',my:'ပွဲလက်မှတ်ဌာန',icon:'🎪'}];
-const PAGES=[{id:'chat',en:'Team Chat',th:'แชททีม',my:'အဖွဲ့လိုက် စကားပြော',icon:'💬'},{id:'dashboard',en:'Dashboard',th:'แดชบอร์ด',my:'ဒက်ရှ်ဘုတ်',icon:'◈'},...DEPTS,{id:'train',en:'Garden Train',th:'Garden Train',my:'Garden Train',icon:'🚆'},{id:'monthly',en:'Monthly Summary',th:'สรุปรายเดือน',my:'လစဉ်အနှစ်ချုပ်',icon:'▥'},{id:'payroll',en:'Staff Payroll',th:'เงินเดือนพนักงาน',my:'ဝန်ထမ်းလစာ',icon:'฿'},{id:'owner',en:'Owner Database',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်',icon:'♙'},{id:'staff',en:'Staff Database',th:'ฐานข้อมูลพนักงาน',my:'ဝန်ထမ်းဒေတာဘေ့စ်',icon:'♧'},{id:'archive',en:'Archived Tickets',th:'ตั๋วที่เก็บถาวร',my:'သိမ်းဆည်းထားသော လက်မှတ်များ',icon:'🗂️'},{id:'eventhistory',en:'Event History',th:'ประวัติงานอีเวนต์',my:'ပွဲမှတ်တမ်း',icon:'🗂️'},{id:'festivals',en:'Thailand Festival Calendar',th:'ปฏิทินเทศกาลไทย',my:'ထိုင်းပွဲတော် ပြက္ခဒိန်',icon:'🎉'},{id:'customervisits',en:'Customer Visits',th:'บันทึกผู้เข้าชม',my:'ဧည့်သည်မှတ်တမ်း',icon:'👥'},{id:'settings',en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်များ',icon:'⚙'}];
+const PAGES=[{id:'chat',en:'Team Chat',th:'แชททีม',my:'အဖွဲ့လိုက် စကားပြော',icon:'💬'},{id:'dashboard',en:'Dashboard',th:'แดชบอร์ด',my:'ဒက်ရှ်ဘုတ်',icon:'◈'},...DEPTS,{id:'train',en:'Garden Train',th:'Garden Train',my:'Garden Train',icon:'🚆'},{id:'monthly',en:'Monthly Summary',th:'สรุปรายเดือน',my:'လစဉ်အနှစ်ချုပ်',icon:'▥'},{id:'payroll',en:'Staff Payroll',th:'เงินเดือนพนักงาน',my:'ဝန်ထမ်းလစာ',icon:'฿'},{id:'owner',en:'Owner Database',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်',icon:'♙'},{id:'staff',en:'Staff Database',th:'ฐานข้อมูลพนักงาน',my:'ဝန်ထမ်းဒေတာဘေ့စ်',icon:'♧'},{id:'archive',en:'Archived Tickets',th:'ตั๋วที่เก็บถาวร',my:'သိမ်းဆည်းထားသော လက်မှတ်များ',icon:'🗂️'},{id:'eventhistory',en:'Event History',th:'ประวัติงานอีเวนต์',my:'ပွဲမှတ်တမ်း',icon:'🗂️'},{id:'festivals',en:'Thailand Festival Calendar',th:'ปฏิทินเทศกาลไทย',my:'ထိုင်းပွဲတော် ပြက္ခဒိန်',icon:'🎉'},{id:'customervisits',en:'Customer Visits',th:'บันทึกผู้เข้าชม',my:'ဧည့်သည်မှတ်တမ်း',icon:'👥'},{id:'recordcleanup',en:'Monthly Record Cleanup',th:'ลบข้อมูลรายเดือน',my:'လစဉ်စာရင်းဖျက်ရန်',icon:'🧹'},{id:'settings',en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်များ',icon:'⚙'}];
 const T={en:{types:'Ticket types',qty:'Total quantity',value:'Inventory value',add:'＋ Add Ticket',save:'▤ Save Report',share:'↗ Share Report',search:'⌕ Search tickets...',none:'No tickets saved yet.',noHint:'Use Add Ticket to create your first real ticket.',sold:'Tickets sold',total:'Total',edit:'✎ Edit',more:'⋮ More',addQty:'＋ Add quantity',clear:'Clear quantity',del:'Delete ticket',name:'Ticket name',price:'Price (THB)',initial:'Initial quantity',image:'Ticket image',saveTicket:'Save ticket',cancel:'Cancel',location:'Event location',records:'Ticket records',today:'Today',month:'Month',custom:'Custom range',from:'From date',to:'To date',report:'Generate report',staffName:'Staff name',department:'Department',loginHistory:'Staff login activity is not connected yet.',cloud:'Cloud status',cloudMsg:'Connected to Ticket Control Live cloud database. Ticket changes sync in real time.',light:'Light theme',dark:'Dark theme',noReport:'No report data for this range.',addSuccess:'Ticket saved in this browser.',quantityPrompt:'Enter quantity to add',editTitle:'Edit ticket',newTitle:'Add ticket',reportSaved:'Report downloaded.',staffNotice:'Manage staff profiles, login activity and active status.'},th:{types:'ประเภทตั๋ว',qty:'จำนวนตั๋วทั้งหมด',value:'มูลค่าสต็อก',add:'＋ เพิ่มตั๋ว',save:'▤ บันทึกรายงาน',share:'↗ แชร์รายงาน',search:'⌕ ค้นหาตั๋ว...',none:'ยังไม่มีตั๋วที่บันทึก',noHint:'กดเพิ่มตั๋วเพื่อสร้างรายการแรก',sold:'จำนวนที่ขาย',total:'รวม',edit:'✎ แก้ไข',more:'⋮ เพิ่มเติม',addQty:'＋ เพิ่มจำนวน',clear:'ล้างจำนวน',del:'ลบตั๋ว',name:'ชื่อตั๋ว',price:'ราคา (THB)',initial:'จำนวนเริ่มต้น',image:'รูปภาพตั๋ว',saveTicket:'บันทึกตั๋ว',cancel:'ยกเลิก',location:'สถานที่จัดงาน',records:'รายการตั๋ว',today:'รายวัน',month:'รายเดือน',custom:'ช่วงวันที่กำหนด',from:'ตั้งแต่วันที่',to:'ถึงวันที่',report:'สร้างรายงาน',staffName:'ชื่อพนักงาน',department:'แผนก',loginHistory:'ยังไม่ได้เชื่อมต่อประวัติการเข้าสู่ระบบ',cloud:'สถานะคลาวด์',cloudMsg:'เชื่อมต่อฐานข้อมูล Ticket Control Live แล้ว รายการตั๋วจะซิงก์แบบเรียลไทม์',light:'ธีมสว่าง',dark:'ธีมมืด',noReport:'ไม่มีข้อมูลรายงานในช่วงนี้',addSuccess:'บันทึกตั๋วในเบราว์เซอร์แล้ว',quantityPrompt:'ใส่จำนวนที่ต้องการเพิ่ม',editTitle:'แก้ไขตั๋ว',newTitle:'เพิ่มตั๋ว',reportSaved:'ดาวน์โหลดรายงานแล้ว',staffNotice:'ยังไม่ได้ตั้งค่าบัญชีพนักงานและการเข้าสู่ระบบที่ปลอดภัย'}};
 let lang=localStorage.getItem('tctl-lang')||'en',page='dashboard',tickets=readTickets(),lastInput={},theme=localStorage.getItem('tctl-theme-owner')||'dark';if(theme==='emerald'||theme==='midnight'||theme==='luxury'){theme='dark';localStorage.setItem('tctl-theme-owner',theme);}
 function readTickets(){
@@ -5498,10 +5498,10 @@ function departmentTickets(){return tickets.filter(t=>!t.isArchived&&t.departmen
 function canViewOwnerStaffActivity(){return !!(currentUser&&currentRole==='owner')}
 function navRender(){
  const nav=document.getElementById('nav');if(!nav)return;
- const allowedPages=PAGES.filter(p=>(p.id!=='staff'||canViewOwnerStaffActivity())&&(p.id!=='festivals'||canViewOwnerStaffActivity()));
+ const allowedPages=PAGES.filter(p=>(p.id!=='staff'||canViewOwnerStaffActivity())&&(p.id!=='festivals'||canViewOwnerStaffActivity())&&(p.id!=='recordcleanup'||canViewOwnerStaffActivity()));
  const groups=[
   {id:'workspace',label:{en:'WORKSPACE',th:'พื้นที่ทำงาน',my:'အလုပ်နေရာ'},ids:['chat','dashboard',...DEPTS.map(d=>d.id),'train']},
-  {id:'owner-database',label:{en:'OWNER DATABASE',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်'},ids:['owner','festivals','eventhistory','archive','settings']},
+  {id:'owner-database',label:{en:'OWNER DATABASE',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်'},ids:['owner','festivals','eventhistory','archive','recordcleanup','settings']},
   {id:'staff-database',label:{en:'STAFF DATABASE',th:'ฐานข้อมูลพนักงาน',my:'ဝန်ထမ်းဒေတာဘေ့စ်'},ids:['staff','payroll','monthly','customervisits']}
  ];
  nav.innerHTML=groups.map(group=>{
@@ -5511,7 +5511,7 @@ function navRender(){
  }).join('');
  if(!nav.dataset.clickBound){nav.addEventListener('click',function(e){const b=e.target.closest('button[data-page]');if(!b||!nav.contains(b))return;e.preventDefault();e.stopPropagation();go(b.dataset.page)},true);nav.dataset.clickBound='1'}
 }
-function go(p){if(p==='festivals'&&!canViewOwnerStaffActivity()){alert('Thailand Festival Calendar ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p==='staff'&&!canViewOwnerStaffActivity()){alert('Staff Activity ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p!=='event')activeEventLocationNo='';page=p;try{if(currentRole==='owner'&&currentUser){if(p==='festivals')localStorage.setItem('tctl-owner-last-page-v1','festivals');else if(localStorage.getItem('tctl-owner-last-page-v1')==='festivals')localStorage.removeItem('tctl-owner-last-page-v1')}}catch(storageError){console.warn('Owner page preference could not be saved:',storageError)}const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render(true)}
+function go(p){if(p==='recordcleanup'&&!canViewOwnerStaffActivity()){alert('Monthly Record Cleanup is available to the Owner account only.');return}if(p==='festivals'&&!canViewOwnerStaffActivity()){alert('Thailand Festival Calendar ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p==='staff'&&!canViewOwnerStaffActivity()){alert('Staff Activity ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p!=='event')activeEventLocationNo='';page=p;try{if(currentRole==='owner'&&currentUser){if(p==='festivals')localStorage.setItem('tctl-owner-last-page-v1','festivals');else if(localStorage.getItem('tctl-owner-last-page-v1')==='festivals')localStorage.removeItem('tctl-owner-last-page-v1')}}catch(storageError){console.warn('Owner page preference could not be saved:',storageError)}const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render(true)}
 async function archiveTicket(id){
  const t=tickets.find(x=>String(x.id)===String(id));if(!t||t.isArchived)return;
  if(!currentUser||!cloudReady){alert('Cloud connection is not ready. Please reconnect before archiving.');return}
@@ -6227,6 +6227,80 @@ function renderArchivedTickets(){
  search.oninput=filter;dept.onchange=filter;
  root.querySelectorAll('[data-restore-ticket]').forEach(btn=>btn.onclick=()=>restoreTicket(btn.dataset.restoreTicket));
 }
+async function renderOwnerMonthlyRecordCleanup(){
+ const root=document.getElementById('pageContent');if(!root)return;
+ root.dataset.uiPage='recordcleanup';
+ if(currentRole!=='owner'||!currentUser){
+  root.innerHTML='<section class="panel"><h2>Monthly Record Cleanup</h2><p class="subtle">Owner access only.</p></section>';return;
+ }
+ const copy=lang==='my'?{
+  title:'လစဉ်စာရင်းဖျက်ရန်',desc:'ဖျက်လိုသော လနှင့်နှစ်ကို ကိုယ်တိုင်ရွေးချယ်ပြီး စာရင်းများကို အပြီးဖျက်နိုင်သည်။',
+  rule:'ဖျက်မည့်လကို ရွေးချယ်ပြီး စာရင်းအရေအတွက်ကို စစ်ဆေးပါ။ အတည်ပြုပြီးပါက Cloud Database မှ အပြီးဖျက်မည်။',
+  loading:'စာရင်းများ စစ်ဆေးနေသည်…',empty:'ဖျက်ရန် စာရင်းမရှိသေးပါ။',
+  visits:'Customer Visits',daily:'Daily Ticket Sales',manual:'Manual Ticket Sales',total:'စုစုပေါင်း',
+  del:'ရွေးထားသောလကို အပြီးဖျက်ရန်',confirm:'ရွေးထားသောလ၏ Customer Visits နှင့် Ticket Sales မှတ်တမ်းများကို Cloud Database မှ အပြီးဖျက်မှာ သေချာပါသလား။ ပြန်ယူ၍မရပါ။',
+  done:'ဖျက်ပြီးပါပြီ',failed:'ဖျက်၍မရပါ',refresh:'ပြန်စစ်ရန်',warning:'ကာကွယ်ထားသည် — Ticket အမျိုးအစားများ၊ Ticket ပုံများ၊ Login၊ Staff Accounts၊ Event Data နှင့် Settings များကို မဖျက်ပါ။',
+  count:'ဖျက်မည့်စာရင်း',choose:'ဖျက်လိုသော လ/နှစ်ကို ရွေးပါ',noRows:'ဤလတွင် ဖျက်ရန်စာရင်း မရှိပါ။'
+ }:{
+  title:lang==='th'?'ลบข้อมูลรายเดือน':'Monthly Record Cleanup',
+  desc:lang==='th'?'เจ้าของสามารถเลือกเดือนและปีที่ต้องการเพื่อลบข้อมูลได้เอง':'Owner can choose any month and year and permanently delete its records.',
+  rule:lang==='th'?'เลือกเดือนที่ต้องการ ตรวจสอบจำนวนรายการ แล้วจึงยืนยันเพื่อลบถาวรจาก Cloud Database':'Choose a month, review its record counts, then confirm permanent deletion from the Cloud Database.',
+  loading:'Loading monthly records…',empty:'No monthly records found.',
+  visits:'Customer Visits',daily:'Daily Ticket Sales',manual:'Manual Ticket Sales',total:'Total',
+  del:'Permanently delete selected month',confirm:'Permanently delete all Customer Visits and Ticket Sales records for the selected month from the Cloud Database? This cannot be undone.',
+  done:'Deleted successfully',failed:'Could not delete records',refresh:'Refresh',warning:'Protected: Ticket types, ticket images, Login, Staff Accounts, Event Data and Settings will not be deleted.',
+  count:'Records to delete',choose:lang==='th'?'เลือกเดือนและปีที่ต้องการลบ':'Choose month and year to delete',noRows:'No records to delete for this month.'
+ };
+ root.innerHTML='<section class="panel" style="padding:14px"><div class="section-title" style="margin-bottom:8px"><div><h2 style="color:var(--gold);margin:0">🧹 '+copy.title+'</h2><p class="subtle" style="margin:5px 0 0">'+copy.desc+'</p></div><button type="button" class="blue" id="recordCleanupRefresh">↻ '+copy.refresh+'</button></div><div class="panel" style="padding:10px;margin:10px 0;border:1px solid rgba(232,185,79,.35)"><strong>'+copy.rule+'</strong><p class="subtle" style="margin:6px 0 0">'+copy.warning+'</p></div><label for="recordCleanupMonth">'+copy.choose+'</label><select id="recordCleanupMonth" disabled><option>'+copy.loading+'</option></select><p id="recordCleanupStatus" class="subtle" role="status">'+copy.loading+'</p><div id="recordCleanupDetails"></div></section>';
+ const status=document.getElementById('recordCleanupStatus'),select=document.getElementById('recordCleanupMonth'),details=document.getElementById('recordCleanupDetails'),refresh=document.getElementById('recordCleanupRefresh');
+ let busy=false,rows=[];
+ const monthLabel=ym=>{const [yy,mm]=ym.split('-').map(Number);return new Date(yy,mm-1,1).toLocaleDateString(lang==='th'?'th-TH':lang==='my'?'my-MM':'en-US',{month:'long',year:'numeric'});};
+ const showSelected=()=>{
+  const item=rows.find(x=>String(x.month_start||'').slice(0,7)===select.value);
+  if(!item){details.innerHTML='<p class="subtle">'+copy.noRows+'</p>';return;}
+  const visits=Number(item.customer_visit_count||0),daily=Number(item.daily_ticket_sales_count||0),manual=Number(item.manual_ticket_sales_count||0),total=Number(item.total_count||0);
+  details.innerHTML='<article class="panel" style="padding:11px;margin-top:10px;border:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong style="font-size:16px;color:var(--gold)">'+monthLabel(select.value)+'</strong><strong>'+copy.count+': '+total.toLocaleString()+'</strong></div><div style="display:grid;gap:5px;margin:10px 0"><span class="subtle">'+copy.visits+': '+visits.toLocaleString()+'</span><span class="subtle">'+copy.daily+': '+daily.toLocaleString()+'</span><span class="subtle">'+copy.manual+': '+manual.toLocaleString()+'</span></div><button type="button" class="red" id="recordCleanupDelete" style="width:100%;padding:10px" '+(total===0?'disabled':'')+'>'+copy.del+'</button></article>';
+  const del=document.getElementById('recordCleanupDelete');
+  if(del)del.onclick=async()=>{
+   if(busy||!select.value)return;
+   const month=select.value,label=monthLabel(month);
+   if(!confirm(label+'\n'+copy.confirm+'\n\n'+copy.visits+': '+visits+'\n'+copy.daily+': '+daily+'\n'+copy.manual+': '+manual+'\n'+copy.total+': '+total))return;
+   busy=true;del.disabled=true;refresh.disabled=true;select.disabled=true;status.textContent=copy.loading;
+   try{
+    const {data:deleted,error:deleteError}=await sb.rpc('owner_delete_selected_month_operational_records',{p_month:month+'-01'});
+    if(deleteError)throw deleteError;
+    const result=Array.isArray(deleted)?deleted[0]:deleted;
+    alert(copy.done+'\n'+label+'\n'+copy.total+': '+Number(result?.total_deleted||0).toLocaleString());
+    await load();
+   }catch(error){
+    console.error('Owner monthly record cleanup failed:',error);
+    status.textContent=copy.failed+': '+(error.message||error);
+    select.disabled=false;del.disabled=false;
+   }finally{busy=false;refresh.disabled=false}
+  };
+ };
+ const load=async()=>{
+  if(busy)return;busy=true;refresh.disabled=true;select.disabled=true;status.textContent=copy.loading;details.innerHTML='';
+  try{
+   const {data,error}=await sb.rpc('owner_selected_month_cleanup_candidates');
+   if(error)throw error;
+   rows=Array.isArray(data)?data:[];
+   if(!rows.length){select.innerHTML='<option value="">—</option>';status.textContent=copy.empty;return}
+   const previous=select.value;
+   select.innerHTML=rows.map(row=>{const ym=String(row.month_start||'').slice(0,7);return /^\d{4}-\d{2}$/.test(ym)?'<option value="'+ym+'">'+monthLabel(ym)+'</option>':''}).join('');
+   select.disabled=false;
+   if(previous&&rows.some(row=>String(row.month_start||'').slice(0,7)===previous))select.value=previous;
+   status.textContent='';
+   showSelected();
+  }catch(error){
+   console.error('Could not load monthly cleanup candidates:',error);
+   status.textContent=copy.failed+': '+(error.message||error);
+  }finally{busy=false;refresh.disabled=false;select.disabled=!rows.length}
+ };
+ select.onchange=showSelected;
+ refresh.onclick=load;
+ await load();
+}
 function render(forcePageRender=false){
  try{
  navRender();let p=PAGES.find(x=>x.id===page);document.getElementById('pageTitle').textContent=p?(p[lang]||p.en):'Ticket Control';document.getElementById('language').value=lang;
@@ -6239,7 +6313,7 @@ let visible=dep()?departmentTickets():tickets.filter(t=>!t.isArchived);
 let total=backdateEntryDate?visible.reduce((a,t)=>a+(Number(backdateSalesByTicket[t.id])||0),0):visible.reduce((a,t)=>a+t.quantity,0),value=backdateEntryDate?visible.reduce((a,t)=>a+(Number(backdateSalesByTicket[t.id])||0)*(Number(t.price)||0),0):visible.reduce((a,t)=>a+t.quantity*(t.price||0),0);
 document.getElementById('stats').innerHTML='<div class="stat"><span>'+tr('types')+'</span><strong>'+visible.length+'</strong></div><div class="stat"><span>'+tr('qty')+'</span><strong>'+total.toLocaleString()+'</strong></div><div class="stat"><span>'+tr('value')+'</span><strong>'+money(value)+'</strong></div>';
 document.getElementById('stats').style.display=dep()?'':'none';
-if(page==='chat')renderTeamChat();else if(page==='train')renderTrain();else if(dep())renderDept(visible);else if(page==='archive')renderArchivedTickets();else if(page==='dashboard')renderDashboard();else if(page==='monthly')renderMonthly();else if(page==='payroll')renderPayroll();else if(page==='settings')renderSettings();else if(page==='eventhistory')renderOwnerEventHistory();else if(page==='festivals')renderThailandFestivalCalendar();else if(page==='customervisits')renderCustomerVisits();else if(page==='owner'||page==='staff')renderDatabase();else renderDashboard();
+if(page==='chat')renderTeamChat();else if(page==='train')renderTrain();else if(dep())renderDept(visible);else if(page==='archive')renderArchivedTickets();else if(page==='dashboard')renderDashboard();else if(page==='monthly')renderMonthly();else if(page==='payroll')renderPayroll();else if(page==='settings')renderSettings();else if(page==='eventhistory')renderOwnerEventHistory();else if(page==='festivals')renderThailandFestivalCalendar();else if(page==='customervisits')renderCustomerVisits();else if(page==='recordcleanup')renderOwnerMonthlyRecordCleanup();else if(page==='owner'||page==='staff')renderDatabase();else renderDashboard();
  }catch(error){
   console.error('Owner page render failed:',error);
   const root=document.getElementById('pageContent');
