@@ -5301,7 +5301,25 @@ async function startCloudSession(session){
   // Customer Visits is independent of ticket loading. Reveal its Owner page as soon as
   // the authenticated profile role is confirmed, rather than waiting for loadCloud().
   if(currentRole==='owner'&&page==='customervisits')renderCustomerVisits();
-  try{const {data:themeRow,error:themeError}=await sb.from('theme_preferences').select('theme').eq('preference_key','owner:'+requestedUserId).maybeSingle();if(themeError)throw themeError;if(themeRow?.theme){theme=themeRow.theme;localStorage.setItem('tctl-theme-owner',theme);applyTheme()}}catch(themeLoadError){console.warn('Owner theme could not be loaded:',themeLoadError)}
+  // Show the last locally saved ticket list immediately while Cloud data is loading.
+  // This is display-only: it never writes cached rows back to the database.
+  if(page!=='customervisits'){
+   try{
+    const cachedTickets=JSON.parse(localStorage.getItem('tctl-new-tickets')||'[]');
+    if(Array.isArray(cachedTickets)&&cachedTickets.length){
+     tickets=cachedTickets;
+     render();
+    }
+   }catch(cacheError){console.warn('Owner ticket cache could not be displayed:',cacheError)}
+  }
+  // Theme preferences are non-critical; load them in parallel instead of blocking ticket startup.
+  (async()=>{
+   try{
+    const {data:themeRow,error:themeError}=await sb.from('theme_preferences').select('theme').eq('preference_key','owner:'+requestedUserId).maybeSingle();
+    if(themeError)throw themeError;
+    if(themeRow?.theme){theme=themeRow.theme;localStorage.setItem('tctl-theme-owner',theme);applyTheme()}
+   }catch(themeLoadError){console.warn('Owner theme could not be loaded:',themeLoadError)}
+  })();
   if(currentRole!=='owner'){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error('This account is not marked as Owner. Please use the existing Owner account; do not create another account.')}
    chatPresenceStart().catch(error=>console.warn('Owner Team Chat presence startup failed:',error?.message||error));
   // Refresh the already-authorized push endpoint whenever Owner signs in; never prompt automatically.
