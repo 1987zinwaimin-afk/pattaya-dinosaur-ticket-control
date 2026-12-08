@@ -6253,66 +6253,73 @@ async function renderOwnerMonthlyRecordCleanup(){
   root.innerHTML='<section class="panel"><h2>Monthly Record Cleanup</h2><p class="subtle">Owner access only.</p></section>';return;
  }
  const copy=lang==='my'?{
-  title:'လစဉ်စာရင်းဖျက်ရန်',desc:'၂ လပြည့်ပြီးသော လအလိုက်စာရင်းများကို Owner ကိုယ်တိုင်ရွေးချယ်ဖျက်နိုင်သည်။',
-  rule:'တစ်လစာအပြည့် ၂ လပြည့်ပြီးမှသာ ဖျက်နိုင်သည်။ ဖျက်ပြီးပါက Cloud Database မှ အပြီးဖျက်မည်။',
-  loading:'စာရင်းများ စစ်ဆေးနေသည်…',empty:'ဖျက်ရန် အရည်အချင်းပြည့်မီသော လစဉ်စာရင်း မရှိသေးပါ။',
+  title:'လစဉ်စာရင်းဖျက်ရန်',desc:'ဖျက်လိုသော လနှင့်နှစ်ကို ကိုယ်တိုင်ရွေးချယ်ပြီး စာရင်းများကို အပြီးဖျက်နိုင်သည်။',
+  rule:'ဖျက်မည့်လကို ရွေးချယ်ပြီး စာရင်းအရေအတွက်ကို စစ်ဆေးပါ။ အတည်ပြုပြီးပါက Cloud Database မှ အပြီးဖျက်မည်။',
+  loading:'စာရင်းများ စစ်ဆေးနေသည်…',empty:'ဖျက်ရန် စာရင်းမရှိသေးပါ။',
   visits:'Customer Visits',daily:'Daily Ticket Sales',manual:'Manual Ticket Sales',total:'စုစုပေါင်း',
-  del:'ဒီလစာရင်းကို အပြီးဖျက်ရန်',confirm:'ဤလ၏ Customer Visits နှင့် Ticket Sales မှတ်တမ်းအားလုံးကို Cloud Database မှ အပြီးဖျက်မှာ သေချာပါသလား။ ပြန်ယူ၍မရပါ။',
-  done:'ဖျက်ပြီးပါပြီ',failed:'ဖျက်၍မရပါ',refresh:'ပြန်စစ်ရန်',warning:'သတိပြုရန် — Ticket အမျိုးအစားများ၊ Ticket ပုံများ၊ Login၊ Staff Accounts၊ Event Data နှင့် Settings များကို မဖျက်ပါ။',
-  count:'ဖျက်မည့်စာရင်း'
+  del:'ရွေးထားသောလကို အပြီးဖျက်ရန်',confirm:'ရွေးထားသောလ၏ Customer Visits နှင့် Ticket Sales မှတ်တမ်းများကို Cloud Database မှ အပြီးဖျက်မှာ သေချာပါသလား။ ပြန်ယူ၍မရပါ။',
+  done:'ဖျက်ပြီးပါပြီ',failed:'ဖျက်၍မရပါ',refresh:'ပြန်စစ်ရန်',warning:'ကာကွယ်ထားသည် — Ticket အမျိုးအစားများ၊ Ticket ပုံများ၊ Login၊ Staff Accounts၊ Event Data နှင့် Settings များကို မဖျက်ပါ။',
+  count:'ဖျက်မည့်စာရင်း',choose:'ဖျက်လိုသော လ/နှစ်ကို ရွေးပါ',noRows:'ဤလတွင် ဖျက်ရန်စာရင်း မရှိပါ။'
  }:{
   title:lang==='th'?'ลบข้อมูลรายเดือน':'Monthly Record Cleanup',
-  desc:lang==='th'?'เจ้าของสามารถเลือกและลบข้อมูลเป็นรายเดือนได้ เมื่อครบระยะเวลา 2 เดือน':'Owner can manually select and permanently delete records one month at a time after the two-month retention period.',
-  rule:lang==='th'?'ลบได้เฉพาะเดือนที่ครบกำหนด 2 เดือนเต็มแล้ว ข้อมูลจะถูกลบถาวรจาก Cloud Database':'Only complete months that have passed the full two-month retention period can be deleted. Deletion is permanent from the Cloud Database.',
-  loading:'Loading eligible months…',empty:'No monthly records are currently eligible for deletion.',
+  desc:lang==='th'?'เจ้าของสามารถเลือกเดือนและปีที่ต้องการเพื่อลบข้อมูลได้เอง':'Owner can choose any month and year and permanently delete its records.',
+  rule:lang==='th'?'เลือกเดือนที่ต้องการ ตรวจสอบจำนวนรายการ แล้วจึงยืนยันเพื่อลบถาวรจาก Cloud Database':'Choose a month, review its record counts, then confirm permanent deletion from the Cloud Database.',
+  loading:'Loading monthly records…',empty:'No monthly records found.',
   visits:'Customer Visits',daily:'Daily Ticket Sales',manual:'Manual Ticket Sales',total:'Total',
-  del:'Permanently delete this month',confirm:'Permanently delete all Customer Visits and Ticket Sales records for this month from the Cloud Database? This cannot be undone.',
+  del:'Permanently delete selected month',confirm:'Permanently delete all Customer Visits and Ticket Sales records for the selected month from the Cloud Database? This cannot be undone.',
   done:'Deleted successfully',failed:'Could not delete records',refresh:'Refresh',warning:'Protected: Ticket types, ticket images, Login, Staff Accounts, Event Data and Settings will not be deleted.',
-  count:'Records to delete'
+  count:'Records to delete',choose:lang==='th'?'เลือกเดือนและปีที่ต้องการลบ':'Choose month and year to delete',noRows:'No records to delete for this month.'
  };
- root.innerHTML='<section class="panel" style="padding:14px"><div class="section-title" style="margin-bottom:8px"><div><h2 style="color:var(--gold);margin:0">🧹 '+copy.title+'</h2><p class="subtle" style="margin:5px 0 0">'+copy.desc+'</p></div><button type="button" class="blue" id="recordCleanupRefresh">↻ '+copy.refresh+'</button></div><div class="panel" style="padding:10px;margin:10px 0;border:1px solid rgba(232,185,79,.35)"><strong>⏳ '+copy.rule+'</strong><p class="subtle" style="margin:6px 0 0">'+copy.warning+'</p></div><p id="recordCleanupStatus" class="subtle" role="status">'+copy.loading+'</p><div id="recordCleanupMonths" style="display:grid;gap:9px"></div></section>';
- const status=document.getElementById('recordCleanupStatus'),list=document.getElementById('recordCleanupMonths'),refresh=document.getElementById('recordCleanupRefresh');
- let busy=false;
+ root.innerHTML='<section class="panel" style="padding:14px"><div class="section-title" style="margin-bottom:8px"><div><h2 style="color:var(--gold);margin:0">🧹 '+copy.title+'</h2><p class="subtle" style="margin:5px 0 0">'+copy.desc+'</p></div><button type="button" class="blue" id="recordCleanupRefresh">↻ '+copy.refresh+'</button></div><div class="panel" style="padding:10px;margin:10px 0;border:1px solid rgba(232,185,79,.35)"><strong>'+copy.rule+'</strong><p class="subtle" style="margin:6px 0 0">'+copy.warning+'</p></div><label for="recordCleanupMonth">'+copy.choose+'</label><select id="recordCleanupMonth" disabled><option>'+copy.loading+'</option></select><p id="recordCleanupStatus" class="subtle" role="status">'+copy.loading+'</p><div id="recordCleanupDetails"></div></section>';
+ const status=document.getElementById('recordCleanupStatus'),select=document.getElementById('recordCleanupMonth'),details=document.getElementById('recordCleanupDetails'),refresh=document.getElementById('recordCleanupRefresh');
+ let busy=false,rows=[];
+ const monthLabel=ym=>{const [yy,mm]=ym.split('-').map(Number);return new Date(yy,mm-1,1).toLocaleDateString(lang==='th'?'th-TH':lang==='my'?'my-MM':'en-US',{month:'long',year:'numeric'});};
+ const showSelected=()=>{
+  const item=rows.find(x=>String(x.month_start||'').slice(0,7)===select.value);
+  if(!item){details.innerHTML='<p class="subtle">'+copy.noRows+'</p>';return;}
+  const visits=Number(item.customer_visit_count||0),daily=Number(item.daily_ticket_sales_count||0),manual=Number(item.manual_ticket_sales_count||0),total=Number(item.total_count||0);
+  details.innerHTML='<article class="panel" style="padding:11px;margin-top:10px;border:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong style="font-size:16px;color:var(--gold)">'+monthLabel(select.value)+'</strong><strong>'+copy.count+': '+total.toLocaleString()+'</strong></div><div style="display:grid;gap:5px;margin:10px 0"><span class="subtle">'+copy.visits+': '+visits.toLocaleString()+'</span><span class="subtle">'+copy.daily+': '+daily.toLocaleString()+'</span><span class="subtle">'+copy.manual+': '+manual.toLocaleString()+'</span></div><button type="button" class="red" id="recordCleanupDelete" style="width:100%;padding:10px" '+(total===0?'disabled':'')+'>'+copy.del+'</button></article>';
+  const del=document.getElementById('recordCleanupDelete');
+  if(del)del.onclick=async()=>{
+   if(busy||!select.value)return;
+   const month=select.value,label=monthLabel(month);
+   if(!confirm(label+'\n'+copy.confirm+'\n\n'+copy.visits+': '+visits+'\n'+copy.daily+': '+daily+'\n'+copy.manual+': '+manual+'\n'+copy.total+': '+total))return;
+   busy=true;del.disabled=true;refresh.disabled=true;select.disabled=true;status.textContent=copy.loading;
+   try{
+    const {data:deleted,error:deleteError}=await sb.rpc('owner_delete_monthly_operational_records',{p_month:month+'-01'});
+    if(deleteError)throw deleteError;
+    const result=Array.isArray(deleted)?deleted[0]:deleted;
+    alert(copy.done+'\n'+label+'\n'+copy.total+': '+Number(result?.total_deleted||0).toLocaleString());
+    await load();
+   }catch(error){
+    console.error('Owner monthly record cleanup failed:',error);
+    status.textContent=copy.failed+': '+(error.message||error);
+    select.disabled=false;del.disabled=false;
+   }finally{busy=false;refresh.disabled=false}
+  };
+ };
  const load=async()=>{
-  if(busy)return;busy=true;refresh.disabled=true;status.textContent=copy.loading;list.innerHTML='';
+  if(busy)return;busy=true;refresh.disabled=true;select.disabled=true;status.textContent=copy.loading;details.innerHTML='';
   try{
    const {data,error}=await sb.rpc('owner_monthly_cleanup_candidates');
    if(error)throw error;
-   const rows=Array.isArray(data)?data:[];
-   if(!rows.length){status.textContent=copy.empty;return}
+   rows=Array.isArray(data)?data:[];
+   if(!rows.length){select.innerHTML='<option value="">—</option>';status.textContent=copy.empty;return}
+   const previous=select.value;
+   select.innerHTML=rows.map(row=>{const ym=String(row.month_start||'').slice(0,7);return /^\d{4}-\d{2}$/.test(ym)?'<option value="'+ym+'">'+monthLabel(ym)+'</option>':''}).join('');
+   select.disabled=false;
+   if(previous&&rows.some(row=>String(row.month_start||'').slice(0,7)===previous))select.value=previous;
    status.textContent='';
-   list.innerHTML=rows.map(row=>{
-    const ym=String(row.month_start||'').slice(0,7),[yy,mm]=ym.split('-').map(Number);
-    const monthLabel=Number.isFinite(yy)&&Number.isFinite(mm)?new Date(yy,mm-1,1).toLocaleDateString(lang==='th'?'th-TH':lang==='my'?'my-MM':'en-US',{month:'long',year:'numeric'}):ym;
-    return '<article class="panel" style="padding:11px;border:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:16px;color:var(--gold)">'+monthLabel+'</strong><strong>'+copy.count+': '+Number(row.total_count||0).toLocaleString()+'</strong></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;font-size:12px"><span class="subtle">'+copy.visits+': '+Number(row.customer_visit_count||0).toLocaleString()+'</span><span class="subtle">• '+copy.daily+': '+Number(row.daily_ticket_sales_count||0).toLocaleString()+'</span><span class="subtle">• '+copy.manual+': '+Number(row.manual_ticket_sales_count||0).toLocaleString()+'</span></div><button type="button" class="danger" data-cleanup-month="'+ym+'" style="width:100%;padding:9px">'+copy.del+'</button></article>';
-   }).join('');
-   list.querySelectorAll('[data-cleanup-month]').forEach(button=>button.addEventListener('click',async()=>{
-    const month=button.dataset.cleanupMonth;
-    const item=rows.find(x=>String(x.month_start||'').slice(0,7)===month);if(!item||button.disabled)return;
-    const label=month;
-    if(!confirm(label+'\n'+copy.confirm+'\n\n'+copy.visits+': '+item.customer_visit_count+'\n'+copy.daily+': '+item.daily_ticket_sales_count+'\n'+copy.manual+': '+item.manual_ticket_sales_count))return;
-    button.disabled=true;status.textContent=copy.loading;
-    try{
-     const {data:deleted,error:deleteError}=await sb.rpc('owner_delete_monthly_operational_records',{p_month:month+'-01'});
-     if(deleteError)throw deleteError;
-     const result=Array.isArray(deleted)?deleted[0]:deleted;
-     alert(copy.done+'\n'+label+'\n'+copy.total+': '+Number(result?.total_deleted||0).toLocaleString());
-     await load();
-    }catch(error){
-     console.error('Owner monthly record cleanup failed:',error);
-     status.textContent=copy.failed+': '+(error.message||error);
-     button.disabled=false;
-    }
-   }));
+   showSelected();
   }catch(error){
    console.error('Could not load monthly cleanup candidates:',error);
    status.textContent=copy.failed+': '+(error.message||error);
-  }finally{busy=false;refresh.disabled=false}
+  }finally{busy=false;refresh.disabled=false;select.disabled=!rows.length}
  };
+ select.onchange=showSelected;
  refresh.onclick=load;
  await load();
 }
-
 function render(forcePageRender=false){
  try{
  navRender();let p=PAGES.find(x=>x.id===page);document.getElementById('pageTitle').textContent=p?(p[lang]||p.en):'Ticket Control';document.getElementById('language').value=lang;
