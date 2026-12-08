@@ -7840,7 +7840,7 @@ async function deleteEventStaffAccount(eventStaffId,displayName,button){
   alert('Event Staff account '+displayName+' and its login history have been deleted. Ticket and Event data were kept.');
   await loadEventStaffAccounts();
  }catch(e){
-  alert('Could not delete Event Staff account: '+(e.message||e)+'\nNo Ticket or Event data was intentionally changed.');
+  alert('Could not delete Event Staff account: '+(e.message||e)+'\\nNo Ticket or Event data was intentionally changed.');
   button.disabled=false;button.textContent=original;
  }
 }
