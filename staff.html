@@ -4355,7 +4355,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  try{
   await loadCloud();
   listenRealtime();
-  render();
+  // loadCloud() already renders the authoritative Cloud list. Avoid a second full DOM render.
   showStaffWelcome(sharedProfile,selectedStaffDepartment);
  }catch(e){
   // Keep the Staff ticket screen usable when the Cloud read temporarily fails.
