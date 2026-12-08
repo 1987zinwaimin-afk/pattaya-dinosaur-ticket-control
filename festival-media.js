@@ -168,8 +168,16 @@
 
   function bindVideoPlayback(card, video) {
     if (video.dataset.festivalPlaybackBound) return;
-    video.addEventListener('playing',()=>card.classList.add('pdk-video-ready'));
-    video.addEventListener('error',()=>card.classList.add('pdk-video-fallback'));
+    // Keep the clean dashboard scene visible until the browser has decoded
+    // and actually started the selected video. This avoids corrupt first-frame blocks.
+    video.addEventListener('playing',()=>{
+      card.classList.remove('pdk-video-fallback','pdk-media-sync-pending');
+      card.classList.add('pdk-video-ready','has-owner-festival-video');
+    });
+    video.addEventListener('error',()=>{
+      card.classList.remove('pdk-video-ready','has-owner-festival-video');
+      card.classList.add('pdk-video-fallback');
+    });
     video.dataset.festivalPlaybackBound='1';
   }
 
@@ -276,7 +284,7 @@
           holidayLabel.classList.remove('is-holiday');
         }
         if (scene) scene.style.display = 'none';
-        card.classList.add('has-owner-festival-video');
+        // Video becomes visible from the 'playing' event after a decoded frame is available.
         return;
       }
 
@@ -302,7 +310,7 @@
         if (play && play.catch) play.catch(() => {});
       }
       if (scene) scene.style.display = 'none';
-      card.classList.add('has-owner-festival-video');
+      // Video becomes visible from the 'playing' event after a decoded frame is available.
     } catch (error) {
       console.warn('Festival video sync failed:',error);
     } finally {
@@ -658,7 +666,6 @@
       #pdkFestivalManagedPreview video{width:100%;max-height:76dvh;object-fit:contain}
       #pdkFestivalManagedPreview button{position:absolute;right:18px;top:18px;z-index:2;width:44px;height:44px;border-radius:50%;font-size:25px}
       #pdkFestivalManagedPreview p{color:#fff;text-align:center}
-      #appDateTime.pdk-media-sync-pending .pdk-festival-art{opacity:0!important;visibility:hidden!important}
       #appDateTime.pdk-media-sync-pending .pdk-festival-video{display:none!important;opacity:0!important;visibility:hidden!important}
       #appDateTime.has-owner-festival-video .pdk-festival-video{display:block!important;opacity:1!important;visibility:visible!important;z-index:2;object-fit:cover}
       #appDateTime.has-owner-festival-video .pdk-festival-scene{display:none!important}
@@ -686,7 +693,7 @@
     if (sb && sb.auth) {
       sb.auth.onAuthStateChange(() => {
         mediaRows=[];lastMediaFetch=0;
-        setTimeout(()=>{if(document.getElementById('appDateTime'))syncDateTimeVideo(true);},500);
+        setTimeout(()=>{if(document.getElementById('appDateTime'))syncDateTimeVideo(true);},0);
       });
     }
     setInterval(()=>{
@@ -700,7 +707,8 @@
       if(event.target.closest('[data-fc-datetime-preview]')) setTimeout(()=>syncDateTimeVideo(true),120);
       if(event.target.closest('[data-fc-close],.pdk-fc-close')) setTimeout(()=>syncDateTimeVideo(true),180);
     });
-    setTimeout(()=>syncDateTimeVideo(true),1500);
+    // Start selecting today's video immediately when an authenticated session is already available.
+    if (currentUser) syncDateTimeVideo(true);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
