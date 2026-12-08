@@ -670,7 +670,7 @@
       #pdkFestivalManagedPreview video{width:100%;max-height:76dvh;object-fit:contain}
       #pdkFestivalManagedPreview button{position:absolute;right:18px;top:18px;z-index:2;width:44px;height:44px;border-radius:50%;font-size:25px}
       #pdkFestivalManagedPreview p{color:#fff;text-align:center}
-      #appDateTime.pdk-media-sync-pending .pdk-festival-video{display:none!important;opacity:0!important;visibility:hidden!important}
+      #appDateTime.pdk-media-sync-pending .pdk-festival-video{display:block!important;opacity:0!important;visibility:visible!important;z-index:2;object-fit:cover}
       #appDateTime.has-owner-festival-video .pdk-festival-video{display:block!important;opacity:1!important;visibility:visible!important;z-index:2;object-fit:cover}
       #appDateTime.has-owner-festival-video .pdk-festival-scene{display:none!important}
       #appDateTime.has-owner-festival-video.pdk-video-fallback .pdk-festival-video{display:none!important}
