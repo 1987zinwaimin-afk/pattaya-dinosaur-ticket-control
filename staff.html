@@ -4864,8 +4864,8 @@ async function createStaffCustomerVisitReportBlob(rows,date){
 async function getStaffCustomerVisitReportData(){const date=document.getElementById('staffCvFilter')?.value||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const {data,error}=await sb.from('customer_visit_logs').select('id,visit_date,group_number,group_name,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status').eq('visit_date',date).order('group_number',{ascending:true});if(error)throw error;return {rows:data||[],date}}
 async function createStaffCustomerVisitReportBlobs(rows,date){
  const reportT=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
- const list=Array.isArray(rows)?rows:[],width=1200,pad=36,top=330,rowH=58,headerH=56,pageCount=3;
- const perPage=Math.ceil(list.length/pageCount),sum=k=>list.reduce((n,x)=>n+(Number(x[k])||0),0),total=sum('total_visitors'),thai=sum('thai_visitors'),foreign=sum('foreign_visitors'),review=sum('review_visitors');
+ const list=Array.isArray(rows)?rows:[],width=1200,pad=36,top=330,rowH=58,headerH=56,perPage=20;
+ const pageCount=Math.max(1,Math.ceil(list.length/perPage)),sum=k=>list.reduce((n,x)=>n+(Number(x[k])||0),0),total=sum('total_visitors'),thai=sum('thai_visitors'),foreign=sum('foreign_visitors'),review=sum('review_visitors');
  const reportDateParts=String(date).split('-'),reportDateLabel=reportDateParts.length===3?reportDateParts[2]+'.'+reportDateParts[1]+'.'+reportDateParts[0]:date;
  const timeFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const durationLabel=r=>{if(!r.exit_at)return reportT('Pending','รอดำเนินการ','ဆိုင်းငံ့');const mins=Math.max(0,Math.floor((new Date(r.exit_at)-new Date(r.entry_at))/60000));const h=Math.floor(mins/60),m=mins%60;return h?String(h)+' hr '+String(m)+' min':String(m)+' min'};
@@ -4880,13 +4880,13 @@ async function createStaffCustomerVisitReportBlobs(rows,date){
   const xs=[36,270,430,640,840,1040,1164],labels=[reportT('Group','กลุ่ม','အဖွဲ့'),reportT('Type','ประเภท','အမျိုးအစား'),reportT('People','จำนวนคน','လူဦးရေ'),reportT('Entry','เวลาเข้า','ဝင်ချိန်'),reportT('Exit','เวลาออก','ထွက်ချိန်'),reportT('Duration','ระยะเวลา','ကြာချိန်')];
   ctx.fillStyle='#f5d48b';ctx.beginPath();ctx.roundRect(pad,top,width-pad*2,headerH,10);ctx.fill();ctx.fillStyle='#10213b';ctx.font='bold 19px Arial';ctx.textAlign='center';labels.forEach((label,i)=>ctx.fillText(label,(xs[i]+xs[i+1])/2,top+35));
   pageRows.forEach((r,i)=>{const y=top+headerH+i*rowH;ctx.fillStyle=i%2?'#eaf0f5':'#fffdf7';ctx.fillRect(pad,y,width-pad*2,rowH);ctx.fillStyle='#10213b';ctx.font='bold 19px Arial';ctx.textAlign='center';const type=({thai:'Thai',foreign:'Foreign',review:'Review'})[r.visitor_type]||'Thai';const vals=[String(r.group_number||r.group_name||'-'),type,String(r.total_visitors||0),r.entry_at?timeFmt.format(new Date(r.entry_at)):'-',r.exit_at?timeFmt.format(new Date(r.exit_at)):'-',durationLabel(r)];vals.forEach((v,j)=>ctx.fillText(String(v).slice(0,18),(xs[j]+xs[j+1])/2,y+36))});
-  const foot=top+headerH+Math.max(1,pageRows.length)*rowH+28;ctx.strokeStyle='#e8b94f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(pad,foot);ctx.lineTo(width-pad,foot);ctx.stroke();ctx.fillStyle='#f5d48b';ctx.font='bold 24px Arial';ctx.textAlign='center';ctx.fillText(reportT('PAGE','หน้า','စာမျက်နှာ')+' '+(page+1)+' / 3   ·   '+reportT('GROUPS','กลุ่ม','အဖွဲ့')+': '+pageRows.length+'   ·   '+reportT('TOTAL VISITORS','ผู้เข้าชมทั้งหมด','ဧည့်သည်စုစုပေါင်း')+': '+total,width/2,foot+48);
+  const foot=top+headerH+Math.max(1,pageRows.length)*rowH+28;ctx.strokeStyle='#e8b94f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(pad,foot);ctx.lineTo(width-pad,foot);ctx.stroke();ctx.fillStyle='#f5d48b';ctx.font='bold 24px Arial';ctx.textAlign='center';ctx.fillText(reportT('PAGE','หน้า','စာမျက်နှာ')+' '+(page+1)+' / '+pageCount+'   ·   '+reportT('GROUPS','กลุ่ม','အဖွဲ့')+': '+pageRows.length+'   ·   '+reportT('TOTAL VISITORS','ผู้เข้าชมทั้งหมด','ဧည့်သည်စုစုပေါင်း')+': '+total,width/2,foot+48);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Could not render report image '+(page+1));blobs.push(blob);
  }
  return blobs;
 }
 async function downloadStaffCustomerVisitReportImages(blobs,date){
- for(let i=0;i<blobs.length;i++){const url=URL.createObjectURL(blobs[i]),a=document.createElement('a');a.href=url;a.download='customer-visits-'+date+'-part-'+(i+1)+'-of-3.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);if(i<blobs.length-1)await new Promise(resolve=>setTimeout(resolve,350))}
+ for(let i=0;i<blobs.length;i++){const url=URL.createObjectURL(blobs[i]),a=document.createElement('a');a.href=url;a.download='customer-visits-'+date+'-part-'+(i+1)+'-of-'+blobs.length+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);if(i<blobs.length-1)await new Promise(resolve=>setTimeout(resolve,350))}
 }
 async function getStaffCustomerVisitReportImagesData(){
  const date=document.getElementById('staffCvFilter')?.value||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -4900,12 +4900,12 @@ async function staffCustomerVisitExport(share){
  try{
   const {rows,date}=await getStaffCustomerVisitReportImagesData();
   const blobs=await createStaffCustomerVisitReportBlobs(rows,date);
-  const files=blobs.map((blob,i)=>new File([blob],'customer-visits-'+date+'-part-'+(i+1)+'-of-3.png',{type:'image/png'}));
+  const files=blobs.map((blob,i)=>new File([blob],'customer-visits-'+date+'-part-'+(i+1)+'-of-'+blobs.length+'.png',{type:'image/png'}));
   if(share&&navigator.canShare&&navigator.canShare({files})){
    await navigator.share({files,title:'Customer Visits Report'});return;
   }
   await downloadStaffCustomerVisitReportImages(blobs,date);
-  if(share)alert('3 report images downloaded. You can share them from Downloads.');
+  if(share)alert(blobs.length+' report images downloaded. You can share them from Downloads.');
  }catch(e){if(e.name!=='AbortError')alert('Customer Visits report: '+(e.message||e))}
 }
 async function archiveTicket(id){
