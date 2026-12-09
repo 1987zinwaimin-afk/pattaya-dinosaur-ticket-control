@@ -4356,7 +4356,8 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
   await loadCloud();
   listenRealtime();
   render();
-  showStaffWelcome(sharedProfile,selectedStaffDepartment);
+  // Returning Staff sessions go straight to the cached/live ticket screen; show the welcome overlay only after a fresh manual login.
+  if(notificationType!=='app_open')showStaffWelcome(sharedProfile,selectedStaffDepartment);
  }catch(e){
   // Keep the Staff ticket screen usable when the Cloud read temporarily fails.
   // The local cache was painted above; never clear it or replace it with an empty array here.
