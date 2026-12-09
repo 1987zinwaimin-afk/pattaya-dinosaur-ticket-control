@@ -13,6 +13,52 @@
   let lastCalendarYear = null;
   let lastMediaFetch = 0;
   let busy = false;
+  let authReadyPoll = null;
+
+  // Warm the Supabase API and Storage connections while the saved login session
+  // is being restored, so the first Date & Time video request avoids DNS/TLS setup.
+  function warmMediaConnections() {
+    [
+      'https://tlefnqzpilajeuyysujb.supabase.co',
+      'https://tlefnqzpilajeuyysujb.storage.supabase.co'
+    ].forEach(origin => {
+      if (document.querySelector('link[data-pdk-media-preconnect="' + origin + '"]')) return;
+      const link = document.createElement('link');
+      link.rel = 'preconnect';
+      link.href = origin;
+      link.crossOrigin = 'anonymous';
+      link.dataset.pdkMediaPreconnect = origin;
+      document.head.appendChild(link);
+    });
+  }
+
+  // The main page starts restoring its Supabase session before this module is
+  // loaded. Its INITIAL_SESSION event can therefore be missed here. Poll briefly
+  // for the already-authorized currentUser instead of waiting for the 15s refresh.
+  function syncWhenAuthenticated() {
+    if (authReadyPoll) {
+      clearInterval(authReadyPoll);
+      authReadyPoll = null;
+    }
+    let attempts = 0;
+    const check = () => {
+      if (currentUser && sb) {
+        if (authReadyPoll) {
+          clearInterval(authReadyPoll);
+          authReadyPoll = null;
+        }
+        requestAnimationFrame(() => syncDateTimeVideo(true));
+        return;
+      }
+      attempts += 1;
+      if (attempts >= 120 && authReadyPoll) {
+        clearInterval(authReadyPoll);
+        authReadyPoll = null;
+      }
+    };
+    check();
+    if (!currentUser || !sb) authReadyPoll = setInterval(check, 100);
+  }
 
   const t = (en, my) => (typeof lang !== 'undefined' && lang === 'my' ? my : en);
   const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({
@@ -677,9 +723,15 @@
     const holidayLabel=document.getElementById('appHolidayValue');
     if(holidayLabel){new MutationObserver(()=>{const selected=activeDateAndTitle();const row=mediaRows.find(x=>x.festival_date===selected.date&&(selected.title?x.festival_name===selected.title:true))||mediaRows.find(x=>x.festival_date===selected.date);if(row&&(holidayLabel.textContent!==row.festival_name||holidayLabel.hidden)){holidayLabel.textContent=row.festival_name;holidayLabel.hidden=false;holidayLabel.classList.add('is-special');holidayLabel.classList.remove('is-holiday');}}).observe(holidayLabel,{childList:true,characterData:true,subtree:true});}
     if (sb && sb.auth) {
-      sb.auth.onAuthStateChange(() => {
-        mediaRows=[];lastMediaFetch=0;
-        requestAnimationFrame(()=>{if(document.getElementById('appDateTime'))syncDateTimeVideo(true);});
+      sb.auth.onAuthStateChange((event) => {
+        mediaRows = [];
+        lastMediaFetch = 0;
+        if (event === 'SIGNED_OUT') {
+          if (authReadyPoll) clearInterval(authReadyPoll);
+          authReadyPoll = null;
+          return;
+        }
+        requestAnimationFrame(syncWhenAuthenticated);
       });
     }
     setInterval(()=>{
@@ -693,8 +745,10 @@
       if(event.target.closest('[data-fc-datetime-preview]')) setTimeout(()=>syncDateTimeVideo(true),120);
       if(event.target.closest('[data-fc-close],.pdk-fc-close')) setTimeout(()=>syncDateTimeVideo(true),180);
     });
-    // Start Date & Time media lookup immediately; do not hold it behind a fixed 1.5s startup delay.
-    requestAnimationFrame(()=>syncDateTimeVideo(true));
+    // Start the session-ready watcher immediately; video lookup begins as soon as
+    // the existing Owner/Staff login flow sets currentUser, without waiting 15s.
+    warmMediaConnections();
+    requestAnimationFrame(syncWhenAuthenticated);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
