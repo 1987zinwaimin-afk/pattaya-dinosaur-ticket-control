@@ -258,6 +258,7 @@
           delete video.dataset.festivalMediaId;
           video.dataset.festivalBuiltin = '1';
           video.setAttribute('preload','auto');
+          video.setAttribute('fetchpriority','high');
           video.setAttribute('muted','');
           video.muted = true;
           video.loop = true;
@@ -290,6 +291,7 @@
         video.dataset.festivalManaged = '1';
         video.dataset.festivalMediaId = row.id;
         video.setAttribute('preload','auto');
+          video.setAttribute('fetchpriority','high');
         video.setAttribute('muted','');
         video.muted = true;
         video.loop = true;
@@ -677,7 +679,7 @@
     if (sb && sb.auth) {
       sb.auth.onAuthStateChange(() => {
         mediaRows=[];lastMediaFetch=0;
-        setTimeout(()=>{if(document.getElementById('appDateTime'))syncDateTimeVideo(true);},500);
+        requestAnimationFrame(()=>{if(document.getElementById('appDateTime'))syncDateTimeVideo(true);});
       });
     }
     setInterval(()=>{
@@ -691,7 +693,8 @@
       if(event.target.closest('[data-fc-datetime-preview]')) setTimeout(()=>syncDateTimeVideo(true),120);
       if(event.target.closest('[data-fc-close],.pdk-fc-close')) setTimeout(()=>syncDateTimeVideo(true),180);
     });
-    setTimeout(()=>syncDateTimeVideo(true),1500);
+    // Start Date & Time media lookup immediately; do not hold it behind a fixed 1.5s startup delay.
+    requestAnimationFrame(()=>syncDateTimeVideo(true));
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
