@@ -10026,3 +10026,38 @@ html.pdk-owner-hide-brand-header.pdk-owner-menu-open #side{
  z-index:100003!important;
 }
 </style>
+
+
+<style id="pdk-owner-login-mobile-accessibility-fix-v4">
+/* Keep Owner login reachable on phones and prevent the fixed clock dock from intercepting taps. */
+#authScreen.auth-screen{
+  position:fixed!important;
+  inset:0!important;
+  z-index:2147483647!important;
+  pointer-events:auto!important;
+  touch-action:pan-y!important;
+}
+#authScreen .auth-card,
+#authScreen .auth-card *{
+  pointer-events:auto!important;
+}
+@media(max-width:600px){
+  #authScreen.auth-screen{
+    display:grid!important;
+    place-items:center!important;
+    align-content:center!important;
+    overflow-y:auto!important;
+    padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))!important;
+  }
+  #authScreen .auth-card{
+    width:min(380px,100%)!important;
+    max-height:calc(100dvh - 24px)!important;
+    overflow-y:auto!important;
+    margin:auto!important;
+  }
+}
+body:has(#authScreen[style*="grid"]) #pdkDateTimeDock{
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+</style>
