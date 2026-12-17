@@ -9089,85 +9089,28 @@ function openThailandFestivalDate(date){
 </style>
 <script src="/festival-media.js?v=20261130-normal-day-manager-4"></script>
 
-<style id="pdk-owner-login-touch-layer-fix-v2">
-/* Render the Owner login as a top-level viewport portal, above the fixed Date & Time dock. */
-html body > #authScreen.auth-screen{
+<style id="pdk-owner-login-layer-order-fix-v3">
+/* The fixed Date & Time dock uses z-index 100001.
+   Keep the original auth DOM and event wiring; only place its overlay above the dock. */
+#authScreen.auth-screen{
   position:fixed!important;
   inset:0!important;
-  z-index:2147483647!important;
-  display:grid;
-  place-items:center;
+  z-index:2147483000!important;
   pointer-events:auto!important;
-  isolation:isolate!important;
-  transform:none!important;
-  filter:none!important;
-  perspective:none!important;
-  contain:none!important;
 }
-#authScreen .auth-card{
-  position:relative!important;
-  z-index:2147483647!important;
-  pointer-events:auto!important;
-  transform:none!important;
-}
+#authScreen .auth-card,
+#authScreen form,
 #authScreen input,
 #authScreen button,
-#authScreen form,
 #authScreen label{
   pointer-events:auto!important;
-  touch-action:manipulation!important;
 }
 #authScreen input{
-  position:relative!important;
-  z-index:2147483647!important;
   -webkit-user-select:text!important;
   user-select:text!important;
-}
-html body.pdk-owner-auth-open > #authScreen{pointer-events:auto!important}
-html body.pdk-owner-auth-open #pdkDateTimeDock,
-html body.pdk-owner-auth-open .brand-header,
-html body.pdk-owner-auth-open #openMenu,
-html body.pdk-owner-auth-open #ownerEmergencyAlarmHeader{
-  pointer-events:none!important;
+  touch-action:manipulation!important;
 }
 </style>
-<script id="pdk-owner-login-touch-layer-guard-v2">
-(function(){
-  const auth=document.getElementById('authScreen');
-  if(!auth)return;
-  const dock=()=>document.getElementById('pdkDateTimeDock');
-  let syncing=false;
-  function sync(){
-    if(syncing)return;
-    syncing=true;
-    try{
-      const open=getComputedStyle(auth).display!=='none'&&!auth.hidden;
-      document.body.classList.toggle('pdk-owner-auth-open',open);
-      if(open){
-        /* Move the dialog to the end of body so it cannot remain trapped
-           beneath a transformed/sticky header stacking context. */
-        if(auth.parentElement!==document.body||auth!==document.body.lastElementChild){
-          document.body.appendChild(auth);
-        }
-        auth.style.setProperty('position','fixed','important');
-        auth.style.setProperty('inset','0','important');
-        auth.style.setProperty('z-index','2147483647','important');
-        auth.style.setProperty('pointer-events','auto','important');
-        const d=dock();
-        if(d)d.style.setProperty('pointer-events','none','important');
-      }else{
-        const d=dock();
-        if(d)d.style.removeProperty('pointer-events');
-      }
-    }finally{syncing=false}
-  }
-  sync();
-  new MutationObserver(sync).observe(auth,{attributes:true,attributeFilter:['style','class','hidden']});
-  new MutationObserver(sync).observe(document.body,{childList:true});
-  window.addEventListener('pageshow',sync);
-  window.addEventListener('resize',sync,{passive:true});
-})();
-</script>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
