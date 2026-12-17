@@ -9478,6 +9478,75 @@ function openThailandFestivalDate(date){
 }
 </style>
 
+<style id="pdk-owner-android-video-render-fix-v1">
+/* Owner-only Android rendering fix: avoid GPU filter artifacts and reveal only
+   after the browser has produced a decoded video frame. */
+#appDateTime .pdk-festival-video{
+  filter:none!important;
+  backface-visibility:visible!important;
+  transform:none!important;
+  will-change:auto!important;
+}
+#appDateTime.has-owner-festival-video:not(.pdk-owner-frame-decoded) .pdk-festival-video{
+  opacity:0!important;
+  visibility:hidden!important;
+}
+#appDateTime.has-owner-festival-video:not(.pdk-owner-frame-decoded) .pdk-festival-scene{
+  display:block!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+#appDateTime.has-owner-festival-video.pdk-owner-frame-decoded .pdk-festival-video{
+  opacity:1!important;
+  visibility:visible!important;
+}
+#appDateTime.has-owner-festival-video.pdk-owner-frame-decoded .pdk-festival-scene{
+  display:none!important;
+  opacity:0!important;
+  visibility:hidden!important;
+}
+</style>
+<script id="pdk-owner-video-decoded-frame-gate-v1">
+(function(){
+  const card=document.getElementById('appDateTime');
+  const video=card&&card.querySelector('.pdk-festival-video');
+  if(!card||!video||video.dataset.ownerFrameGate==='1')return;
+  video.dataset.ownerFrameGate='1';
+  let generation=0;
+  const reset=()=>{
+    generation++;
+    card.classList.remove('pdk-owner-frame-decoded');
+  };
+  const revealAfterDecodedFrame=()=>{
+    const token=++generation;
+    const reveal=()=>{
+      if(token!==generation||!card.classList.contains('has-owner-festival-video'))return;
+      if(video.error||video.readyState<2)return;
+      card.classList.add('pdk-owner-frame-decoded');
+    };
+    if(typeof video.requestVideoFrameCallback==='function'){
+      video.requestVideoFrameCallback(()=>reveal());
+    }else{
+      requestAnimationFrame(()=>requestAnimationFrame(reveal));
+    }
+  };
+  video.addEventListener('loadstart',reset);
+  video.addEventListener('emptied',reset);
+  video.addEventListener('error',reset);
+  video.addEventListener('playing',revealAfterDecodedFrame);
+  video.addEventListener('loadeddata',()=>{
+    if(!video.paused)revealAfterDecodedFrame();
+  });
+  const observer=new MutationObserver(()=>{
+    if(!card.classList.contains('has-owner-festival-video'))reset();
+    else if(!video.paused&&video.readyState>=2&&!card.classList.contains('pdk-owner-frame-decoded')){
+      revealAfterDecodedFrame();
+    }
+  });
+  observer.observe(card,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
 <style id="pdk-auto-festival-video-scenes-v1">
 /* Shared looping festival motion layer for the live Thailand date card and calendar popup. */
 #appDateTime .pdk-auto-festival-canvas,.pdk-fc-hero .pdk-auto-festival-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:4!important;display:block!important;pointer-events:none!important;opacity:.92}
