@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07172b">
 <link rel="manifest" href="/staff-manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="/file_000000006da082119bbf212e4f6fad52.png">
@@ -3472,6 +3472,16 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 #staffEmergencyPushStatus,#staffThaiEmergencyVoiceStatus,#staffVoiceStatus,#ownerNotifySaved,#ownerStaffAccessStatus,#ownerStaffSubscriptionStatus,#ownerChangePasswordStatus,#staffThemeSavedStatus,#staffCloudSyncStatus{padding:8px 10px;border:1px solid rgba(174,203,225,.17);border-radius:11px;background:rgba(4,20,35,.38)}
 .chat-message-status{font-size:10px;letter-spacing:.1px}
 @media(max-width:520px){.emergency-alarm-card{border-radius:19px!important;padding:19px 16px!important}.emergency-alarm-symbol{width:56px;height:56px;font-size:29px}.emergency-alarm-card>p{font-size:13px}.emergency-alarm-details{font-size:11px;padding:10px}.emergency-alarm-actions{gap:7px}.emergency-alarm-actions button{flex-basis:100%;min-height:46px}.staff-alarm-popover{max-width:calc(100vw - 16px)}}
+</style>
+<style id="pdk-staff-accessibility-focus-v1">
+/* Keep keyboard focus clearly visible without changing the existing compact layout. */
+:where(button,a,[role="button"],input,select,textarea):focus-visible{
+ outline:3px solid var(--gold,#f4ca70)!important;
+ outline-offset:3px!important;
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
