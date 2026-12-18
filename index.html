@@ -7392,7 +7392,7 @@ function monthlyReportBuildHtml(data){
 </style>
 <script id="ownerBirthdayPreviewFeature">
 (function(){
- function ownerCanPreview(){return String(window.currentRole||'').toLowerCase()==='owner'}
+ function ownerCanPreview(){return typeof currentRole!=='undefined'&&String(currentRole||'').toLowerCase()==='owner'}
  function addButton(){
   const page=document.getElementById('pageContent');
   if(!page||page.dataset.uiPage!=='staff'||!ownerCanPreview()||document.getElementById('ownerBirthdayPreviewBtn'))return;
