@@ -427,15 +427,15 @@
         if (selectedRow) host.querySelector('#pdkFestivalUploadBtn').disabled = true;
       }
       const uploadButton = host.querySelector('#pdkFestivalUploadBtn');
-      if (uploadButton) uploadButton.addEventListener('click', event => {
-        // Keep this action isolated from any legacy page-level click/navigation
-        // handlers. The upload runs asynchronously and must never submit or
-        // navigate the surrounding application while the video is being sent.
-        event.preventDefault();
-        event.stopPropagation();
-        if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
-        void uploadVideo();
-      });
+      if (uploadButton) {
+        uploadButton.type = 'button';
+        uploadButton.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+          void uploadVideo();
+        }, true);
+      }
       host.querySelectorAll('[data-fvm-preview]').forEach(btn=>btn.addEventListener('click',()=>previewManagedVideo(btn.dataset.fvmPreview)));
       host.querySelectorAll('[data-fvm-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteManagedVideo(btn.dataset.fvmDelete)));
       const refreshUploadButton = () => {
@@ -572,12 +572,21 @@
     const originalButtonText = button?.textContent || '';
     if (button) { button.disabled = true; button.textContent = t('Uploading…','တင်နေသည်…'); }
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90) || 'festival-video.mp4';
-    const path = date+'/'+crypto.randomUUID()+'-'+safeName;
+    // randomUUID is unavailable in some embedded Android browsers. Avoid an
+    // uncaught exception before the upload error handler can report the cause.
+    const uploadId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+      ? window.crypto.randomUUID()
+      : 'pdk-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+    const path = date+'/'+uploadId+'-'+safeName;
+    let uploadStage = 'starting';
     try {
+      uploadStage = 'checking login session';
       const {data:{session},error:sessionError} = await sb.auth.getSession();
       if (sessionError) throw sessionError;
       if (!session?.access_token) throw new Error('Your login session expired. Sign in again and retry.');
+      uploadStage = 'loading resumable uploader';
       const tus = await loadTusClient();
+      uploadStage = 'uploading video to storage';
       await new Promise((resolve,reject)=>{
         let tusUpload;
         tusUpload = new tus.Upload(file,{
@@ -598,6 +607,7 @@
         });
         tusUpload.start();
       });
+      uploadStage = 'saving festival record';
       const selectedEvent = currentEvents().find(e=>e.date===date && e.title===name) || {};
       const {data,error:insertError} = await sb.from('festival_media').insert({
         festival_date:date,festival_name:name,
@@ -619,7 +629,8 @@
       syncDateTimeVideo(true);
       return true;
     } catch (error) {
-      alert(t('Upload failed: ','တင်မရပါ: ')+error.message);
+      console.error('Festival video upload failed at '+uploadStage+':', error);
+      alert(t('Upload failed during ','တင်မရပါ (အဆင့်: ')+uploadStage+': '+(error?.message || String(error)));
       return false;
     } finally {
       busy = false;
@@ -766,6 +777,14 @@
     // Start the session-ready watcher immediately; video lookup begins as soon as
     // the existing Owner/Staff login flow sets currentUser, without waiting 15s.
     warmMediaConnections();
+    // Protect an active upload from accidental navigation/reload. If the browser
+    // or another page handler tries to refresh, the user gets a leave-page prompt
+    // instead of silently losing the in-flight video upload.
+    window.addEventListener('beforeunload', event => {
+      if (!busy) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
     requestAnimationFrame(syncWhenAuthenticated);
   }
 
