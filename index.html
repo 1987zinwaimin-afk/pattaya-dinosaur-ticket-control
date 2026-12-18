@@ -9545,6 +9545,9 @@ function openThailandFestivalDate(date){
  }
  function mount(host){
   if(!host)return;
+  // Date & Time must show the real selected video only. Never mount generated
+  // particle canvases over its MP4/SVG media layer.
+  if(host.classList.contains('pdk-festival-art')){unmount(host);return;}
   const theme=themeFor(host);
   if(!theme){unmount(host);return;}
   // Calendar hero videos are real footage; never layer generated canvas particles over them.
@@ -9934,3 +9937,52 @@ html.pdk-owner-hide-brand-header.pdk-owner-menu-open #side{
  z-index:100003!important;
 }
 </style>
+
+
+<style id="pdk-owner-datetime-single-media-final-v5">
+/* Owner Date & Time: exactly one background media layer in video and fallback states. */
+html body #appDateTime.has-owner-festival-video .pdk-festival-art{
+  background:#06172d!important;
+  background-image:none!important;
+  isolation:isolate!important;
+}
+html body #appDateTime.has-owner-festival-video .pdk-festival-art::before,
+html body #appDateTime.has-owner-festival-video .pdk-festival-art::after{
+  content:none!important;display:none!important;background:none!important;
+  opacity:0!important;visibility:hidden!important;
+}
+/* Normal playback: keep only the MP4 element; wait invisibly until it is ready. */
+html body #appDateTime.has-owner-festival-video:not(.pdk-video-fallback) .pdk-festival-art > :not(video.pdk-festival-video){
+  display:none!important;visibility:hidden!important;opacity:0!important;
+}
+html body #appDateTime.has-owner-festival-video:not(.pdk-video-fallback) .pdk-festival-art video.pdk-festival-video{
+  display:block!important;position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;object-fit:cover!important;
+  z-index:1!important;pointer-events:none!important;
+  opacity:0!important;visibility:hidden!important;
+}
+html body #appDateTime.has-owner-festival-video.pdk-video-ready .pdk-festival-art video.pdk-festival-video{
+  opacity:1!important;visibility:visible!important;
+}
+/* Playback fallback: hide every direct child except the one SVG scene. */
+html body #appDateTime.has-owner-festival-video.pdk-video-fallback .pdk-festival-art > :not(.pdk-festival-scene){
+  display:none!important;visibility:hidden!important;opacity:0!important;
+}
+html body #appDateTime.has-owner-festival-video.pdk-video-fallback .pdk-festival-art > .pdk-festival-scene{
+  display:block!important;position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;z-index:1!important;
+  visibility:visible!important;opacity:1!important;
+}
+html body #appDateTime.has-owner-festival-video .pdk-festival-art .pdk-auto-festival-canvas,
+html body #appDateTime.has-owner-festival-video .pdk-festival-art .pdk-sky-lantern,
+html body #appDateTime.has-owner-festival-video .pdk-festival-art .pdk-water-light,
+html body #appDateTime.has-owner-festival-video .pdk-festival-art .pdk-krathong,
+html body #appDateTime.has-owner-festival-video .pdk-festival-art .pdk-petal{
+  display:none!important;visibility:hidden!important;opacity:0!important;
+}
+html body #appDateTime.has-owner-festival-video .app-datetime-date,
+html body #appDateTime.has-owner-festival-video .app-datetime-clock{
+  position:relative!important;z-index:5!important;
+}
+</style>
+
