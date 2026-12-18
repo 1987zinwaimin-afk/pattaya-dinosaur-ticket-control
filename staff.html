@@ -8454,3 +8454,60 @@ html.pdk-staff-hide-brand-header header.brand-header{display:none!important;visi
 html.pdk-owner-hide-brand-header body{padding-top:var(--pdk-header-height,220px)!important}
 html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff-header-height,190px) + 14px)!important}
 </style>
+
+<style id="pdk-staff-datetime-single-video-layer-v1">
+/* Staff only: one active visual layer when an uploaded festival video is playing. */
+#pdkStaffDateTimeDock #appDateTime.has-owner-festival-video.pdk-video-ready .pdk-festival-art .pdk-festival-video,
+#pdkStaffDateTimeDock #appDateTime.has-owner-festival-video.pdk-video-ready .pdk-festival-video{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;z-index:5!important;pointer-events:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime.has-owner-festival-video .pdk-festival-scene,
+#pdkStaffDateTimeDock #appDateTime.has-owner-festival-video .pdk-auto-festival-canvas{
+  display:none!important;visibility:hidden!important;opacity:0!important;
+}
+#pdkStaffDateTimeDock #appDateTime.has-owner-festival-video.pdk-video-fallback .pdk-festival-video,
+#pdkStaffDateTimeDock #appDateTime.has-owner-festival-video:not(.pdk-video-ready) .pdk-festival-video{
+  opacity:0!important;
+}
+#pdkStaffDateTimeDock #appDateTime.has-owner-festival-video.pdk-video-fallback .pdk-festival-scene,
+#pdkStaffDateTimeDock #appDateTime.has-owner-festival-video:not(.pdk-video-ready) .pdk-festival-scene{
+  display:block!important;visibility:visible!important;opacity:1!important;
+}
+</style>
+<script id="pdk-staff-datetime-single-video-layer-v1">
+(function(){
+  if(window.__pdkStaffDateTimeSingleVideoLayerV1)return;
+  window.__pdkStaffDateTimeSingleVideoLayerV1=true;
+  function normalize(){
+    const card=document.getElementById('appDateTime');
+    if(!card)return;
+    const art=card.querySelector('.pdk-festival-art');
+    if(!art)return;
+    // Keep exactly one Date-Time video element; the calendar popup has its own player.
+    const videos=art.querySelectorAll('video.pdk-festival-video');
+    for(let i=1;i<videos.length;i++){
+      try{videos[i].pause();}catch(_){}
+      videos[i].remove();
+    }
+  }
+  function start(){
+    const card=document.getElementById('appDateTime');
+    if(!card)return false;
+    normalize();
+    if(card.dataset.staffSingleVideoObserver==='yes')return true;
+    const observer=new MutationObserver(normalize);
+    observer.observe(card,{subtree:true,childList:true});
+    card.dataset.staffSingleVideoObserver='yes';
+    const classObserver=new MutationObserver(()=>{
+      if(card.classList.contains('has-owner-festival-video'))normalize();
+    });
+    classObserver.observe(card,{attributes:true,attributeFilter:['class']});
+    return true;
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+  window.addEventListener('load',start,{once:true});
+})();
+</script>
