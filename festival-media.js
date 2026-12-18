@@ -503,6 +503,30 @@
   }
 
   window.openPdkNormalDayVideoManager = openNormalDayVideoManager;
+  // Called directly from a festival's date-detail popup. Select the exact event
+  // in the existing manager so uploads remain linked to that date and title.
+  window.openPdkFestivalVideoManager = async (date,eventTitle) => {
+    if (!currentUser || currentRole !== 'owner') {
+      alert(t('Owner access required.','Owner ခွင့်ပြုချက်လိုအပ်ပါသည်။'));
+      return;
+    }
+    let host=document.getElementById('pdkFestivalVideoManagerBody');
+    let select=host?.querySelector('#pdkFestivalChoice');
+    if (!select) {
+      await renderManager();
+      host=document.getElementById('pdkFestivalVideoManagerBody');
+      select=host?.querySelector('#pdkFestivalChoice');
+    }
+    const choice=String(date)+'|'+String(eventTitle);
+    if (!select || !Array.from(select.options).some(option=>option.value===choice)) {
+      alert(t('This festival date is not available in the current calendar year.','ရွေးထားသော ပွဲရက်သည် လက်ရှိပြက္ခဒိန်နှစ်တွင် မရှိပါ။'));
+      return;
+    }
+    select.value=choice;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+    document.getElementById('pdkFestivalVideoManager')?.scrollIntoView({behavior:'smooth',block:'center'});
+    select.focus({preventScroll:true});
+  };
   window.__pdkUploadNormalDayVideo = (date,name,file) => uploadVideo(file,date+'|Normal-day: '+(name || 'Daily Message'));
   window.__pdkGetNormalDayVideos = async () => (await fetchMedia(true)).filter(row=>row.festival_kind==='normal');
   window.__pdkDeleteNormalDayVideo = id => deleteManagedVideo(id);
