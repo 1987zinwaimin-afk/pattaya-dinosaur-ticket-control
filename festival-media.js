@@ -426,7 +426,16 @@
         const selectedRow = existing.find(r=>r.festival_date+'|'+r.festival_name===current);
         if (selectedRow) host.querySelector('#pdkFestivalUploadBtn').disabled = true;
       }
-      host.querySelector('#pdkFestivalUploadBtn')?.addEventListener('click',uploadVideo);
+      const uploadButton = host.querySelector('#pdkFestivalUploadBtn');
+      if (uploadButton) uploadButton.addEventListener('click', event => {
+        // Keep this action isolated from any legacy page-level click/navigation
+        // handlers. The upload runs asynchronously and must never submit or
+        // navigate the surrounding application while the video is being sent.
+        event.preventDefault();
+        event.stopPropagation();
+        if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+        void uploadVideo();
+      });
       host.querySelectorAll('[data-fvm-preview]').forEach(btn=>btn.addEventListener('click',()=>previewManagedVideo(btn.dataset.fvmPreview)));
       host.querySelectorAll('[data-fvm-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteManagedVideo(btn.dataset.fvmDelete)));
       const refreshUploadButton = () => {
