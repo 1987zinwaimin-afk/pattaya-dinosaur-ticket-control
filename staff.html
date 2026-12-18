@@ -4495,12 +4495,9 @@ function enterPdkStaffPreviewDemo(staffId,name,department){
  lastCloudRows=new Map();
  const authScreen=document.getElementById('authScreen');
  if(authScreen){authScreen.style.display='none';authScreen.setAttribute('aria-hidden','true')}
- const notice=document.createElement('div');
- notice.id='pdk-staff-preview-demo-notice';
- notice.textContent='STAFF PREVIEW DEMO · SAMPLE DATA ONLY · Changes are not saved or synced';
- notice.setAttribute('role','status');
- notice.style.cssText='position:fixed;top:29px;left:0;right:0;z-index:2147482999;padding:5px 10px;text-align:center;background:#174d72;color:#fff;font:700 10px/1.3 system-ui,sans-serif;letter-spacing:.025em;pointer-events:none';
- document.body.appendChild(notice);
+ // Keep the Preview Demo notice hidden; the underlying Preview remains isolated and read-only.
+ const priorNotice=document.getElementById('pdk-staff-preview-demo-notice');
+ if(priorNotice)priorNotice.remove();
  navRender();render();
 }
 let staffLoginSubmitting=false;
