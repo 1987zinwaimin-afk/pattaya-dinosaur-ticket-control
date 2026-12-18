@@ -7374,7 +7374,73 @@ function monthlyReportBuildHtml(data){
  '<h2>Daily ticket details</h2>'+dailySections+
  '<section class="monthly"><h2>Monthly total by ticket type</h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Total tickets</th><th>Total sales (THB)</th></tr></thead><tbody>'+monthlyRows+'</tbody><tfoot><tr><th colspan="3">MONTHLY GRAND TOTAL</th><th class="num">'+data.totalQuantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(data.totalAmount)+'</th></tr></tfoot></table><div class="grand"><strong>MONTHLY GRAND TOTAL</strong><strong>'+data.totalQuantity.toLocaleString('en-US')+' tickets · '+fmtMoney(data.totalAmount)+'</strong></div></section>'+
  '<p class="foot">Generated from saved daily ticket sales records. No ticket or staff data was changed.</p>'+
- '\n</body></html>';
+ '\n
+<style id="ownerBirthdayPreviewStyles">
+#ownerBirthdayPreviewBtn{min-height:42px;padding:9px 14px;border-radius:12px;border:1px solid #e9bd60;background:linear-gradient(135deg,#173d5d,#0a223a);color:#ffe4a1;font-weight:800;box-shadow:0 5px 14px #0002}
+#ownerBirthdayPreviewOverlay{position:fixed;inset:0;z-index:100800;background:rgba(2,10,22,.92);backdrop-filter:blur(8px);display:grid;place-items:center;padding:14px;overflow:auto}
+#ownerBirthdayPreviewOverlay .obp-shell{width:min(100%,960px);max-height:calc(100dvh - 28px);overflow:auto;border:2px solid #e9bd60;border-radius:22px;background:linear-gradient(145deg,#fffdf4,#f8dfaa);box-shadow:0 24px 80px #000b}
+#ownerBirthdayPreviewOverlay .obp-art{display:block;width:100%;height:auto;aspect-ratio:1200/590;background:linear-gradient(140deg,#4dbcf5,#c6eaff 65%,#fff0ca)}
+#ownerBirthdayPreviewOverlay .obp-name{margin:12px 16px 0;padding:11px;border:1px solid #d9ad52;border-radius:13px;background:linear-gradient(120deg,#fff5d9,#f5d58e);color:#173b5d;text-align:center;font-weight:900;font-size:clamp(17px,3vw,24px)}
+#ownerBirthdayPreviewOverlay .obp-message{padding:12px 20px 0;color:#193b5d;text-align:center;font-size:clamp(13px,2vw,16px);line-height:1.55}
+#ownerBirthdayPreviewOverlay .obp-sign{padding:10px 12px 16px;color:#76501d;text-align:center;font-weight:850}
+#ownerBirthdayPreviewOverlay .obp-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;padding:0 14px 16px}
+#ownerBirthdayPreviewOverlay input{min-height:44px;width:min(100%,300px);border:1px solid #c99b48;border-radius:10px;padding:8px 12px;color:#173b5d;background:#fff}
+#ownerBirthdayPreviewOverlay button{min-height:44px;border:1px solid #e9bd60;border-radius:11px;padding:9px 16px;font-weight:800}
+#ownerBirthdayPreviewOverlay .obp-close{background:#173b5d;color:#fff}
+@media(prefers-reduced-motion:no-preference){#ownerBirthdayPreviewOverlay .obp-balloons{transform-origin:center;animation:obpFloat 3s ease-in-out infinite}#ownerBirthdayPreviewOverlay .obp-cake{transform-origin:center;animation:obpCake 2.8s ease-in-out infinite}}
+@keyframes obpFloat{50%{transform:translateY(-9px)}}@keyframes obpCake{50%{transform:translateY(-5px) rotate(1deg)}}
+</style>
+<script id="ownerBirthdayPreviewFeature">
+(function(){
+ function ownerCanPreview(){return typeof currentRole!=='undefined'&&String(currentRole||'').toLowerCase()==='owner'}
+ function addButton(){
+  const page=document.getElementById('pageContent');
+  if(!page||page.dataset.uiPage!=='staff'||!ownerCanPreview()||document.getElementById('ownerBirthdayPreviewBtn'))return;
+  const panel=page.querySelector('.panel');
+  if(!panel)return;
+  const heading=panel.querySelector('h1,h2,h3');
+  const btn=document.createElement('button');
+  btn.type='button';btn.id='ownerBirthdayPreviewBtn';btn.textContent='🎂 Preview Birthday Postcard';
+  btn.setAttribute('aria-label','Preview Staff birthday postcard');
+  btn.addEventListener('click',openPreview);
+  if(heading){heading.insertAdjacentElement('afterend',btn);btn.style.margin='8px 0 12px'}
+  else panel.insertBefore(btn,panel.firstChild);
+ }
+ function openPreview(){
+  if(!ownerCanPreview())return;
+  document.getElementById('ownerBirthdayPreviewOverlay')?.remove();
+  const overlay=document.createElement('div');overlay.id='ownerBirthdayPreviewOverlay';
+  overlay.innerHTML=`<section class="obp-shell" role="dialog" aria-modal="true" aria-labelledby="obpTitle">
+   <svg class="obp-art" viewBox="0 0 1200 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pattaya Dinosaur Kingdom birthday postcard artwork">
+    <defs><linearGradient id="obpSky" x2="0.9" y2="1"><stop stop-color="#49baf8"/><stop offset=".58" stop-color="#a7ddff"/><stop offset="1" stop-color="#fff0d1"/></linearGradient><linearGradient id="obpGold" x2="1" y2="1"><stop stop-color="#fff3a8"/><stop offset=".5" stop-color="#f4b934"/><stop offset="1" stop-color="#d98216"/></linearGradient><linearGradient id="obpGreen" x2="1" y2="1"><stop stop-color="#b4e75c"/><stop offset=".5" stop-color="#65b93c"/><stop offset="1" stop-color="#247c39"/></linearGradient></defs>
+    <rect width="1200" height="590" fill="url(#obpSky)"/><g class="obp-balloons"><g stroke="#fff" stroke-width="3"><path d="M500 130v120M610 85v165M720 145v105" fill="none"/><ellipse cx="500" cy="90" rx="48" ry="62" fill="#2864c9"/><ellipse cx="610" cy="48" rx="55" ry="70" fill="url(#obpGold)"/><ellipse cx="720" cy="105" rx="46" ry="58" fill="#e94d87"/></g></g>
+    <g fill="#fff" opacity=".65"><ellipse cx="250" cy="90" rx="120" ry="24"/><ellipse cx="300" cy="72" rx="70" ry="30"/></g><g fill="#f6a91c"><path d="M70 60l25 8-9 18-25-8Z"/><path d="M430 38l22 10-10 19-22-10Z"/><path d="M810 50l25 8-8 19-25-8Z"/></g>
+    <g transform="translate(30 30)"><rect width="310" height="96" rx="20" fill="#75431e" stroke="#f6d47c" stroke-width="5"/><text x="155" y="36" fill="#fff2cf" text-anchor="middle" font-size="21" font-weight="900" letter-spacing="3">PATTAYA</text><text x="155" y="75" fill="#ffcf55" text-anchor="middle" font-size="37" font-weight="1000">DINOSAUR</text><text x="155" y="93" fill="#fff" text-anchor="middle" font-size="15" font-weight="900">KINGDOM</text></g>
+    <g transform="translate(80 175)"><path d="M75 330Q18 315 20 255Q22 210 80 194Q104 120 174 104Q231 85 278 121Q319 153 302 206Q291 241 245 259L220 348Z" fill="url(#obpGreen)" stroke="#276c35" stroke-width="7"/><path d="M92 212Q57 165 85 112Q116 54 190 61Q249 65 272 114Q293 158 253 192Q222 220 165 210Z" fill="url(#obpGreen)" stroke="#276c35" stroke-width="7"/><path d="M95 168Q135 189 184 177Q235 165 266 142Q275 183 244 205Q196 236 126 212Z" fill="#f4d49b" stroke="#9b7b48" stroke-width="4"/><path d="M119 174l12 24 13-19 14 22 13-19 14 20 13-18 13 16" fill="#fff" stroke="#6d4932" stroke-width="3"/><ellipse cx="217" cy="115" rx="18" ry="23" fill="#fff"/><ellipse cx="222" cy="118" rx="8" ry="13" fill="#182c24"/><path d="M162 65l-14-30 27 12 12-29 18 26 23-19 8 32" fill="url(#obpGold)" stroke="#9e691d" stroke-width="4"/><path d="M130 255l-22 70 45 12 37-75" fill="#173c63" stroke="#e5bf66" stroke-width="5"/></g>
+    <g class="obp-cake"><ellipse cx="450" cy="530" rx="190" ry="28" fill="#a66a31" opacity=".3"/><rect x="290" y="445" width="320" height="100" rx="18" fill="#f6d7a4" stroke="#fff8e8" stroke-width="8"/><path d="M290 460q35 18 70 0t70 0t70 0t70 0t70 0v22q-35 15-70 0t-70 0t-70 0t-70 0t-70 0Z" fill="#fff8ec"/><rect x="335" y="400" width="230" height="60" rx="18" fill="#f4c98c" stroke="#fff8e8" stroke-width="8"/><g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M380 395v-48M445 395v-58M510 395v-48"/></g><g fill="#ff9b30"><path d="M370 347q10-28 20 0-10 20-20 0"/><path d="M435 337q10-28 20 0-10 20-20 0"/><path d="M500 347q10-28 20 0-10 20-20 0"/></g></g>
+    <g transform="translate(700 120)"><rect width="455" height="420" rx="38" fill="#fff9ed" stroke="#f1bd4e" stroke-width="8"/><path d="M28 75Q225 5 427 75" stroke="#f0bd4e" stroke-width="5" fill="none"/><text x="228" y="62" text-anchor="middle" fill="#164c91" font-family="Georgia,serif" font-size="55" font-style="italic" font-weight="bold">Happy</text><text x="228" y="130" text-anchor="middle" fill="#d99a20" stroke="#fff" stroke-width="2" paint-order="stroke" font-family="Georgia,serif" font-size="63" font-weight="bold">Birthday!</text><path d="M65 160H390" stroke="#e8b84d" stroke-width="4"/><text x="228" y="220" text-anchor="middle" fill="#18385f" font-size="25" font-weight="700">A special day just for you!</text><text x="228" y="270" text-anchor="middle" fill="#18385f" font-size="21">Wishing you good health,</text><text x="228" y="302" text-anchor="middle" fill="#18385f" font-size="21">happiness and success.</text><text x="228" y="360" text-anchor="middle" fill="#d51f59" font-family="Georgia,serif" font-size="29" font-style="italic" font-weight="bold">Have a wonderful year!</text></g>
+   </svg>
+   <div class="obp-name" id="obpTitle">Dear Sample Staff Member,</div>
+   <div class="obp-message">On your special day, we wish you good health, happiness and success in all that you do.</div>
+   <div class="obp-sign">With best wishes, Owner &amp; Management</div>
+   <div class="obp-actions"><label style="display:grid;gap:5px;color:#173b5d;font-size:12px;font-weight:800">PREVIEW NAME<input id="obpNameInput" value="Sample Staff Member" maxlength="60"></label><button type="button" class="obp-close" id="obpClose">Close Preview</button></div>
+  </section>`;
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});
+  overlay.querySelector('#obpClose').addEventListener('click',()=>overlay.remove());
+  overlay.querySelector('#obpNameInput').addEventListener('input',e=>{overlay.querySelector('#obpTitle').textContent='Dear '+(e.target.value.trim()||'Team Member')+','});
+  document.body.appendChild(overlay);
+  overlay.querySelector('#obpNameInput').focus();
+  const esc=e=>{if(e.key==='Escape'){overlay.remove();document.removeEventListener('keydown',esc)}};
+  document.addEventListener('keydown',esc);
+ }
+ const observer=new MutationObserver(addButton);
+ function start(){addButton();const root=document.getElementById('pageContent');if(root)observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ui-page']});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+ window.addEventListener('hashchange',addButton);
+})();
+</script>
+
+</body></html>';
 
 }
 function monthlyReportExcelContent(data){
