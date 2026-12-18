@@ -9416,51 +9416,7 @@ function openThailandFestivalDate(date){
 /* Keep actual video playback available even when Android has Reduce animations enabled. */
 @media(prefers-reduced-motion:reduce){#appDateTime .pdk-festival-video{display:block!important;transition:none!important}}
 </style>
-<script id="pdk-loy-krathong-video-controller-v2">
-(function(){
- const card=document.getElementById('appDateTime');
- const video=card&&card.querySelector('.pdk-festival-video');
- if(!card||!video||video.dataset.controllerBound==='yes')return;
- video.dataset.controllerBound='yes';
- const selected=()=>card.classList.contains('has-owner-festival-video');
- const fallback=()=>card.classList.contains('pdk-video-fallback');
- const reveal=()=>{if(selected()&&!video.paused){card.classList.remove('pdk-video-fallback');card.classList.add('pdk-video-ready')}};
- const start=async()=>{
-  if(!selected()){
-   video.pause();
-   card.classList.remove('pdk-video-ready','pdk-video-fallback');
-   return;
-  }
-  if(fallback())return;
-  video.muted=true;video.defaultMuted=true;video.volume=0;
-  video.setAttribute('muted','');video.setAttribute('autoplay','');video.setAttribute('loop','');
-  video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
-  video.playsInline=true;video.loop=true;video.preload='auto';
-  if(video.networkState===HTMLMediaElement.NETWORK_EMPTY)video.load();
-  if(!video.paused){reveal();return}
-  try{await video.play();reveal()}
-  catch(error){card.classList.remove('pdk-video-ready');card.classList.add('pdk-video-fallback');video.dataset.playbackBlocked='yes'}
- };
- video.addEventListener('loadeddata',()=>{if(selected()&&!fallback()&&video.paused)start()});
- video.addEventListener('canplay',()=>{if(selected()&&!fallback()&&video.paused)start()});
- video.addEventListener('playing',reveal);
- video.addEventListener('error',()=>{card.classList.remove('pdk-video-ready');if(selected())card.classList.add('pdk-video-fallback');video.dataset.playbackError=String(video.error&&video.error.code||'unknown')});
- const observer=new MutationObserver(()=>{
-   if(selected()){
-    if(!fallback()&&video.paused)start();
-    return;
-   }
-   if(!video.paused)video.pause();
-   if(card.classList.contains('pdk-video-ready')||card.classList.contains('pdk-video-fallback'))card.classList.remove('pdk-video-ready','pdk-video-fallback');
-  });
- observer.observe(card,{attributes:true,attributeFilter:['class']});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();else start()});
- window.addEventListener('pageshow',start);
- window.addEventListener('online',start);
- document.addEventListener('pointerdown',()=>{if(selected()&&fallback()){card.classList.remove('pdk-video-fallback');start()}},{passive:true});
- start();
-})();
-</script>
+
 
 
 <style id="pdk-loy-krathong-vivid-color-v1">
@@ -10013,5 +9969,50 @@ body:has(#authScreen[style*="display: grid"]) #pdkDateTimeDock{
   content:"Loading Owner Dashboard…";display:block;margin-top:18px;padding:12px 14px;
   border:1px solid rgba(244,202,112,.35);border-radius:12px;
   color:#ffe3a1;background:rgba(7,27,48,.9);text-align:center;font-weight:700;
+}
+</style>
+
+<style id="pdk-owner-datetime-single-layer-final-v6">
+/* Owner-only final cascade: one media surface at a time. Playback remains owned by festival-media.js. */
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  overflow:hidden!important;isolation:isolate!important;background:#06172d!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art::before,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art::after{
+  content:none!important;display:none!important;opacity:0!important;visibility:hidden!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.has-owner-festival-video .pdk-festival-art > :not(video.pdk-festival-video),
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.has-owner-festival-video .pdk-festival-art > .pdk-auto-festival-canvas,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.has-owner-festival-video .pdk-festival-art > .pdk-sky-lantern,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.has-owner-festival-video .pdk-festival-art > .pdk-water-light,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.has-owner-festival-video .pdk-festival-art > .pdk-krathong,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.has-owner-festival-video .pdk-festival-art > .pdk-petal{
+  display:none!important;visibility:hidden!important;opacity:0!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.has-owner-festival-video:not(.pdk-video-ready):not(.pdk-video-fallback) .pdk-festival-art > video.pdk-festival-video{
+  display:block!important;opacity:0!important;visibility:hidden!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.has-owner-festival-video.pdk-video-ready .pdk-festival-art > video.pdk-festival-video{
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;opacity:1!important;visibility:visible!important;z-index:1!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.has-owner-festival-video.pdk-video-fallback .pdk-festival-art > .pdk-festival-scene,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime:not(.has-owner-festival-video) .pdk-festival-art > .pdk-festival-scene{
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  opacity:1!important;visibility:visible!important;z-index:1!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.has-owner-festival-video.pdk-video-fallback .pdk-festival-art > video.pdk-festival-video{
+  display:none!important;opacity:0!important;visibility:hidden!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-date,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-clock,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-caption,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-holiday-label{
+  position:relative!important;z-index:6!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-datetime-resize-handle{z-index:12!important}
+@media(prefers-reduced-motion:reduce){
+ html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-video{transition:none!important}
 }
 </style>
