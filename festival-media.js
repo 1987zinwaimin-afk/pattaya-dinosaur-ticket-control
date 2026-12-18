@@ -420,6 +420,14 @@
       const options = events.map(e => '<option value="'+escapeHtml(e.date+'|'+e.title)+'">'+escapeHtml(dateLabel(e.date)+' — '+e.title)+'</option>').join('');
       const existing = rows.filter(r => r.festival_kind !== 'normal' && r.festival_date.slice(0,4) === String(today().year));
       host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · max 500 MB)','Video ဖိုင် (MP4, WebM, MOV · အများဆုံး 500 MB)')+'</label><input id="pdkFestivalFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><div id="pdkFestivalUploadProgress" class="pdk-fvm-progress" hidden><div class="pdk-fvm-progress-track"><span></span></div><small>0%</small></div><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
+      const storageSummary = document.createElement('div');
+      storageSummary.className = 'pdk-fvm-storage-summary';
+      storageSummary.innerHTML = '<strong>'+t('Storage in this list','ဤစာရင်း၏ Storage အသုံးပြုမှု')+'</strong><span>'+existing.length+' '+t('videos','ဗီဒီယို')+' · '+(existing.reduce((sum,row)=>sum+Number(row.file_size_bytes||0),0)/1048576).toFixed(1)+' MB</span>';
+      host.insertBefore(storageSummary,host.querySelector('.pdk-fvm-list'));
+      const resumeNote = document.createElement('p');
+      resumeNote.className = 'pdk-fvm-note';
+      resumeNote.textContent = '↻ '+t('If interrupted, reselect the same file and festival to resume where supported. Keep this page open while uploading.','Upload ပြတ်တောက်ပါက ပွဲရက်နှင့် ဖိုင်တူကို ပြန်ရွေး၍ ဆက်တင်နိုင်ပါသည်။ Upload ပြီးသည်အထိ ဤစာမျက်နှာကို ဖွင့်ထားပါ။');
+      host.querySelector('.pdk-fvm-upload')?.appendChild(resumeNote);
       const select = host.querySelector('#pdkFestivalChoice');
       if (select) {
         const current = select.value;
@@ -603,9 +611,16 @@
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90) || 'festival-video.mp4';
     // randomUUID is unavailable in some embedded Android browsers. Avoid an
     // uncaught exception before the upload error handler can report the cause.
-    const uploadId = (window.crypto && typeof window.crypto.randomUUID === 'function')
-      ? window.crypto.randomUUID()
-      : 'pdk-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+    // Stable object path lets the same file/festival resume after re-selection.
+    const resumeKey = 'pdk-festival-upload-v1:'+date+'|'+name+'|'+file.name+'|'+file.size+'|'+(file.lastModified||0);
+    let uploadId = '';
+    try { uploadId = localStorage.getItem(resumeKey) || ''; } catch (_) {}
+    if (!uploadId) {
+      uploadId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+        ? window.crypto.randomUUID()
+        : 'pdk-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+      try { localStorage.setItem(resumeKey,uploadId); } catch (_) {}
+    }
     const path = date+'/'+uploadId+'-'+safeName;
     let uploadStage = 'starting';
     try {
@@ -624,17 +639,20 @@
           retryDelays:[0,3000,5000,10000,20000],
           uploadDataDuringCreation:true,
           removeFingerprintOnSuccess:true,
-          storeFingerprintForResuming:false,
+          storeFingerprintForResuming:true,
           chunkSize:6*1024*1024,
           metadata:{bucketName:BUCKET,objectName:path,contentType:detectedMime,cacheControl:'0'},
-          onError:error=>{try{tusUpload.abort(true).catch(()=>{})}catch(_){};reject(error)},
+          onError:error=>{reject(error)},
           onProgress:(uploaded,total)=>{
             const percent=Math.min(100,Math.round(uploaded/total*100));
             updateProgress(percent,uploaded,total);
           },
           onSuccess:resolve
         });
-        tusUpload.start();
+        tusUpload.findPreviousUploads().then(previous=>{
+          if (previous && previous.length) tusUpload.resumeFromPreviousUpload(previous[0]);
+          tusUpload.start();
+        }).catch(reject);
       });
       uploadStage = 'saving festival record';
       const selectedEvent = currentEvents().find(e=>e.date===date && e.title===name) || {};
@@ -653,6 +671,7 @@
       mediaRows.push(data);
       lastMediaFetch = Date.now();
       signedUrlCache.delete(path);
+      try { localStorage.removeItem(resumeKey); } catch (_) {}
       alert(t('Video uploaded successfully. It will play automatically on its date.','Video တင်ပြီးပါပြီ။ သတ်မှတ်ရက်ရောက်လျှင် အလိုအလျောက် ပြသပါမည်။'));
       renderManager();
       syncDateTimeVideo(true);
@@ -745,6 +764,9 @@
       #pdkNormalDayVideoModal button{min-height:40px;padding:8px 12px;border-radius:9px}
       #pdkNormalDayVideoModal h3{margin:18px 0 8px;font-size:15px}
       #pdkFestivalVideoManager .pdk-fvm-upload{display:grid;gap:9px;max-width:620px;padding:14px;border:1px solid rgba(220,190,120,.28);border-radius:14px;background:rgba(8,24,42,.45)}
+      #pdkFestivalVideoManager .pdk-fvm-storage-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:11px 13px;border:1px solid rgba(220,190,120,.22);border-radius:12px;background:rgba(8,24,42,.35);font-size:12px}
+      #pdkFestivalVideoManager .pdk-fvm-storage-summary strong{color:#f4d58c}
+      #pdkFestivalVideoManager .pdk-fvm-storage-summary span{font-variant-numeric:tabular-nums;opacity:.85}
       #pdkFestivalVideoManager label{font-size:13px;font-weight:750;color:#f4d58c}
       #pdkFestivalVideoManager input,#pdkFestivalVideoManager select{width:100%;min-height:44px;padding:9px;border-radius:9px}
       #pdkFestivalVideoManager button{min-height:44px;padding:9px 13px;border-radius:10px}
