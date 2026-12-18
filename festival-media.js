@@ -5,7 +5,7 @@
   'use strict';
 
   const BUCKET = 'festival-videos';
-  const MAX_BYTES = 50 * 1024 * 1024;
+  const MAX_BYTES = 500 * 1024 * 1024; // 500 MB; TUS streams in 6 MB chunks.
   const TZ = 'Asia/Bangkok';
   const signedUrlCache = new Map();
   let mediaRows = [];
@@ -419,7 +419,7 @@
       const events = currentEvents();
       const options = events.map(e => '<option value="'+escapeHtml(e.date+'|'+e.title)+'">'+escapeHtml(dateLabel(e.date)+' — '+e.title)+'</option>').join('');
       const existing = rows.filter(r => r.festival_kind !== 'normal' && r.festival_date.slice(0,4) === String(today().year));
-      host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · max 50 MB)','Video ဖိုင် (MP4, WebM, MOV · အများဆုံး 50 MB)')+'</label><input id="pdkFestivalFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
+      host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · max 500 MB)','Video ဖိုင် (MP4, WebM, MOV · အများဆုံး 500 MB)')+'</label><input id="pdkFestivalFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><div id="pdkFestivalUploadProgress" class="pdk-fvm-progress" hidden><div class="pdk-fvm-progress-track"><span></span></div><small>0%</small></div><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
       const select = host.querySelector('#pdkFestivalChoice');
       if (select) {
         const current = select.value;
@@ -555,7 +555,7 @@
       ? file.type.toLowerCase()
       : (mimeByExtension[extension] || '');
     if (!detectedMime || file.size > MAX_BYTES) {
-      alert(t('Use MP4, WebM or MOV video up to 50 MB.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အောက်ကိုသာ အသုံးပြုပါ။')); return false;
+      alert(t('Choose MP4, WebM or MOV video no larger than 500 MB.','MP4, WebM သို့မဟုတ် MOV Video 500 MB ထက်မကြီးသောဖိုင်ကို ရွေးပါ။')); return false;
     }
     const [date,name] = choice.split('|');
     const isNormalDayUpload = name.startsWith('Normal-day: ');
@@ -571,6 +571,16 @@
       : host?.querySelector('#pdkFestivalUploadBtn');
     const originalButtonText = button?.textContent || '';
     if (button) { button.disabled = true; button.textContent = t('Uploading…','တင်နေသည်…'); }
+    const progressWrap = !isNormalDayUpload ? host?.querySelector('#pdkFestivalUploadProgress') : null;
+    const progressFill = progressWrap?.querySelector('.pdk-fvm-progress-track span');
+    const progressLabel = progressWrap?.querySelector('small');
+    if (progressWrap) { progressWrap.hidden = false; progressWrap.setAttribute('aria-live','polite'); }
+    const updateProgress = (percent, uploaded, total) => {
+      const value = Math.max(0,Math.min(100,percent));
+      if (progressFill) progressFill.style.width = value+'%';
+      if (progressLabel) progressLabel.textContent = value+'% · '+(uploaded/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB';
+      if (button) button.textContent = t('Uploading… ','တင်နေသည်… ')+value+'%';
+    };
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90) || 'festival-video.mp4';
     // randomUUID is unavailable in some embedded Android browsers. Avoid an
     // uncaught exception before the upload error handler can report the cause.
@@ -601,7 +611,7 @@
           onError:error=>{try{tusUpload.abort(true).catch(()=>{})}catch(_){};reject(error)},
           onProgress:(uploaded,total)=>{
             const percent=Math.min(100,Math.round(uploaded/total*100));
-            if(button)button.textContent=t('Uploading… ','တင်နေသည်… ')+percent+'%';
+            updateProgress(percent,uploaded,total);
           },
           onSuccess:resolve
         });
@@ -720,6 +730,11 @@
       #pdkFestivalVideoManager input,#pdkFestivalVideoManager select{width:100%;min-height:44px;padding:9px;border-radius:9px}
       #pdkFestivalVideoManager button{min-height:44px;padding:9px 13px;border-radius:10px}
       #pdkFestivalVideoManager button:disabled{opacity:.45;cursor:not-allowed}
+      #pdkFestivalVideoManager .pdk-fvm-progress{display:grid;gap:6px}
+      #pdkFestivalVideoManager .pdk-fvm-progress[hidden]{display:none}
+      #pdkFestivalVideoManager .pdk-fvm-progress-track{height:9px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.14)}
+      #pdkFestivalVideoManager .pdk-fvm-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d7a84e,#f6df9a);transition:width .18s ease}
+      #pdkFestivalVideoManager .pdk-fvm-progress small{font-size:11px;opacity:.8;font-variant-numeric:tabular-nums}
       .pdk-fvm-note{font-size:12px;opacity:.78;margin:0}
       .pdk-fvm-list{display:grid;gap:8px;margin-top:14px}
       .pdk-fvm-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid rgba(220,190,120,.22);border-radius:12px}
