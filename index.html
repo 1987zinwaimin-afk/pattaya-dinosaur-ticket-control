@@ -10061,3 +10061,46 @@ body:has(#authScreen[style*="grid"]) #pdkDateTimeDock{
   pointer-events:none!important;
 }
 </style>
+
+<style id="pdk-owner-login-touch-diagnostic-v1-style">
+body.pdk-owner-auth-visible #pdkDateTimeDock,
+body.pdk-owner-auth-visible #appDateTime,
+body.pdk-owner-auth-visible #pdkDateTimeDock *{visibility:hidden!important;pointer-events:none!important}
+#pdkOwnerLoginDiag{position:fixed!important;right:7px!important;bottom:7px!important;z-index:2147483647!important;width:min(310px,calc(100vw - 14px))!important;max-height:42vh!important;overflow:auto!important;padding:9px!important;border:1px solid #f2c66d!important;border-radius:10px!important;background:#06182bf2!important;color:#fff!important;font:11px/1.35 monospace!important;white-space:pre-wrap!important;pointer-events:auto!important;box-shadow:0 4px 20px #0009!important}
+#pdkOwnerLoginDiag button{font:12px sans-serif!important;padding:5px 8px!important;margin-top:5px!important}
+</style>
+<script id="pdk-owner-login-touch-diagnostic-v1-script">
+(function(){
+ if(window.__pdkOwnerLoginDiagInstalled)return;window.__pdkOwnerLoginDiagInstalled=true;
+ const state={events:[],errors:[],boot:null,hit:null,auth:null,dock:null,supabase:typeof window.supabase!=='undefined'};
+ const esc=s=>String(s??'').slice(0,220);
+ function visible(el){if(!el)return false;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0}
+ function inspect(){
+  const a=document.getElementById('authScreen'),d=document.getElementById('pdkDateTimeDock'),card=a?.querySelector('.auth-card');
+  const r=el=>{if(!el)return null;const b=el.getBoundingClientRect(),s=getComputedStyle(el);return {rect:[Math.round(b.x),Math.round(b.y),Math.round(b.width),Math.round(b.height)],display:s.display,visibility:s.visibility,pointerEvents:s.pointerEvents,zIndex:s.zIndex,position:s.position}};
+  const shown=visible(a);document.body.classList.toggle('pdk-owner-auth-visible',shown);
+  state.auth={visible:shown,screen:r(a),card:r(card),email:r(document.getElementById('authEmail')),password:r(document.getElementById('authPassword'))};
+  state.dock={exists:!!d,visible:visible(d),style:r(d)};
+  state.boot=window.__ownerBootDiagnostics||null;state.supabase=typeof window.supabase!=='undefined';
+  const x=Math.round(innerWidth/2),y=Math.round(innerHeight/2),top=document.elementFromPoint(x,y);
+  state.hit={center:[x,y],element:top?.tagName||null,id:top?.id||null,className:typeof top?.className==='string'?top.className.slice(0,140):''};
+ }
+ function report(){inspect();return JSON.stringify({auth:state.auth,dock:state.dock,centerHit:state.hit,supabase:state.supabase,bootStage:state.boot?.stage||'missing',bootErrors:(state.boot?.errors||[]).slice(-5),recentEvents:state.events.slice(-8),recentErrors:state.errors.slice(-5)},null,2)}
+ function draw(){
+  if(!document.body)return;
+  let p=document.getElementById('pdkOwnerLoginDiag');if(!p){p=document.createElement('pre');p.id='pdkOwnerLoginDiag';document.body.append(p)}
+  p.textContent='OWNER LOGIN CHECK\n'+report()+'\nTap the Email/Password field once; event target will appear here.';
+  if(!p.querySelector('button')){const b=document.createElement('button');b.type='button';b.textContent='Copy diagnostic';b.onclick=()=>{const t=report();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>b.textContent='Copied').catch(()=>{b.textContent='Copy unavailable'});else b.textContent='Copy unavailable'};p.append(b)}
+ }
+ ['pointerdown','touchstart','click','focusin'].forEach(type=>document.addEventListener(type,e=>{
+  const t=e.target;state.events.push({type,target:(t?.tagName||'')+'#'+(t?.id||'')+'.'+(typeof t?.className==='string'?t.className.slice(0,70):''),trusted:e.isTrusted});
+  if(state.events.length>30)state.events.shift();
+  inspect();draw();
+ },true));
+ window.addEventListener('error',e=>{state.errors.push({type:'error',message:esc(e.message),line:e.lineno||0});draw()});
+ window.addEventListener('unhandledrejection',e=>{state.errors.push({type:'promise',message:esc(e.reason?.message||e.reason)});draw()});
+ const start=()=>{inspect();draw();const a=document.getElementById('authScreen');if(a)new MutationObserver(()=>{inspect();draw()}).observe(a,{attributes:true,attributeFilter:['style','class']});};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('resize',()=>{inspect();draw()},{passive:true});
+})();
+</script>
