@@ -5,9 +5,10 @@
   var host = String(location.hostname || '').toLowerCase();
   var productionHosts = ['pattaya-dinosaur-ticket-control.vercel.app'];
   if (productionHosts.indexOf(host) !== -1) return;
-  if (!window.supabase || typeof window.supabase.createClient !== 'function') return;
-  if (window.__PDK_PREVIEW_READ_ONLY__) return;
+  // Mark every non-production deployment as Preview before checking external libraries.
+  // Staff's isolated Demo Login must never wait on the live Staff access gate.
   window.__PDK_PREVIEW_READ_ONLY__ = true;
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') return;
 
   var originalCreateClient = window.supabase.createClient;
   var blockedMessage = 'Preview is in read-only mode. Changes, uploads and deletions are disabled to protect Production data.';
