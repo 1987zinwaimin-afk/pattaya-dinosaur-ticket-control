@@ -11,6 +11,7 @@
   let mediaRows = [];
   let seed2027 = [];
   let lastCalendarYear = null;
+  let calendarViewYear = null;
   let lastMediaFetch = 0;
   let busy = false;
   let authReadyPoll = null;
@@ -364,8 +365,9 @@
       return;
     }
     const p = today();
-    const year = p.year;
-    const all = currentEvents();
+    if (calendarViewYear == null) calendarViewYear = p.year;
+    const year = calendarViewYear;
+    const all = eventsForYear(year).sort((a,b)=>a.date.localeCompare(b.date));
     setGlobalEvents(all);
     const firstMonth = year === p.year ? p.month - 1 : 0;
     const months = Array.from({length:12-firstMonth},(_,i)=>firstMonth+i);
@@ -389,8 +391,9 @@
       const count = all.filter(e=>Number(e.date.slice(5,7))===month+1).length;
       return '<section class="pdk-fc-month"><h3>'+escapeHtml(monthLabel(year,month))+' <small>'+count+' '+t('dates','ရက်')+'</small></h3><div class="pdk-fc-week">'+['M','T','W','T','F','S','S'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="pdk-fc-days">'+cells+'</div></section>';
     }).join('');
-    const upcoming = all.filter(e=>e.date>=p.key).slice(0,8);
-    root.innerHTML = '<div class="pdk-festival-calendar"><section class="panel"><div class="pdk-fc-head"><div><h2>🎉 '+t('Thailand Festival Calendar','ထိုင်းနိုင်ငံ၏ နေ့ထူးနေ့မြတ် ပြက္ခဒိန်')+'</h2><p>'+t('From this month to the end of '+year,'ယခုလမှ '+year+' နှစ်ကုန်အထိ')+'</p></div><span class="pdk-fc-year">'+year+'</span></div><div class="pdk-fc-summary"><div><b>'+months.length+'</b><span>'+t('Months','လ')+'</span></div><div><b>'+new Set(all.map(e=>e.date)).size+'</b><span>'+t('Festival dates','ပွဲရက်များ')+'</span></div><div><b>'+all.length+'</b><span>'+t('Events','ပွဲများ')+'</span></div></div></section><section class="panel"><h3>✨ '+t('Upcoming festivals','လာမည့်ပွဲတော်များ')+'</h3><div class="pdk-fc-upcoming">'+upcoming.map(e=>'<div class="pdk-fc-upcoming-item"><div class="pdk-fc-upcoming-date">'+dateLabel(e.date)+'</div><div><strong>'+escapeHtml(e.icon+' '+e.title)+'</strong><small>'+escapeHtml(e.kind+' · '+e.status)+'</small></div></div>').join('')+'</div></section><div class="pdk-fc-months">'+monthHtml+'</div><section class="panel" id="pdkFestivalVideoManager"><h3>🎬 '+t('Festival Video Manager','ပွဲတော် Video စီမံခန့်ခွဲမှု')+'</h3><p class="subtle">'+t('Upload one video for each festival. Preview before the date; it will play automatically on the festival date.','ပွဲတစ်ခုချင်းစီအတွက် Video တင်နိုင်ပြီး ပွဲရက်မတိုင်မီ Preview ကြည့်နိုင်ပါသည်။ ပွဲရက်ရောက်လျှင် အလိုအလျောက် ပြသပါမည်။')+'</p><div id="pdkFestivalVideoManagerBody"><p>'+t('Loading festival videos…','Festival Video များ ဖတ်နေသည်…')+'</p></div></section></div>';
+    const rangeStart = year === p.year ? p.key : year+'-01-01';
+    const upcoming = all.filter(e=>e.date>=rangeStart).slice(0,8);
+    root.innerHTML = '<div class="pdk-festival-calendar"><section class="panel"><div class="pdk-fc-head"><div><h2>🎉 '+t('Thailand Festival Calendar','ထိုင်းနိုင်ငံ၏ နေ့ထူးနေ့မြတ် ပြက္ခဒိန်')+'</h2><p>'+t('Festival schedule and media for '+year,year+' ခုနှစ် ပွဲတော်အစီအစဉ်နှင့် Media')+'</p></div><div class="pdk-fc-year-tools"><button type="button" data-pdk-fc-year="-1" aria-label="Previous year">‹</button><span class="pdk-fc-year">'+year+'</span><button type="button" data-pdk-fc-year="1" aria-label="Next year">›</button></div></div><div class="pdk-fc-summary"><div><b>'+months.length+'</b><span>'+t('Months','လ')+'</span></div><div><b>'+new Set(all.map(e=>e.date)).size+'</b><span>'+t('Festival dates','ပွဲရက်များ')+'</span></div><div><b>'+all.length+'</b><span>'+t('Events','ပွဲများ')+'</span></div></div></section><section class="panel"><h3>✨ '+t('Upcoming festivals','လာမည့်ပွဲတော်များ')+'</h3><div class="pdk-fc-upcoming">'+upcoming.map(e=>'<div class="pdk-fc-upcoming-item"><div class="pdk-fc-upcoming-date">'+dateLabel(e.date)+'</div><div><strong>'+escapeHtml(e.icon+' '+e.title)+'</strong><small>'+escapeHtml(e.kind+' · '+e.status)+'</small></div></div>').join('')+'</div></section><div class="pdk-fc-months">'+monthHtml+'</div><section class="panel" id="pdkFestivalVideoManager"><h3>🎬 '+t('Festival Video Manager','ပွဲတော် Video စီမံခန့်ခွဲမှု')+'</h3><p class="subtle">'+t('Upload one video for each festival. Preview before the date; it will play automatically on the festival date.','ပွဲတစ်ခုချင်းစီအတွက် Video တင်နိုင်ပြီး ပွဲရက်မတိုင်မီ Preview ကြည့်နိုင်ပါသည်။ ပွဲရက်ရောက်လျှင် အလိုအလျောက် ပြသပါမည်။')+'</p><div id="pdkFestivalVideoManagerBody"><p>'+t('Loading festival videos…','Festival Video များ ဖတ်နေသည်…')+'</p></div></section></div>';
     const managerPanel = root.querySelector('#pdkFestivalVideoManager');
     if (managerPanel && !root.querySelector('#pdkNormalDayVideoManagerOpen')) {
       const normalButton = document.createElement('button');
@@ -402,6 +405,13 @@
       managerPanel.insertBefore(normalButton, managerPanel.querySelector('h3').nextSibling);
       normalButton.addEventListener('click', openNormalDayVideoManager);
     }
+    root.querySelectorAll('[data-pdk-fc-year]').forEach(btn=>btn.addEventListener('click',()=>{
+      const next = calendarViewYear + Number(btn.dataset.pdkFcYear || 0);
+      if (!Number.isFinite(next) || next < 2020 || next > 2040) return;
+      calendarViewYear = next;
+      window.__pdkFestivalDateTimePreview = null;
+      renderCalendar();
+    }));
     root.querySelectorAll('[data-pdk-fc-date]').forEach(btn=>btn.addEventListener('click',()=>{
       const key=btn.dataset.pdkFcDate;
       if (typeof openThailandFestivalDate === 'function') openThailandFestivalDate(key);
@@ -764,6 +774,9 @@
       #pdkNormalDayVideoModal button{min-height:40px;padding:8px 12px;border-radius:9px}
       #pdkNormalDayVideoModal h3{margin:18px 0 8px;font-size:15px}
       #pdkFestivalVideoManager .pdk-fvm-upload{display:grid;gap:9px;max-width:620px;padding:14px;border:1px solid rgba(220,190,120,.28);border-radius:14px;background:rgba(8,24,42,.45)}
+      .pdk-fc-year-tools{display:flex;align-items:center;gap:7px}
+      .pdk-fc-year-tools button{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border-radius:10px;font-size:22px;line-height:1}
+      .pdk-fc-year-tools .pdk-fc-year{min-width:58px;text-align:center}
       #pdkFestivalVideoManager .pdk-fvm-storage-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:11px 13px;border:1px solid rgba(220,190,120,.22);border-radius:12px;background:rgba(8,24,42,.35);font-size:12px}
       #pdkFestivalVideoManager .pdk-fvm-storage-summary strong{color:#f4d58c}
       #pdkFestivalVideoManager .pdk-fvm-storage-summary span{font-variant-numeric:tabular-nums;opacity:.85}
