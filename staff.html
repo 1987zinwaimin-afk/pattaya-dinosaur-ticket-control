@@ -8454,3 +8454,87 @@ html.pdk-staff-hide-brand-header header.brand-header{display:none!important;visi
 html.pdk-owner-hide-brand-header body{padding-top:var(--pdk-header-height,220px)!important}
 html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff-header-height,190px) + 14px)!important}
 </style>
+
+<style id="pdk-staff-datetime-layer-stack-v4">
+/* Single source of truth for Staff Date-Time visual layers.
+   Layer 0: neutral card surface. Layer 1: exactly one scheduled MP4.
+   Layer 2: one restrained contrast gradient. Layer 3: date/time text.
+   No SVG scene, festival DOM artwork, legacy pseudo-art, or extra video layers. */
+#pdkStaffDateTimeDock #appDateTime{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  background:#06172d!important;background-image:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime::before{content:none!important;display:none!important}
+#pdkStaffDateTimeDock #appDateTime::after{
+  content:""!important;display:block!important;position:absolute!important;inset:0!important;
+  z-index:2!important;pointer-events:none!important;opacity:1!important;
+  background:linear-gradient(90deg,rgba(2,10,27,.20),transparent 34%,transparent 66%,rgba(2,10,27,.20)),
+             linear-gradient(180deg,rgba(2,10,27,.04),transparent 48%,rgba(2,10,27,.30))!important;
+  box-shadow:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  z-index:0!important;overflow:hidden!important;background:#06172d!important;
+  background-image:none!important;opacity:1!important;visibility:visible!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art::before,
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art::after{content:none!important;display:none!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art> :not(video.pdk-festival-video){
+  display:none!important;visibility:hidden!important;opacity:0!important;
+  animation:none!important;transition:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art>video.pdk-festival-video{
+  display:block!important;position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  object-fit:cover!important;z-index:1!important;pointer-events:none!important;
+  opacity:0!important;visibility:hidden!important;
+}
+#pdkStaffDateTimeDock #appDateTime.pdk-video-ready .pdk-festival-art>video.pdk-festival-video{
+  opacity:1!important;visibility:visible!important;
+}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date,
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock,
+#pdkStaffDateTimeDock #appDateTime>.app-holiday-label{
+  position:absolute!important;z-index:5!important;bottom:0!important;
+  top:auto!important;height:32%!important;background:transparent!important;
+  background-image:none!important;box-shadow:none!important;backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-date{left:0!important}
+#pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{right:0!important}
+#pdkStaffDateTimeDock #appDateTime .pdk-datetime-resize-handle{z-index:8!important}
+</style>
+<script id="pdk-staff-datetime-layer-stack-v4">
+(function(){
+  if(window.__pdkStaffDateTimeLayerStackV4)return;
+  window.__pdkStaffDateTimeLayerStackV4=true;
+  function install(){
+    const card=document.getElementById('appDateTime');
+    if(!card)return false;
+    const art=card.querySelector('.pdk-festival-art');
+    if(!art)return false;
+    function keepOneVideo(){
+      const videos=art.querySelectorAll('video');
+      let keep=art.querySelector('video.pdk-festival-video')||videos[0]||null;
+      videos.forEach(video=>{
+        if(video!==keep){try{video.pause()}catch(_){}video.remove()}
+      });
+      if(keep&&!keep.classList.contains('pdk-festival-video'))keep.classList.add('pdk-festival-video');
+    }
+    keepOneVideo();
+    if(!card.dataset.pdkLayerStackObserver){
+      const observer=new MutationObserver(keepOneVideo);
+      observer.observe(art,{childList:true,subtree:true});
+      card.dataset.pdkLayerStackObserver='1';
+    }
+    return true;
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
+  else install();
+  window.addEventListener('load',install,{once:true});
+  const retry=new MutationObserver(()=>{
+    if(install())retry.disconnect();
+  });
+  retry.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
