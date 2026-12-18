@@ -4616,6 +4616,47 @@ document.getElementById('authForm').onsubmit=async e=>{
   submitButton.textContent='Continue to Tickets';
  }
 };
+// Preview Demo has its own direct button path. This avoids a stalled production
+// access/auth submit flow from swallowing taps on non-production preview origins.
+document.getElementById('authSubmit')?.addEventListener('click',function(event){
+ const host=String(location.hostname||'').toLowerCase();
+ if(host==='pattaya-dinosaur-ticket-control.vercel.app')return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ const form=document.getElementById('authForm');
+ const idInput=document.getElementById('authStaffId');
+ const nameInput=document.getElementById('authName');
+ const deptInput=document.getElementById('staffDepartment');
+ const err=document.getElementById('authError');
+ const button=document.getElementById('authSubmit');
+ if(form&&!form.reportValidity())return;
+ const staffId=String(idInput?.value||'').trim();
+ const displayName=String(nameInput?.value||'').trim();
+ if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId)){
+  if(err)err.textContent='Staff ID must be 2–32 characters using letters, numbers, hyphens or underscores.';
+  return;
+ }
+ if(!displayName){
+  if(err)err.textContent='Enter your name to open the Preview Demo.';
+  return;
+ }
+ if(staffLoginSubmitting)return;
+ staffLoginSubmitting=true;
+ if(button){button.disabled=true;button.textContent='Opening Preview…'}
+ try{
+  window.__PDK_PREVIEW_READ_ONLY__=true;
+  const gate=document.getElementById('staffSiteAccessOverlay');
+  if(gate){gate.hidden=true;gate.style.display='none'}
+  if(err)err.textContent='';
+  enterPdkStaffPreviewDemo(staffId,displayName,deptInput?.value||'sale');
+ }catch(error){
+  console.error('Staff Preview Demo could not open:',error);
+  if(err)err.textContent=error?.message||'Preview could not open. Please refresh and try again.';
+ }finally{
+  staffLoginSubmitting=false;
+  if(button){button.disabled=false;button.textContent='Continue to Tickets'}
+ }
+},true);
 let restoringSavedSession=false;
 async function restoreSavedSession(){
  if(restoringSavedSession||currentUser)return;
