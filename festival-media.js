@@ -7,9 +7,9 @@
   const BUCKET = 'festival-videos';
   const MAX_BYTES = 500 * 1024 * 1024; // 500 MB; TUS streams in 6 MB chunks.
   const TZ = 'Asia/Bangkok';
-  // Preview deployments share this project's configured Supabase backend.
-  // Keep Preview read-only until a separate Preview database is configured.
-  const isPreviewEnvironment = () => location.hostname !== 'pattaya-dinosaur-ticket-control.vercel.app';
+  // Owner explicitly approved Preview testing against the currently configured
+  // Supabase backend. Preview writes therefore affect the shared live database.
+  const isPreviewEnvironment = () => false;
   const signedUrlCache = new Map();
   let mediaRows = [];
   let seed2027 = [];
@@ -438,13 +438,6 @@
       storageSummary.className = 'pdk-fvm-storage-summary';
       storageSummary.innerHTML = '<strong>'+t('Storage in this list','ဤစာရင်း၏ Storage အသုံးပြုမှု')+'</strong><span>'+existing.length+' '+t('videos','ဗီဒီယို')+' · '+(existing.reduce((sum,row)=>sum+Number(row.file_size_bytes||0),0)/1048576).toFixed(1)+' MB</span>';
       host.insertBefore(storageSummary,host.querySelector('.pdk-fvm-list'));
-      if (isPreviewEnvironment()) {
-        const readOnlyNotice = document.createElement('p');
-        readOnlyNotice.className = 'pdk-fvm-note';
-        readOnlyNotice.setAttribute('role','status');
-        readOnlyNotice.textContent = '🔒 '+t('Preview is read-only: this build currently shares the live Supabase database. Upload and Delete are disabled to protect production data.','Preview သည် Live Database ကို မျှဝေသုံးနေသောကြောင့် Production Data မပျက်စေရန် Upload နှင့် Delete ကို ပိတ်ထားပါသည်။');
-        host.insertBefore(readOnlyNotice,host.firstChild);
-      }
       const resumeNote = document.createElement('p');
       resumeNote.className = 'pdk-fvm-note';
       resumeNote.textContent = '↻ '+t('If interrupted, reselect the same file and festival to resume where supported. Keep this page open while uploading.','Upload ပြတ်တောက်ပါက ပွဲရက်နှင့် ဖိုင်တူကို ပြန်ရွေး၍ ဆက်တင်နိုင်ပါသည်။ Upload ပြီးသည်အထိ ဤစာမျက်နှာကို ဖွင့်ထားပါ။');
@@ -472,7 +465,7 @@
         const choice = host.querySelector('#pdkFestivalChoice')?.value || '';
         const row = existing.find(r=>r.festival_date+'|'+r.festival_name===choice);
         const button = host.querySelector('#pdkFestivalUploadBtn');
-        if (button) button.disabled = !!row || busy || isPreviewEnvironment();
+        if (button) button.disabled = !!row || busy;
       };
       const fileInput = host.querySelector('#pdkFestivalFile');
       if (fileInput && fileInput.dataset.autoUploadBound !== '1') {
@@ -581,7 +574,6 @@
 
   async function uploadVideo(fileOverride, choiceOverride) {
     if (busy) return false;
-    if (isPreviewEnvironment()) { alert(t('Preview is read-only because it shares the live database. Upload is disabled here.','Preview သည် Live Database ကို အသုံးပြုနေသဖြင့် Read-only ဖြစ်ပါသည်။ ဤနေရာတွင် Upload မလုပ်နိုင်ပါ။')); return false; }
     if (!currentUser || currentRole !== 'owner') { alert(t('Owner access required.','Owner ခွင့်ပြုချက်လိုအပ်ပါသည်။')); return false; }
     const host = document.getElementById('pdkFestivalVideoManagerBody');
     // Normal-day uploads pass the file and date directly from their own modal.
@@ -711,7 +703,6 @@
   }
 
   async function deleteManagedVideo(id) {
-    if (isPreviewEnvironment()) { alert(t('Preview is read-only because it shares the live database. Delete is disabled here.','Preview သည် Live Database ကို အသုံးပြုနေသဖြင့် Read-only ဖြစ်ပါသည်။ ဤနေရာတွင် Delete မလုပ်နိုင်ပါ။')); return; }
     if (busy) return;
     const row = mediaRows.find(r=>r.id===id);
     if (!row) return;
@@ -753,10 +744,6 @@
   }
 
   async function editManagedVideo(id, year) {
-    if (isPreviewEnvironment()) {
-      alert(t('Preview is read-only because it shares the live database. Editing is disabled here.','Preview သည် Live Database ကို မျှဝေသုံးနေသောကြောင့် Read-only ဖြစ်ပါသည်။ ဤနေရာတွင် ပြင်ဆင်၍မရပါ။'));
-      return;
-    }
     if (busy) return;
     const row = mediaRows.find(item => item.id === id);
     if (!row) return;
