@@ -4580,6 +4580,7 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 <button type="button" id="forgotPasswordBtn" style="width:100%;margin-top:12px;background:transparent;border:0;box-shadow:none;color:#ffd778;text-decoration:underline;padding:8px">Forgot password?</button>
 <form id="recoveryForm" style="display:none;margin-top:14px"><h3 style="color:var(--gold)">Set a new password</h3><label for="recoveryPassword">New password</label><input id="recoveryPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"><label for="recoveryPasswordConfirm">Confirm new password</label><input id="recoveryPasswordConfirm" type="password" minlength="8" autocomplete="new-password" required placeholder="Enter it again"><button class="gold" type="submit" style="width:100%;margin-top:14px">Save new password</button></form>
 <div id="authError" class="auth-error"></div>
+<div id="authTapDiagnostics" aria-live="polite" style="margin-top:8px;padding:7px 9px;border:1px solid rgba(244,202,112,.3);border-radius:9px;color:#d8e5ef;font-size:10px;line-height:1.4;overflow-wrap:anywhere">Touch check ready. Tap an email/password field or button.</div>
 </div></div>
 
 <div class="modal" id="ticketModal"><div class="modalbox"><h2 id="modalTitle">Add ticket</h2><form id="ticketForm"><input type="hidden" id="editId"><label id="imageLabel">Ticket image</label><input type="file" id="imageFile" accept="image/*"><div id="imageHint" class="subtle">Ticket images are uploaded to secure cloud storage.</div><label for="ticketName" id="nameLabel">Ticket name *</label><input id="ticketName" required maxlength="100" placeholder="e.g. Adult admission"><label for="ticketPrice" id="priceLabel">Price (THB)</label><input id="ticketPrice" type="number" min="0" step="0.01" placeholder="100"><label for="ticketInitial" id="initialLabel">Initial quantity</label><input id="ticketInitial" type="number" min="0" step="1" value="0"><div class="modal-actions"><button type="button" id="cancelModal">Cancel</button><button class="gold" type="submit" id="saveTicket">Save ticket</button></div></form></div></div>
@@ -10069,3 +10070,30 @@ body:has(#authScreen[style*="grid"]) #ownerEmergencyAlarmHeader{
   user-select:text!important;
 }
 </style>
+
+<script id="pdk-owner-login-touch-diagnostic-v1">
+(function(){
+ const panel=document.getElementById('authTapDiagnostics');
+ const screen=document.getElementById('authScreen');
+ if(!panel||!screen||window.__pdkOwnerTouchDiagnosticInstalled)return;
+ window.__pdkOwnerTouchDiagnosticInstalled=true;
+ const describe=node=>{
+  if(!node)return 'none';
+  const tag=(node.tagName||'node').toLowerCase();
+  const id=node.id?'#'+node.id:'';
+  const cls=typeof node.className==='string'&&node.className.trim()?'.'+node.className.trim().split(/\\s+/).slice(0,2).join('.') : '';
+  return tag+id+cls;
+ };
+ const visible=()=>getComputedStyle(screen).display!=='none';
+ const report=e=>{
+  if(!visible())return;
+  const hit=document.elementFromPoint(e.clientX||0,e.clientY||0);
+  const boot=window.__ownerBootDiagnostics||{};
+  const errors=Array.isArray(boot.errors)?boot.errors:[];
+  panel.textContent='Touch target: '+describe(e.target)+' · top layer: '+describe(hit)+' · event: '+e.type+' · JS: '+(boot.stage||'unknown')+' · Supabase: '+(window.supabase&&window.supabase.createClient?'loaded':'missing')+' · errors: '+errors.length;
+ };
+ ['pointerdown','touchstart','click'].forEach(type=>window.addEventListener(type,report,{capture:true,passive:true}));
+ window.addEventListener('focusin',e=>{if(visible())panel.textContent='Focus reached: '+describe(e.target)+' · JS: '+((window.__ownerBootDiagnostics||{}).stage||'unknown')+' · Supabase: '+(window.supabase&&window.supabase.createClient?'loaded':'missing');},true);
+ window.addEventListener('error',()=>{if(visible()){const b=window.__ownerBootDiagnostics||{};panel.textContent='JavaScript error captured · stage: '+(b.stage||'unknown')+' · errors: '+((b.errors||[]).length);}},true);
+})();
+</script>
