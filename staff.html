@@ -8511,3 +8511,63 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
   window.addEventListener('load',start,{once:true});
 })();
 </script>
+
+
+<style id="pdk-staff-datetime-video-exclusive-v2">
+/* Staff page only: when its Date-Time MP4 is playing, suppress every other
+   artwork/animation layer (including the Loy Krathong SVG and pseudo overlays). */
+#appDateTime.pdk-staff-video-only .pdk-festival-art{
+  background:transparent!important;
+}
+#appDateTime.pdk-staff-video-only .pdk-festival-art::before,
+#appDateTime.pdk-staff-video-only .pdk-festival-art::after{
+  content:none!important;display:none!important;opacity:0!important;
+}
+#appDateTime.pdk-staff-video-only .pdk-festival-art> :not(video.pdk-festival-video){
+  display:none!important;visibility:hidden!important;opacity:0!important;
+}
+#appDateTime.pdk-staff-video-only .pdk-festival-art>video.pdk-festival-video{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;z-index:1!important;
+}
+#appDateTime.pdk-staff-video-only>.app-datetime-date,
+#appDateTime.pdk-staff-video-only>.app-datetime-clock,
+#appDateTime.pdk-staff-video-only>.app-holiday-label{
+  position:relative!important;z-index:5!important;
+}
+</style>
+<script id="pdk-staff-datetime-video-exclusive-v2">
+(function(){
+  if(window.__pdkStaffDateTimeVideoExclusiveV2)return;
+  window.__pdkStaffDateTimeVideoExclusiveV2=true;
+  const card=document.getElementById('appDateTime');
+  if(!card)return;
+  let bound=null;
+  function bind(){
+    const art=card.querySelector('.pdk-festival-art');
+    if(!art)return;
+    const videos=art.querySelectorAll('video');
+    let keep=art.querySelector('video.pdk-festival-video')||videos[0]||null;
+    videos.forEach(v=>{
+      if(v!==keep){try{v.pause();}catch(_){}v.remove();}
+    });
+    if(!keep)return;
+    if(bound===keep)return;
+    bound=keep;
+    const show=()=>card.classList.add('pdk-staff-video-only');
+    const hide=()=>card.classList.remove('pdk-staff-video-only');
+    keep.addEventListener('playing',show);
+    keep.addEventListener('pause',hide);
+    keep.addEventListener('emptied',hide);
+    keep.addEventListener('error',hide);
+    keep.addEventListener('loadstart',hide);
+    if(!keep.paused&&!keep.ended)show();else hide();
+  }
+  bind();
+  const observer=new MutationObserver(bind);
+  observer.observe(card,{subtree:true,childList:true});
+  card.addEventListener('loadedmetadata',bind,true);
+  window.addEventListener('pageshow',bind);
+})();
+</script>
