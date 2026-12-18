@@ -9545,6 +9545,9 @@ function openThailandFestivalDate(date){
  }
  function mount(host){
   if(!host)return;
+  // Date & Time must show the real selected video only. Never mount generated
+  // particle canvases over its MP4/SVG media layer.
+  if(host.classList.contains('pdk-festival-art')){unmount(host);return;}
   const theme=themeFor(host);
   if(!theme){unmount(host);return;}
   // Calendar hero videos are real footage; never layer generated canvas particles over them.
