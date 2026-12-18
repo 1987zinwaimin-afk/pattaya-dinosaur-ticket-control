@@ -527,7 +527,7 @@
     document.getElementById('pdkFestivalVideoManager')?.scrollIntoView({behavior:'smooth',block:'center'});
     select.focus({preventScroll:true});
   };
-  window.__pdkUploadFestivalVideo = (date,name,file) => uploadVideo(file,String(date)+'|'+String(name));
+  window.__pdkUploadFestivalVideo = (date,name,file,button) => uploadVideo(file,String(date)+'|'+String(name),button);
   window.__pdkUploadNormalDayVideo = (date,name,file) => uploadVideo(file,date+'|Normal-day: '+(name || 'Daily Message'));
   window.__pdkGetNormalDayVideos = async () => (await fetchMedia(true)).filter(row=>row.festival_kind==='normal');
   window.__pdkDeleteNormalDayVideo = id => deleteManagedVideo(id);
@@ -546,8 +546,8 @@
     });
   }
 
-  async function uploadVideo(fileOverride, choiceOverride) {
-    if (busy) return false;
+  async function uploadVideo(fileOverride, choiceOverride, uiButton) {
+    if (busy) { alert(t('Another video upload is already in progress. Please wait.','အခြား Video တစ်ခု တင်နေဆဲဖြစ်ပါသည်။ ပြီးသည်အထိ စောင့်ပါ။')); return false; }
     if (!currentUser || currentRole !== 'owner') { alert(t('Owner access required.','Owner ခွင့်ပြုချက်လိုအပ်ပါသည်။')); return false; }
     const host = document.getElementById('pdkFestivalVideoManagerBody');
     // Normal-day uploads pass the file and date directly from their own modal.
@@ -579,9 +579,9 @@
       alert(t('A video already exists. Delete it before uploading a replacement.','Video ရှိပြီးသားဖြစ်သည်။ အသစ်မတင်မီ အဟောင်းကို ဖျက်ပါ။')); return false;
     }
     busy = true;
-    const button = isNormalDayUpload
+    const button = uiButton || (isNormalDayUpload
       ? (document.getElementById('pdkNormalDayUploadBtn') || host?.querySelector('#pdkFestivalUploadBtn'))
-      : host?.querySelector('#pdkFestivalUploadBtn');
+      : host?.querySelector('#pdkFestivalUploadBtn'));
     const originalButtonText = button?.textContent || '';
     if (button) { button.disabled = true; button.textContent = t('Uploading…','တင်နေသည်…'); }
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90) || 'festival-video.mp4';
