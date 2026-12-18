@@ -124,15 +124,6 @@
     return protectClient(originalCreateClient.apply(this, arguments));
   };
 
-  function showPreviewNotice() {
-    if (!document.body || document.getElementById('pdk-preview-readonly-notice')) return;
-    var notice = document.createElement('div');
-    notice.id = 'pdk-preview-readonly-notice';
-    notice.textContent = 'PREVIEW SAFE MODE · READ ONLY — uploads, edits and deletions are disabled';
-    notice.setAttribute('role', 'status');
-    notice.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483000;padding:7px 12px;text-align:center;background:#8a5b12;color:#fff;font:700 11px/1.35 system-ui,sans-serif;letter-spacing:.035em;box-shadow:0 2px 8px #0005;pointer-events:none';
-    document.body.appendChild(notice);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showPreviewNotice, { once: true });
-  else showPreviewNotice();
+  // The read-only protections above remain active. Hide only the fixed banner so
+  // application error messages underneath remain visible in Preview.
 })();
