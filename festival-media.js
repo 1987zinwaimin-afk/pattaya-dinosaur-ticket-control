@@ -556,7 +556,7 @@
     const inferredMime = ({mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'})[extension] || '';
     // Some Android file providers report application/octet-stream or an empty MIME
     // type for valid videos. Trust the supported file extension as a safe fallback.
-    const fileMimeType = /^video\\/(mp4|webm|quicktime)$/.test(file.type) ? file.type : inferredMime;
+    const fileMimeType = /^video\/(mp4|webm|quicktime)$/.test(file.type) ? file.type : inferredMime;
     if (!fileMimeType || file.size > MAX_BYTES) {
       alert(t('Use MP4, WebM or MOV video up to 50 MB.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အောက်ကိုသာ အသုံးပြုပါ။')); return false;
     }
