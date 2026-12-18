@@ -444,6 +444,25 @@
         const button = host.querySelector('#pdkFestivalUploadBtn');
         if (button) button.disabled = !!row || busy;
       };
+      const fileInput = host.querySelector('#pdkFestivalFile');
+      if (fileInput && fileInput.dataset.autoUploadBound !== '1') {
+        // Android's Gallery/File Picker returns through the input's change event.
+        // Start the upload immediately so the user does not have to tap a second
+        // button after returning from the picker. Keep the manual button as fallback.
+        fileInput.addEventListener('change', event => {
+          const file = event.currentTarget?.files?.[0];
+          if (!file) return;
+          event.stopPropagation();
+          const selectedChoice = select?.value || '';
+          if (!selectedChoice) {
+            alert(t('Choose a festival date first.','ကျေးဇူးပြု၍ ပွဲရက်ကို အရင်ရွေးပါ။'));
+            event.currentTarget.value = '';
+            return;
+          }
+          void uploadVideo(file, selectedChoice);
+        });
+        fileInput.dataset.autoUploadBound = '1';
+      }
       select?.addEventListener('change',refreshUploadButton);
       refreshUploadButton();
     } catch (error) {
