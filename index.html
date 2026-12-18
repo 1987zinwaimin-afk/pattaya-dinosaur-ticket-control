@@ -8856,7 +8856,7 @@ function openThailandFestivalDate(date){
   button.disabled=true;
   button.textContent=lang==='my'?'တင်နေသည်…':lang==='th'?'กำลังอัปโหลด…':'Uploading…';
   try{
-   const ok=await window.__pdkUploadFestivalVideo(festivalDate,eventTitle,file);
+   const ok=await window.__pdkUploadFestivalVideo(festivalDate,eventTitle,file,button);
    if(ok){const input=article.querySelector('[data-fc-video-file]');if(input)input.value='';}
   }catch(error){alert((lang==='my'?'တင်မရပါ: ':'Upload failed: ')+String(error?.message||error));}
   finally{if(button.isConnected){button.disabled=false;button.textContent=label;}}
