@@ -7364,6 +7364,47 @@ input:focus,select:focus{border-color:#55d6ff!important;box-shadow:0 0 0 3px rgb
 #appDateTime .pdk-auto-festival-canvas{mix-blend-mode:screen;opacity:.72!important}
 </style>
 <script src="/festival-media.js?v=20261125-4"></script>
+<script id="pdk-staff-cv-scheduled-reminders-v1">
+(function(){
+ const slots=[{hour:12,minute:0,key:'noon'},{hour:17,minute:0,key:'evening'}];
+ let checking=false;
+ function bangkokParts(){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+  const value={};for(const p of parts)if(p.type!=='literal')value[p.type]=p.value;
+  return value;
+ }
+ async function checkCustomerVisitReminder(){
+  if(checking||document.visibilityState!=='visible'||!window.currentUser||window.currentRole!=='staff')return;
+  if(!('Notification'in window)||Notification.permission!=='granted'||!('serviceWorker'in navigator))return;
+  const now=bangkokParts(),hour=Number(now.hour),minute=Number(now.minute),date=now.year+'-'+now.month+'-'+now.day;
+  const slot=slots.find(x=>hour===x.hour&&minute>=x.minute&&minute<=x.minute+4);
+  if(!slot)return;
+  const key='pdk_staff_cv_reminder_'+date+'_'+slot.key;
+  try{if(localStorage.getItem(key)==='sent')return}catch(_){}
+  checking=true;
+  try{
+   const {data:rows,error}=await sb.from('customer_visit_logs').select('id,total_visitors').eq('status','pending');
+   if(error)throw error;
+   const groups=Array.isArray(rows)?rows.length:0;
+   const people=(rows||[]).reduce((sum,row)=>sum+Number(row.total_visitors||0),0);
+   const messages=window.lang==='my'
+    ?{title:'⏳ Customer Visits Pending',body:'ဆိုင်းငံ့အဖွဲ့ '+groups+' ဖွဲ့ · လူဦးရေ '+people+' ဦး'}
+    :window.lang==='th'
+    ?{title:'⏳ Customer Visits ค้างอยู่',body:'กลุ่มที่รอดำเนินการ '+groups+' กลุ่ม · '+people+' คน'}
+    :{title:'⏳ Customer Visits Pending',body:groups+' pending groups · '+people+' people'};
+   const reg=await navigator.serviceWorker.ready;
+   await reg.showNotification(messages.title,{body:messages.body,icon:'/notification-logo.svg',badge:'/notification-badge.svg',tag:'pdk-cv-'+date+'-'+slot.key,renotify:true,requireInteraction:true,timestamp:Date.now(),data:{url:'/staff.html'}});
+   try{localStorage.setItem(key,'sent')}catch(_){}
+  }catch(error){console.warn('Customer Visits scheduled reminder failed:',error?.message||error)}
+  finally{checking=false}
+ }
+ window.pdkCheckStaffCustomerVisitReminder=checkCustomerVisitReminder;
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkCustomerVisitReminder()});
+ window.addEventListener('pageshow',checkCustomerVisitReminder);
+ window.setInterval(checkCustomerVisitReminder,30000);
+ window.setTimeout(checkCustomerVisitReminder,2500);
+})();
+</script>
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
