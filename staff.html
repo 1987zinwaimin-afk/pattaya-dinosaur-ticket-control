@@ -4135,16 +4135,30 @@ async function refreshCloudTickets(force=false){
  }catch(e){console.error('Auto-refresh cloud tickets failed',e)}
  finally{cloudLoadBusy=false}
 }
+let staffCloudLifecycleListenersBound=false;
+function staffCloudOnVisible(){
+ if(document.visibilityState!=='visible')return;
+ refreshCloudTickets(true);
+ if(page==='train'&&!trainLoading)loadTrainData(false);
+}
 function listenRealtime(){
  if(cloudChannel)sb.removeChannel(cloudChannel);
  cloudChannel=sb.channel('ticket-control-live-'+(currentUser?.id||'session'))
   .on('postgres_changes',{event:'*',schema:'public',table:'tickets'},async()=>{await refreshCloudTickets(true)})
-  .on('postgres_changes',{event:'*',schema:'public',table:'train_time_logs'},async()=>{if(page==='train')await loadTrainData(false)})
+  .on('postgres_changes',{event:'*',schema:'public',table:'train_time_logs'},async()=>{if(page==='train'&&document.visibilityState==='visible')await loadTrainData(false)})
   .subscribe(status=>{console.log('Ticket and Garden Train realtime status:',status)});
  if(cloudPollTimer)clearInterval(cloudPollTimer);
- cloudPollTimer=setInterval(()=>{refreshCloudTickets(false);if(page==='train'&&document.visibilityState==='visible'&&!trainLoading)loadTrainData(false)},5000);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshCloudTickets(true)});
- window.addEventListener('focus',()=>refreshCloudTickets(true));
+ // Realtime is the primary update path. Use a slower visible-tab safety poll.
+ cloudPollTimer=setInterval(()=>{
+  if(document.visibilityState!=='visible')return;
+  refreshCloudTickets(false);
+  if(page==='train'&&!trainLoading)loadTrainData(false);
+ },15000);
+ if(!staffCloudLifecycleListenersBound){
+  document.addEventListener('visibilitychange',staffCloudOnVisible);
+  window.addEventListener('focus',staffCloudOnVisible);
+  staffCloudLifecycleListenersBound=true;
+ }
 }
 async function recordStaffActivity(active,firstLogin){
  if(!sb||!currentUser)return;
@@ -5745,7 +5759,7 @@ function renderDepartmentMediaPanel(){
  ];
  return '<section class="panel" style="margin:0 0 12px;padding:13px;border:1px solid rgba(232,185,79,.38);background:linear-gradient(145deg,rgba(19,52,82,.94),rgba(5,22,40,.98))"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b style="color:var(--gold)">🎬 '+(isEvent?'Event Department · Festival Media':'Daily Media')+'</b><p class="subtle" style="margin:4px 0 0;font-size:11px">'+(isEvent?'Festival video previews assigned to the Event Department':'Normal-day PDK video for the Playing Department')+'</p></div><span class="subtle" style="font-size:10px">VIEW ONLY</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:11px">'+cards.filter(c=>c.tag==='FESTIVAL').map(c=>'<article style="min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px;background:rgba(4,16,30,.55)"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px"><b style="font-size:12px">'+c.title+'</b><small style="color:var(--gold);font-size:9px">'+c.tag+'</small></div><video controls playsinline preload="metadata" '+(c.poster?'poster="'+c.poster+'"':'')+' style="display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#020812;border-radius:8px;filter:saturate(1.14) contrast(1.04)"><source src="'+c.file+'" type="video/mp4">Your browser does not support video.</video></article>').join('')+'</div></section>';
 }
-function renderDept(list){let d=dep();const eventLocationPanel=page==='event'?'<section class="panel" style="margin-bottom:12px;padding:14px;border:1px solid rgba(232,185,79,.45)"><b style="color:var(--gold)">📍 Event Location</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="staffNewEventLocation" maxlength="160" placeholder="Enter Event Location name" style="flex:1;min-width:170px"><button type="button" class="gold" id="staffCreateEventLocation">＋ Save Location</button></div><div style="margin-top:9px"><select id="staffEventLocationSelect" style="width:100%"><option value="">Select your Event Location</option>'+staffEventLocations.map(x=>'<option value="'+escapeHtml(x.id)+'" '+(String(x.id)===String(selectedStaffEventLocationId)?'selected':'')+'>'+escapeHtml(x.location_name)+'</option>').join('')+'</select></div><p id="staffEventLocationStatus" class="subtle" style="margin:8px 0 0">Save a location name before adding tickets. Owner will see this event separately.</p></section>':'';document.getElementById('pageContent').innerHTML=eventLocationPanel+(page==='event'?renderDepartmentMediaPanel():'')+'<div class="actions"><button type="button" class="gold" id="addBtn">＋ Add</button><button type="button" class="blue" id="ticketArchiveOpen" title="Archived tickets" aria-label="Archived tickets">🗂 Archive</button><button id="saveBtn" class="report-icon-btn save-image-btn" aria-label="Save report as image" title="Save report as image"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><path d="M4 17l5-5 3.5 3 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="blue report-icon-btn share-image-btn" id="shareBtn" aria-label="Share report as image" title="Share report as image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+(page==='sale'?'<button class="blue" type="button" id="ticketRangeCalcBtn">🧮 Calculator</button>':'')+'</div>'+(page==='sale'?'<div class="modal" id="calcModal"><div class="modalbox" style="width:min(560px,100%);padding:16px"><div class="section-title"><h2 style="margin:0">🧮 Calculator</h2><button type="button" id="calcCloseBtn" aria-label="Close calculator" style="padding:8px 12px">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0"><button type="button" id="simpleTab" class="gold">▦ Simple</button><button type="button" id="ticketTab" class="blue">🎟 Ticket Number</button></div><section id="simpleCalcPane"><div style="background:#03172b;border:1px solid #315573;border-radius:14px;padding:14px;text-align:right;margin-bottom:10px"><div id="simpleCalcExpression" style="color:var(--muted);min-height:22px;overflow-wrap:anywhere"></div><div id="simpleCalcDisplay" style="font-size:2rem;font-weight:800;color:var(--gold);overflow-wrap:anywhere">0</div><div style="font-size:.78rem;color:var(--muted)">Memory: <b id="simpleCalcMemory">0</b></div></div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:8px"><button type="button" data-memory="clear">MC</button><button type="button" data-memory="recall">MR</button><button type="button" data-memory="add">M+</button><button type="button" data-memory="subtract">M−</button></div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px"><button type="button" data-calc-key="C">C</button><button type="button" data-calc-key="sign">±</button><button type="button" data-calc-key="%">%</button><button type="button" data-calc-key="/">÷</button><button type="button" data-calc-key="7">7</button><button type="button" data-calc-key="8">8</button><button type="button" data-calc-key="9">9</button><button type="button" data-calc-key="*">×</button><button type="button" data-calc-key="4">4</button><button type="button" data-calc-key="5">5</button><button type="button" data-calc-key="6">6</button><button type="button" data-calc-key="-">−</button><button type="button" data-calc-key="1">1</button><button type="button" data-calc-key="2">2</button><button type="button" data-calc-key="3">3</button><button type="button" data-calc-key="+">+</button><button type="button" data-calc-key="0" style="grid-column:span 2">0</button><button type="button" data-calc-key=".">.</button><button type="button" class="gold" data-calc-key="=">=</button></div></section><section id="ticketCalcPane" hidden><h3 style="margin:8px 0 14px">🎟️ Ticket Number Calculator</h3><label>Start ticket number<input id="ticketRangeStart" type="text" inputmode="numeric" autocomplete="off" placeholder="" style="width:100%;margin-top:5px"></label><label>End ticket number<input id="ticketRangeEnd" type="text" inputmode="numeric" autocomplete="off" placeholder="" style="width:100%;margin-top:5px"></label><button class="gold" type="button" id="ticketRangeCountBtn" style="margin-top:12px;width:100%">Calculate tickets</button><p id="ticketRangeResult" role="status" style="margin:10px 0 0;font-weight:700;color:var(--gold);font-size:1.05rem"></p><p class="subtle" style="margin-bottom:0">Count includes both start and end numbers.</p></section></div></div>':'<input class="search" id="search" placeholder="'+tr('search')+'">')+'<div class="cards" id="ticketCards"></div>';if(page==='event'){loadStaffEventLocations();const createBtn=document.getElementById('staffCreateEventLocation');if(createBtn)createBtn.onclick=async()=>{const input=document.getElementById('staffNewEventLocation'),status=document.getElementById('staffEventLocationStatus'),name=input.value.trim();if(!name){status.textContent='Enter an Event Location name.';return}try{createBtn.disabled=true;const {data,error}=await sb.from('event_location_sessions').insert({location_name:name,created_by:currentUser.id,staff_id:currentStaffId||null}).select('id,location_name,staff_id').single();if(error)throw error;staffEventLocations.unshift(data);selectedStaffEventLocationId=data.id;localStorage.setItem('tctl-staff-event-location',data.id);render();}catch(error){status.textContent='Could not save location: '+(error.message||error)}finally{createBtn.disabled=false}};const locationSelect=document.getElementById('staffEventLocationSelect');if(locationSelect)locationSelect.onchange=()=>{selectedStaffEventLocationId=locationSelect.value;localStorage.setItem('tctl-staff-event-location',selectedStaffEventLocationId);render()}}const archiveOpen=document.getElementById('ticketArchiveOpen');if(archiveOpen)archiveOpen.onclick=()=>go('archive');document.getElementById('addBtn').onclick=e=>{e.preventDefault();e.stopPropagation();try{openTicket()}catch(error){console.error('Add Ticket form error:',error);alert('Unable to open Add Ticket form. Please reload and try again.')}};document.getElementById('saveBtn').onclick=saveReport;document.getElementById('shareBtn').onclick=shareReport;const search=document.getElementById('search');if(search)search.oninput=e=>cards(list.filter(t=>t.name.toLowerCase().includes(e.target.value.toLowerCase())));const calcBtn=document.getElementById('ticketRangeCalcBtn'),calcModal=document.getElementById('calcModal'),simplePane=document.getElementById('simpleCalcPane'),ticketPane=document.getElementById('ticketCalcPane'),simpleTab=document.getElementById('simpleTab'),ticketTab=document.getElementById('ticketTab');let calcValue='0',calcStored=null,calcOperator=null,calcFresh=false,calcMemory=0,calcExpression='';const calcDisplay=document.getElementById('simpleCalcDisplay'),calcExpr=document.getElementById('simpleCalcExpression'),calcMem=document.getElementById('simpleCalcMemory');function paintCalc(){if(calcDisplay)calcDisplay.textContent=calcValue;if(calcExpr)calcExpr.textContent=calcExpression;if(calcMem)calcMem.textContent=String(calcMemory)}function chooseCalcTab(which){const simple=which==='simple';simplePane.hidden=!simple;ticketPane.hidden=simple;simpleTab.classList.toggle('gold',simple);simpleTab.classList.toggle('blue',!simple);ticketTab.classList.toggle('gold',!simple);ticketTab.classList.toggle('blue',simple);if(!simple)document.getElementById('ticketRangeStart').focus()}if(calcBtn)calcBtn.onclick=()=>{calcModal.classList.add('open');chooseCalcTab('ticket');paintCalc()};const calcClose=document.getElementById('calcCloseBtn');if(calcClose)calcClose.onclick=()=>calcModal.classList.remove('open');if(calcModal)calcModal.addEventListener('click',e=>{if(e.target===calcModal)calcModal.classList.remove('open')});if(simpleTab)simpleTab.onclick=()=>chooseCalcTab('simple');if(ticketTab)ticketTab.onclick=()=>chooseCalcTab('ticket');document.querySelectorAll('[data-calc-key]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.calcKey;if(k.length===1&&k>='0'&&k<='9'){calcValue=calcFresh||calcValue==='0'?k:calcValue+k;calcFresh=false}else if(k==='.'){if(calcFresh){calcValue='0.';calcFresh=false}else if(!calcValue.includes('.'))calcValue+='.'}else if(k==='C'){calcValue='0';calcStored=null;calcOperator=null;calcExpression='';calcFresh=false}else if(k==='sign'){calcValue=String(-Number(calcValue))}else if(k==='%'){calcValue=String(Number(calcValue)/100)}else if(k==='='){if(calcOperator!==null&&calcStored!==null){const a=calcStored,b=Number(calcValue);let out=calcOperator==='+'?a+b:calcOperator==='-'?a-b:calcOperator==='*'?a*b:b===0?NaN:a/b;calcExpression=String(a)+' '+calcOperator+' '+String(b)+' =';calcValue=Number.isFinite(out)?String(Number(out.toPrecision(12))):'Error';calcStored=null;calcOperator=null;calcFresh=true}}else{calcStored=Number(calcValue);calcOperator=k;calcExpression=calcValue+' '+(k==='*'?'×':k==='/'?'÷':k);calcFresh=true}paintCalc()});document.querySelectorAll('[data-memory]').forEach(btn=>btn.onclick=()=>{const m=btn.dataset.memory;if(m==='clear')calcMemory=0;else if(m==='recall'){calcValue=String(calcMemory);calcFresh=true}else if(m==='add')calcMemory+=Number(calcValue)||0;else if(m==='subtract')calcMemory-=Number(calcValue)||0;paintCalc()});['ticketRangeStart','ticketRangeEnd'].forEach(id=>{const input=document.getElementById(id);if(input)input.addEventListener('input',()=>{const result=document.getElementById('ticketRangeResult');if(result)result.textContent='';});});const countBtn=document.getElementById('ticketRangeCountBtn');if(countBtn)countBtn.onclick=()=>{const startText=document.getElementById('ticketRangeStart').value.trim(),endText=document.getElementById('ticketRangeEnd').value.trim(),result=document.getElementById('ticketRangeResult');if(!/^\d+$/.test(startText)||!/^\d+$/.test(endText)){result.textContent='Enter valid ticket numbers using digits only.';return}const start=Number(startText),end=Number(endText);if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<start){result.textContent='End ticket number must be equal to or greater than the start number.';return}result.textContent='Total tickets: '+(end-start+1).toLocaleString()+' (inclusive)';};cards(list)}
+function renderDept(list){let d=dep();const eventLocationPanel=page==='event'?'<section class="panel" style="margin-bottom:12px;padding:14px;border:1px solid rgba(232,185,79,.45)"><b style="color:var(--gold)">📍 Event Location</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="staffNewEventLocation" maxlength="160" placeholder="Enter Event Location name" style="flex:1;min-width:170px"><button type="button" class="gold" id="staffCreateEventLocation">＋ Save Location</button></div><div style="margin-top:9px"><select id="staffEventLocationSelect" style="width:100%"><option value="">Select your Event Location</option>'+staffEventLocations.map(x=>'<option value="'+escapeHtml(x.id)+'" '+(String(x.id)===String(selectedStaffEventLocationId)?'selected':'')+'>'+escapeHtml(x.location_name)+'</option>').join('')+'</select></div><p id="staffEventLocationStatus" class="subtle" style="margin:8px 0 0">Save a location name before adding tickets. Owner will see this event separately.</p></section>':'';document.getElementById('pageContent').innerHTML='<style id="staffDeptToolbarStyles">#pageContent .staff-dept-toolbar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch!important;gap:7px!important;width:100%!important;margin:0 0 12px!important;flex-wrap:nowrap!important}#pageContent .staff-dept-toolbar.staff-dept-toolbar-sale{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;align-items:stretch!important;overflow:visible!important}#pageContent .staff-dept-toolbar.staff-dept-toolbar-standard{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:7px!important;width:100%!important;overflow:visible!important}#pageContent .staff-dept-toolbar.staff-dept-toolbar-standard>button{display:flex!important;flex:initial!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:40px!important;min-height:40px!important;padding:5px 3px!important;margin:0!important;justify-content:center!important;align-items:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:clamp(10px,2.8vw,13px)!important;line-height:1.1!important}#pageContent .staff-dept-toolbar.staff-dept-toolbar-standard>.report-icon-btn{width:100%!important;height:40px!important;min-height:40px!important;padding:5px!important}#pageContent .staff-dept-toolbar.staff-dept-toolbar-sale>button{min-width:0!important;max-width:100%!important;flex:initial!important;padding-left:1px!important;padding-right:1px!important;font-size:clamp(9px,2.55vw,12px)!important;letter-spacing:-.03em!important}#pageContent .staff-dept-toolbar>button{display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:40px!important;height:40px!important;padding:5px 3px!important;margin:0!important;border-radius:10px!important;font-size:clamp(10px,2.8vw,13px)!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;box-shadow:0 2px 5px #0002!important}#pageContent .staff-dept-toolbar .report-icon-btn{width:100%!important;min-width:0!important;height:40px!important;padding:5px!important;border-radius:10px!important}#pageContent .staff-dept-toolbar .report-icon-btn svg{width:20px!important;height:20px!important}#pageContent .staff-dept-toolbar #addBtn{font-weight:800!important;letter-spacing:-.02em!important}@media(max-width:380px){#pageContent .staff-dept-toolbar{gap:5px!important}#pageContent .staff-dept-toolbar>button{font-size:10px!important;padding:4px 2px!important;min-height:38px!important;height:38px!important}#pageContent .staff-dept-toolbar .report-icon-btn{height:38px!important}}</style>'+eventLocationPanel+(page==='event'?renderDepartmentMediaPanel():'')+'<div class="actions staff-dept-toolbar '+(page==='sale'?'staff-dept-toolbar-sale':'staff-dept-toolbar-standard')+'"><button type="button" class="gold" id="addBtn">＋ Add</button><button type="button" class="blue" id="ticketArchiveOpen" title="Archived tickets" aria-label="Archived tickets">🗂 Archive</button><button id="saveBtn" class="report-icon-btn save-image-btn" aria-label="Save report as image" title="Save report as image"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><path d="M4 17l5-5 3.5 3 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="blue report-icon-btn share-image-btn" id="shareBtn" aria-label="Share report as image" title="Share report as image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+(page==='sale'?'<button class="blue" type="button" id="ticketRangeCalcBtn" aria-label="Calculator" title="Calculator">🧮</button>':'')+'</div>'+(page==='sale'?'<div class="modal" id="calcModal"><div class="modalbox" style="width:min(560px,100%);padding:16px"><div class="section-title"><h2 style="margin:0">🧮 Calculator</h2><button type="button" id="calcCloseBtn" aria-label="Close calculator" style="padding:8px 12px">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0"><button type="button" id="simpleTab" class="gold">▦ Simple</button><button type="button" id="ticketTab" class="blue">🎟 Ticket Number</button></div><section id="simpleCalcPane"><div style="background:#03172b;border:1px solid #315573;border-radius:14px;padding:14px;text-align:right;margin-bottom:10px"><div id="simpleCalcExpression" style="color:var(--muted);min-height:22px;overflow-wrap:anywhere"></div><div id="simpleCalcDisplay" style="font-size:2rem;font-weight:800;color:var(--gold);overflow-wrap:anywhere">0</div><div style="font-size:.78rem;color:var(--muted)">Memory: <b id="simpleCalcMemory">0</b></div></div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:8px"><button type="button" data-memory="clear">MC</button><button type="button" data-memory="recall">MR</button><button type="button" data-memory="add">M+</button><button type="button" data-memory="subtract">M−</button></div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px"><button type="button" data-calc-key="C">C</button><button type="button" data-calc-key="sign">±</button><button type="button" data-calc-key="%">%</button><button type="button" data-calc-key="/">÷</button><button type="button" data-calc-key="7">7</button><button type="button" data-calc-key="8">8</button><button type="button" data-calc-key="9">9</button><button type="button" data-calc-key="*">×</button><button type="button" data-calc-key="4">4</button><button type="button" data-calc-key="5">5</button><button type="button" data-calc-key="6">6</button><button type="button" data-calc-key="-">−</button><button type="button" data-calc-key="1">1</button><button type="button" data-calc-key="2">2</button><button type="button" data-calc-key="3">3</button><button type="button" data-calc-key="+">+</button><button type="button" data-calc-key="0" style="grid-column:span 2">0</button><button type="button" data-calc-key=".">.</button><button type="button" class="gold" data-calc-key="=">=</button></div></section><section id="ticketCalcPane" hidden><h3 style="margin:8px 0 14px">🎟️ Ticket Number Calculator</h3><label>Start ticket number<input id="ticketRangeStart" type="text" inputmode="numeric" autocomplete="off" placeholder="" style="width:100%;margin-top:5px"></label><label>End ticket number<input id="ticketRangeEnd" type="text" inputmode="numeric" autocomplete="off" placeholder="" style="width:100%;margin-top:5px"></label><button class="gold" type="button" id="ticketRangeCountBtn" style="margin-top:12px;width:100%">Calculate tickets</button><p id="ticketRangeResult" role="status" style="margin:10px 0 0;font-weight:700;color:var(--gold);font-size:1.05rem"></p><p class="subtle" style="margin-bottom:0">Count includes both start and end numbers.</p></section></div></div>':'<input class="search" id="search" placeholder="'+tr('search')+'">')+'<div class="cards" id="ticketCards"></div>';if(page==='event'){loadStaffEventLocations();const createBtn=document.getElementById('staffCreateEventLocation');if(createBtn)createBtn.onclick=async()=>{const input=document.getElementById('staffNewEventLocation'),status=document.getElementById('staffEventLocationStatus'),name=input.value.trim();if(!name){status.textContent='Enter an Event Location name.';return}try{createBtn.disabled=true;const {data,error}=await sb.from('event_location_sessions').insert({location_name:name,created_by:currentUser.id,staff_id:currentStaffId||null}).select('id,location_name,staff_id').single();if(error)throw error;staffEventLocations.unshift(data);selectedStaffEventLocationId=data.id;localStorage.setItem('tctl-staff-event-location',data.id);render();}catch(error){status.textContent='Could not save location: '+(error.message||error)}finally{createBtn.disabled=false}};const locationSelect=document.getElementById('staffEventLocationSelect');if(locationSelect)locationSelect.onchange=()=>{selectedStaffEventLocationId=locationSelect.value;localStorage.setItem('tctl-staff-event-location',selectedStaffEventLocationId);render()}}const archiveOpen=document.getElementById('ticketArchiveOpen');if(archiveOpen)archiveOpen.onclick=()=>go('archive');document.getElementById('addBtn').onclick=e=>{e.preventDefault();e.stopPropagation();try{openTicket()}catch(error){console.error('Add Ticket form error:',error);alert('Unable to open Add Ticket form. Please reload and try again.')}};document.getElementById('saveBtn').onclick=saveReport;document.getElementById('shareBtn').onclick=shareReport;const search=document.getElementById('search');if(search)search.oninput=e=>cards(list.filter(t=>t.name.toLowerCase().includes(e.target.value.toLowerCase())));const calcBtn=document.getElementById('ticketRangeCalcBtn'),calcModal=document.getElementById('calcModal'),simplePane=document.getElementById('simpleCalcPane'),ticketPane=document.getElementById('ticketCalcPane'),simpleTab=document.getElementById('simpleTab'),ticketTab=document.getElementById('ticketTab');let calcValue='0',calcStored=null,calcOperator=null,calcFresh=false,calcMemory=0,calcExpression='';const calcDisplay=document.getElementById('simpleCalcDisplay'),calcExpr=document.getElementById('simpleCalcExpression'),calcMem=document.getElementById('simpleCalcMemory');function paintCalc(){if(calcDisplay)calcDisplay.textContent=calcValue;if(calcExpr)calcExpr.textContent=calcExpression;if(calcMem)calcMem.textContent=String(calcMemory)}function chooseCalcTab(which){const simple=which==='simple';simplePane.hidden=!simple;ticketPane.hidden=simple;simpleTab.classList.toggle('gold',simple);simpleTab.classList.toggle('blue',!simple);ticketTab.classList.toggle('gold',!simple);ticketTab.classList.toggle('blue',simple);if(!simple)document.getElementById('ticketRangeStart').focus()}if(calcBtn)calcBtn.onclick=()=>{calcModal.classList.add('open');chooseCalcTab('ticket');paintCalc()};const calcClose=document.getElementById('calcCloseBtn');if(calcClose)calcClose.onclick=()=>calcModal.classList.remove('open');if(calcModal)calcModal.addEventListener('click',e=>{if(e.target===calcModal)calcModal.classList.remove('open')});if(simpleTab)simpleTab.onclick=()=>chooseCalcTab('simple');if(ticketTab)ticketTab.onclick=()=>chooseCalcTab('ticket');document.querySelectorAll('[data-calc-key]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.calcKey;if(k.length===1&&k>='0'&&k<='9'){calcValue=calcFresh||calcValue==='0'?k:calcValue+k;calcFresh=false}else if(k==='.'){if(calcFresh){calcValue='0.';calcFresh=false}else if(!calcValue.includes('.'))calcValue+='.'}else if(k==='C'){calcValue='0';calcStored=null;calcOperator=null;calcExpression='';calcFresh=false}else if(k==='sign'){calcValue=String(-Number(calcValue))}else if(k==='%'){calcValue=String(Number(calcValue)/100)}else if(k==='='){if(calcOperator!==null&&calcStored!==null){const a=calcStored,b=Number(calcValue);let out=calcOperator==='+'?a+b:calcOperator==='-'?a-b:calcOperator==='*'?a*b:b===0?NaN:a/b;calcExpression=String(a)+' '+calcOperator+' '+String(b)+' =';calcValue=Number.isFinite(out)?String(Number(out.toPrecision(12))):'Error';calcStored=null;calcOperator=null;calcFresh=true}}else{calcStored=Number(calcValue);calcOperator=k;calcExpression=calcValue+' '+(k==='*'?'×':k==='/'?'÷':k);calcFresh=true}paintCalc()});document.querySelectorAll('[data-memory]').forEach(btn=>btn.onclick=()=>{const m=btn.dataset.memory;if(m==='clear')calcMemory=0;else if(m==='recall'){calcValue=String(calcMemory);calcFresh=true}else if(m==='add')calcMemory+=Number(calcValue)||0;else if(m==='subtract')calcMemory-=Number(calcValue)||0;paintCalc()});['ticketRangeStart','ticketRangeEnd'].forEach(id=>{const input=document.getElementById(id);if(input)input.addEventListener('input',()=>{const result=document.getElementById('ticketRangeResult');if(result)result.textContent='';});});const countBtn=document.getElementById('ticketRangeCountBtn');if(countBtn)countBtn.onclick=()=>{const startText=document.getElementById('ticketRangeStart').value.trim(),endText=document.getElementById('ticketRangeEnd').value.trim(),result=document.getElementById('ticketRangeResult');if(!/^\d+$/.test(startText)||!/^\d+$/.test(endText)){result.textContent='Enter valid ticket numbers using digits only.';return}const start=Number(startText),end=Number(endText);if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<start){result.textContent='End ticket number must be equal to or greater than the start number.';return}result.textContent='Total tickets: '+(end-start+1).toLocaleString()+' (inclusive)';};cards(list)}
 function openTicketImagePreview(src,title){let modal=document.getElementById('ticketImageLightbox');if(!modal){modal=document.createElement('div');modal.id='ticketImageLightbox';modal.className='ticket-image-lightbox';modal.innerHTML='<div class="preview-title"></div><button type="button" class="preview-close" aria-label="Close image preview">×</button><img alt="">';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.preview-close'))modal.classList.remove('open')});document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')})}modal.querySelector('.preview-title').textContent=title||'Ticket image';const image=modal.querySelector('img');image.src=src;image.alt=title||'Ticket image';modal.classList.add('open')}
 const STAFF_POS_DRAFT_PREFIX='tctl-staff-pos-draft-v1:';
 function staffPosDraftKey(){
@@ -6778,8 +6792,8 @@ window.renderStaffAlarmSetupBanner=function(){
   }
   updateVoiceUi();
  }
+ document.addEventListener('DOMContentLoaded',bindVoiceUi);
  window.addEventListener('staff-alarm-settings-ready',()=>setTimeout(bindVoiceUi,0));
- document.addEventListener('DOMContentLoaded',bindVoiceUi);window.addEventListener('staff-alarm-settings-ready',()=>setTimeout(bindVoiceUi,0));
  document.addEventListener('visibilitychange',retryStaffEmergencyThaiVoice);window.addEventListener('focus',retryStaffEmergencyThaiVoice);
  if(window.speechSynthesis)window.speechSynthesis.addEventListener('voiceschanged',()=>{refreshThaiVoiceOptions();retryStaffEmergencyThaiVoice()});
  if(navigator.serviceWorker){
@@ -6881,7 +6895,10 @@ window.renderStaffAlarmSetupBanner=function(){
   ensurePanel();
   const root=document.getElementById('pageContent');
   if(root&&!observer){
-   observer=new MutationObserver(()=>{if(document.getElementById('staffAlarmSettingsSection'))ensurePanel()});
+   observer=new MutationObserver(()=>{
+    if(document.getElementById(PANEL_ID)){observer.disconnect();observer=null;return}
+    if(document.getElementById('staffAlarmSettingsSection'))ensurePanel();
+   });
    observer.observe(root,{childList:true,subtree:true});
   }
   window.addEventListener('online',refresh);
@@ -8066,36 +8083,7 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
 #pdkStaffDateTimeDock .pdk-staff-datetime-values #appWeekdayValue,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-zone,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-holiday-label{color:#d7e5f1!important;font-size:10px!important;text-shadow:none!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 @media(max-width:600px){#pdkStaffDateTimeDock #appDateTime{height:90px!important;min-height:90px!important}#pdkStaffDateTimeDock .pdk-staff-datetime-values{min-height:62px!important;padding:7px 10px!important;gap:7px!important}#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-date strong,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-clock strong{font-size:clamp(15px,4.3vw,21px)!important}#pdkStaffDateTimeDock .pdk-staff-datetime-values #appWeekdayValue,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-datetime-zone,#pdkStaffDateTimeDock .pdk-staff-datetime-values .app-holiday-label{font-size:9px!important}}
 </style>
-<script id="pdk-staff-date-time-lowerbar-v1">
-(function(){
- let attempts=0,observer=null;
- function placeValues(){
-  let role='';try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
-  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
-  const auth=document.getElementById('authScreen');
-  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
-  const dock=document.getElementById('pdkStaffDateTimeDock'),card=document.getElementById('appDateTime');
-  if(!dock||!card)return false;
-  let values=dock.querySelector('.pdk-staff-datetime-values');
-  const date=card.querySelector(':scope > .app-datetime-date'),clock=card.querySelector(':scope > .app-datetime-clock');
-  if(!date||!clock)return false;
-  if(!values){values=document.createElement('div');values.className='pdk-staff-datetime-values';values.setAttribute('aria-label','Date and Thailand time');dock.insertBefore(values,dock.querySelector('.pdk-staff-datetime-controlbar'))}
-  if(date.parentNode!==values)values.appendChild(date);
-  if(clock.parentNode!==values)values.appendChild(clock);
-  const bar=dock.querySelector('.pdk-staff-datetime-controlbar');
-  if(bar&&values.nextElementSibling!==bar)dock.insertBefore(values,bar);
-  const h=Math.ceil(dock.getBoundingClientRect().height);
-  if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px');
-  return true;
- }
- function start(){
-  if(placeValues()){if(observer)observer.disconnect();return}
-  if(!observer&&document.documentElement){observer=new MutationObserver(()=>{attempts++;if(placeValues()||attempts>120){observer.disconnect();observer=null}});observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
- window.addEventListener('load',start,{once:true});
-})();
-</script>
+
 
 <style id="pdk-staff-datetime-video-through-lowerbar-v2">
 /* Staff only: let the festival video continue behind the lower Date/Time bar. */
@@ -8134,34 +8122,7 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
  #pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-values .app-datetime-clock strong{font-size:clamp(16px,4.4vw,22px)!important}
 }
 </style>
-<script id="pdk-staff-datetime-video-through-lowerbar-v2">
-(function(){
- let tries=0,observer=null;
- function moveIntoVideo(){
-  let role='';try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
-  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
-  const auth=document.getElementById('authScreen');
-  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
-  const dock=document.getElementById('pdkStaffDateTimeDock'),card=document.getElementById('appDateTime');
-  if(!dock||!card)return false;
-  let values=card.querySelector('.pdk-staff-datetime-values');
-  const date=card.querySelector(':scope > .app-datetime-date'),clock=card.querySelector(':scope > .app-datetime-clock');
-  if(!date||!clock)return false;
-  if(!values){values=document.createElement('div');values.className='pdk-staff-datetime-values';values.setAttribute('aria-label','Date and Thailand time');card.appendChild(values)}
-  if(date.parentNode!==values)values.appendChild(date);
-  if(clock.parentNode!==values)values.appendChild(clock);
-  const h=Math.ceil(dock.getBoundingClientRect().height);
-  if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px');
-  return true;
- }
- function start(){
-  if(moveIntoVideo()){if(observer)observer.disconnect();return}
-  if(!observer&&document.documentElement){observer=new MutationObserver(()=>{tries++;if(moveIntoVideo()||tries>160){observer.disconnect();observer=null}});observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
- window.addEventListener('load',start,{once:true});
-})();
-</script>
+
 
 <style id="pdk-staff-datetime-clear-card-bg-v3">
 /* Staff only: clear the navy fill of the Date & Time card itself, not just the lower text strip. */
@@ -8245,34 +8206,7 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
  #pdkStaffDateTimeDock #appDateTime .app-datetime-zone{white-space:normal!important;text-align:right!important}
 }
 </style>
-<script id="pdk-staff-match-owner-video-card-v3">
-(function(){
- let count=0,mo=null;
- function restoreOwnerLikeStructure(){
-  let role='';try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
-  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
-  const auth=document.getElementById('authScreen');
-  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
-  const dock=document.getElementById('pdkStaffDateTimeDock'),card=document.getElementById('appDateTime');
-  if(!dock||!card)return false;
-  const values=card.querySelector('.pdk-staff-datetime-values');
-  const date=values?.querySelector('.app-datetime-date')||dock.querySelector('#appDateTime>.app-datetime-date');
-  const clock=values?.querySelector('.app-datetime-clock')||dock.querySelector('#appDateTime>.app-datetime-clock');
-  if(date&&date.parentNode!==card)card.appendChild(date);
-  if(clock&&clock.parentNode!==card)card.appendChild(clock);
-  if(values&&!values.children.length)values.remove();
-  const h=Math.ceil(dock.getBoundingClientRect().height);
-  if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px');
-  return !!(date&&clock);
- }
- function run(){
-  if(restoreOwnerLikeStructure()){if(mo){mo.disconnect();mo=null}return}
-  if(!mo&&document.documentElement){mo=new MutationObserver(()=>{count++;if(restoreOwnerLikeStructure()||count>180){mo.disconnect();mo=null}});mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
- window.addEventListener('load',run,{once:true});
-})();
-</script>
+
 
 <style id="pdk-staff-date-time-inside-card-v4">
 /* Final Staff layout: date and clock must be children of the video card itself. */
@@ -8304,34 +8238,7 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
  #pdkStaffDateTimeDock #appDateTime>.app-datetime-clock{height:35%!important;padding:6px 10px!important}
 }
 </style>
-<script id="pdk-staff-date-time-inside-card-v4">
-(function(){
- let mo=null,tries=0;
- function fix(){
-  let role='';try{role=typeof currentRole!=='undefined'?String(currentRole).toLowerCase():''}catch(_){}
-  let user=null;try{user=typeof currentUser!=='undefined'?currentUser:null}catch(_){}
-  const auth=document.getElementById('authScreen');
-  if(role!=='staff'||!user||(auth&&getComputedStyle(auth).display!=='none'))return false;
-  const dock=document.getElementById('pdkStaffDateTimeDock'),card=document.getElementById('appDateTime');
-  if(!dock||!card)return false;
-  const date=dock.querySelector('.app-datetime-date'),clock=dock.querySelector('.app-datetime-clock');
-  if(!date||!clock)return false;
-  if(date.parentNode!==card)card.appendChild(date);
-  if(clock.parentNode!==card)card.appendChild(clock);
-  const wrapper=dock.querySelector('.pdk-staff-datetime-values');
-  if(wrapper&&!wrapper.querySelector('.app-datetime-date,.app-datetime-clock'))wrapper.remove();
-  const h=Math.ceil(dock.getBoundingClientRect().height);
-  if(h>0)document.documentElement.style.setProperty('--pdk-staff-header-height',h+'px');
-  return date.parentNode===card&&clock.parentNode===card;
- }
- function start(){
-  if(fix()){if(mo){mo.disconnect();mo=null}return}
-  if(!mo&&document.documentElement){mo=new MutationObserver(()=>{tries++;if(fix()||tries>240){mo.disconnect();mo=null}});mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
- window.addEventListener('load',start,{once:true});
-})();
-</script>
+
 
 <style id="pdk-staff-datetime-compact-v5">
 /* Staff-only compact Date & Time card; preserve full video background and in-card labels. */
