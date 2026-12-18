@@ -4135,16 +4135,30 @@ async function refreshCloudTickets(force=false){
  }catch(e){console.error('Auto-refresh cloud tickets failed',e)}
  finally{cloudLoadBusy=false}
 }
+let staffCloudLifecycleListenersBound=false;
+function staffCloudOnVisible(){
+ if(document.visibilityState!=='visible')return;
+ refreshCloudTickets(true);
+ if(page==='train'&&!trainLoading)loadTrainData(false);
+}
 function listenRealtime(){
  if(cloudChannel)sb.removeChannel(cloudChannel);
  cloudChannel=sb.channel('ticket-control-live-'+(currentUser?.id||'session'))
   .on('postgres_changes',{event:'*',schema:'public',table:'tickets'},async()=>{await refreshCloudTickets(true)})
-  .on('postgres_changes',{event:'*',schema:'public',table:'train_time_logs'},async()=>{if(page==='train')await loadTrainData(false)})
+  .on('postgres_changes',{event:'*',schema:'public',table:'train_time_logs'},async()=>{if(page==='train'&&document.visibilityState==='visible')await loadTrainData(false)})
   .subscribe(status=>{console.log('Ticket and Garden Train realtime status:',status)});
  if(cloudPollTimer)clearInterval(cloudPollTimer);
- cloudPollTimer=setInterval(()=>{refreshCloudTickets(false);if(page==='train'&&document.visibilityState==='visible'&&!trainLoading)loadTrainData(false)},5000);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshCloudTickets(true)});
- window.addEventListener('focus',()=>refreshCloudTickets(true));
+ // Realtime is the primary update path. Use a slower visible-tab safety poll.
+ cloudPollTimer=setInterval(()=>{
+  if(document.visibilityState!=='visible')return;
+  refreshCloudTickets(false);
+  if(page==='train'&&!trainLoading)loadTrainData(false);
+ },15000);
+ if(!staffCloudLifecycleListenersBound){
+  document.addEventListener('visibilitychange',staffCloudOnVisible);
+  window.addEventListener('focus',staffCloudOnVisible);
+  staffCloudLifecycleListenersBound=true;
+ }
 }
 async function recordStaffActivity(active,firstLogin){
  if(!sb||!currentUser)return;
@@ -6778,8 +6792,8 @@ window.renderStaffAlarmSetupBanner=function(){
   }
   updateVoiceUi();
  }
+ document.addEventListener('DOMContentLoaded',bindVoiceUi);
  window.addEventListener('staff-alarm-settings-ready',()=>setTimeout(bindVoiceUi,0));
- document.addEventListener('DOMContentLoaded',bindVoiceUi);window.addEventListener('staff-alarm-settings-ready',()=>setTimeout(bindVoiceUi,0));
  document.addEventListener('visibilitychange',retryStaffEmergencyThaiVoice);window.addEventListener('focus',retryStaffEmergencyThaiVoice);
  if(window.speechSynthesis)window.speechSynthesis.addEventListener('voiceschanged',()=>{refreshThaiVoiceOptions();retryStaffEmergencyThaiVoice()});
  if(navigator.serviceWorker){
@@ -6881,7 +6895,10 @@ window.renderStaffAlarmSetupBanner=function(){
   ensurePanel();
   const root=document.getElementById('pageContent');
   if(root&&!observer){
-   observer=new MutationObserver(()=>{if(document.getElementById('staffAlarmSettingsSection'))ensurePanel()});
+   observer=new MutationObserver(()=>{
+    if(document.getElementById(PANEL_ID)){observer.disconnect();observer=null;return}
+    if(document.getElementById('staffAlarmSettingsSection'))ensurePanel();
+   });
    observer.observe(root,{childList:true,subtree:true});
   }
   window.addEventListener('online',refresh);
