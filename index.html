@@ -5303,10 +5303,19 @@ async function startCloudSession(session){
   if(currentRole==='owner'&&page==='customervisits')renderCustomerVisits();
   try{const {data:themeRow,error:themeError}=await sb.from('theme_preferences').select('theme').eq('preference_key','owner:'+requestedUserId).maybeSingle();if(themeError)throw themeError;if(themeRow?.theme){theme=themeRow.theme;localStorage.setItem('tctl-theme-owner',theme);applyTheme()}}catch(themeLoadError){console.warn('Owner theme could not be loaded:',themeLoadError)}
   if(currentRole!=='owner'){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error('This account is not marked as Owner. Please use the existing Owner account; do not create another account.')}
+  // Hide the legacy banner immediately after Owner verification, before the Date & Time dock mounts.
+  // This prevents a one-frame overlap while Cloud data and the first Dashboard render are loading.
+  document.documentElement.classList.add('pdk-owner-hide-brand-header');
    chatPresenceStart().catch(error=>console.warn('Owner Team Chat presence startup failed:',error?.message||error));
   // Refresh the already-authorized push endpoint whenever Owner signs in; never prompt automatically.
   refreshOwnerPushSubscription().catch(e=>console.warn('Owner push subscription refresh failed:',e.message||e));
-  document.getElementById('authScreen').style.display='none';
+  const ownerAuthScreen=document.getElementById('authScreen');
+  ownerAuthScreen.style.display='grid';
+  ownerAuthScreen.classList.add('owner-dashboard-loading');
+  document.getElementById('authIntro').textContent='Preparing your Owner dashboard…';
+  document.getElementById('authForm').style.display='none';
+  document.getElementById('forgotPasswordBtn').style.display='none';
+  document.getElementById('authError').textContent='Please wait while your dashboard and ticket data load.';
   // Start activity polling before the slower ticket download so Staff logins during startup are not missed.
   startStaffLoginNotifications();
   try{
@@ -5321,6 +5330,9 @@ async function startCloudSession(session){
    try{render(true)}catch(renderError){console.error('Cached Owner workspace render failed:',renderError)}
    showCloudError('Owner signed in, but Cloud ticket data could not be loaded: '+(e.message||e)+'. Your saved Cloud records were not changed. Check your connection and reload to retry.');
   }
+  // Reveal the authenticated workspace only after the first render (or cached fallback render) is complete.
+  ownerAuthScreen.classList.remove('owner-dashboard-loading');
+  ownerAuthScreen.style.display='none';
  })();
  ownerSessionStartPromise=startPromise;
  try{return await startPromise}finally{
@@ -7361,7 +7373,7 @@ function monthlyReportBuildHtml(data){
  '<h2>Daily ticket details</h2>'+dailySections+
  '<section class="monthly"><h2>Monthly total by ticket type</h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Total tickets</th><th>Total sales (THB)</th></tr></thead><tbody>'+monthlyRows+'</tbody><tfoot><tr><th colspan="3">MONTHLY GRAND TOTAL</th><th class="num">'+data.totalQuantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(data.totalAmount)+'</th></tr></tfoot></table><div class="grand"><strong>MONTHLY GRAND TOTAL</strong><strong>'+data.totalQuantity.toLocaleString('en-US')+' tickets · '+fmtMoney(data.totalAmount)+'</strong></div></section>'+
  '<p class="foot">Generated from saved daily ticket sales records. No ticket or staff data was changed.</p>'+
- '</body></html>';
+ '\n</body></html>';
 
 }
 function monthlyReportExcelContent(data){
@@ -8069,10 +8081,13 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
   if(cloudChannel){await sb.removeChannel(cloudChannel);cloudChannel=null}
   if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}
   if(staffNotifyTimer){clearInterval(staffNotifyTimer);staffNotifyTimer=null}
-  currentUser=null;currentRole='staff';const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
+  currentUser=null;currentRole='staff';document.documentElement.classList.remove('pdk-owner-hide-brand-header');const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
   document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');
   document.getElementById('authError').textContent='You have been logged out safely.';
-  document.getElementById('authScreen').style.display='grid';
+  const authScreen=document.getElementById('authScreen');authScreen.classList.remove('owner-dashboard-loading');
+  document.getElementById('authForm').style.display='';document.getElementById('forgotPasswordBtn').style.display='block';
+  document.getElementById('authIntro').textContent='Owner / Staff Cloud Login';
+  authScreen.style.display='grid';
  }catch(e){
   console.error('Owner logout failed:',e);
   const err=document.getElementById('authError');if(err)err.textContent='Logout failed: '+(e.message||'Please try again.');
@@ -9986,3 +10001,17 @@ html body #appDateTime.has-owner-festival-video .app-datetime-clock{
 }
 </style>
 
+<style id="pdk-owner-login-datetime-layer-fix-v1">
+/* The fixed Owner Date & Time dock must never sit above the login screen. */
+body:has(#authScreen[style*="display: grid"]) #pdkDateTimeDock{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+/* During first login, keep the login surface visible and show one clear loading state. */
+#authScreen.owner-dashboard-loading{z-index:100100!important;background:rgba(3,13,27,.97)!important;}
+#authScreen.owner-dashboard-loading .auth-card{position:relative!important;}
+#authScreen.owner-dashboard-loading .auth-card::after{
+  content:"Loading Owner Dashboard…";display:block;margin-top:18px;padding:12px 14px;
+  border:1px solid rgba(244,202,112,.35);border-radius:12px;
+  color:#ffe3a1;background:rgba(7,27,48,.9);text-align:center;font-weight:700;
+}
+</style>
