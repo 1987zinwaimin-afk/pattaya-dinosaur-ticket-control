@@ -14,6 +14,9 @@
   let lastMediaFetch = 0;
   let busy = false;
   let authReadyPoll = null;
+  // Keep the selected festival file outside the dynamically-rendered manager DOM.
+  // Android browsers can clear file-input state when the calendar manager refreshes.
+  let selectedFestivalFile = null;
 
   // Warm the Supabase API and Storage connections while the saved login session
   // is being restored, so the first Date & Time video request avoids DNS/TLS setup.
@@ -419,14 +422,27 @@
       const events = currentEvents();
       const options = events.map(e => '<option value="'+escapeHtml(e.date+'|'+e.title)+'">'+escapeHtml(dateLabel(e.date)+' — '+e.title)+'</option>').join('');
       const existing = rows.filter(r => r.festival_kind !== 'normal' && r.festival_date.slice(0,4) === String(today().year));
-      host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · max 50 MB)','Video ဖိုင် (MP4, WebM, MOV · အများဆုံး 50 MB)')+'</label><input id="pdkFestivalFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
+      host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · max 50 MB)','Video ဖိုင် (MP4, WebM, MOV · အများဆုံး 50 MB)')+'</label><input id="pdkFestivalFile" type="file" accept="video/mp4,.mp4,video/webm,.webm,video/quicktime,.mov"><p id="pdkFestivalSelectedFile" class="pdk-fvm-note">'+(selectedFestivalFile?escapeHtml(selectedFestivalFile.name):'')+'</p><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
       const select = host.querySelector('#pdkFestivalChoice');
       if (select) {
         const current = select.value;
         const selectedRow = existing.find(r=>r.festival_date+'|'+r.festival_name===current);
         if (selectedRow) host.querySelector('#pdkFestivalUploadBtn').disabled = true;
       }
-      host.querySelector('#pdkFestivalUploadBtn')?.addEventListener('click',uploadVideo);
+      const festivalFileInput = host.querySelector('#pdkFestivalFile');
+      const festivalUploadButton = host.querySelector('#pdkFestivalUploadBtn');
+      const rememberFestivalFile = () => {
+        selectedFestivalFile = festivalFileInput?.files?.[0] || selectedFestivalFile;
+        const label = host.querySelector('#pdkFestivalSelectedFile');
+        if (label) label.textContent = selectedFestivalFile?.name || '';
+      };
+      festivalFileInput?.addEventListener('change',rememberFestivalFile);
+      festivalFileInput?.addEventListener('input',rememberFestivalFile);
+      festivalUploadButton?.addEventListener('click',() => {
+        const file = festivalFileInput?.files?.[0] || selectedFestivalFile;
+        const choice = select?.value || '';
+        uploadVideo(file,choice);
+      });
       host.querySelectorAll('[data-fvm-preview]').forEach(btn=>btn.addEventListener('click',()=>previewManagedVideo(btn.dataset.fvmPreview)));
       host.querySelectorAll('[data-fvm-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteManagedVideo(btn.dataset.fvmDelete)));
       const refreshUploadButton = () => {
@@ -536,7 +552,12 @@
       alert(t('Choose a date and a video file.','ရက်စွဲနှင့် Video ဖိုင်ကို ရွေးပါ။'));
       return false;
     }
-    if (!/^video\/(mp4|webm|quicktime)$/.test(file.type) || file.size > MAX_BYTES) {
+    const extension = String(file.name || '').toLowerCase().split('.').pop();
+    const inferredMime = ({mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'})[extension] || '';
+    // Some Android file providers report application/octet-stream or an empty MIME
+    // type for valid videos. Trust the supported file extension as a safe fallback.
+    const fileMimeType = /^video\\/(mp4|webm|quicktime)$/.test(file.type) ? file.type : inferredMime;
+    if (!fileMimeType || file.size > MAX_BYTES) {
       alert(t('Use MP4, WebM or MOV video up to 50 MB.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အောက်ကိုသာ အသုံးပြုပါ။')); return false;
     }
     const [date,name] = choice.split('|');
@@ -570,7 +591,7 @@
           removeFingerprintOnSuccess:true,
           storeFingerprintForResuming:false,
           chunkSize:6*1024*1024,
-          metadata:{bucketName:BUCKET,objectName:path,contentType:file.type,cacheControl:'0'},
+          metadata:{bucketName:BUCKET,objectName:path,contentType:fileMimeType,cacheControl:'0'},
           onError:error=>{try{tusUpload.abort(true).catch(()=>{})}catch(_){};reject(error)},
           onProgress:(uploaded,total)=>{
             const percent=Math.min(100,Math.round(uploaded/total*100));
@@ -587,13 +608,14 @@
         festival_theme:isNormalDayUpload ? 'normal' : (selectedEvent.theme || 'national'),
         display_time:'00:00:00',timezone:TZ,
         blob_url:'storage://'+BUCKET+'/'+path,blob_path:path,
-        content_type:file.type,file_size_bytes:file.size,created_by:currentUser.id
+        content_type:fileMimeType,file_size_bytes:file.size,created_by:currentUser.id
       }).select('id,festival_date,festival_name,blob_path,content_type,file_size_bytes').single();
       if (insertError) {
         await sb.storage.from(BUCKET).remove([path]);
         throw insertError;
       }
       mediaRows.push(data);
+      if (!isNormalDayUpload) selectedFestivalFile = null;
       lastMediaFetch = Date.now();
       signedUrlCache.delete(path);
       alert(t('Video uploaded successfully. It will play automatically on its date.','Video တင်ပြီးပါပြီ။ သတ်မှတ်ရက်ရောက်လျှင် အလိုအလျောက် ပြသပါမည်။'));
