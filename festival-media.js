@@ -238,8 +238,15 @@
       // Festival-day media has strict priority and must match the selected event.
       // On every ordinary day, keep the latest configured Normal-day video active
       // for both Owner and Staff instead of requiring a separate upload per date.
+      const staffDateTime = !!card.closest('#pdkStaffDateTimeDock');
       let row = selected.title
-        ? rows.find(x => x.festival_date === selected.date && x.festival_name === selected.title && x.festival_kind !== 'normal')
+        ? (rows.find(x => x.festival_date === selected.date && String(x.festival_name || '').trim().toLowerCase() === String(selected.title || '').trim().toLowerCase() && x.festival_kind !== 'normal')
+          || (staffDateTime
+            ? (() => {
+                const sameDay = rows.filter(x => x.festival_date === selected.date && x.festival_kind !== 'normal');
+                return sameDay.length === 1 ? sameDay[0] : null;
+              })()
+            : null))
         : (normalRows.find(x => x.festival_date === selected.date)
           || normalRows.find(x => x.festival_date <= selected.date)
           || normalRows[0]);
@@ -279,7 +286,12 @@
           return;
         }
 
-        const url = builtInVideoForEvent(event);
+        // Staff must not briefly show the legacy Loy Krathong MP4 before the
+        // uploaded festival-specific video is resolved. If there is no matching
+        // uploaded Staff festival record, show the no-video state instead.
+        const url = staffDateTime && String(event?.title || '').toLowerCase().includes('loy krathong')
+          ? ''
+          : builtInVideoForEvent(event);
         if (!url) {
           video.pause();
           video.removeAttribute('autoplay');
