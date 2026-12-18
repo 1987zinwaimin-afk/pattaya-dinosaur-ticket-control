@@ -3651,6 +3651,14 @@ function renderStaffSubscriptionPaymentPanel(){
  };
 }
 async function checkStaffSiteAccess(){
+ // Preview Demo is intentionally independent of Production's Staff access switch.
+ // It never authenticates against or writes to the live Staff database.
+ if(window.__PDK_PREVIEW_READ_ONLY__){
+  staffSiteAccessOpen=true;
+  const previewOverlay=document.getElementById('staffSiteAccessOverlay');
+  if(previewOverlay){previewOverlay.hidden=true;previewOverlay.style.display='none'}
+  return true;
+ }
  if(staffSiteAccessCheckPromise)return staffSiteAccessCheckPromise;
  staffSiteAccessCheckPromise=(async()=>{
   try{
