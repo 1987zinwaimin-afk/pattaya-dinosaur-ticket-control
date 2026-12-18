@@ -536,7 +536,16 @@
       alert(t('Choose a date and a video file.','ရက်စွဲနှင့် Video ဖိုင်ကို ရွေးပါ။'));
       return false;
     }
-    if (!/^video\/(mp4|webm|quicktime)$/.test(file.type) || file.size > MAX_BYTES) {
+    // Android/iOS file pickers sometimes report a valid video as
+    // application/octet-stream (or an empty MIME type). Validate using the
+    // filename extension as a safe fallback, then send a real video MIME type
+    // to Supabase Storage so festival uploads behave like normal-day uploads.
+    const extension = (file.name.match(/\.([^.]+)$/)?.[1] || '').toLowerCase();
+    const mimeByExtension = {mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
+    const detectedMime = /^video\/(mp4|webm|quicktime)$/i.test(file.type)
+      ? file.type.toLowerCase()
+      : (mimeByExtension[extension] || '');
+    if (!detectedMime || file.size > MAX_BYTES) {
       alert(t('Use MP4, WebM or MOV video up to 50 MB.','MP4, WebM သို့မဟုတ် MOV Video 50 MB အောက်ကိုသာ အသုံးပြုပါ။')); return false;
     }
     const [date,name] = choice.split('|');
@@ -570,7 +579,7 @@
           removeFingerprintOnSuccess:true,
           storeFingerprintForResuming:false,
           chunkSize:6*1024*1024,
-          metadata:{bucketName:BUCKET,objectName:path,contentType:file.type,cacheControl:'0'},
+          metadata:{bucketName:BUCKET,objectName:path,contentType:detectedMime,cacheControl:'0'},
           onError:error=>{try{tusUpload.abort(true).catch(()=>{})}catch(_){};reject(error)},
           onProgress:(uploaded,total)=>{
             const percent=Math.min(100,Math.round(uploaded/total*100));
@@ -587,7 +596,7 @@
         festival_theme:isNormalDayUpload ? 'normal' : (selectedEvent.theme || 'national'),
         display_time:'00:00:00',timezone:TZ,
         blob_url:'storage://'+BUCKET+'/'+path,blob_path:path,
-        content_type:file.type,file_size_bytes:file.size,created_by:currentUser.id
+        content_type:detectedMime,file_size_bytes:file.size,created_by:currentUser.id
       }).select('id,festival_date,festival_name,blob_path,content_type,file_size_bytes').single();
       if (insertError) {
         await sb.storage.from(BUCKET).remove([path]);
