@@ -4735,7 +4735,7 @@ function eventTicketMatchesLocation(ticket,id){
 function departmentTickets(){return tickets.filter(t=>!t.isArchived&&t.department===page&&(page!=='event'||eventTicketMatchesLocation(t,selectedStaffEventLocationId)))}
 
 async function profileCompressImage(file){
- if(!file||!/^image\\/(jpeg|png|webp)$/.test(file.type))throw new Error('Choose a JPG, PNG or WebP image.');
+ if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error('Choose a JPG, PNG or WebP image.');
  if(file.size>12*1024*1024)throw new Error('Please choose an image smaller than 12 MB.');
  const bitmap=await createImageBitmap(file);
  const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
