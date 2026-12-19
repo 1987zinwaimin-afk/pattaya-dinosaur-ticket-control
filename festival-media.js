@@ -252,7 +252,28 @@
           || normalRows[0]);
       const video = card.querySelector('.pdk-festival-video');
       if (!video) return;
+      card.classList.remove('pdk-owner-normal-video-off');
       const source = video.querySelector('source');
+      const ownerNormalVideoDisabled = currentRole === 'owner' && !selected.title &&
+        row && row.festival_kind === 'normal' &&
+        (()=>{try{return localStorage.getItem('pdk-owner-normal-day-video-enabled-v1')==='0'}catch(_){return false}})();
+      if (ownerNormalVideoDisabled) {
+        video.pause();
+        video.removeAttribute('autoplay');
+        video.setAttribute('preload','none');
+        if (source) source.removeAttribute('src'); else video.removeAttribute('src');
+        video.load();
+        delete video.dataset.festivalManaged;
+        delete video.dataset.festivalMediaId;
+        delete video.dataset.festivalBuiltin;
+        card.classList.remove('has-owner-festival-video','pdk-video-ready','pdk-video-fallback');
+        card.classList.add('pdk-owner-normal-video-off');
+        if (scene) scene.style.display = 'none';
+        if (holidayLabel) holidayLabel.hidden = true;
+        card.dataset.pdkNormalVideoDate = selected.date;
+        return;
+      }
+      card.dataset.pdkNormalVideoDate = selected.date;
       if (!video.dataset.pdkOriginalSrc) {
         video.dataset.pdkOriginalSrc = source?.getAttribute('src') || video.getAttribute('src') || '';
       }
@@ -889,6 +910,14 @@
     `;
     document.head.appendChild(style);
   }
+
+
+  window.addEventListener('pdk-owner-normal-video-toggle',event=>{
+    if (currentRole !== 'owner') return;
+    const card=document.getElementById('appDateTime');
+    if(card)card.classList.remove('pdk-owner-normal-video-off');
+    syncDateTimeVideo(true);
+  });
 
   function boot() {
     installStyles();
