@@ -4551,6 +4551,7 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 #pdkOwnerMobileTabs,#pdkOwnerMobileMoreShade,#pdkOwnerMobileMorePanel{display:none}
 @media(max-width:760px){
  body.pdk-owner-mobile-tabs-active #openMenu{display:none!important}
+ body.pdk-owner-mobile-tabs-active #pdkDateTimeDock #ownerEmergencyAlarmHeader{display:none!important}
  body.pdk-owner-mobile-tabs-active{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
  body.pdk-owner-mobile-tabs-active #pdkOwnerMobileTabs{
   position:fixed;left:0;right:0;bottom:0;z-index:75;
@@ -5716,6 +5717,8 @@ function renderOwnerMobileTabs(){
  const allowed=PAGES.filter(p=>!primary.includes(p.id))
   .filter(p=>(p.id!=='staff'||canViewOwnerStaffActivity())&&(p.id!=='festivals'||canViewOwnerStaffActivity())&&(p.id!=='recordcleanup'||canViewOwnerStaffActivity()));
  moreNav.innerHTML=allowed.map(p=>{const label=p[lang]||p.en||p.id;return '<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+p.icon+'</span><span class="pdk-more-item-label">'+label+'</span></button>'}).join('');
+ const alarmLabel=({en:'Emergency Alarm',th:'สัญญาณฉุกเฉิน',my:'အရေးပေါ် Alarm'})[lang]||'Emergency Alarm';
+ moreNav.insertAdjacentHTML('beforeend','<button type="button" data-action="emergency-alarm" aria-label="'+alarmLabel+'" title="'+alarmLabel+'"><span class="pdk-more-item-icon" aria-hidden="true">🚨</span><span class="pdk-more-item-label">'+alarmLabel+'</span></button>');
 }
 function toggleOwnerMobileMore(force){
  const panel=document.getElementById('pdkOwnerMobileMorePanel');
@@ -5734,7 +5737,7 @@ function bindOwnerMobileTabs(){
   if(more){e.preventDefault();toggleOwnerMobileMore();return}
   const b=e.target.closest('button[data-page]');if(b){e.preventDefault();go(b.dataset.page)}
  });
- moreNav?.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b){e.preventDefault();toggleOwnerMobileMore(false);go(b.dataset.page)}});
+ moreNav?.addEventListener('click',e=>{const alarm=e.target.closest('button[data-action="emergency-alarm"]');if(alarm){e.preventDefault();if(currentRole==='owner'&&currentUser){toggleOwnerMobileMore(false);sendOwnerEmergencyAlarm(alarm)}return}const b=e.target.closest('button[data-page]');if(b){e.preventDefault();toggleOwnerMobileMore(false);go(b.dataset.page)}});
  document.getElementById('pdkOwnerMobileMoreClose')?.addEventListener('click',()=>toggleOwnerMobileMore(false));
  document.getElementById('pdkOwnerMobileMoreShade')?.addEventListener('click',()=>toggleOwnerMobileMore(false));
  const moreLanguage=document.getElementById('pdkMoreLanguage');
