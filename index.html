@@ -4586,6 +4586,14 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
   border-radius:11px;box-shadow:none;overflow-wrap:anywhere
  }
  #pdkOwnerMobileMoreNav button.active{background:linear-gradient(135deg,#ffe39b,#dba43a);color:#102039}
+ #pdkOwnerMobileMorePanel .side-profile{display:flex;align-items:center;gap:11px;padding:10px;margin:0 0 10px;border:1px solid rgba(244,202,112,.2);border-radius:13px;background:rgba(255,255,255,.035)}
+ #pdkOwnerMobileMorePanel .side-profile-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#183b58;color:#ffe29a;font-size:22px;font-weight:800}
+ #pdkOwnerMobileMorePanel .side-profile-avatar img{width:100%;height:100%;object-fit:cover}
+ #pdkOwnerMobileMorePanel .side-profile-name{font-weight:800;font-size:14px}
+ #pdkOwnerMobileMorePanel .side-profile-dob{font-size:11px;color:#b7c7d8}
+ #pdkOwnerMobileMorePanel .pdk-more-language{margin:0 0 12px}
+ #pdkOwnerMobileMorePanel .pdk-more-language select{min-height:40px;padding:7px 10px}
+ #pdkOwnerMobileMorePanel .pdk-more-logout{width:100%;margin-top:12px;min-height:42px}
 }
 </style>
 </head>
@@ -4669,7 +4677,10 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 <div id="pdkOwnerMobileMoreShade" aria-hidden="true"></div>
 <section id="pdkOwnerMobileMorePanel" aria-label="More navigation" aria-hidden="true">
  <div class="pdk-more-heading"><span>More</span><button type="button" class="pdk-more-close" id="pdkOwnerMobileMoreClose">Close</button></div>
+ <div class="side-profile" id="pdkMoreProfileCard"><div class="side-profile-avatar">?</div><div class="side-profile-info"><div class="side-profile-name">My Profile</div><div class="side-profile-dob" hidden></div></div></div>
+ <div class="menu-language-wrap pdk-more-language"><label class="menu-language-label" for="pdkMoreLanguage">Language / ภาษา</label><select class="menu-language" id="pdkMoreLanguage" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option><option value="my">မြန်မာ</option></select></div>
  <nav id="pdkOwnerMobileMoreNav"></nav>
+ <button type="button" class="red pdk-more-logout" id="pdkMoreLogout">↪ Logout</button>
 </section>
 <nav id="pdkOwnerMobileTabs" aria-label="Main navigation">
  <button type="button" data-page="sale"><span class="pdk-tab-icon">🎟️</span><span>Sale</span></button>
@@ -5619,17 +5630,21 @@ function canViewOwnerStaffActivity(){return !!(currentUser&&currentRole==='owner
 
 let sidebarProfileCacheUserId='',sidebarProfileCache=null,sidebarProfileLoadPromise=null;
 function updateSidebarProfileCard(profile){
- const card=document.getElementById('sidebarProfileCard');if(!card)return;
- const avatar=card.querySelector('.side-profile-avatar'),nameNode=card.querySelector('.side-profile-name'),dobNode=card.querySelector('.side-profile-dob');
+ const cards=[document.getElementById('sidebarProfileCard'),document.getElementById('pdkMoreProfileCard')].filter(Boolean);
+ if(!cards.length)return;
  const name=String(profile?.personal_name||profile?.display_name||currentUser?.display_name||currentUser?.name||'My Profile').trim();
  const url=profile?.avatar_url||'';
- avatar.replaceChildren();
- if(url){const img=document.createElement('img');img.alt='Profile photo';img.src=url;avatar.appendChild(img)}
- else avatar.textContent=name.slice(0,1).toUpperCase()||'?';
- nameNode.textContent=name;
  const dob=String(profile?.birth_date||'');
- if(dob){const d=new Date(dob+'T00:00:00');dobNode.textContent=(lang==='my'?'မွေးနေ့ · ':lang==='th'?'วันเกิด · ':'Date of Birth · ')+(Number.isNaN(d.getTime())?dob:d.toLocaleDateString(lang==='my'?'my-MM':lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric'}));dobNode.hidden=false}
- else{dobNode.textContent='';dobNode.hidden=true}
+ cards.forEach(card=>{
+  const avatar=card.querySelector('.side-profile-avatar'),nameNode=card.querySelector('.side-profile-name'),dobNode=card.querySelector('.side-profile-dob');
+  if(!avatar||!nameNode||!dobNode)return;
+  avatar.replaceChildren();
+  if(url){const img=document.createElement('img');img.alt='Profile photo';img.src=url;avatar.appendChild(img)}
+  else avatar.textContent=name.slice(0,1).toUpperCase()||'?';
+  nameNode.textContent=name;
+  if(dob){const d=new Date(dob+'T00:00:00');dobNode.textContent=(lang==='my'?'မွေးနေ့ · ':lang==='th'?'วันเกิด · ':'Date of Birth · ')+(Number.isNaN(d.getTime())?dob:d.toLocaleDateString(lang==='my'?'my-MM':lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric'}));dobNode.hidden=false}
+  else{dobNode.textContent='';dobNode.hidden=true}
+ });
 }
 function loadSidebarProfile(){
  if(!currentUser?.id)return;
@@ -5681,6 +5696,8 @@ function renderOwnerMobileTabs(){
  if(!tabs||!panel||!moreNav)return;
  const enabled=!!(currentUser&&currentRole==='owner');
  document.body.classList.toggle('pdk-owner-mobile-tabs-active',enabled);
+ const moreLanguage=document.getElementById('pdkMoreLanguage');if(moreLanguage)moreLanguage.value=lang;
+ if(sidebarProfileCache)updateSidebarProfileCard(sidebarProfileCache);
  tabs.style.display=enabled?'':'none';
  if(!enabled){panel.classList.remove('open');document.getElementById('pdkOwnerMobileMoreShade')?.classList.remove('open');return}
  const primary=['sale','entry','playing','customervisits'];
@@ -5710,6 +5727,10 @@ function bindOwnerMobileTabs(){
  moreNav?.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b){e.preventDefault();toggleOwnerMobileMore(false);go(b.dataset.page)}});
  document.getElementById('pdkOwnerMobileMoreClose')?.addEventListener('click',()=>toggleOwnerMobileMore(false));
  document.getElementById('pdkOwnerMobileMoreShade')?.addEventListener('click',()=>toggleOwnerMobileMore(false));
+ const moreLanguage=document.getElementById('pdkMoreLanguage');
+ if(moreLanguage&&!moreLanguage.dataset.bound){moreLanguage.value=lang;moreLanguage.addEventListener('change',e=>{lang=e.target.value;localStorage.setItem('tctl-lang',lang);const sideLanguage=document.getElementById('language');if(sideLanguage)sideLanguage.value=lang;render(true);applyUILanguage()});moreLanguage.dataset.bound='1'}
+ const moreLogout=document.getElementById('pdkMoreLogout');
+ if(moreLogout&&!moreLogout.dataset.bound){moreLogout.addEventListener('click',()=>document.getElementById('ownerLogout')?.click());moreLogout.dataset.bound='1'}
  tabs.dataset.bound='1';
 }
 
