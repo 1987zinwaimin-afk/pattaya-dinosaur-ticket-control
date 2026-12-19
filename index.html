@@ -4675,7 +4675,7 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
  <button type="button" data-page="sale"><span class="pdk-tab-icon">🎟️</span><span>Sale</span></button>
  <button type="button" data-page="entry"><span class="pdk-tab-icon">🎫</span><span>Entry</span></button>
  <button type="button" data-page="playing"><span class="pdk-tab-icon">🎮</span><span>Playing</span></button>
- <button type="button" data-page="customervisits"><span class="pdk-tab-icon">👥</span><span>Visits</span></button>
+ <button type="button" data-page="customervisits"><span class="pdk-tab-icon">👥</span><span>Customer Visits</span></button>
  <button type="button" data-action="more"><span class="pdk-tab-icon">☰</span><span>More</span></button>
 </nav>
 
@@ -5686,8 +5686,7 @@ function renderOwnerMobileTabs(){
  const primary=['sale','entry','playing','customervisits'];
  tabs.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
  tabs.querySelector('[data-action="more"]')?.classList.toggle('active',!primary.includes(page));
- const allowed=PAGES.filter(p=>!primary.includes(p.id)&&p.id!=='event'?true:true)
-  .filter(p=>!primary.includes(p.id))
+ const allowed=PAGES.filter(p=>!primary.includes(p.id))
   .filter(p=>(p.id!=='staff'||canViewOwnerStaffActivity())&&(p.id!=='festivals'||canViewOwnerStaffActivity())&&(p.id!=='recordcleanup'||canViewOwnerStaffActivity()));
  moreNav.innerHTML=allowed.map(p=>'<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'">'+p.icon+' '+(p[lang]||p.en)+'</button>').join('');
 }
