@@ -227,6 +227,15 @@
     const card = document.getElementById('appDateTime');
     if (!card || !currentUser) return;
     const selected = activeDateAndTitle();
+    // Apply the Owner normal-day Video ON/OFF layout immediately and synchronously.
+    // It only depends on the local setting, so it must not wait for (or fail with) the media fetch.
+    const staffDateTime = !!card.closest('#pdkStaffDateTimeDock');
+    let normalVideoDisabled = false;
+    if (!staffDateTime && !selected.title) {
+      try { normalVideoDisabled = localStorage.getItem('pdk-owner-normal-day-video-v1') === 'off'; } catch (_) {}
+    }
+    card.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled);
+    document.documentElement.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled);
     try {
       const rows = await fetchMedia(!!force);
       const normalRows = rows
@@ -238,13 +247,6 @@
       // Festival-day media has strict priority and must match the selected event.
       // On every ordinary day, keep the latest configured Normal-day video active
       // for both Owner and Staff instead of requiring a separate upload per date.
-      const staffDateTime = !!card.closest('#pdkStaffDateTimeDock');
-      let normalVideoDisabled = false;
-      if (!staffDateTime && !selected.title) {
-        try { normalVideoDisabled = localStorage.getItem('pdk-owner-normal-day-video-v1') === 'off'; } catch (_) {}
-      }
-      card.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled);
-      document.documentElement.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled);
       let row = selected.title
         ? (rows.find(x => x.festival_date === selected.date && String(x.festival_name || '').trim().toLowerCase() === String(selected.title || '').trim().toLowerCase() && x.festival_kind !== 'normal')
           || (staffDateTime
