@@ -5306,7 +5306,7 @@ async function startCloudSession(session){
   if(currentRole!=='owner'){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error('This account is not marked as Owner. Please use the existing Owner account; do not create another account.')}
   // Hide the legacy banner immediately after Owner verification, before the Date & Time dock mounts.
   // This prevents a one-frame overlap while Cloud data and the first Dashboard render are loading.
-  document.documentElement.classList.add('pdk-owner-hide-brand-header');
+  document.documentElement.classList.add('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=true;legacyOwnerHeader.style.setProperty('display','none','important');legacyOwnerHeader.setAttribute('aria-hidden','true');}
    chatPresenceStart().catch(error=>console.warn('Owner Team Chat presence startup failed:',error?.message||error));
   // Refresh the already-authorized push endpoint whenever Owner signs in; never prompt automatically.
   refreshOwnerPushSubscription().catch(e=>console.warn('Owner push subscription refresh failed:',e.message||e));
@@ -8082,7 +8082,7 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
   if(cloudChannel){await sb.removeChannel(cloudChannel);cloudChannel=null}
   if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}
   if(staffNotifyTimer){clearInterval(staffNotifyTimer);staffNotifyTimer=null}
-  currentUser=null;currentRole='staff';document.documentElement.classList.remove('pdk-owner-hide-brand-header');const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
+  currentUser=null;currentRole='staff';document.documentElement.classList.remove('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=false;legacyOwnerHeader.style.removeProperty('display');legacyOwnerHeader.removeAttribute('aria-hidden');}const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
   document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');
   document.getElementById('authError').textContent='You have been logged out safely.';
   const authScreen=document.getElementById('authScreen');authScreen.classList.remove('owner-dashboard-loading');
@@ -9861,7 +9861,7 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #ownerEmergencyAlarmHeader{
    });
   }
   mounted=true;
-  document.documentElement.classList.add('pdk-owner-hide-brand-header');
+  document.documentElement.classList.add('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=true;legacyOwnerHeader.style.setProperty('display','none','important');legacyOwnerHeader.setAttribute('aria-hidden','true');}
   const syncDockHeight=()=>{const h=Math.ceil(dock.getBoundingClientRect().height);if(h>0)document.documentElement.style.setProperty('--pdk-header-height',h+'px');};
   syncDockHeight();
   if(!dock.__pdkTopDockResizeObserver&&'ResizeObserver'in window){dock.__pdkTopDockResizeObserver=new ResizeObserver(syncDockHeight);dock.__pdkTopDockResizeObserver.observe(dock);}
