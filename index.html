@@ -10220,7 +10220,7 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #ownerEmergencyAlarmHeader{
     if(typeof window.__pdkSyncDateTimeVideo==='function')window.__pdkSyncDateTimeVideo();
    });
   }
-  if(videoToggle.parentNode!==bar)bar.appendChild(videoToggle);
+  if(videoToggle.parentNode!==card)card.appendChild(videoToggle);
   function updateVideoToggle(){
    let isOff=false;try{isOff=localStorage.getItem('pdk-owner-normal-day-video-v1')==='off'}catch(_){}
    videoToggle.textContent=isOff?'▶ Video OFF':'⏸ Video ON';
@@ -10829,5 +10829,28 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
  }
  html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #appDateTime .app-datetime-date{left:10px!important}
  html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #appDateTime .app-datetime-clock{right:10px!important}
+}
+</style>
+
+<style id="pdk-owner-video-toggle-top-right-v3">
+/* Keep Video ON/OFF attached to the Date & Time card, not in the Menu/Alarm control row. */
+#pdkDateTimeDock #appDateTime.app-datetime{position:relative!important}
+#pdkDateTimeDock #appDateTime .pdk-owner-normal-video-toggle{
+  position:absolute!important;top:7px!important;right:8px!important;z-index:40!important;
+  width:auto!important;min-width:76px!important;height:28px!important;min-height:28px!important;
+  padding:0 7px!important;border-radius:7px!important;font-size:10px!important;
+  line-height:1!important;box-shadow:0 1px 5px rgba(0,0,0,.22)!important;
+}
+html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #appDateTime .app-datetime-clock{
+  right:94px!important;max-width:43%!important;
+}
+@media(max-width:700px){
+  #pdkDateTimeDock #appDateTime .pdk-owner-normal-video-toggle{
+    top:7px!important;right:6px!important;min-width:70px!important;width:70px!important;
+    height:26px!important;min-height:26px!important;padding:0 5px!important;font-size:9px!important;
+  }
+  html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #appDateTime .app-datetime-clock{
+    right:82px!important;max-width:43%!important;
+  }
 }
 </style>
