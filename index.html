@@ -4495,7 +4495,22 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 .chat-message-status{font-size:10px;letter-spacing:.1px}
 @media(max-width:520px){.emergency-alarm-card{border-radius:19px!important;padding:19px 16px!important}.emergency-alarm-symbol{width:56px;height:56px;font-size:29px}.emergency-alarm-card>p{font-size:13px}.emergency-alarm-details{font-size:11px;padding:10px}.emergency-alarm-actions{gap:7px}.emergency-alarm-actions button{flex-basis:100%;min-height:46px}.staff-alarm-popover{max-width:calc(100vw - 16px)}}
 </style>
-</head>
+<style>
+#pageContent[data-ui-page="my-profile"] .my-profile-panel{max-width:680px;margin:0 auto;padding:clamp(14px,3vw,22px);border-radius:18px}
+#pageContent[data-ui-page="my-profile"] .my-profile-heading h2{margin:0;color:var(--gold);font-size:1.35rem}
+#pageContent[data-ui-page="my-profile"] .my-profile-heading p{margin:5px 0 16px}
+#pageContent[data-ui-page="my-profile"] .my-profile-photo-area{display:flex;align-items:center;gap:16px;padding:14px;margin:4px 0 18px;border:1px solid var(--line);border-radius:16px;background:#061a2b88}
+#pageContent[data-ui-page="my-profile"] .my-profile-avatar{width:104px;height:104px;flex:0 0 104px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(140deg,#1c4a6b,#10253d);border:3px solid var(--gold);font-size:36px;font-weight:800;color:#fff}
+#pageContent[data-ui-page="my-profile"] .my-profile-avatar img{width:100%;height:100%;object-fit:cover}
+#pageContent[data-ui-page="my-profile"] .my-profile-photo-actions{display:flex;align-items:flex-start;flex-direction:column;gap:8px;min-width:0}
+#pageContent[data-ui-page="my-profile"] .my-profile-upload,#pageContent[data-ui-page="my-profile"] .my-profile-remove{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border:1px solid #52718d;border-radius:11px;background:#123b5b;color:#fff;font-weight:700;cursor:pointer;margin:0}
+#pageContent[data-ui-page="my-profile"] .my-profile-remove{background:#54212b;border-color:#9c4b59}
+#pageContent[data-ui-page="my-profile"] label:not(.my-profile-upload){margin:13px 0 6px}
+#pageContent[data-ui-page="my-profile"] input:not([type=file]){min-height:46px}
+#pageContent[data-ui-page="my-profile"] .my-profile-message{min-height:22px;color:#ffdc91;font-size:.9rem}
+#pageContent[data-ui-page="my-profile"] .my-profile-save{width:100%;min-height:48px}
+@media(max-width:420px){#pageContent[data-ui-page="my-profile"] .my-profile-photo-area{gap:12px;padding:10px}#pageContent[data-ui-page="my-profile"] .my-profile-avatar{width:84px;height:84px;flex-basis:84px}#pageContent[data-ui-page="my-profile"] .my-profile-upload,#pageContent[data-ui-page="my-profile"] .my-profile-remove{font-size:12px;min-height:38px;padding:7px 10px}}
+</style></head>
 <body>
 <header class="top brand-header"><img class="brand-banner" src="/file_000000002a408207ab0d9bef49f92c89.png" alt="Pattaya Dinosaur Kingdom" fetchpriority="high"><span class="green-dino-cover" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="none"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b9d35"/><stop offset=".55" stop-color="#245b28"/><stop offset="1" stop-color="#103b25"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bbd45"/><stop offset=".6" stop-color="#3f792d"/><stop offset="1" stop-color="#174629"/></linearGradient></defs><path d="M0 70 Q10 43 26 49 Q34 20 48 37 Q57 5 72 30 Q90 13 94 42 Q112 28 120 55 L120 70Z" fill="#173f27"/><g fill="url(#leafA)" stroke="#163d24" stroke-width="1.2"><path d="M9 70 Q-2 34 17 7 Q31 34 9 70Z"/><path d="M26 70 Q12 30 38 1 Q47 36 26 70Z"/><path d="M48 70 Q32 29 58 4 Q68 38 48 70Z"/><path d="M69 70 Q55 31 82 7 Q91 42 69 70Z"/><path d="M91 70 Q78 39 105 14 Q111 45 91 70Z"/><path d="M109 70 Q96 47 117 28 Q124 52 109 70Z"/></g><g fill="url(#leafB)" stroke="#1b4b29" stroke-width="1"><path d="M4 66 Q17 37 32 40 Q25 62 4 66Z"/><path d="M30 67 Q42 38 59 39 Q51 62 30 67Z"/><path d="M57 68 Q72 38 89 43 Q78 64 57 68Z"/><path d="M83 69 Q99 45 116 49 Q105 67 83 69Z"/></g><g stroke="#b2c96a" stroke-width="1" opacity=".65" fill="none"><path d="M9 68L17 10M26 68L38 4M48 68L58 7M69 68L82 10M91 68L105 17"/></g></svg></span><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="ownerEmergencyAlarmHeader" class="owner-emergency-alarm-header" aria-label="Send Emergency Alarm to all Normal Staff" title="Emergency Alarm" hidden>🚨</button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
 <script id="pdk-header-height-sync-v2">
@@ -4611,7 +4626,7 @@ const SUPABASE_KEY="sb_publishable_7A7k-Dh3I7r3Gxk7EaakOQ_GLDon5wm";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'ticket-control-owner-auth-v1'}});
 let authMode="signin",currentUser=null,currentRole="staff",cloudReady=false,cloudChannel=null;
 const DEPTS=[{id:'sale',en:'Sale Ticket Department',th:'แผนกจำหน่ายตั๋ว',my:'လက်မှတ်အရောင်းဌာန',icon:'🎟️'},{id:'entry',en:'Entry Ticket Department',th:'แผนกบัตรเข้าชม',my:'ဝင်ခွင့်လက်မှတ်ဌာန',icon:'🎫'},{id:'playing',en:'Playing Ticket Department',th:'แผนกบัตรเครื่องเล่น',my:'ကစားစရာလက်မှတ်ဌာန',icon:'🎮'},{id:'event',en:'Event Ticket Department',th:'แผนกบัตรกิจกรรม',my:'ပွဲလက်မှတ်ဌာန',icon:'🎪'}];
-const PAGES=[{id:'chat',en:'Team Chat',th:'แชททีม',my:'အဖွဲ့လိုက် စကားပြော',icon:'💬'},{id:'dashboard',en:'Dashboard',th:'แดชบอร์ด',my:'ဒက်ရှ်ဘုတ်',icon:'◈'},...DEPTS,{id:'train',en:'Garden Train',th:'Garden Train',my:'Garden Train',icon:'🚆'},{id:'monthly',en:'Monthly Summary',th:'สรุปรายเดือน',my:'လစဉ်အနှစ်ချုပ်',icon:'▥'},{id:'payroll',en:'Staff Payroll',th:'เงินเดือนพนักงาน',my:'ဝန်ထမ်းလစာ',icon:'฿'},{id:'owner',en:'Owner Database',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်',icon:'♙'},{id:'staff',en:'Staff Database',th:'ฐานข้อมูลพนักงาน',my:'ဝန်ထမ်းဒေတာဘေ့စ်',icon:'♧'},{id:'archive',en:'Archived Tickets',th:'ตั๋วที่เก็บถาวร',my:'သိမ်းဆည်းထားသော လက်မှတ်များ',icon:'🗂️'},{id:'eventhistory',en:'Event History',th:'ประวัติงานอีเวนต์',my:'ပွဲမှတ်တမ်း',icon:'🗂️'},{id:'festivals',en:'Thailand Festival Calendar',th:'ปฏิทินเทศกาลไทย',my:'ထိုင်းပွဲတော် ပြက္ခဒိန်',icon:'🎉'},{id:'customervisits',en:'Customer Visits',th:'บันทึกผู้เข้าชม',my:'ဧည့်သည်မှတ်တမ်း',icon:'👥'},{id:'recordcleanup',en:'Monthly Record Cleanup',th:'ลบข้อมูลรายเดือน',my:'လစဉ်စာရင်းဖျက်ရန်',icon:'🧹'},{id:'settings',en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်များ',icon:'⚙'}];
+const PAGES=[{id:'myprofile',en:'My Profile',th:'โปรไฟล์ของฉัน',my:'ကျွန်ုပ်၏ Profile',icon:'👤'},{id:'chat',en:'Team Chat',th:'แชททีม',my:'အဖွဲ့လိုက် စကားပြော',icon:'💬'},{id:'dashboard',en:'Dashboard',th:'แดชบอร์ด',my:'ဒက်ရှ်ဘုတ်',icon:'◈'},...DEPTS,{id:'train',en:'Garden Train',th:'Garden Train',my:'Garden Train',icon:'🚆'},{id:'monthly',en:'Monthly Summary',th:'สรุปรายเดือน',my:'လစဉ်အနှစ်ချုပ်',icon:'▥'},{id:'payroll',en:'Staff Payroll',th:'เงินเดือนพนักงาน',my:'ဝန်ထမ်းလစာ',icon:'฿'},{id:'owner',en:'Owner Database',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်',icon:'♙'},{id:'staff',en:'Staff Database',th:'ฐานข้อมูลพนักงาน',my:'ဝန်ထမ်းဒေတာဘေ့စ်',icon:'♧'},{id:'archive',en:'Archived Tickets',th:'ตั๋วที่เก็บถาวร',my:'သိမ်းဆည်းထားသော လက်မှတ်များ',icon:'🗂️'},{id:'eventhistory',en:'Event History',th:'ประวัติงานอีเวนต์',my:'ပွဲမှတ်တမ်း',icon:'🗂️'},{id:'festivals',en:'Thailand Festival Calendar',th:'ปฏิทินเทศกาลไทย',my:'ထိုင်းပွဲတော် ပြက္ခဒိန်',icon:'🎉'},{id:'customervisits',en:'Customer Visits',th:'บันทึกผู้เข้าชม',my:'ဧည့်သည်မှတ်တမ်း',icon:'👥'},{id:'recordcleanup',en:'Monthly Record Cleanup',th:'ลบข้อมูลรายเดือน',my:'လစဉ်စာရင်းဖျက်ရန်',icon:'🧹'},{id:'settings',en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်များ',icon:'⚙'}];
 const T={en:{types:'Ticket types',qty:'Total quantity',value:'Inventory value',add:'＋ Add Ticket',save:'▤ Save Report',share:'↗ Share Report',search:'⌕ Search tickets...',none:'No tickets saved yet.',noHint:'Use Add Ticket to create your first real ticket.',sold:'Tickets sold',total:'Total',edit:'✎ Edit',more:'⋮ More',addQty:'＋ Add quantity',clear:'Clear quantity',del:'Delete ticket',name:'Ticket name',price:'Price (THB)',initial:'Initial quantity',image:'Ticket image',saveTicket:'Save ticket',cancel:'Cancel',location:'Event location',records:'Ticket records',today:'Today',month:'Month',custom:'Custom range',from:'From date',to:'To date',report:'Generate report',staffName:'Staff name',department:'Department',loginHistory:'Staff login activity is not connected yet.',cloud:'Cloud status',cloudMsg:'Connected to Ticket Control Live cloud database. Ticket changes sync in real time.',light:'Light theme',dark:'Dark theme',noReport:'No report data for this range.',addSuccess:'Ticket saved in this browser.',quantityPrompt:'Enter quantity to add',editTitle:'Edit ticket',newTitle:'Add ticket',reportSaved:'Report downloaded.',staffNotice:'Manage staff profiles, login activity and active status.'},th:{types:'ประเภทตั๋ว',qty:'จำนวนตั๋วทั้งหมด',value:'มูลค่าสต็อก',add:'＋ เพิ่มตั๋ว',save:'▤ บันทึกรายงาน',share:'↗ แชร์รายงาน',search:'⌕ ค้นหาตั๋ว...',none:'ยังไม่มีตั๋วที่บันทึก',noHint:'กดเพิ่มตั๋วเพื่อสร้างรายการแรก',sold:'จำนวนที่ขาย',total:'รวม',edit:'✎ แก้ไข',more:'⋮ เพิ่มเติม',addQty:'＋ เพิ่มจำนวน',clear:'ล้างจำนวน',del:'ลบตั๋ว',name:'ชื่อตั๋ว',price:'ราคา (THB)',initial:'จำนวนเริ่มต้น',image:'รูปภาพตั๋ว',saveTicket:'บันทึกตั๋ว',cancel:'ยกเลิก',location:'สถานที่จัดงาน',records:'รายการตั๋ว',today:'รายวัน',month:'รายเดือน',custom:'ช่วงวันที่กำหนด',from:'ตั้งแต่วันที่',to:'ถึงวันที่',report:'สร้างรายงาน',staffName:'ชื่อพนักงาน',department:'แผนก',loginHistory:'ยังไม่ได้เชื่อมต่อประวัติการเข้าสู่ระบบ',cloud:'สถานะคลาวด์',cloudMsg:'เชื่อมต่อฐานข้อมูล Ticket Control Live แล้ว รายการตั๋วจะซิงก์แบบเรียลไทม์',light:'ธีมสว่าง',dark:'ธีมมืด',noReport:'ไม่มีข้อมูลรายงานในช่วงนี้',addSuccess:'บันทึกตั๋วในเบราว์เซอร์แล้ว',quantityPrompt:'ใส่จำนวนที่ต้องการเพิ่ม',editTitle:'แก้ไขตั๋ว',newTitle:'เพิ่มตั๋ว',reportSaved:'ดาวน์โหลดรายงานแล้ว',staffNotice:'ยังไม่ได้ตั้งค่าบัญชีพนักงานและการเข้าสู่ระบบที่ปลอดภัย'}};
 let lang=localStorage.getItem('tctl-lang')||'en',page='dashboard',tickets=readTickets(),lastInput={},theme=localStorage.getItem('tctl-theme-owner')||'dark';if(theme==='emerald'||theme==='midnight'||theme==='luxury'){theme='dark';localStorage.setItem('tctl-theme-owner',theme);}
 function readTickets(){
@@ -5513,6 +5528,7 @@ function navRender(){
  const nav=document.getElementById('nav');if(!nav)return;
  const allowedPages=PAGES.filter(p=>(p.id!=='staff'||canViewOwnerStaffActivity())&&(p.id!=='festivals'||canViewOwnerStaffActivity())&&(p.id!=='recordcleanup'||canViewOwnerStaffActivity()));
  const groups=[
+  {id:'my-account',label:{en:'MY ACCOUNT',th:'บัญชีของฉัน',my:'ကျွန်ုပ်၏အကောင့်'},ids:['myprofile']},
   {id:'workspace',label:{en:'WORKSPACE',th:'พื้นที่ทำงาน',my:'အလုပ်နေရာ'},ids:['chat','dashboard',...DEPTS.map(d=>d.id),'train']},
   {id:'owner-database',label:{en:'OWNER DATABASE',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်'},ids:['owner','festivals','eventhistory','archive','recordcleanup','settings']},
   {id:'staff-database',label:{en:'STAFF DATABASE',th:'ฐานข้อมูลพนักงาน',my:'ဝန်ထမ်းဒေတာဘေ့စ်'},ids:['staff','payroll','monthly','customervisits']}
@@ -5525,6 +5541,60 @@ function navRender(){
  if(!nav.dataset.clickBound){nav.addEventListener('click',function(e){const b=e.target.closest('button[data-page]');if(!b||!nav.contains(b))return;e.preventDefault();e.stopPropagation();go(b.dataset.page)},true);nav.dataset.clickBound='1'}
 }
 function go(p){if(p==='recordcleanup'&&!canViewOwnerStaffActivity()){alert('Monthly Record Cleanup is available to the Owner account only.');return}if(p==='festivals'&&!canViewOwnerStaffActivity()){alert('Thailand Festival Calendar ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p==='staff'&&!canViewOwnerStaffActivity()){alert('Staff Activity ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p!=='event')activeEventLocationNo='';page=p;try{if(currentRole==='owner'&&currentUser){if(p==='festivals')localStorage.setItem('tctl-owner-last-page-v1','festivals');else if(localStorage.getItem('tctl-owner-last-page-v1')==='festivals')localStorage.removeItem('tctl-owner-last-page-v1')}}catch(storageError){console.warn('Owner page preference could not be saved:',storageError)}const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render(true)}
+
+async function profileCompressImage(file){
+ if(!file||!/^image\\/(jpeg|png|webp)$/.test(file.type))throw new Error('Choose a JPG, PNG or WebP image.');
+ if(file.size>12*1024*1024)throw new Error('Please choose an image smaller than 12 MB.');
+ const bitmap=await createImageBitmap(file);
+ const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ const blob=await new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(new Error('Image compression failed')),'image/webp',0.84));
+ if(blob.size>5*1024*1024)throw new Error('Compressed photo is still too large. Please choose another image.');
+ return blob;
+}
+async function renderMyProfile(){
+ const root=document.getElementById('pageContent');if(!root)return;
+ root.dataset.uiPage='my-profile';
+ const tx=(en,th,my)=>lang==='my'?my:lang==='th'?th:en;
+ root.innerHTML='<section class="panel my-profile-panel"><div class="my-profile-heading"><div><h2>'+tx('My Profile','โปรไฟล์ของฉัน','ကျွန်ုပ်၏ Profile')+'</h2><p class="subtle">'+tx('Manage your personal photo and details.','จัดการรูปภาพและข้อมูลส่วนตัว','ကိုယ်ပိုင်ဓာတ်ပုံနှင့် အချက်အလက်များကို ပြင်ဆင်ပါ။')+'</p></div></div><form id="myProfileForm"><div class="my-profile-photo-area"><div class="my-profile-avatar" id="myProfileAvatar">?</div><div class="my-profile-photo-actions"><label class="my-profile-upload" for="myProfilePhoto">'+tx('Choose photo','เลือกรูปภาพ','ဓာတ်ပုံရွေးရန်')+'</label><input id="myProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="myProfileRemovePhoto" class="my-profile-remove">'+tx('Remove photo','ลบรูปภาพ','ဓာတ်ပုံဖယ်ရှားရန်')+'</button><small>'+tx('JPG, PNG or WebP · auto-compressed','JPG, PNG หรือ WebP · บีบอัดอัตโนมัติ','JPG, PNG သို့မဟုတ် WebP · အလိုအလျောက်ချုံ့ပေးမည်')+'</small></div></div><label for="myProfileName">'+tx('Name','ชื่อ','အမည်')+'</label><input id="myProfileName" name="personal_name" maxlength="80" required autocomplete="name" placeholder="'+tx('Enter your name','กรอกชื่อของคุณ','အမည်ထည့်ပါ')+'"><label for="myProfileBirthDate">'+tx('Date of Birth','วันเกิด','မွေးနေ့')+'</label><input id="myProfileBirthDate" name="birth_date" type="date" max="'+new Date().toISOString().slice(0,10)+'"><p class="subtle">'+tx('Only your own profile can be edited from this account.','บัญชีนี้สามารถแก้ไขได้เฉพาะโปรไฟล์ของตนเอง','ဤ Account မှ မိမိ Profile ကိုသာ ပြင်ဆင်နိုင်ပါသည်။')+'</p><p id="myProfileMessage" class="my-profile-message" role="status" aria-live="polite"></p><button type="submit" class="gold my-profile-save" id="myProfileSave">'+tx('Save Profile','บันทึกโปรไฟล์','Profile သိမ်းရန်')+'</button></form></section>';
+ const msg=document.getElementById('myProfileMessage'),photoInput=document.getElementById('myProfilePhoto'),avatar=document.getElementById('myProfileAvatar'),removeBtn=document.getElementById('myProfileRemovePhoto');
+ let profile=null,selectedPhoto=null,removePhoto=false;
+ const paint=(url,name)=>{avatar.innerHTML=url?'<img alt="Profile photo" src="'+String(url).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">':String(name||'?').trim().slice(0,1).toUpperCase()||'?';};
+ try{
+  const {data,error}=await sb.from('profiles').select('display_name,personal_name,birth_date,avatar_url,role,is_archived').eq('id',currentUser.id).maybeSingle();
+  if(error)throw error;if(!data||data.is_archived)throw new Error('Your active profile could not be found.');
+  profile=data;
+  document.getElementById('myProfileName').value=data.personal_name||data.display_name||'';
+  document.getElementById('myProfileBirthDate').value=data.birth_date||'';
+  paint(data.avatar_url,data.personal_name||data.display_name);
+ }catch(e){msg.textContent=(e.message||'Could not load your profile.');return}
+ photoInput.addEventListener('change',()=>{selectedPhoto=photoInput.files?.[0]||null;removePhoto=false;if(selectedPhoto){const preview=URL.createObjectURL(selectedPhoto);paint(preview,document.getElementById('myProfileName').value)}}); 
+ document.getElementById('myProfileName').addEventListener('input',e=>{if(!selectedPhoto&&!profile.avatar_url)paint('',e.target.value)});
+ removeBtn.addEventListener('click',()=>{selectedPhoto=null;removePhoto=true;photoInput.value='';paint('',document.getElementById('myProfileName').value)});
+ document.getElementById('myProfileForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=document.getElementById('myProfileSave');btn.disabled=true;msg.textContent=tx('Saving…','กำลังบันทึก…','သိမ်းဆည်းနေသည်…');
+  try{
+   const personalName=document.getElementById('myProfileName').value.trim(),birthDate=document.getElementById('myProfileBirthDate').value||null;
+   if(!personalName||personalName.length>80)throw new Error('Name must be between 1 and 80 characters.');
+   if(birthDate&&birthDate>new Date().toISOString().slice(0,10))throw new Error('Date of Birth cannot be in the future.');
+   let avatarUrl=removePhoto?null:(profile.avatar_url||null);
+   if(selectedPhoto){
+    const blob=await profileCompressImage(selectedPhoto),path=currentUser.id+'/'+Date.now()+'.webp';
+    const {error:uploadError}=await sb.storage.from('profile-photos').upload(path,blob,{contentType:'image/webp',upsert:true,cacheControl:'3600'});
+    if(uploadError)throw uploadError;
+    const {data:publicData}=sb.storage.from('profile-photos').getPublicUrl(path);avatarUrl=publicData.publicUrl;
+   }
+   const {data:saved,error}=await sb.rpc('save_my_profile',{p_personal_name:personalName,p_birth_date:birthDate,p_avatar_url:avatarUrl});
+   if(error)throw error;
+   profile={...profile,personal_name:saved?.personal_name||personalName,birth_date:saved?.birth_date||birthDate,avatar_url:saved?.avatar_url??avatarUrl};
+   selectedPhoto=null;removePhoto=false;photoInput.value='';paint(profile.avatar_url,personalName);
+   msg.textContent=tx('Profile saved successfully.','บันทึกโปรไฟล์เรียบร้อยแล้ว','Profile ကို အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။');
+  }catch(err){msg.textContent=(err.message||'Profile could not be saved.');}
+  finally{btn.disabled=false;}
+ });
+}
+
 async function archiveTicket(id){
  const t=tickets.find(x=>String(x.id)===String(id));if(!t||t.isArchived)return;
  if(!currentUser||!cloudReady){alert('Cloud connection is not ready. Please reconnect before archiving.');return}
@@ -6326,7 +6396,7 @@ let visible=dep()?departmentTickets():tickets.filter(t=>!t.isArchived);
 let total=backdateEntryDate?visible.reduce((a,t)=>a+(Number(backdateSalesByTicket[t.id])||0),0):visible.reduce((a,t)=>a+t.quantity,0),value=backdateEntryDate?visible.reduce((a,t)=>a+(Number(backdateSalesByTicket[t.id])||0)*(Number(t.price)||0),0):visible.reduce((a,t)=>a+t.quantity*(t.price||0),0);
 document.getElementById('stats').innerHTML='<div class="stat"><span>'+tr('types')+'</span><strong>'+visible.length+'</strong></div><div class="stat"><span>'+tr('qty')+'</span><strong>'+total.toLocaleString()+'</strong></div><div class="stat"><span>'+tr('value')+'</span><strong>'+money(value)+'</strong></div>';
 document.getElementById('stats').style.display=dep()?'':'none';
-if(page==='chat')renderTeamChat();else if(page==='train')renderTrain();else if(dep())renderDept(visible);else if(page==='archive')renderArchivedTickets();else if(page==='dashboard')renderDashboard();else if(page==='monthly')renderMonthly();else if(page==='payroll')renderPayroll();else if(page==='settings')renderSettings();else if(page==='eventhistory')renderOwnerEventHistory();else if(page==='festivals')renderThailandFestivalCalendar();else if(page==='customervisits')renderCustomerVisits();else if(page==='recordcleanup')renderOwnerMonthlyRecordCleanup();else if(page==='owner'||page==='staff')renderDatabase();else renderDashboard();
+if(page==='chat')renderTeamChat();else if(page==='train')renderTrain();else if(dep())renderDept(visible);else if(page==='archive')renderArchivedTickets();else if(page==='dashboard')renderDashboard();else if(page==='monthly')renderMonthly();else if(page==='payroll')renderPayroll();else if(page==='myprofile')renderMyProfile();else if(page==='settings')renderSettings();else if(page==='eventhistory')renderOwnerEventHistory();else if(page==='festivals')renderThailandFestivalCalendar();else if(page==='customervisits')renderCustomerVisits();else if(page==='recordcleanup')renderOwnerMonthlyRecordCleanup();else if(page==='owner'||page==='staff')renderDatabase();else renderDashboard();
  }catch(error){
   console.error('Owner page render failed:',error);
   const root=document.getElementById('pageContent');
