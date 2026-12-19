@@ -4761,15 +4761,27 @@ function eventTicketMatchesLocation(ticket,id){
 function departmentTickets(){return tickets.filter(t=>!t.isArchived&&t.department===page&&(page!=='event'||eventTicketMatchesLocation(t,selectedStaffEventLocationId)))}
 
 async function profileCompressImage(file){
- if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error('Choose a JPG, PNG or WebP image.');
+ if(!file)throw new Error('Please choose a photo first.');
+ const declaredType=String(file.type||'').toLowerCase();
+ if(declaredType&&!['image/jpeg','image/png','image/webp','application/octet-stream'].includes(declaredType))throw new Error('Choose a JPG, PNG or WebP image.');
  if(file.size>12*1024*1024)throw new Error('Please choose an image smaller than 12 MB.');
- const bitmap=await createImageBitmap(file);
- const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
- const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
- const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
- const blob=await new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(new Error('Image compression failed')),'image/webp',0.84));
- if(blob.size>5*1024*1024)throw new Error('Compressed photo is still too large. Please choose another image.');
- return blob;
+ let bitmap=null,previewUrl=null;
+ try{
+  if(typeof createImageBitmap==='function'){try{bitmap=await createImageBitmap(file)}catch(decodeError){}}
+  if(!bitmap){
+   previewUrl=URL.createObjectURL(file);
+   const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('This file is not a supported image. Please choose JPG, PNG or WebP.'));img.src=previewUrl});
+   bitmap={width:image.naturalWidth,height:image.naturalHeight,drawSource:image};
+  }
+  const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Photo editor is unavailable in this browser.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap.drawSource||bitmap,0,0,canvas.width,canvas.height);
+  let blob=await new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(new Error('Image compression failed')),'image/webp',0.84));
+  if(blob.type!=='image/webp')blob=await new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(new Error('Image compression failed')),'image/jpeg',0.86));
+  if(blob.size>5*1024*1024)throw new Error('Compressed photo is still too large. Please choose another image.');
+  return blob;
+ }finally{if(bitmap&&typeof bitmap.close==='function')bitmap.close();if(previewUrl)URL.revokeObjectURL(previewUrl)}
 }
 async function renderMyProfile(){
  const root=document.getElementById('pageContent');if(!root)return;
@@ -4798,14 +4810,16 @@ async function renderMyProfile(){
    if(birthDate&&birthDate>new Date().toISOString().slice(0,10))throw new Error('Date of Birth cannot be in the future.');
    let avatarUrl=removePhoto?null:(profile.avatar_url||null);
    if(selectedPhoto){
-    const blob=await profileCompressImage(selectedPhoto),path=currentUser.id+'/'+Date.now()+'.webp';
-    const {error:uploadError}=await sb.storage.from('profile-photos').upload(path,blob,{contentType:'image/webp',upsert:true,cacheControl:'3600'});
+    const blob=await profileCompressImage(selectedPhoto),ext=blob.type==='image/webp'?'webp':'jpg',path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+    const {error:uploadError}=await sb.storage.from('profile-photos').upload(path,blob,{contentType:blob.type,upsert:false,cacheControl:'3600'});
     if(uploadError)throw uploadError;
     const {data:publicData}=sb.storage.from('profile-photos').getPublicUrl(path);avatarUrl=publicData.publicUrl;
    }
-   const {data:saved,error}=await sb.rpc('save_my_profile',{p_personal_name:personalName,p_birth_date:birthDate,p_avatar_url:avatarUrl});
+   const {data:savedResult,error}=await sb.rpc('save_my_profile',{p_personal_name:personalName,p_birth_date:birthDate,p_avatar_url:avatarUrl});
    if(error)throw error;
-   profile={...profile,personal_name:saved?.personal_name||personalName,birth_date:saved?.birth_date||birthDate,avatar_url:saved?.avatar_url??avatarUrl};
+   const saved=Array.isArray(savedResult)?savedResult[0]:savedResult;
+   if(!saved)throw new Error('The database did not confirm the profile update. Please try again.');
+   profile={...profile,personal_name:saved.personal_name||personalName,birth_date:saved.birth_date||birthDate,avatar_url:saved.avatar_url??avatarUrl};
    selectedPhoto=null;removePhoto=false;photoInput.value='';paint(profile.avatar_url,personalName);
    msg.textContent=tx('Profile saved successfully.','บันทึกโปรไฟล์เรียบร้อยแล้ว','Profile ကို အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။');
   }catch(err){msg.textContent=(err.message||'Profile could not be saved.');}
