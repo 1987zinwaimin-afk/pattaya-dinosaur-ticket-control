@@ -9210,6 +9210,40 @@ function openThailandFestivalDate(date){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();window.addEventListener('hashchange',addButton);
 })();
 </script>
+<script id="pdk-remove-stray-newline-markers-v1">
+(function(){
+  const stray=/^(?:(?:\\/n|\\\\n)){1,8}$/;
+  function clean(root){
+    if(!root)return;
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    const remove=[];
+    while(walker.nextNode()){
+      const node=walker.currentNode;
+      if(stray.test(String(node.nodeValue||'').trim()))remove.push(node);
+    }
+    remove.forEach(node=>node.parentNode&&node.parentNode.removeChild(node));
+  }
+  function start(){
+    clean(document.body);
+    const observer=new MutationObserver(records=>{
+      for(const record of records){
+        if(record.type==='characterData'){
+          const node=record.target;
+          if(stray.test(String(node.nodeValue||'').trim()))node.parentNode&&node.parentNode.removeChild(node);
+        }
+        record.addedNodes&&record.addedNodes.forEach(node=>{
+          if(node.nodeType===Node.TEXT_NODE){
+            if(stray.test(String(node.nodeValue||'').trim()))node.parentNode&&node.parentNode.removeChild(node);
+          }else if(node.nodeType===Node.ELEMENT_NODE)clean(node);
+        });
+      }
+    });
+    observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+})();
+</script>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
