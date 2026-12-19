@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var host = String(location.hostname || '').toLowerCase();
-  var productionHosts = ['pattaya-dinosaur-ticket-control.vercel.app'];
+  var productionHosts = ['pattaya-dinosaur-ticket-control.vercel.app', 'pattaya-dinosaur-ticket-control-khant-min-htet2.vercel.app'];
   if (productionHosts.indexOf(host) !== -1) return;
   // Mark every non-production deployment as Preview before checking external libraries.
   // Staff's isolated Demo Login must never wait on the live Staff access gate.
