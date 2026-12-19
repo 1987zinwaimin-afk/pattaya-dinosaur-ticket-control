@@ -239,6 +239,12 @@
       // On every ordinary day, keep the latest configured Normal-day video active
       // for both Owner and Staff instead of requiring a separate upload per date.
       const staffDateTime = !!card.closest('#pdkStaffDateTimeDock');
+      let normalVideoDisabled = false;
+      if (!staffDateTime && !selected.title) {
+        try { normalVideoDisabled = localStorage.getItem('pdk-owner-normal-day-video-v1') === 'off'; } catch (_) {}
+      }
+      card.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled);
+      document.documentElement.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled);
       let row = selected.title
         ? (rows.find(x => x.festival_date === selected.date && String(x.festival_name || '').trim().toLowerCase() === String(selected.title || '').trim().toLowerCase() && x.festival_kind !== 'normal')
           || (staffDateTime
@@ -250,6 +256,7 @@
         : (normalRows.find(x => x.festival_date === selected.date)
           || normalRows.find(x => x.festival_date <= selected.date)
           || normalRows[0]);
+      if (normalVideoDisabled) row = null;
       const video = card.querySelector('.pdk-festival-video');
       if (!video) return;
       const source = video.querySelector('source');
@@ -892,6 +899,8 @@
 
   function boot() {
     installStyles();
+    window.__pdkSyncDateTimeVideo = () => syncDateTimeVideo(true);
+    window.addEventListener('pdk-owner-normal-video-toggle',()=>syncDateTimeVideo(true));
     seed2027 = Array.isArray(window.__pdkThailandFestivalEvents) ? window.__pdkThailandFestivalEvents.map(e=>({...e})) : [];
     lastCalendarYear = today().year;
     // Staff and Event Staff pages do not include the Owner calendar script.
