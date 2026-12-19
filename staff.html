@@ -7808,6 +7808,52 @@ input:focus,select:focus{border-color:#55d6ff!important;box-shadow:0 0 0 3px rgb
 }
 </style>
 
+
+<style id="pdk-staff-customer-visits-outer-gutter-fix-v3">
+/* Customer Visits outer width fix: target the real Staff page wrappers, not only inner cards. */
+@media(max-width:760px){
+  main.wrap:has(#staffCvForm),
+  main.wrap:has(#staffCvHistory){
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    padding-left:4px!important;
+    padding-right:4px!important;
+  }
+  #pageContent:has(#staffCvForm),
+  #pageContent:has(#staffCvHistory){
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding-left:0!important;
+    padding-right:0!important;
+  }
+  #pageContent:has(#staffCvForm)>section,
+  #pageContent:has(#staffCvHistory)>section,
+  #pageContent:has(#staffCvForm)>.panel,
+  #pageContent:has(#staffCvHistory)>.panel{
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+  #pageContent #staffCvForm,
+  #pageContent #staffCvHistory{
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+  }
+}
+</style>
+
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
