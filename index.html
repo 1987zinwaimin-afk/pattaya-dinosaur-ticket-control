@@ -5607,14 +5607,24 @@ async function renderMyProfile(){
    img.src=url;avatar.appendChild(img);
   }else avatar.textContent=String(name||'?').trim().slice(0,1).toUpperCase()||'?';
  };
- try{
-  const {data,error}=await sb.from('profiles').select('display_name,personal_name,birth_date,avatar_url,role,is_archived').eq('id',currentUser.id).maybeSingle();
-  if(error)throw error;if(!data||data.is_archived)throw new Error('Your active profile could not be found.');
-  profile=data;
-  document.getElementById('myProfileName').value=data.personal_name||data.display_name||'';
-  document.getElementById('myProfileBirthDate').value=data.birth_date||'';
-  paint(data.avatar_url,data.personal_name||data.display_name);
- }catch(e){msg.textContent=(e.message||'Could not load your profile.');return}
+ if(window.__PDK_PREVIEW_READ_ONLY__){
+  try{
+   const key='pdk-preview-profile:'+String(currentUser.id);
+   profile=JSON.parse(localStorage.getItem(key)||'null')||{display_name:currentUser.display_name||currentUser.name||'',personal_name:'',birth_date:'',avatar_url:null};
+   document.getElementById('myProfileName').value=profile.personal_name||profile.display_name||'';
+   document.getElementById('myProfileBirthDate').value=profile.birth_date||'';
+   paint(profile.avatar_url,profile.personal_name||profile.display_name);
+  }catch(e){msg.textContent='Could not load local Preview profile: '+(e.message||e);return}
+ }else{
+  try{
+   const {data,error}=await sb.from('profiles').select('display_name,personal_name,birth_date,avatar_url,role,is_archived').eq('id',currentUser.id).maybeSingle();
+   if(error)throw error;if(!data||data.is_archived)throw new Error('Your active profile could not be found.');
+   profile=data;
+   document.getElementById('myProfileName').value=data.personal_name||data.display_name||'';
+   document.getElementById('myProfileBirthDate').value=data.birth_date||'';
+   paint(data.avatar_url,data.personal_name||data.display_name);
+  }catch(e){msg.textContent=(e.message||'Could not load your profile.');return}
+ }
  let selectedPreviewUrl=null;
  photoInput.addEventListener('change',()=>{
   selectedPhoto=photoInput.files&&photoInput.files.length?photoInput.files[0]:null;removePhoto=false;
@@ -5636,6 +5646,21 @@ async function renderMyProfile(){
    if(!personalName||personalName.length>80)throw new Error('Name must be between 1 and 80 characters.');
    if(birthDate&&birthDate>new Date().toISOString().slice(0,10))throw new Error('Date of Birth cannot be in the future.');
    let avatarUrl=removePhoto?null:(profile.avatar_url||null);
+   if(window.__PDK_PREVIEW_READ_ONLY__){
+    let localPhoto=avatarUrl;
+    if(selectedPhoto){
+     msg.textContent='Preparing photo…';
+     const blob=await profileCompressImage(selectedPhoto);
+     localPhoto=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not prepare local Preview photo.'));reader.readAsDataURL(blob)});
+    }
+    const localProfile={...profile,personal_name:personalName,birth_date:birthDate,avatar_url:localPhoto};
+    localStorage.setItem('pdk-preview-profile:'+String(currentUser.id),JSON.stringify(localProfile));
+    profile=localProfile;selectedPhoto=null;removePhoto=false;photoInput.value='';
+    if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
+    paint(profile.avatar_url,personalName);
+    msg.textContent='Preview profile saved on this device only. Production data was not changed.';
+    return;
+   }
    if(selectedPhoto){
     msg.textContent='Preparing photo…';
     const blob=await profileCompressImage(selectedPhoto);
