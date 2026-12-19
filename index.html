@@ -7374,7 +7374,49 @@ function monthlyReportBuildHtml(data){
  '<h2>Daily ticket details</h2>'+dailySections+
  '<section class="monthly"><h2>Monthly total by ticket type</h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Total tickets</th><th>Total sales (THB)</th></tr></thead><tbody>'+monthlyRows+'</tbody><tfoot><tr><th colspan="3">MONTHLY GRAND TOTAL</th><th class="num">'+data.totalQuantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(data.totalAmount)+'</th></tr></tfoot></table><div class="grand"><strong>MONTHLY GRAND TOTAL</strong><strong>'+data.totalQuantity.toLocaleString('en-US')+' tickets · '+fmtMoney(data.totalAmount)+'</strong></div></section>'+
  '<p class="foot">Generated from saved daily ticket sales records. No ticket or staff data was changed.</p>'+
- '</body></html>';
+ '
+<style id="pdk-customer-visit-history-compact-controls-v1">
+/* Compact only the controls in the Owner Customer Visits > Visit history area. */
+#pageContent[data-ui-page="customervisits"] .panel:has(>#visitHistory) .section-title{
+  gap:6px!important;align-items:center!important;margin-bottom:6px!important;
+}
+#pageContent[data-ui-page="customervisits"] .panel:has(>#visitHistory) .section-title h3{
+  font-size:15px!important;line-height:1.2!important;
+}
+#pageContent[data-ui-page="customervisits"] .panel:has(>#visitHistory) .section-title label{
+  max-width:138px!important;font-size:11px!important;line-height:1.15!important;
+}
+#pageContent[data-ui-page="customervisits"] .panel:has(>#visitHistory) input,
+#pageContent[data-ui-page="customervisits"] .panel:has(>#visitHistory) select{
+  box-sizing:border-box!important;min-height:34px!important;height:34px!important;
+  padding:5px 8px!important;border-radius:8px!important;font-size:12px!important;
+}
+#pageContent[data-ui-page="customervisits"] .panel:has(>#visitHistory) .actions{
+  gap:5px!important;margin:6px 0!important;
+}
+#pageContent[data-ui-page="customervisits"] .panel:has(>#visitHistory) .actions button{
+  box-sizing:border-box!important;min-height:32px!important;height:32px!important;
+  padding:5px 8px!important;border-radius:8px!important;
+  font-size:11px!important;line-height:1.15!important;white-space:nowrap!important;
+}
+#pageContent[data-ui-page="customervisits"] .panel:has(>#visitHistory) #visitHistory{
+  padding:7px!important;border-radius:11px!important;
+}
+@media(max-width:480px){
+ #pageContent[data-ui-page="customervisits"] .panel:has(>#visitHistory) .section-title label{
+  max-width:122px!important;
+ }
+ #pageContent[data-ui-page="customervisits"] .panel:has(>#visitHistory) .actions{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+ #pageContent[data-ui-page="customervisits"] .panel:has(>#visitHistory) .actions button{
+  min-width:0!important;width:100%!important;white-space:normal!important;
+  padding:4px 5px!important;font-size:10px!important;
+ }
+}
+</style>
+
+</body></html>';
 
 }
 function monthlyReportExcelContent(data){
