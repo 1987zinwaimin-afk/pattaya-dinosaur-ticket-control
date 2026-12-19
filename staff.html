@@ -3483,6 +3483,56 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+<style>
+#pageContent[data-ui-page="my-profile"] .my-profile-panel{max-width:680px;margin:0 auto;padding:clamp(14px,3vw,22px);border-radius:18px}
+#pageContent[data-ui-page="my-profile"] .my-profile-heading h2{margin:0;color:var(--gold);font-size:1.35rem}
+#pageContent[data-ui-page="my-profile"] .my-profile-heading p{margin:5px 0 16px}
+#pageContent[data-ui-page="my-profile"] .my-profile-photo-area{display:flex;align-items:center;gap:16px;padding:14px;margin:4px 0 18px;border:1px solid var(--line);border-radius:16px;background:#061a2b88}
+#pageContent[data-ui-page="my-profile"] .my-profile-avatar{width:104px;height:104px;flex:0 0 104px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(140deg,#1c4a6b,#10253d);border:3px solid var(--gold);font-size:36px;font-weight:800;color:#fff}
+#pageContent[data-ui-page="my-profile"] .my-profile-avatar img{width:100%;height:100%;object-fit:cover}
+#pageContent[data-ui-page="my-profile"] .my-profile-photo-actions{display:flex;align-items:flex-start;flex-direction:column;gap:8px;min-width:0}
+#pageContent[data-ui-page="my-profile"] .my-profile-upload,#pageContent[data-ui-page="my-profile"] .my-profile-remove{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border:1px solid #52718d;border-radius:11px;background:#123b5b;color:#fff;font-weight:700;cursor:pointer;margin:0}
+#pageContent[data-ui-page="my-profile"] .my-profile-remove{background:#54212b;border-color:#9c4b59}
+#pageContent[data-ui-page="my-profile"] label:not(.my-profile-upload){margin:13px 0 6px}
+#pageContent[data-ui-page="my-profile"] input:not([type=file]){min-height:46px}
+#pageContent[data-ui-page="my-profile"] .my-profile-message{min-height:22px;color:#ffdc91;font-size:.9rem}
+#pageContent[data-ui-page="my-profile"] .my-profile-save{width:100%;min-height:48px}
+@media(max-width:420px){#pageContent[data-ui-page="my-profile"] .my-profile-photo-area{gap:12px;padding:10px}#pageContent[data-ui-page="my-profile"] .my-profile-avatar{width:84px;height:84px;flex-basis:84px}#pageContent[data-ui-page="my-profile"] .my-profile-upload,#pageContent[data-ui-page="my-profile"] .my-profile-remove{font-size:12px;min-height:38px;padding:7px 10px}}
+</style><style id="pdk-my-profile-compact-v2">
+#pageContent[data-ui-page="my-profile"]{min-width:0}
+#pageContent[data-ui-page="my-profile"] .my-profile-panel{width:min(100%,560px)!important;max-width:560px!important;margin:0 auto!important;padding:clamp(12px,2.5vw,18px)!important;border-radius:16px!important}
+#pageContent[data-ui-page="my-profile"] .my-profile-heading h2{font-size:1.15rem!important;line-height:1.25}
+#pageContent[data-ui-page="my-profile"] .my-profile-heading p{font-size:.82rem!important;line-height:1.4;margin:3px 0 11px!important}
+#pageContent[data-ui-page="my-profile"] #myProfileForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;row-gap:7px}
+#pageContent[data-ui-page="my-profile"] .my-profile-photo-area{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 12px!important;margin:0 0 3px!important;border-radius:13px!important}
+#pageContent[data-ui-page="my-profile"] .my-profile-avatar{width:72px!important;height:72px!important;flex:0 0 72px!important;border-width:2px!important;font-size:27px!important}
+#pageContent[data-ui-page="my-profile"] .my-profile-photo-actions{flex:1;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px 8px!important}
+#pageContent[data-ui-page="my-profile"] .my-profile-photo-actions small{flex-basis:100%;font-size:10px;line-height:1.25;opacity:.78}
+#pageContent[data-ui-page="my-profile"] .my-profile-upload,#pageContent[data-ui-page="my-profile"] .my-profile-remove{min-height:36px!important;padding:6px 10px!important;border-radius:9px!important;font-size:12px!important}
+#pageContent[data-ui-page="my-profile"] #myProfileForm>label{margin:3px 0 0!important;font-size:12px!important;font-weight:750}
+#pageContent[data-ui-page="my-profile"] #myProfileForm>input:not([type=file]){width:100%;min-width:0;min-height:40px!important;height:40px;padding:8px 10px!important;border-radius:10px!important;font-size:14px!important}
+#pageContent[data-ui-page="my-profile"] #myProfileForm>p.subtle{grid-column:1/-1;margin:3px 0 0!important;font-size:11px!important;line-height:1.35}
+#pageContent[data-ui-page="my-profile"] .my-profile-message{grid-column:1/-1;min-height:16px!important;margin:0!important;font-size:11px!important;line-height:1.35}
+#pageContent[data-ui-page="my-profile"] .my-profile-save{grid-column:1/-1;width:100%;min-height:42px!important;padding:9px 14px!important;border-radius:10px!important;font-size:13px!important}
+@media(max-width:480px){
+ #pageContent[data-ui-page="my-profile"] .my-profile-panel{padding:12px!important;border-radius:14px!important}
+ #pageContent[data-ui-page="my-profile"] #myProfileForm{grid-template-columns:minmax(0,1fr);row-gap:5px}
+ #pageContent[data-ui-page="my-profile"] .my-profile-photo-area{gap:10px;padding:9px!important}
+ #pageContent[data-ui-page="my-profile"] .my-profile-avatar{width:64px!important;height:64px!important;flex-basis:64px!important}
+ #pageContent[data-ui-page="my-profile"] .my-profile-photo-actions{gap:5px 6px!important}
+ #pageContent[data-ui-page="my-profile"] #myProfileForm>label{margin-top:4px!important}
+ #pageContent[data-ui-page="my-profile"] #myProfileForm>p.subtle{margin-top:5px!important}
+}
+</style>
+
+<style id="pdk-datetime-vertical-compact-20261219">
+/* Date Time card: reduce vertical bulk only; preserve full horizontal width and contents. */
+.app-datetime{padding-top:6px!important;padding-bottom:6px!important;margin-top:6px!important;margin-bottom:8px!important;min-height:0!important}
+.app-datetime-date,.app-datetime-clock{gap:1px!important}
+.app-datetime-date strong,.app-datetime-clock strong{line-height:1.08!important}
+.app-datetime-caption{line-height:1.05!important}
+@media(max-width:380px){.app-datetime{padding-top:5px!important;padding-bottom:5px!important;margin-top:5px!important;margin-bottom:7px!important}}
+</style>
 </head>
 <body>
 <header class="top brand-header"><img class="brand-banner" src="/file_000000002a408207ab0d9bef49f92c89.png" alt="Pattaya Dinosaur Kingdom" fetchpriority="high"><span class="green-dino-cover" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="none"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b9d35"/><stop offset=".55" stop-color="#245b28"/><stop offset="1" stop-color="#103b25"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bbd45"/><stop offset=".6" stop-color="#3f792d"/><stop offset="1" stop-color="#174629"/></linearGradient></defs><path d="M0 70 Q10 43 26 49 Q34 20 48 37 Q57 5 72 30 Q90 13 94 42 Q112 28 120 55 L120 70Z" fill="#173f27"/><g fill="url(#leafA)" stroke="#163d24" stroke-width="1.2"><path d="M9 70 Q-2 34 17 7 Q31 34 9 70Z"/><path d="M26 70 Q12 30 38 1 Q47 36 26 70Z"/><path d="M48 70 Q32 29 58 4 Q68 38 48 70Z"/><path d="M69 70 Q55 31 82 7 Q91 42 69 70Z"/><path d="M91 70 Q78 39 105 14 Q111 45 91 70Z"/><path d="M109 70 Q96 47 117 28 Q124 52 109 70Z"/></g><g fill="url(#leafB)" stroke="#1b4b29" stroke-width="1"><path d="M4 66 Q17 37 32 40 Q25 62 4 66Z"/><path d="M30 67 Q42 38 59 39 Q51 62 30 67Z"/><path d="M57 68 Q72 38 89 43 Q78 64 57 68Z"/><path d="M83 69 Q99 45 116 49 Q105 67 83 69Z"/></g><g stroke="#b2c96a" stroke-width="1" opacity=".65" fill="none"><path d="M9 68L17 10M26 68L38 4M48 68L58 7M69 68L82 10M91 68L105 17"/></g></svg></span><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="staffAlarmHeaderButton" class="staff-alarm-header-button" aria-label="Alarm settings are in Menu > Settings" aria-expanded="false" hidden>🚨<span class="staff-alarm-dot"></span></button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
@@ -3548,7 +3598,7 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
   <button type="button" class="staff-install-done" id="staffInstallDone">Got it</button>
  </div>
 </div>
-<div class="side-shade" id="shade"></div><aside class="side" id="side"><h2>Ticket Control</h2><div class="menu-language-wrap"><label class="menu-language-label" for="language">Language / ภาษา</label><select class="menu-language" id="language" aria-label="Language"><option value="en">English</option><option value="th">ภาษาไทย</option><option value="my">မြန်မာဘာသာ</option></select></div><nav class="nav" id="nav"></nav><button type="button" id="staffInstallBtn" class="staff-menu-install">📲 Download / Install App</button><div style="margin-top:20px"><button id="closeMenu" style="width:100%">✕ Close menu</button></div></aside>
+<div class="side-shade" id="shade"></div><aside class="side" id="side"><div class="side-profile" id="sidebarProfileCard"><div class="side-profile-avatar">?</div><div class="side-profile-info"><div class="side-profile-name">My Profile</div><div class="side-profile-dob" hidden></div></div></div><div class="menu-language-wrap"><label class="menu-language-label" for="language">Language / ภาษา</label><select class="menu-language" id="language" aria-label="Language"><option value="en">English</option><option value="th">ภาษาไทย</option><option value="my">မြန်မာဘာသာ</option></select></div><nav class="nav" id="nav"></nav><button type="button" id="staffInstallBtn" class="staff-menu-install">📲 Download / Install App</button><div style="margin-top:20px"><button id="closeMenu" style="width:100%">✕ Close menu</button></div></aside>
 <main class="wrap">
 <section id="stats" class="stats"></section>
 <section id="pageContent"></section>
@@ -3713,7 +3763,7 @@ window.staffSiteAccessRealtimeChannel=sb.channel('staff-site-access-gate').on('p
 
 const STAFF_MODE=true;
 const DEPTS=[{id:'sale',en:'Sale Ticket Department',th:'แผนกจำหน่ายตั๋ว',my:'လက်မှတ်အရောင်းဌာန',icon:'🎟️'},{id:'entry',en:'Entry Ticket Department',th:'แผนกบัตรเข้าชม',my:'ဝင်ခွင့်လက်မှတ်ဌာန',icon:'🎫'},{id:'playing',en:'Playing Ticket Department',th:'แผนกบัตรเครื่องเล่น',my:'ကစားစရာလက်မှတ်ဌာန',icon:'🎮'},{id:'event',en:'Event Ticket Department',th:'แผนกบัตรกิจกรรม',my:'ပွဲလက်မှတ်ဌာန',icon:'🎪'}];
-const PAGES=[{id:'chat',en:'Team Chat',th:'แชททีม',my:'အဖွဲ့လိုက် စကားပြော',icon:'💬'},{id:'dashboard',en:'Dashboard',th:'แดชบอร์ด',my:'ဒက်ရှ်ဘုတ်',icon:'◈'},...DEPTS,{id:'train',en:'Garden Train',th:'Garden Train',my:'Garden Train',icon:'🚆'},{id:'monthly',en:'Monthly Summary',th:'สรุปรายเดือน',my:'လစဉ်အနှစ်ချုပ်',icon:'▥'},{id:'payroll',en:'My Payroll',th:'เงินเดือนของฉัน',my:'ကျွန်ုပ်၏လစာ',icon:'฿'},{id:'owner',en:'Owner Database',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်',icon:'♙'},{id:'staff',en:'Staff Database',th:'ฐานข้อมูลพนักงาน',my:'ဝန်ထမ်းဒေတာဘေ့စ်',icon:'♧'},{id:'archive',en:'Archived Tickets',th:'ตั๋วที่เก็บถาวร',my:'သိမ်းဆည်းထားသော လက်မှတ်များ',icon:'🗂️'},{id:'customer-visits',en:'Customer Visits',th:'บันทึกผู้เข้าชม',my:'ဧည့်သည်မှတ်တမ်း',icon:'👥'},{id:'settings',en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်များ',icon:'⚙'}];
+const PAGES=[{id:'myprofile',en:'My Profile',th:'โปรไฟล์ของฉัน',my:'ကျွန်ုပ်၏ Profile',icon:'👤'},{id:'chat',en:'Team Chat',th:'แชททีม',my:'အဖွဲ့လိုက် စကားပြော',icon:'💬'},{id:'dashboard',en:'Dashboard',th:'แดชบอร์ด',my:'ဒက်ရှ်ဘုတ်',icon:'◈'},...DEPTS,{id:'train',en:'Garden Train',th:'Garden Train',my:'Garden Train',icon:'🚆'},{id:'monthly',en:'Monthly Summary',th:'สรุปรายเดือน',my:'လစဉ်အနှစ်ချုပ်',icon:'▥'},{id:'payroll',en:'My Payroll',th:'เงินเดือนของฉัน',my:'ကျွန်ုပ်၏လစာ',icon:'฿'},{id:'owner',en:'Owner Database',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်',icon:'♙'},{id:'staff',en:'Staff Database',th:'ฐานข้อมูลพนักงาน',my:'ဝန်ထမ်းဒေတာဘေ့စ်',icon:'♧'},{id:'archive',en:'Archived Tickets',th:'ตั๋วที่เก็บถาวร',my:'သိမ်းဆည်းထားသော လက်မှတ်များ',icon:'🗂️'},{id:'customer-visits',en:'Customer Visits',th:'บันทึกผู้เข้าชม',my:'ဧည့်သည်မှတ်တမ်း',icon:'👥'},{id:'settings',en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်များ',icon:'⚙'}];
 const T={en:{types:'Ticket types',qty:'Total quantity',value:'Inventory value',add:'＋ Add Ticket',save:'▤ Save Report',share:'↗ Share Report',search:'⌕ Search tickets...',none:'No tickets saved yet.',noHint:'Use Add Ticket to create your first real ticket.',sold:'Tickets sold',total:'Total',edit:'✎ Edit',more:'⋮ More',addQty:'＋ Add quantity',clear:'Clear quantity',del:'Delete',name:'Ticket name',price:'Price (THB)',initial:'Initial quantity',image:'Ticket image',saveTicket:'Save ticket',cancel:'Cancel',location:'Event location',records:'Ticket records',today:'Today',month:'Month',custom:'Custom range',from:'From date',to:'To date',report:'Generate report',staffName:'Staff name',department:'Department',loginHistory:'Staff login activity is not connected yet.',cloud:'Cloud status',cloudMsg:'Connected to Ticket Control Live cloud database. Ticket changes sync in real time.',light:'Light theme',dark:'Dark theme',noReport:'No report data for this range.',addSuccess:'Ticket saved in this browser.',quantityPrompt:'Enter quantity to add',editTitle:'Edit ticket',newTitle:'Add ticket',reportSaved:'Report downloaded.',staffNotice:'Staff accounts and secure login are not configured yet.'},th:{types:'ประเภทตั๋ว',qty:'จำนวนตั๋วทั้งหมด',value:'มูลค่าสต็อก',add:'＋ เพิ่มตั๋ว',save:'▤ บันทึกรายงาน',share:'↗ แชร์รายงาน',search:'⌕ ค้นหาตั๋ว...',none:'ยังไม่มีตั๋วที่บันทึก',noHint:'กดเพิ่มตั๋วเพื่อสร้างรายการแรก',sold:'จำนวนที่ขาย',total:'รวม',edit:'✎ แก้ไข',more:'⋮ เพิ่มเติม',addQty:'＋ เพิ่มจำนวน',clear:'ล้างจำนวน',del:'ลบตั๋ว',name:'ชื่อตั๋ว',price:'ราคา (THB)',initial:'จำนวนเริ่มต้น',image:'รูปภาพตั๋ว',saveTicket:'บันทึกตั๋ว',cancel:'ยกเลิก',location:'สถานที่จัดงาน',records:'รายการตั๋ว',today:'รายวัน',month:'รายเดือน',custom:'ช่วงวันที่กำหนด',from:'ตั้งแต่วันที่',to:'ถึงวันที่',report:'สร้างรายงาน',staffName:'ชื่อพนักงาน',department:'แผนก',loginHistory:'ยังไม่ได้เชื่อมต่อประวัติการเข้าสู่ระบบ',cloud:'สถานะคลาวด์',cloudMsg:'เชื่อมต่อฐานข้อมูล Ticket Control Live แล้ว รายการตั๋วจะซิงก์แบบเรียลไทม์',light:'ธีมสว่าง',dark:'ธีมมืด',noReport:'ไม่มีข้อมูลรายงานในช่วงนี้',addSuccess:'บันทึกตั๋วในเบราว์เซอร์แล้ว',quantityPrompt:'ใส่จำนวนที่ต้องการเพิ่ม',editTitle:'แก้ไขตั๋ว',newTitle:'เพิ่มตั๋ว',reportSaved:'ดาวน์โหลดรายงานแล้ว',staffNotice:'ยังไม่ได้ตั้งค่าบัญชีพนักงานและการเข้าสู่ระบบที่ปลอดภัย'}};
 let lang=localStorage.getItem('tctl-lang')||'en',page='sale',tickets=readTickets(),lastInput={},theme=localStorage.getItem('tctl-theme-staff')||'dark';if(theme==='emerald'||theme==='midnight'||theme==='luxury'){theme='dark';localStorage.setItem('tctl-theme-staff',theme);}
 const staffDepartmentLabels={sale:'Sale Department',entry:'Entry Department',playing:'Playing Department',event:'Event Department',all:'All Department'};
@@ -4140,7 +4190,9 @@ async function refreshCloudTickets(force=false){
    tickets=rows.map(mapCloud);
    lastCloudRows=new Map(rows.map(r=>[String(r.id),r]));
    try{localStorage.setItem('tctl-new-tickets',JSON.stringify(tickets))}catch(storageError){console.warn('Local cache full; Cloud data is still active.',storageError)}
-   render();showStaffSyncConflictNotice();
+   // Android photo picker can trigger focus/visibility refresh; keep the My Profile editor and selected photo alive.
+   if(page!=='myprofile')render();
+   showStaffSyncConflictNotice();
   }
  }catch(e){console.error('Auto-refresh cloud tickets failed',e)}
  finally{cloudLoadBusy=false}
@@ -4718,20 +4770,188 @@ function eventTicketMatchesLocation(ticket,id){
  return false;
 }
 function departmentTickets(){return tickets.filter(t=>!t.isArchived&&t.department===page&&(page!=='event'||eventTicketMatchesLocation(t,selectedStaffEventLocationId)))}
+
+async function profileCompressImage(file){
+ if(!file)throw new Error('Please choose a photo first.');
+ const declaredType=String(file.type||'').toLowerCase();
+ if(declaredType&&!declaredType.startsWith('image/')&&declaredType!=='application/octet-stream')throw new Error('Please choose an image file.');
+ if(file.size>12*1024*1024)throw new Error('Please choose an image smaller than 12 MB.');
+ let bitmap=null,previewUrl=null;
+ try{
+  if(typeof createImageBitmap==='function'){try{bitmap=await createImageBitmap(file)}catch(decodeError){}}
+  if(!bitmap){
+   previewUrl=URL.createObjectURL(file);
+   const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('This file is not a supported image. Please choose JPG, PNG or WebP.'));img.src=previewUrl});
+   bitmap={width:image.naturalWidth,height:image.naturalHeight,drawSource:image};
+  }
+  const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Photo editor is unavailable in this browser.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap.drawSource||bitmap,0,0,canvas.width,canvas.height);
+  let blob=await new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(new Error('Image compression failed')),'image/webp',0.84));
+  if(blob.type!=='image/webp')blob=await new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(new Error('Image compression failed')),'image/jpeg',0.86));
+  if(blob.size>5*1024*1024)throw new Error('Compressed photo is still too large. Please choose another image.');
+  return blob;
+ }finally{if(bitmap&&typeof bitmap.close==='function')bitmap.close();if(previewUrl)URL.revokeObjectURL(previewUrl)}
+}
+async function renderMyProfile(){
+ const root=document.getElementById('pageContent');if(!root)return;
+ root.dataset.uiPage='my-profile';
+ const tx=(en,th,my)=>lang==='my'?my:lang==='th'?th:en;
+ root.innerHTML='<section class="panel my-profile-panel"><div class="my-profile-heading"><div><h2>'+tx('My Profile','โปรไฟล์ของฉัน','ကျွန်ုပ်၏ Profile')+'</h2><p class="subtle">'+tx('Manage your personal photo and details.','จัดการรูปภาพและข้อมูลส่วนตัว','ကိုယ်ပိုင်ဓာတ်ပုံနှင့် အချက်အလက်များကို ပြင်ဆင်ပါ။')+'</p></div></div><form id="myProfileForm"><div class="my-profile-photo-area"><div class="my-profile-avatar" id="myProfileAvatar">?</div><div class="my-profile-photo-actions"><label class="my-profile-upload" for="myProfilePhoto">'+tx('Choose photo','เลือกรูปภาพ','ဓာတ်ပုံရွေးရန်')+'</label><input id="myProfilePhoto" type="file" accept="image/*" hidden><button type="button" id="myProfileRemovePhoto" class="my-profile-remove">'+tx('Remove photo','ลบรูปภาพ','ဓာတ်ပုံဖယ်ရှားရန်')+'</button><small>'+tx('JPG, PNG or WebP · auto-compressed','JPG, PNG หรือ WebP · บีบอัดอัตโนมัติ','JPG, PNG သို့မဟုတ် WebP · အလိုအလျောက်ချုံ့ပေးမည်')+'</small></div></div><label for="myProfileName">'+tx('Name','ชื่อ','အမည်')+'</label><input id="myProfileName" name="personal_name" maxlength="80" required autocomplete="name" placeholder="'+tx('Enter your name','กรอกชื่อของคุณ','အမည်ထည့်ပါ')+'"><label for="myProfileBirthDate">'+tx('Date of Birth','วันเกิด','မွေးနေ့')+'</label><input id="myProfileBirthDate" name="birth_date" type="date" max="'+new Date().toISOString().slice(0,10)+'"><p class="subtle">'+tx('Only your own profile can be edited from this account.','บัญชีนี้สามารถแก้ไขได้เฉพาะโปรไฟล์ของตนเอง','ဤ Account မှ မိမိ Profile ကိုသာ ပြင်ဆင်နိုင်ပါသည်။')+'</p><p id="myProfileMessage" class="my-profile-message" role="status" aria-live="polite"></p><button type="submit" class="gold my-profile-save" id="myProfileSave">'+tx('Save Profile','บันทึกโปรไฟล์','Profile သိမ်းရန်')+'</button></form></section>';
+ const msg=document.getElementById('myProfileMessage'),photoInput=document.getElementById('myProfilePhoto'),avatar=document.getElementById('myProfileAvatar'),removeBtn=document.getElementById('myProfileRemovePhoto');
+ let profile=null,selectedPhoto=null,removePhoto=false;
+ const paint=(url,name)=>{
+  avatar.replaceChildren();
+  if(url){
+   const img=document.createElement('img');img.alt='Profile photo';
+   img.onload=()=>{if(msg.textContent==='Loading photo preview…')msg.textContent=''};
+   img.onerror=()=>{msg.textContent='The selected image cannot be previewed by this browser. Please choose a JPG or PNG photo.'};
+   img.src=url;avatar.appendChild(img);
+  }else avatar.textContent=String(name||'?').trim().slice(0,1).toUpperCase()||'?';
+ };
+ if(window.__PDK_PREVIEW_READ_ONLY__){
+  try{
+   const key='pdk-preview-profile:'+String(currentUser.id);
+   profile=JSON.parse(localStorage.getItem(key)||'null')||{display_name:currentUser.display_name||currentUser.name||'',personal_name:'',birth_date:'',avatar_url:null};
+   document.getElementById('myProfileName').value=profile.personal_name||profile.display_name||'';
+   document.getElementById('myProfileBirthDate').value=profile.birth_date||'';
+   paint(profile.avatar_url,profile.personal_name||profile.display_name);
+  }catch(e){msg.textContent='Could not load local Preview profile: '+(e.message||e);return}
+ }else{
+  try{
+   const {data,error}=await sb.from('profiles').select('display_name,personal_name,birth_date,avatar_url,role,is_archived').eq('id',currentUser.id).maybeSingle();
+   if(error)throw error;if(!data||data.is_archived)throw new Error('Your active profile could not be found.');
+   profile=data;
+   document.getElementById('myProfileName').value=data.personal_name||data.display_name||'';
+   document.getElementById('myProfileBirthDate').value=data.birth_date||'';
+   paint(data.avatar_url,data.personal_name||data.display_name);
+   syncSidebarProfile(data);
+  }catch(e){msg.textContent=(e.message||'Could not load your profile.');return}
+ }
+ let selectedPreviewUrl=null;
+ photoInput.addEventListener('change',()=>{
+  selectedPhoto=photoInput.files&&photoInput.files.length?photoInput.files[0]:null;removePhoto=false;
+  if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
+  if(!selectedPhoto)return;
+  if(!selectedPhoto.type||selectedPhoto.type.startsWith('image/')||selectedPhoto.type==='application/octet-stream'){
+   if(selectedPhoto.size>12*1024*1024){selectedPhoto=null;photoInput.value='';msg.textContent='Please choose a photo smaller than 12 MB.';return}
+   try{selectedPreviewUrl=URL.createObjectURL(selectedPhoto);msg.textContent='Loading photo preview…';paint(selectedPreviewUrl,document.getElementById('myProfileName').value)}
+   catch(previewError){msg.textContent='Could not open this photo. Please choose another image.'}
+  }else{selectedPhoto=null;photoInput.value='';msg.textContent='Please choose an image file.'}
+ }); 
+ document.getElementById('myProfileName').addEventListener('input',e=>{if(!selectedPhoto&&!profile.avatar_url)paint('',e.target.value)});
+ removeBtn.addEventListener('click',()=>{selectedPhoto=null;removePhoto=true;photoInput.value='';if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}paint('',document.getElementById('myProfileName').value)});
+ document.getElementById('myProfileForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=document.getElementById('myProfileSave');btn.disabled=true;msg.textContent=tx('Saving…','กำลังบันทึก…','သိမ်းဆည်းနေသည်…');
+  let uploadedPhotoPath=null;
+  try{
+   const personalName=document.getElementById('myProfileName').value.trim(),birthDate=document.getElementById('myProfileBirthDate').value||null;
+   if(!personalName||personalName.length>80)throw new Error('Name must be between 1 and 80 characters.');
+   if(birthDate&&birthDate>new Date().toISOString().slice(0,10))throw new Error('Date of Birth cannot be in the future.');
+   let avatarUrl=removePhoto?null:(profile.avatar_url||null);
+   if(window.__PDK_PREVIEW_READ_ONLY__){
+    let localPhoto=avatarUrl;
+    if(selectedPhoto){
+     msg.textContent='Preparing photo…';
+     const blob=await profileCompressImage(selectedPhoto);
+     localPhoto=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not prepare local Preview photo.'));reader.readAsDataURL(blob)});
+    }
+    const localProfile={...profile,personal_name:personalName,birth_date:birthDate,avatar_url:localPhoto};
+    localStorage.setItem('pdk-preview-profile:'+String(currentUser.id),JSON.stringify(localProfile));
+    profile=localProfile;selectedPhoto=null;removePhoto=false;photoInput.value='';
+    syncSidebarProfile(profile);
+    if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
+    paint(profile.avatar_url,personalName);
+    msg.textContent='Preview profile saved on this device only. Production data was not changed.';
+    return;
+   }
+   if(selectedPhoto){
+    msg.textContent='Preparing photo…';
+    const blob=await profileCompressImage(selectedPhoto);
+    msg.textContent='Uploading photo…';
+    const ext=blob.type==='image/webp'?'webp':'jpg',path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+    const {error:uploadError}=await sb.storage.from('profile-photos').upload(path,blob,{contentType:blob.type,upsert:false,cacheControl:'3600'});
+    if(uploadError)throw new Error('Photo upload failed: '+(uploadError.message||uploadError.error||String(uploadError)));
+    uploadedPhotoPath=path;
+    const {data:publicData}=sb.storage.from('profile-photos').getPublicUrl(path);
+    if(!publicData?.publicUrl)throw new Error('Photo uploaded but its public URL could not be created.');
+    avatarUrl=publicData.publicUrl;
+   }
+   msg.textContent='Saving profile…';
+   const {data:savedResult,error}=await sb.rpc('save_my_profile_v2',{p_personal_name:personalName,p_birth_date:birthDate,p_avatar_url:avatarUrl});
+   if(error)throw new Error('Profile save failed: '+(error.message||String(error))+(error.code?' ('+error.code+')':''));
+   const saved=Array.isArray(savedResult)?savedResult[0]:savedResult;
+   if(!saved||typeof saved!=='object')throw new Error('The database did not confirm the profile update. Please try again.');
+   profile={...profile,personal_name:saved.personal_name||personalName,birth_date:saved.birth_date||birthDate,avatar_url:saved.avatar_url??avatarUrl};
+   selectedPhoto=null;removePhoto=false;photoInput.value='';
+   if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
+   uploadedPhotoPath=null;paint(profile.avatar_url,personalName);
+   syncSidebarProfile(profile);
+   msg.textContent=tx('Profile saved successfully.','บันทึกโปรไฟล์เรียบร้อยแล้ว','Profile ကို အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။');
+  }catch(err){
+   if(uploadedPhotoPath){try{await sb.storage.from('profile-photos').remove([uploadedPhotoPath])}catch(cleanupError){console.warn('Could not clean up unsaved profile photo:',cleanupError)}}
+   msg.textContent=(err.message||'Profile could not be saved.')+(err.code?' ('+err.code+')':'');
+  }
+  finally{btn.disabled=false;}
+ });
+}
+
+
+let sidebarProfileCacheUserId='',sidebarProfileCache=null,sidebarProfileLoadPromise=null;
+function updateSidebarProfileCard(profile){
+ const card=document.getElementById('sidebarProfileCard');if(!card)return;
+ const avatar=card.querySelector('.side-profile-avatar'),nameNode=card.querySelector('.side-profile-name'),dobNode=card.querySelector('.side-profile-dob');
+ const name=String(profile?.personal_name||profile?.display_name||currentUser?.display_name||currentUser?.name||'My Profile').trim();
+ const url=profile?.avatar_url||'';
+ avatar.replaceChildren();
+ if(url){const img=document.createElement('img');img.alt='Profile photo';img.src=url;avatar.appendChild(img)}
+ else avatar.textContent=name.slice(0,1).toUpperCase()||'?';
+ nameNode.textContent=name;
+ const dob=String(profile?.birth_date||'');
+ if(dob){const d=new Date(dob+'T00:00:00');dobNode.textContent=(lang==='my'?'မွေးနေ့ · ':lang==='th'?'วันเกิด · ':'Date of Birth · ')+(Number.isNaN(d.getTime())?dob:d.toLocaleDateString(lang==='my'?'my-MM':lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric'}));dobNode.hidden=false}
+ else{dobNode.textContent='';dobNode.hidden=true}
+}
+function loadSidebarProfile(){
+ if(!currentUser?.id)return;
+ const uid=String(currentUser.id);
+ if(window.__PDK_PREVIEW_READ_ONLY__){
+  try{const p=JSON.parse(localStorage.getItem('pdk-preview-profile:'+uid)||'null')||{display_name:currentUser.display_name||currentUser.name||''};sidebarProfileCacheUserId=uid;sidebarProfileCache=p;updateSidebarProfileCard(p)}catch(e){console.warn('Preview sidebar profile unavailable:',e)}
+  return;
+ }
+ if(sidebarProfileCacheUserId===uid&&sidebarProfileCache){updateSidebarProfileCard(sidebarProfileCache);return}
+ if(sidebarProfileCacheUserId===uid&&sidebarProfileLoadPromise)return;
+ sidebarProfileCacheUserId=uid;sidebarProfileCache=null;
+ sidebarProfileLoadPromise=(async()=>{try{
+  const {data,error}=await sb.from('profiles').select('display_name,personal_name,birth_date,avatar_url').eq('id',uid).maybeSingle();
+  if(error)throw error;
+  if(String(currentUser?.id||'')!==uid)return;
+  sidebarProfileCache=data||{display_name:currentUser.display_name||currentUser.name||''};
+  updateSidebarProfileCard(sidebarProfileCache);
+ }catch(e){console.warn('Could not load sidebar profile:',e);updateSidebarProfileCard({display_name:currentUser.display_name||currentUser.name||''})}
+ finally{sidebarProfileLoadPromise=null}})();
+}
+function syncSidebarProfile(profile){
+ sidebarProfileCacheUserId=String(currentUser?.id||'');sidebarProfileCache=profile||null;
+ updateSidebarProfileCard(profile||{});
+}
+
 function navRender(){
- const visiblePages=PAGES.filter(p=>p.id==='dashboard'||p.id==='chat'||p.id==='archive'||p.id==='payroll'||p.id==='settings'||(p.id==='customer-visits'&&['entry','all'].includes(selectedStaffDepartment))||(p.id==='train'&&['playing','all'].includes(selectedStaffDepartment))||(['sale','entry','playing'].includes(p.id)&&(selectedStaffDepartment==='all'||p.id===selectedStaffDepartment)));
+ const visiblePages=PAGES.filter(p=>p.id==='myprofile'||p.id==='dashboard'||p.id==='chat'||p.id==='archive'||p.id==='payroll'||p.id==='settings'||(p.id==='customer-visits'&&['entry','all'].includes(selectedStaffDepartment))||(p.id==='train'&&['playing','all'].includes(selectedStaffDepartment))||(['sale','entry','playing'].includes(p.id)&&(selectedStaffDepartment==='all'||p.id===selectedStaffDepartment)));
  const fixedLabels={sale:{en:'Sale Ticket Department',th:'แผนกจำหน่ายตั๋ว',my:'လက်မှတ်အရောင်းဌာန'},entry:{en:'Entry Ticket Department',th:'แผนกบัตรเข้าชม',my:'ဝင်ခွင့်လက်မှတ်ဌာန'},playing:{en:'Playing Ticket Department',th:'แผนกบัตรเครื่องเล่น',my:'ကစားစရာလက်မှတ်ဌာန'},event:{en:'Event Ticket Department',th:'แผนกบัตรกิจกรรม',my:'ပွဲလက်မှတ်ဌာန'},payroll:{en:'My Payroll',th:'เงินเดือนของฉัน',my:'ကျွန်ုပ်၏လစာ'},settings:{en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်များ'},'customer-visits':{en:'Customer Visits',th:'บันทึกผู้เข้าชม',my:'ဧည့်သည်မှတ်တမ်း'},train:{en:'Garden Train',th:'Garden Train',my:'Garden Train'}};
  const labelFor=p=>fixedLabels[p.id]?.[lang]||p[lang]||p.en;
  const groups=[
   {label:{en:'MY WORKSPACE',th:'พื้นที่ทำงานของฉัน',my:'ကျွန်ုပ်၏အလုပ်နေရာ'},ids:['dashboard','chat',...DEPTS.map(d=>d.id),'train','archive']},
+  {label:{en:'MY ACCOUNT',th:'บัญชีของฉัน',my:'ကျွန်ုပ်၏အကောင့်'},ids:['myprofile']},
   {label:{en:'STAFF TOOLS',th:'เครื่องมือพนักงาน',my:'ဝန်ထမ်းကိရိယာများ'},ids:['payroll','customer-visits','settings']}
  ];
  const nav=document.getElementById('nav');
+ loadSidebarProfile();
  nav.innerHTML=groups.map(group=>{const items=visiblePages.filter(p=>group.ids.includes(p.id));if(!items.length)return '';return '<section class="pdk-nav-group"><div class="pdk-nav-group-title">'+(group.label[lang]||group.label.en)+'</div>'+items.map(p=>'<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'">'+p.icon+' '+labelFor(p)+'</button>').join('')+'</section>'}).join('')+'<button type="button" id="staffLogout" style="margin-top:12px;border:1px solid #d36b78;color:#ffdce0;background:#54212b">↪ Logout</button>';
  document.querySelectorAll('#nav [data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
  document.getElementById('staffLogout').onclick=async()=>{if(!confirm('Log out of Staff Ticket Control?'))return;try{await recordStaffActivity(false,false)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await sendStaffOwnerNotification('logout')}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await sb.auth.signOut();if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');return}if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';document.getElementById('authScreen').style.display='grid';document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
 }
-function go(p){if(STAFF_MODE&&p==='event')return;if(STAFF_MODE&&!['dashboard','chat','archive','sale','entry','playing','train','monthly','payroll','settings','customer-visits'].includes(p))return;page=p;const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render()}
+function go(p){if(STAFF_MODE&&p==='event')return;if(STAFF_MODE&&!['myprofile','dashboard','chat','archive','sale','entry','playing','train','monthly','payroll','settings','customer-visits'].includes(p))return;page=p;const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render()}
 
 let staffCvQrPromise=null,staffCvScannerPromise=null,staffCvScanner=null;
 function staffCvLoadLib(src,key){if(window[key])return Promise.resolve(window[key]);return new Promise((resolve,reject)=>{const x=document.createElement('script');x.src=src;x.async=true;x.onload=()=>window[key]?resolve(window[key]):reject(new Error('QR library unavailable'));x.onerror=()=>reject(new Error('Could not load QR library'));document.head.appendChild(x)})}
@@ -5662,12 +5882,12 @@ function renderArchivedTickets(){
  search.oninput=filter;dept.onchange=filter;
  root.querySelectorAll('[data-restore-ticket]').forEach(btn=>btn.onclick=()=>restoreTicket(btn.dataset.restoreTicket));
 }
-function render(){if(page==='chat'&&document.getElementById('pageContent')?.dataset.uiPage==='team-chat'&&document.getElementById('pageContent')?.children.length)return;if(STAFF_MODE&&page==='event')page=selectedStaffDepartment;if(STAFF_MODE&&!['dashboard','chat','archive','sale','entry','playing' ,'train','monthly','payroll','settings','customer-visits'].includes(page))page=selectedStaffDepartment;if(page==='customer-visits'&&!['entry','all'].includes(selectedStaffDepartment))page=selectedStaffDepartment;navRender();let p=PAGES.find(x=>x.id===page);document.getElementById('pageTitle').textContent=p?(p[lang]||p.en):'Ticket Control';document.getElementById('language').value=lang;
+function render(){if(page==='chat'&&document.getElementById('pageContent')?.dataset.uiPage==='team-chat'&&document.getElementById('pageContent')?.children.length)return;if(STAFF_MODE&&page==='event')page=selectedStaffDepartment;if(STAFF_MODE&&!['myprofile','dashboard','chat','archive','sale','entry','playing' ,'train','monthly','payroll','settings','customer-visits'].includes(page))page=selectedStaffDepartment;if(page==='customer-visits'&&!['entry','all'].includes(selectedStaffDepartment))page=selectedStaffDepartment;navRender();let p=PAGES.find(x=>x.id===page);document.getElementById('pageTitle').textContent=p?(p[lang]||p.en):'Ticket Control';document.getElementById('language').value=lang;
 let visible=dep()?departmentTickets():(STAFF_MODE?(selectedStaffDepartment==='all'?tickets.filter(t=>!t.isArchived&&['sale','entry','playing'].includes(t.department)):tickets.filter(t=>!t.isArchived&&t.department===selectedStaffDepartment)):tickets.filter(t=>!t.isArchived));
 let total=visible.reduce((a,t)=>a+t.quantity,0),value=visible.reduce((a,t)=>a+t.quantity*(t.price||0),0);
 document.getElementById('stats').innerHTML='<div class="stat"><span>'+tr('types')+'</span><strong>'+visible.length+'</strong></div><div class="stat"><span>'+tr('qty')+'</span><strong>'+total.toLocaleString()+'</strong></div><div class="stat"><span>'+tr('value')+'</span><strong>'+money(value)+'</strong></div>';
 document.getElementById('stats').style.display=dep()?'':'none';
-if(page==='chat')renderTeamChat();else if(page==='dashboard'&&STAFF_MODE)renderStaffDashboard(visible);else if(page==='payroll')renderPayroll();else if(page==='train')renderTrain();else if(page==='customer-visits')renderStaffCustomerVisits();else if(page==='archive')renderArchivedTickets();else if(dep())renderDept(visible);else if(page==='dashboard'&&!STAFF_MODE)renderDashboard();else if(page==='monthly'&&!STAFF_MODE)renderMonthly();else if(page==='settings'&&STAFF_MODE)renderStaffSettings();else if(page==='settings'&&!STAFF_MODE)renderSettings();else if((page==='owner'||page==='staff')&&!STAFF_MODE)renderDatabase();else if(STAFF_MODE)renderDept(visible);else renderDashboard();if(currentUser&&typeof renderStaffAlarmSetupBanner==='function'){try{renderStaffAlarmSetupBanner()}catch(alarmUiError){console.warn('Staff alarm setup UI failed without blocking Staff login or ticket rendering:',alarmUiError)}}}
+if(page==='chat')renderTeamChat();else if(page==='dashboard'&&STAFF_MODE)renderStaffDashboard(visible);else if(page==='payroll')renderPayroll();else if(page==='train')renderTrain();else if(page==='customer-visits')renderStaffCustomerVisits();else if(page==='archive')renderArchivedTickets();else if(dep())renderDept(visible);else if(page==='dashboard'&&!STAFF_MODE)renderDashboard();else if(page==='monthly'&&!STAFF_MODE)renderMonthly();else if(page==='myprofile')renderMyProfile();else if(page==='settings'&&STAFF_MODE)renderStaffSettings();else if(page==='settings'&&!STAFF_MODE)renderSettings();else if((page==='owner'||page==='staff')&&!STAFF_MODE)renderDatabase();else if(STAFF_MODE)renderDept(visible);else renderDashboard();if(currentUser&&typeof renderStaffAlarmSetupBanner==='function'){try{renderStaffAlarmSetupBanner()}catch(alarmUiError){console.warn('Staff alarm setup UI failed without blocking Staff login or ticket rendering:',alarmUiError)}}}
 function renderStaffDashboard(visible){
  const root=document.getElementById('pageContent');
  const scopedBase=Array.isArray(visible)?visible:[];
@@ -8772,5 +8992,36 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
  #pageContent[data-ui-page="customer-visits"] #staffCvHistory>article[data-staff-cv-card]>div:first-child{flex-wrap:wrap!important}
  #pageContent[data-ui-page="customer-visits"] #staffCvHistory>article[data-staff-cv-card]>div:last-child>div{gap:3px!important}
  #pageContent[data-ui-page="customer-visits"] #staffCvHistory>article[data-staff-cv-card] button{padding:4px 5px!important}
+}
+
+/* Compact signed-in profile identity at the top of the navigation drawer */
+.side .side-profile{display:flex;align-items:center;gap:13px;padding:15px 13px;margin:0 0 14px;border:1px solid rgba(225,190,119,.32);border-radius:14px;background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.04));min-width:0}
+.side .side-profile-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#d9b56d,#8d6630);color:#14283a;font-size:24px;font-weight:850;border:2px solid rgba(255,224,165,.9);box-shadow:0 2px 9px rgba(0,0,0,.22)}
+.side .side-profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.side .side-profile-info{min-width:0;display:flex;flex-direction:column;gap:5px}
+.side .side-profile-name{color:#fff4dc;font-size:15px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.side .side-profile-dob{color:#c5d1dc;font-size:12px;line-height:1.35}
+
+</style>
+
+
+<style id="pdk-video-card-compact-20261219">
+/* Match the Owner's compact full-width video card; preserve the existing single video layer. */
+#pdkStaffDateTimeDock #appDateTime{
+  height:clamp(170px,20vw,250px)!important;
+  min-height:160px!important;
+  max-height:calc(100vh - 72px)!important;
+  border-radius:18px!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-festival-art{
+  height:100%!important;
+}
+@media(max-width:700px){
+  #pdkStaffDateTimeDock #appDateTime{
+    height:clamp(150px,44vw,210px)!important;
+    min-height:145px!important;
+    max-height:calc(100vh - 66px)!important;
+    border-radius:16px!important;
+  }
 }
 </style>
