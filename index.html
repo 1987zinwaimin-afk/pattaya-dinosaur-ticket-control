@@ -10207,3 +10207,46 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-zon
  }
 }
 </style>
+
+<style id="pdk-owner-header-and-media-single-layer-guard-v2">
+/* Prevent the legacy image banner from flashing while the Owner session is being restored. */
+body:has(#authScreen[style*="display: grid"]) header.brand-header,
+html.pdk-owner-hide-brand-header header.brand-header{
+  display:none!important;visibility:hidden!important;opacity:0!important;
+  height:0!important;min-height:0!important;max-height:0!important;
+  overflow:hidden!important;pointer-events:none!important;
+}
+/* Owner Date & Time has one media surface only: managed MP4, or the SVG fallback. */
+html.pdk-owner-hide-brand-header body #pdkDateTimeDock #appDateTime .pdk-festival-art{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  overflow:hidden!important;isolation:isolate!important;background:#06172d!important;
+}
+html.pdk-owner-hide-brand-header body #pdkDateTimeDock #appDateTime.has-owner-festival-video:not(.pdk-video-fallback) .pdk-festival-art > :not(video.pdk-festival-video){
+  display:none!important;visibility:hidden!important;opacity:0!important;
+}
+html.pdk-owner-hide-brand-header body #pdkDateTimeDock #appDateTime.has-owner-festival-video:not(.pdk-video-fallback) .pdk-festival-art > video.pdk-festival-video{
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;z-index:2!important;pointer-events:none!important;
+}
+html.pdk-owner-hide-brand-header body #pdkDateTimeDock #appDateTime.has-owner-festival-video:not(.pdk-video-fallback):not(.pdk-video-ready) .pdk-festival-art > video.pdk-festival-video{
+  opacity:0!important;visibility:hidden!important;
+}
+html.pdk-owner-hide-brand-header body #pdkDateTimeDock #appDateTime.has-owner-festival-video.pdk-video-ready .pdk-festival-art > video.pdk-festival-video{
+  opacity:1!important;visibility:visible!important;
+}
+html.pdk-owner-hide-brand-header body #pdkDateTimeDock #appDateTime.has-owner-festival-video.pdk-video-fallback .pdk-festival-art > :not(.pdk-festival-scene){
+  display:none!important;visibility:hidden!important;opacity:0!important;
+}
+html.pdk-owner-hide-brand-header body #pdkDateTimeDock #appDateTime.has-owner-festival-video.pdk-video-fallback .pdk-festival-art > .pdk-festival-scene,
+html.pdk-owner-hide-brand-header body #pdkDateTimeDock #appDateTime:not(.has-owner-festival-video) .pdk-festival-art > .pdk-festival-scene{
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  opacity:1!important;visibility:visible!important;z-index:1!important;
+}
+html.pdk-owner-hide-brand-header body #pdkDateTimeDock #appDateTime.has-owner-festival-video.pdk-video-fallback .pdk-festival-art > video.pdk-festival-video{
+  display:none!important;opacity:0!important;visibility:hidden!important;
+}
+html.pdk-owner-hide-brand-header body #pdkDateTimeDock #appDateTime .pdk-festival-art::before,
+html.pdk-owner-hide-brand-header body #pdkDateTimeDock #appDateTime .pdk-festival-art::after{
+  content:none!important;display:none!important;opacity:0!important;visibility:hidden!important;
+}
+</style>
