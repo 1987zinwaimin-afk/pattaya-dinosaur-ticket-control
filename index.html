@@ -5059,7 +5059,7 @@ async function refreshCloudTickets(force=false){
    );
    // Ticket polling/realtime must not rebuild the Customer Visits form and history.
    // Re-render only pages whose visible content actually depends on ticket rows.
-   if(!keepProfileEditorOpen&&page!=='customervisits')render();
+   if(!keepProfileEditorOpen&&page!=='customervisits'&&page!=='myprofile')render();
   }
  }catch(e){console.error('Auto-refresh cloud tickets failed',e)}
  finally{cloudLoadBusy=false}
