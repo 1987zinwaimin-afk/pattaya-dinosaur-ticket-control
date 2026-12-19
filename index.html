@@ -8059,7 +8059,7 @@ async function loadStaffActivity(){
    const previous=grouped.get(key);
    if(!previous||new Date(r.last_seen||0).getTime()>new Date(previous.last_seen||0).getTime())grouped.set(key,r);
   }
-  const displayRows=[...grouped.values()].sort((a,b)=>String(a.staff_id||'').localeCompare(String(b.staff_id||'')));
+  const displayRows=[...grouped.values()].map(r=>({...r,staff_id:byId.get(r.user_id)?.staff_id||r.staff_id})).sort((a,b)=>String(a.staff_id||'').localeCompare(String(b.staff_id||'')));
   const duplicateCount=rows.length-displayRows.length;
   const now=Date.now();
   const deptNames={sale:'Sale Department',entry:'Entry Department',playing:'Playing Department',event:'Event Department',all:'All Department'};
