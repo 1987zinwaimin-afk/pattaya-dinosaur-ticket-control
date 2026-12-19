@@ -9210,16 +9210,17 @@ function openThailandFestivalDate(date){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();window.addEventListener('hashchange',addButton);
 })();
 </script>
-<script id="pdk-remove-stray-newline-markers-v1">
+<script id="pdk-remove-stray-newline-markers-v2">
 (function(){
-  const stray=/^(?:(?:\\/n|\\\\n)){1,8}$/;
+  const markerOnly=new RegExp('^(?:/n|\\\\n)+$');
+  function isMarker(value){return markerOnly.test(String(value||'').replace(/[\\s\\u200B\\uFEFF]+/g,''));}
   function clean(root){
     if(!root)return;
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
     const remove=[];
     while(walker.nextNode()){
       const node=walker.currentNode;
-      if(stray.test(String(node.nodeValue||'').trim()))remove.push(node);
+      if(isMarker(node.nodeValue))remove.push(node);
     }
     remove.forEach(node=>node.parentNode&&node.parentNode.removeChild(node));
   }
@@ -9227,13 +9228,12 @@ function openThailandFestivalDate(date){
     clean(document.body);
     const observer=new MutationObserver(records=>{
       for(const record of records){
-        if(record.type==='characterData'){
-          const node=record.target;
-          if(stray.test(String(node.nodeValue||'').trim()))node.parentNode&&node.parentNode.removeChild(node);
+        if(record.type==='characterData'&&isMarker(record.target.nodeValue)){
+          const node=record.target;node.parentNode&&node.parentNode.removeChild(node);
         }
-        record.addedNodes&&record.addedNodes.forEach(node=>{
+        if(record.addedNodes)record.addedNodes.forEach(node=>{
           if(node.nodeType===Node.TEXT_NODE){
-            if(stray.test(String(node.nodeValue||'').trim()))node.parentNode&&node.parentNode.removeChild(node);
+            if(isMarker(node.nodeValue))node.parentNode&&node.parentNode.removeChild(node);
           }else if(node.nodeType===Node.ELEMENT_NODE)clean(node);
         });
       }
