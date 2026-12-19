@@ -255,7 +255,6 @@
       card.classList.remove('pdk-owner-normal-video-off');
       const source = video.querySelector('source');
       const ownerNormalVideoDisabled = currentRole === 'owner' && !selected.title &&
-        row && row.festival_kind === 'normal' &&
         (()=>{try{return localStorage.getItem('pdk-owner-normal-day-video-enabled-v1')==='0'}catch(_){return false}})();
       if (ownerNormalVideoDisabled) {
         video.pause();
