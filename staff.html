@@ -3566,6 +3566,40 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
  #pdkStaffMobileMorePanel .pdk-more-action{width:100%;margin-top:9px;min-height:42px}
 }
 </style>
+
+<style id="pdk-staff-mobile-page-width-fix-20261219">
+/* Staff mobile: reclaim unused side gutters on the four daily-use pages.
+   Scoped to Staff and mobile only; no content, permissions, or data logic changes. */
+@media(max-width:760px){
+  body.pdk-staff-mobile-tabs-active main.wrap{
+    width:100%!important;max-width:none!important;
+    margin-left:0!important;margin-right:0!important;
+    padding-left:6px!important;padding-right:6px!important;
+  }
+  body.pdk-staff-mobile-tabs-active #pageContent{
+    width:100%!important;max-width:none!important;
+    min-width:0!important;margin-left:0!important;margin-right:0!important;
+  }
+  body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="sale"],
+  body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="entry"],
+  body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="playing"],
+  body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="customer-visits"]{
+    width:100%!important;max-width:none!important;
+    margin-left:0!important;margin-right:0!important;
+  }
+  body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="sale"]>.panel,
+  body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="entry"]>.panel,
+  body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="playing"]>.panel,
+  body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="customer-visits"]>section.panel{
+    width:100%!important;max-width:none!important;
+    margin-left:0!important;margin-right:0!important;
+  }
+  body.pdk-staff-mobile-tabs-active #ticketCards{
+    width:100%!important;max-width:none!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header class="top brand-header"><img class="brand-banner" src="/file_000000002a408207ab0d9bef49f92c89.png" alt="Pattaya Dinosaur Kingdom" fetchpriority="high"><span class="green-dino-cover" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="none"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b9d35"/><stop offset=".55" stop-color="#245b28"/><stop offset="1" stop-color="#103b25"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bbd45"/><stop offset=".6" stop-color="#3f792d"/><stop offset="1" stop-color="#174629"/></linearGradient></defs><path d="M0 70 Q10 43 26 49 Q34 20 48 37 Q57 5 72 30 Q90 13 94 42 Q112 28 120 55 L120 70Z" fill="#173f27"/><g fill="url(#leafA)" stroke="#163d24" stroke-width="1.2"><path d="M9 70 Q-2 34 17 7 Q31 34 9 70Z"/><path d="M26 70 Q12 30 38 1 Q47 36 26 70Z"/><path d="M48 70 Q32 29 58 4 Q68 38 48 70Z"/><path d="M69 70 Q55 31 82 7 Q91 42 69 70Z"/><path d="M91 70 Q78 39 105 14 Q111 45 91 70Z"/><path d="M109 70 Q96 47 117 28 Q124 52 109 70Z"/></g><g fill="url(#leafB)" stroke="#1b4b29" stroke-width="1"><path d="M4 66 Q17 37 32 40 Q25 62 4 66Z"/><path d="M30 67 Q42 38 59 39 Q51 62 30 67Z"/><path d="M57 68 Q72 38 89 43 Q78 64 57 68Z"/><path d="M83 69 Q99 45 116 49 Q105 67 83 69Z"/></g><g stroke="#b2c96a" stroke-width="1" opacity=".65" fill="none"><path d="M9 68L17 10M26 68L38 4M48 68L58 7M69 68L82 10M91 68L105 17"/></g></svg></span><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="staffAlarmHeaderButton" class="staff-alarm-header-button" aria-label="Alarm settings are in Menu > Settings" aria-expanded="false" hidden>🚨<span class="staff-alarm-dot"></span></button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
@@ -7739,6 +7773,87 @@ input:focus,select:focus{border-color:#55d6ff!important;box-shadow:0 0 0 3px rgb
  if(currentUser&&currentRole==='staff')navRender();
 })();
 </script>
+
+<style id="pdk-staff-customer-visits-full-width-v2-20261219">
+/* Customer Visits needs its own final mobile width override: its nested panels
+   and older page-specific padding were retaining the wide side gutters. */
+@media(max-width:760px){
+ body.pdk-staff-mobile-tabs-active main.wrap:has(#pageContent[data-ui-page="customer-visits"]),
+ body.pdk-staff-mobile-tabs-active main.wrap:has(#pageContent[data-ui-page="customervisits"]){
+  box-sizing:border-box!important;width:100vw!important;max-width:100vw!important;
+  margin-left:0!important;margin-right:0!important;
+  padding-left:5px!important;padding-right:5px!important;
+ }
+ body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="customer-visits"],
+ body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="customervisits"]{
+  box-sizing:border-box!important;display:block!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0!important;padding-left:0!important;padding-right:0!important;
+ }
+ body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="customer-visits"]>section.panel,
+ body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="customervisits"]>section.panel{
+  box-sizing:border-box!important;display:block!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin-left:0!important;margin-right:0!important;
+ }
+ body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="customer-visits"] .cards,
+ body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="customervisits"] .cards,
+ body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="customer-visits"] #staffCvForm,
+ body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="customer-visits"] #staffCvHistory{
+  box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;
+ }
+ body.pdk-staff-mobile-tabs-active #pageContent[data-ui-page="customer-visits"] .cards{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+}
+</style>
+
+
+<style id="pdk-staff-customer-visits-outer-gutter-fix-v3">
+/* Customer Visits outer width fix: target the real Staff page wrappers, not only inner cards. */
+@media(max-width:760px){
+  main.wrap:has(#staffCvForm),
+  main.wrap:has(#staffCvHistory){
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    padding-left:4px!important;
+    padding-right:4px!important;
+  }
+  #pageContent:has(#staffCvForm),
+  #pageContent:has(#staffCvHistory){
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding-left:0!important;
+    padding-right:0!important;
+  }
+  #pageContent:has(#staffCvForm)>section,
+  #pageContent:has(#staffCvHistory)>section,
+  #pageContent:has(#staffCvForm)>.panel,
+  #pageContent:has(#staffCvHistory)>.panel{
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+  #pageContent #staffCvForm,
+  #pageContent #staffCvHistory{
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+  }
+}
+</style>
+
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
