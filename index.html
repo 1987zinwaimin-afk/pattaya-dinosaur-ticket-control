@@ -9966,7 +9966,8 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #ownerEmergencyAlarmHeader{
   if(mountPdkDateTimeDock())return;
   if(!observer&&document.documentElement){
    observer=new MutationObserver(()=>mountPdkDateTimeDock());
-   observer.observe(document.documentElement,{childList:true,subtree:true});
+   /* Watch the Owner role class too: it is added after authentication. Mount the dock immediately so the legacy banner cannot flash before Date & Time takes its place. */
+   observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
