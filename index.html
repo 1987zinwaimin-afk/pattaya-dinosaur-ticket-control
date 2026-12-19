@@ -5595,7 +5595,7 @@ async function renderMyProfile(){
  const root=document.getElementById('pageContent');if(!root)return;
  root.dataset.uiPage='my-profile';
  const tx=(en,th,my)=>lang==='my'?my:lang==='th'?th:en;
- root.innerHTML='<section class="panel my-profile-panel"><div class="my-profile-heading"><div><h2>'+tx('My Profile','โปรไฟล์ของฉัน','ကျွန်ုပ်၏ Profile')+'</h2><p class="subtle">'+tx('Manage your personal photo and details.','จัดการรูปภาพและข้อมูลส่วนตัว','ကိုယ်ပိုင်ဓာတ်ပုံနှင့် အချက်အလက်များကို ပြင်ဆင်ပါ။')+'</p></div></div><form id="myProfileForm"><div class="my-profile-photo-area"><div class="my-profile-avatar" id="myProfileAvatar">?</div><div class="my-profile-photo-actions"><label class="my-profile-upload" for="myProfilePhoto">'+tx('Choose photo','เลือกรูปภาพ','ဓာတ်ပုံရွေးရန်')+'</label><input id="myProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="myProfileRemovePhoto" class="my-profile-remove">'+tx('Remove photo','ลบรูปภาพ','ဓာတ်ပုံဖယ်ရှားရန်')+'</button><small>'+tx('JPG, PNG or WebP · auto-compressed','JPG, PNG หรือ WebP · บีบอัดอัตโนมัติ','JPG, PNG သို့မဟုတ် WebP · အလိုအလျောက်ချုံ့ပေးမည်')+'</small></div></div><label for="myProfileName">'+tx('Name','ชื่อ','အမည်')+'</label><input id="myProfileName" name="personal_name" maxlength="80" required autocomplete="name" placeholder="'+tx('Enter your name','กรอกชื่อของคุณ','အမည်ထည့်ပါ')+'"><label for="myProfileBirthDate">'+tx('Date of Birth','วันเกิด','မွေးနေ့')+'</label><input id="myProfileBirthDate" name="birth_date" type="date" max="'+new Date().toISOString().slice(0,10)+'"><p class="subtle">'+tx('Only your own profile can be edited from this account.','บัญชีนี้สามารถแก้ไขได้เฉพาะโปรไฟล์ของตนเอง','ဤ Account မှ မိမိ Profile ကိုသာ ပြင်ဆင်နိုင်ပါသည်။')+'</p><p id="myProfileMessage" class="my-profile-message" role="status" aria-live="polite"></p><button type="submit" class="gold my-profile-save" id="myProfileSave">'+tx('Save Profile','บันทึกโปรไฟล์','Profile သိမ်းရန်')+'</button></form></section>';
+ root.innerHTML='<section class="panel my-profile-panel"><div class="my-profile-heading"><div><h2>'+tx('My Profile','โปรไฟล์ของฉัน','ကျွန်ုပ်၏ Profile')+'</h2><p class="subtle">'+tx('Manage your personal photo and details.','จัดการรูปภาพและข้อมูลส่วนตัว','ကိုယ်ပိုင်ဓာတ်ပုံနှင့် အချက်အလက်များကို ပြင်ဆင်ပါ။')+'</p></div></div><form id="myProfileForm"><div class="my-profile-photo-area"><div class="my-profile-avatar" id="myProfileAvatar">?</div><div class="my-profile-photo-actions"><label class="my-profile-upload" for="myProfilePhoto">'+tx('Choose photo','เลือกรูปภาพ','ဓာတ်ပုံရွေးရန်')+'</label><input id="myProfilePhoto" type="file" accept="image/*" hidden><button type="button" id="myProfileRemovePhoto" class="my-profile-remove">'+tx('Remove photo','ลบรูปภาพ','ဓာတ်ပုံဖယ်ရှားရန်')+'</button><small>'+tx('JPG, PNG or WebP · auto-compressed','JPG, PNG หรือ WebP · บีบอัดอัตโนมัติ','JPG, PNG သို့မဟုတ် WebP · အလိုအလျောက်ချုံ့ပေးမည်')+'</small></div></div><label for="myProfileName">'+tx('Name','ชื่อ','အမည်')+'</label><input id="myProfileName" name="personal_name" maxlength="80" required autocomplete="name" placeholder="'+tx('Enter your name','กรอกชื่อของคุณ','အမည်ထည့်ပါ')+'"><label for="myProfileBirthDate">'+tx('Date of Birth','วันเกิด','မွေးနေ့')+'</label><input id="myProfileBirthDate" name="birth_date" type="date" max="'+new Date().toISOString().slice(0,10)+'"><p class="subtle">'+tx('Only your own profile can be edited from this account.','บัญชีนี้สามารถแก้ไขได้เฉพาะโปรไฟล์ของตนเอง','ဤ Account မှ မိမိ Profile ကိုသာ ပြင်ဆင်နိုင်ပါသည်။')+'</p><p id="myProfileMessage" class="my-profile-message" role="status" aria-live="polite"></p><button type="submit" class="gold my-profile-save" id="myProfileSave">'+tx('Save Profile','บันทึกโปรไฟล์','Profile သိမ်းရန်')+'</button></form></section>';
  const msg=document.getElementById('myProfileMessage'),photoInput=document.getElementById('myProfilePhoto'),avatar=document.getElementById('myProfileAvatar'),removeBtn=document.getElementById('myProfileRemovePhoto');
  let profile=null,selectedPhoto=null,removePhoto=false;
  const paint=(url,name)=>{avatar.innerHTML=url?'<img alt="Profile photo" src="'+String(url).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">':String(name||'?').trim().slice(0,1).toUpperCase()||'?';};
@@ -5607,11 +5607,13 @@ async function renderMyProfile(){
   document.getElementById('myProfileBirthDate').value=data.birth_date||'';
   paint(data.avatar_url,data.personal_name||data.display_name);
  }catch(e){msg.textContent=(e.message||'Could not load your profile.');return}
- photoInput.addEventListener('change',()=>{selectedPhoto=photoInput.files?.[0]||null;removePhoto=false;if(selectedPhoto){const preview=URL.createObjectURL(selectedPhoto);paint(preview,document.getElementById('myProfileName').value)}}); 
+ let selectedPreviewUrl=null;
+ photoInput.addEventListener('change',()=>{selectedPhoto=photoInput.files?.[0]||null;removePhoto=false;if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}if(selectedPhoto){selectedPreviewUrl=URL.createObjectURL(selectedPhoto);paint(selectedPreviewUrl,document.getElementById('myProfileName').value)}}); 
  document.getElementById('myProfileName').addEventListener('input',e=>{if(!selectedPhoto&&!profile.avatar_url)paint('',e.target.value)});
- removeBtn.addEventListener('click',()=>{selectedPhoto=null;removePhoto=true;photoInput.value='';paint('',document.getElementById('myProfileName').value)});
+ removeBtn.addEventListener('click',()=>{selectedPhoto=null;removePhoto=true;photoInput.value='';if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}paint('',document.getElementById('myProfileName').value)});
  document.getElementById('myProfileForm').addEventListener('submit',async e=>{
   e.preventDefault();const btn=document.getElementById('myProfileSave');btn.disabled=true;msg.textContent=tx('Saving…','กำลังบันทึก…','သိမ်းဆည်းနေသည်…');
+  let uploadedPhotoPath=null;
   try{
    const personalName=document.getElementById('myProfileName').value.trim(),birthDate=document.getElementById('myProfileBirthDate').value||null;
    if(!personalName||personalName.length>80)throw new Error('Name must be between 1 and 80 characters.');
@@ -5620,17 +5622,25 @@ async function renderMyProfile(){
    if(selectedPhoto){
     const blob=await profileCompressImage(selectedPhoto),ext=blob.type==='image/webp'?'webp':'jpg',path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
     const {error:uploadError}=await sb.storage.from('profile-photos').upload(path,blob,{contentType:blob.type,upsert:false,cacheControl:'3600'});
-    if(uploadError)throw uploadError;
-    const {data:publicData}=sb.storage.from('profile-photos').getPublicUrl(path);avatarUrl=publicData.publicUrl;
+    if(uploadError)throw new Error('Photo upload failed: '+(uploadError.message||uploadError.error||String(uploadError)));
+    uploadedPhotoPath=path;
+    const {data:publicData}=sb.storage.from('profile-photos').getPublicUrl(path);
+    if(!publicData?.publicUrl)throw new Error('Photo uploaded but its public URL could not be created.');
+    avatarUrl=publicData.publicUrl;
    }
-   const {data:savedResult,error}=await sb.rpc('save_my_profile',{p_personal_name:personalName,p_birth_date:birthDate,p_avatar_url:avatarUrl});
-   if(error)throw error;
+   const {data:savedResult,error}=await sb.rpc('save_my_profile_v2',{p_personal_name:personalName,p_birth_date:birthDate,p_avatar_url:avatarUrl});
+   if(error)throw new Error('Profile save failed: '+(error.message||String(error))+(error.code?' ('+error.code+')':''));
    const saved=Array.isArray(savedResult)?savedResult[0]:savedResult;
-   if(!saved)throw new Error('The database did not confirm the profile update. Please try again.');
+   if(!saved||typeof saved!=='object')throw new Error('The database did not confirm the profile update. Please try again.');
    profile={...profile,personal_name:saved.personal_name||personalName,birth_date:saved.birth_date||birthDate,avatar_url:saved.avatar_url??avatarUrl};
-   selectedPhoto=null;removePhoto=false;photoInput.value='';paint(profile.avatar_url,personalName);
+   selectedPhoto=null;removePhoto=false;photoInput.value='';
+   if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
+   uploadedPhotoPath=null;paint(profile.avatar_url,personalName);
    msg.textContent=tx('Profile saved successfully.','บันทึกโปรไฟล์เรียบร้อยแล้ว','Profile ကို အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။');
-  }catch(err){msg.textContent=(err.message||'Profile could not be saved.');}
+  }catch(err){
+   if(uploadedPhotoPath){try{await sb.storage.from('profile-photos').remove([uploadedPhotoPath])}catch(cleanupError){console.warn('Could not clean up unsaved profile photo:',cleanupError)}}
+   msg.textContent=(err.message||'Profile could not be saved.')+(err.code?' ('+err.code+')':'');
+  }
   finally{btn.disabled=false;}
  });
 }
