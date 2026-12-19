@@ -7809,7 +7809,6 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock .pdk-owner-normal-video-toggle
   function sync(){
     const root=document.documentElement,card=document.getElementById('appDateTime'),dock=document.getElementById('pdkDateTimeDock');
     if(!root.classList.contains('pdk-owner-hide-brand-header')||!card||!dock)return false;
-    card.classList.toggle('pdk-owner-normal-video-off',!enabled()&&card.dataset.pdkNormalVideoDate===new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
     let btn=dock.querySelector('.pdk-owner-normal-video-toggle');
     const bar=dock.querySelector('.pdk-datetime-controlbar');
     if(!btn&&bar){
@@ -7817,7 +7816,7 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock .pdk-owner-normal-video-toggle
       btn.addEventListener('click',()=>{
         const next=!enabled();
         try{localStorage.setItem(KEY,next?'1':'0')}catch(_){}
-        applyState();
+        sync();
         window.dispatchEvent(new CustomEvent('pdk-owner-normal-video-toggle',{detail:{enabled:next}}));
       });
       bar.appendChild(btn);
@@ -7825,18 +7824,10 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock .pdk-owner-normal-video-toggle
     if(btn){btn.textContent=enabled()?'Daily Video · ON':'Daily Video · OFF';btn.setAttribute('aria-pressed',enabled()?'true':'false');btn.title=enabled()?'Turn off the normal-day video':'Turn on the normal-day video';}
     return true;
   }
-  function applyState(){
-    const card=document.getElementById('appDateTime');
-    if(card){
-      const dateKey=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-      card.classList.toggle('pdk-owner-normal-video-off',!enabled()&&card.dataset.pdkNormalVideoDate===dateKey);
-    }
-    sync();
-  }
-  const observer=new MutationObserver(()=>{if(sync())applyState()});
-  const start=()=>{observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});sync();};
+  const observer=new MutationObserver(()=>{if(sync())observer.disconnect()});
+  const start=()=>{observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});if(sync())observer.disconnect();};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-  window.addEventListener('storage',event=>{if(event.key===KEY)applyState()});
+  window.addEventListener('storage',event=>{if(event.key===KEY)sync()});
 })();
 </script>
 
