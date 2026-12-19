@@ -10523,3 +10523,25 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-zon
 .side .side-profile-dob{color:#c5d1dc;font-size:12px;line-height:1.35}
 
 </style>
+
+
+<style id="pdk-video-card-compact-20261219">
+/* Compact the existing full-width video card without changing its video source or layer structure. */
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.app-datetime{
+  height:clamp(170px,20vw,250px)!important;
+  min-height:160px!important;
+  max-height:calc(100vh - 72px)!important;
+  border-radius:18px!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .pdk-festival-art{
+  height:100%!important;
+}
+@media(max-width:700px){
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.app-datetime{
+    height:clamp(150px,44vw,210px)!important;
+    min-height:145px!important;
+    max-height:calc(100vh - 66px)!important;
+    border-radius:16px!important;
+  }
+}
+</style>
