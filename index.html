@@ -4550,6 +4550,7 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 /* Owner phone navigation: five compact bottom tabs; desktop sidebar remains unchanged. */
 #pdkOwnerMobileTabs,#pdkOwnerMobileMoreShade,#pdkOwnerMobileMorePanel{display:none}
 @media(max-width:760px){
+ body.pdk-owner-mobile-tabs-active #openMenu{display:none!important}
  body.pdk-owner-mobile-tabs-active{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
  body.pdk-owner-mobile-tabs-active #pdkOwnerMobileTabs{
   position:fixed;left:0;right:0;bottom:0;z-index:75;
