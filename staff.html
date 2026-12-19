@@ -3589,7 +3589,7 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
   <button type="button" class="staff-install-done" id="staffInstallDone">Got it</button>
  </div>
 </div>
-<div class="side-shade" id="shade"></div><aside class="side" id="side"><h2>Ticket Control</h2><div class="menu-language-wrap"><label class="menu-language-label" for="language">Language / ภาษา</label><select class="menu-language" id="language" aria-label="Language"><option value="en">English</option><option value="th">ภาษาไทย</option><option value="my">မြန်မာဘာသာ</option></select></div><nav class="nav" id="nav"></nav><button type="button" id="staffInstallBtn" class="staff-menu-install">📲 Download / Install App</button><div style="margin-top:20px"><button id="closeMenu" style="width:100%">✕ Close menu</button></div></aside>
+<div class="side-shade" id="shade"></div><aside class="side" id="side"><div class="side-profile" id="sidebarProfileCard"><div class="side-profile-avatar">?</div><div class="side-profile-info"><div class="side-profile-name">My Profile</div><div class="side-profile-dob" hidden></div></div></div><div class="menu-language-wrap"><label class="menu-language-label" for="language">Language / ภาษา</label><select class="menu-language" id="language" aria-label="Language"><option value="en">English</option><option value="th">ภาษาไทย</option><option value="my">မြန်မာဘာသာ</option></select></div><nav class="nav" id="nav"></nav><button type="button" id="staffInstallBtn" class="staff-menu-install">📲 Download / Install App</button><div style="margin-top:20px"><button id="closeMenu" style="width:100%">✕ Close menu</button></div></aside>
 <main class="wrap">
 <section id="stats" class="stats"></section>
 <section id="pageContent"></section>
@@ -4817,6 +4817,7 @@ async function renderMyProfile(){
    document.getElementById('myProfileName').value=data.personal_name||data.display_name||'';
    document.getElementById('myProfileBirthDate').value=data.birth_date||'';
    paint(data.avatar_url,data.personal_name||data.display_name);
+   syncSidebarProfile(data);
   }catch(e){msg.textContent=(e.message||'Could not load your profile.');return}
  }
  let selectedPreviewUrl=null;
@@ -4850,6 +4851,7 @@ async function renderMyProfile(){
     const localProfile={...profile,personal_name:personalName,birth_date:birthDate,avatar_url:localPhoto};
     localStorage.setItem('pdk-preview-profile:'+String(currentUser.id),JSON.stringify(localProfile));
     profile=localProfile;selectedPhoto=null;removePhoto=false;photoInput.value='';
+    syncSidebarProfile(profile);
     if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
     paint(profile.avatar_url,personalName);
     msg.textContent='Preview profile saved on this device only. Production data was not changed.';
@@ -4876,6 +4878,7 @@ async function renderMyProfile(){
    selectedPhoto=null;removePhoto=false;photoInput.value='';
    if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
    uploadedPhotoPath=null;paint(profile.avatar_url,personalName);
+   syncSidebarProfile(profile);
    msg.textContent=tx('Profile saved successfully.','บันทึกโปรไฟล์เรียบร้อยแล้ว','Profile ကို အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။');
   }catch(err){
    if(uploadedPhotoPath){try{await sb.storage.from('profile-photos').remove([uploadedPhotoPath])}catch(cleanupError){console.warn('Could not clean up unsaved profile photo:',cleanupError)}}
@@ -4883,6 +4886,45 @@ async function renderMyProfile(){
   }
   finally{btn.disabled=false;}
  });
+}
+
+
+let sidebarProfileCacheUserId='',sidebarProfileCache=null,sidebarProfileLoadPromise=null;
+function updateSidebarProfileCard(profile){
+ const card=document.getElementById('sidebarProfileCard');if(!card)return;
+ const avatar=card.querySelector('.side-profile-avatar'),nameNode=card.querySelector('.side-profile-name'),dobNode=card.querySelector('.side-profile-dob');
+ const name=String(profile?.personal_name||profile?.display_name||currentUser?.display_name||currentUser?.name||'My Profile').trim();
+ const url=profile?.avatar_url||'';
+ avatar.replaceChildren();
+ if(url){const img=document.createElement('img');img.alt='Profile photo';img.src=url;avatar.appendChild(img)}
+ else avatar.textContent=name.slice(0,1).toUpperCase()||'?';
+ nameNode.textContent=name;
+ const dob=String(profile?.birth_date||'');
+ if(dob){const d=new Date(dob+'T00:00:00');dobNode.textContent=(lang==='my'?'မွေးနေ့ · ':lang==='th'?'วันเกิด · ':'Date of Birth · ')+(Number.isNaN(d.getTime())?dob:d.toLocaleDateString(lang==='my'?'my-MM':lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric'}));dobNode.hidden=false}
+ else{dobNode.textContent='';dobNode.hidden=true}
+}
+function loadSidebarProfile(){
+ if(!currentUser?.id)return;
+ const uid=String(currentUser.id);
+ if(window.__PDK_PREVIEW_READ_ONLY__){
+  try{const p=JSON.parse(localStorage.getItem('pdk-preview-profile:'+uid)||'null')||{display_name:currentUser.display_name||currentUser.name||''};sidebarProfileCacheUserId=uid;sidebarProfileCache=p;updateSidebarProfileCard(p)}catch(e){console.warn('Preview sidebar profile unavailable:',e)}
+  return;
+ }
+ if(sidebarProfileCacheUserId===uid&&sidebarProfileCache){updateSidebarProfileCard(sidebarProfileCache);return}
+ if(sidebarProfileCacheUserId===uid&&sidebarProfileLoadPromise)return;
+ sidebarProfileCacheUserId=uid;sidebarProfileCache=null;
+ sidebarProfileLoadPromise=(async()=>{try{
+  const {data,error}=await sb.from('profiles').select('display_name,personal_name,birth_date,avatar_url').eq('id',uid).maybeSingle();
+  if(error)throw error;
+  if(String(currentUser?.id||'')!==uid)return;
+  sidebarProfileCache=data||{display_name:currentUser.display_name||currentUser.name||''};
+  updateSidebarProfileCard(sidebarProfileCache);
+ }catch(e){console.warn('Could not load sidebar profile:',e);updateSidebarProfileCard({display_name:currentUser.display_name||currentUser.name||''})}
+ finally{sidebarProfileLoadPromise=null}})();
+}
+function syncSidebarProfile(profile){
+ sidebarProfileCacheUserId=String(currentUser?.id||'');sidebarProfileCache=profile||null;
+ updateSidebarProfileCard(profile||{});
 }
 
 function navRender(){
@@ -4895,6 +4937,7 @@ function navRender(){
   {label:{en:'STAFF TOOLS',th:'เครื่องมือพนักงาน',my:'ဝန်ထမ်းကိရိယာများ'},ids:['payroll','customer-visits','settings']}
  ];
  const nav=document.getElementById('nav');
+ loadSidebarProfile();
  nav.innerHTML=groups.map(group=>{const items=visiblePages.filter(p=>group.ids.includes(p.id));if(!items.length)return '';return '<section class="pdk-nav-group"><div class="pdk-nav-group-title">'+(group.label[lang]||group.label.en)+'</div>'+items.map(p=>'<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'">'+p.icon+' '+labelFor(p)+'</button>').join('')+'</section>'}).join('')+'<button type="button" id="staffLogout" style="margin-top:12px;border:1px solid #d36b78;color:#ffdce0;background:#54212b">↪ Logout</button>';
  document.querySelectorAll('#nav [data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
  document.getElementById('staffLogout').onclick=async()=>{if(!confirm('Log out of Staff Ticket Control?'))return;try{await recordStaffActivity(false,false)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await sendStaffOwnerNotification('logout')}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await sb.auth.signOut();if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');return}if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';document.getElementById('authScreen').style.display='grid';document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
@@ -8941,4 +8984,13 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
  #pageContent[data-ui-page="customer-visits"] #staffCvHistory>article[data-staff-cv-card]>div:last-child>div{gap:3px!important}
  #pageContent[data-ui-page="customer-visits"] #staffCvHistory>article[data-staff-cv-card] button{padding:4px 5px!important}
 }
+
+/* Compact signed-in profile identity at the top of the navigation drawer */
+.side .side-profile{display:flex;align-items:center;gap:11px;padding:13px 12px;margin:0 0 14px;border:1px solid rgba(225,190,119,.28);border-radius:13px;background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.035));min-width:0}
+.side .side-profile-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#d9b56d,#8d6630);color:#14283a;font-size:18px;font-weight:850;border:2px solid rgba(255,224,165,.8)}
+.side .side-profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.side .side-profile-info{min-width:0;display:flex;flex-direction:column;gap:4px}
+.side .side-profile-name{color:#fff4dc;font-size:14px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.side .side-profile-dob{color:#c5d1dc;font-size:11px;line-height:1.3}
+
 </style>
