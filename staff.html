@@ -3533,6 +3533,39 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 .app-datetime-caption{line-height:1.05!important}
 @media(max-width:380px){.app-datetime{padding-top:5px!important;padding-bottom:5px!important;margin-top:5px!important;margin-bottom:7px!important}}
 </style>
+
+<style id="pdk-staff-mobile-bottom-tabs-20261219">
+#pdkStaffMobileTabs,#pdkStaffMobileMoreShade,#pdkStaffMobileMorePanel{display:none}
+@media(max-width:760px){
+ body.pdk-staff-mobile-tabs-active{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
+ body.pdk-staff-mobile-tabs-active #pdkStaffDateTimeDock #openMenu,
+ body.pdk-staff-mobile-tabs-active #pdkStaffDateTimeDock #staffAlarmHeaderButton{display:none!important}
+ body.pdk-staff-mobile-tabs-active #pdkStaffDateTimeDock{background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important}
+ body.pdk-staff-mobile-tabs-active #pdkStaffMobileTabs{position:fixed;left:0;right:0;bottom:0;z-index:75;display:grid;grid-template-columns:repeat(var(--pdk-staff-tab-count,5),minmax(0,1fr));gap:3px;padding:6px 7px calc(6px + env(safe-area-inset-bottom));background:rgba(7,23,43,.97);border-top:1px solid rgba(244,202,112,.28);box-shadow:0 -8px 24px rgba(0,0,0,.28);backdrop-filter:blur(16px)}
+ #pdkStaffMobileTabs button{min-width:0;min-height:48px;height:48px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid transparent;border-radius:11px;background:transparent;box-shadow:none;color:#b7c7d8;font-size:10px;font-weight:700;line-height:1.1;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+ #pdkStaffMobileTabs button .pdk-tab-icon{font-size:18px;line-height:1.1}
+ #pdkStaffMobileTabs button.active{color:#ffe29a;background:rgba(244,202,112,.13);border-color:rgba(244,202,112,.22)}
+ #pdkStaffMobileMoreShade{position:fixed;inset:0;z-index:100002;background:rgba(0,0,0,.48)}
+ #pdkStaffMobileMoreShade.open{display:block}
+ #pdkStaffMobileMorePanel{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:100003;max-height:min(68dvh,560px);overflow:auto;padding:14px 14px 18px;background:#0a2037!important;border:1px solid #294764;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -12px 32px #0007;isolation:isolate}
+ #pdkStaffMobileMorePanel.open{display:block}
+ #pdkStaffMobileMorePanel .pdk-more-heading{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px;color:#f4ca70;font-weight:800}
+ #pdkStaffMobileMorePanel .pdk-more-close{position:relative;z-index:1;min-height:36px;padding:6px 12px;font-size:12px}
+ #pdkStaffMobileMoreNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #pdkStaffMobileMoreNav button{min-width:0;min-height:54px;padding:9px 10px;display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;column-gap:8px;text-align:left;font-size:12px;font-weight:700;line-height:1.3;white-space:normal;overflow-wrap:break-word;word-break:normal;border-radius:11px;box-shadow:none}
+ #pdkStaffMobileMoreNav .pdk-more-item-icon{width:22px;display:inline-grid;place-items:center;font-size:17px;line-height:1}
+ #pdkStaffMobileMoreNav .pdk-more-item-label{min-width:0;display:block;text-align:left;line-height:1.3}
+ #pdkStaffMobileMoreNav button.active{background:linear-gradient(135deg,#ffe39b,#dba43a);color:#102039}
+ #pdkStaffMobileMorePanel .side-profile{display:flex;align-items:center;gap:11px;padding:10px;margin:0 0 10px;border:1px solid rgba(244,202,112,.2);border-radius:13px;background:rgba(255,255,255,.035)}
+ #pdkStaffMobileMorePanel .side-profile-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#183b58;color:#ffe29a;font-size:22px;font-weight:800}
+ #pdkStaffMobileMorePanel .side-profile-avatar img{width:100%;height:100%;object-fit:cover}
+ #pdkStaffMobileMorePanel .side-profile-name{font-weight:800;font-size:14px}
+ #pdkStaffMobileMorePanel .side-profile-dob{font-size:11px;color:#b7c7d8}
+ #pdkStaffMobileMorePanel .pdk-more-language{margin:0 0 12px}
+ #pdkStaffMobileMorePanel .pdk-more-language select{min-height:40px;padding:7px 10px}
+ #pdkStaffMobileMorePanel .pdk-more-action{width:100%;margin-top:9px;min-height:42px}
+}
+</style>
 </head>
 <body>
 <header class="top brand-header"><img class="brand-banner" src="/file_000000002a408207ab0d9bef49f92c89.png" alt="Pattaya Dinosaur Kingdom" fetchpriority="high"><span class="green-dino-cover" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="none"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b9d35"/><stop offset=".55" stop-color="#245b28"/><stop offset="1" stop-color="#103b25"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bbd45"/><stop offset=".6" stop-color="#3f792d"/><stop offset="1" stop-color="#174629"/></linearGradient></defs><path d="M0 70 Q10 43 26 49 Q34 20 48 37 Q57 5 72 30 Q90 13 94 42 Q112 28 120 55 L120 70Z" fill="#173f27"/><g fill="url(#leafA)" stroke="#163d24" stroke-width="1.2"><path d="M9 70 Q-2 34 17 7 Q31 34 9 70Z"/><path d="M26 70 Q12 30 38 1 Q47 36 26 70Z"/><path d="M48 70 Q32 29 58 4 Q68 38 48 70Z"/><path d="M69 70 Q55 31 82 7 Q91 42 69 70Z"/><path d="M91 70 Q78 39 105 14 Q111 45 91 70Z"/><path d="M109 70 Q96 47 117 28 Q124 52 109 70Z"/></g><g fill="url(#leafB)" stroke="#1b4b29" stroke-width="1"><path d="M4 66 Q17 37 32 40 Q25 62 4 66Z"/><path d="M30 67 Q42 38 59 39 Q51 62 30 67Z"/><path d="M57 68 Q72 38 89 43 Q78 64 57 68Z"/><path d="M83 69 Q99 45 116 49 Q105 67 83 69Z"/></g><g stroke="#b2c96a" stroke-width="1" opacity=".65" fill="none"><path d="M9 68L17 10M26 68L38 4M48 68L58 7M69 68L82 10M91 68L105 17"/></g></svg></span><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="staffAlarmHeaderButton" class="staff-alarm-header-button" aria-label="Alarm settings are in Menu > Settings" aria-expanded="false" hidden>🚨<span class="staff-alarm-dot"></span></button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
@@ -7623,6 +7656,87 @@ input:focus,select:focus{border-color:#55d6ff!important;box-shadow:0 0 0 3px rgb
  window.addEventListener('pageshow',checkCustomerVisitReminder);
  window.setInterval(checkCustomerVisitReminder,30000);
  window.setTimeout(checkCustomerVisitReminder,2500);
+})();
+</script>
+
+<script id="pdk-staff-mobile-bottom-tabs-20261219">
+(function(){
+ if(window.__pdkStaffMobileTabsInstalled)return;
+ window.__pdkStaffMobileTabsInstalled=true;
+ const $=id=>document.getElementById(id);
+ const primaryIds=['sale','entry','playing','customer-visits'];
+ const pageIcons={};
+ try{(PAGES||[]).forEach(p=>pageIcons[p.id]=p.icon||'◈')}catch(e){}
+ const labels={
+  more:{en:'More',th:'เพิ่มเติม',my:'ပိုမို'},
+  sale:{en:'Sale',th:'ขายตั๋ว',my:'အရောင်း'},
+  entry:{en:'Entry',th:'ဝင်ခွင့်',my:'ဝင်ခွင့်'},
+  playing:{en:'Playing',th:'ကစား',my:'ကစား'},
+  visits:{en:'Customer Visits',th:'ผู้เข้าชม',my:'ဧည့်သည်မှတ်တမ်း'},
+  emergency:{en:'Emergency Alarm',th:'สัญญาณฉุกเฉิน',my:'အရေးပေါ် Alarm'},
+  install:{en:'Download / Install App',th:'ดาวน์โหลด / ติดตั้งแอป',my:'App ဒေါင်းလုဒ် / ထည့်သွင်းရန်'},
+  logout:{en:'Logout',th:'ออกจากระบบ',my:'အကောင့်ထွက်ရန်'},
+  close:{en:'Close',th:'ปิด',my:'ပိတ်ရန်'}
+ };
+ const tx=(key)=>labels[key]?.[lang]||labels[key]?.en||key;
+ function ensureUI(){
+  if(!$('pdkStaffMobileTabs')){
+   const shade=document.createElement('div');shade.id='pdkStaffMobileMoreShade';shade.setAttribute('aria-hidden','true');
+   const panel=document.createElement('section');panel.id='pdkStaffMobileMorePanel';panel.setAttribute('aria-label','More navigation');panel.setAttribute('aria-hidden','true');
+   panel.innerHTML='<div class="pdk-more-heading"><span>More</span><button type="button" class="pdk-more-close" id="pdkStaffMobileMoreClose">Close</button></div><div class="side-profile" id="pdkStaffMobileProfileCard"><div class="side-profile-avatar">?</div><div class="side-profile-info"><div class="side-profile-name">My Profile</div><div class="side-profile-dob" hidden></div></div></div><div class="menu-language-wrap pdk-more-language"><label class="menu-language-label" for="pdkStaffMobileLanguage">Language / ภาษา</label><select class="menu-language" id="pdkStaffMobileLanguage" aria-label="Language"><option value="en">English</option><option value="th">ภาษาไทย</option><option value="my">မြန်မာဘာသာ</option></select></div><nav id="pdkStaffMobileMoreNav"></nav><button type="button" class="gold pdk-more-action" id="pdkStaffMobileAlarm">🚨 Emergency Alarm</button><button type="button" class="pdk-more-action" id="pdkStaffMobileInstall">📲 Download / Install App</button><button type="button" class="red pdk-more-action" id="pdkStaffMobileLogout">↪ Logout</button>';
+   const tabs=document.createElement('nav');tabs.id='pdkStaffMobileTabs';tabs.setAttribute('aria-label','Main navigation');
+   document.body.append(shade,panel,tabs);
+   shade.addEventListener('click',()=>toggleMore(false));
+   $('pdkStaffMobileMoreClose').addEventListener('click',()=>toggleMore(false));
+   tabs.addEventListener('click',e=>{const more=e.target.closest('[data-action="more"]');if(more){e.preventDefault();toggleMore();return}const b=e.target.closest('button[data-page]');if(b){e.preventDefault();go(b.dataset.page)}});
+   $('pdkStaffMobileMoreNav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b){e.preventDefault();toggleMore(false);go(b.dataset.page)}});
+   $('pdkStaffMobileAlarm').addEventListener('click',()=>{toggleMore(false);$('staffAlarmHeaderButton')?.click()});
+   $('pdkStaffMobileInstall').addEventListener('click',()=>{$('staffInstallBtn')?.click()});
+   $('pdkStaffMobileLogout').addEventListener('click',()=>{$('staffLogout')?.click()});
+   $('pdkStaffMobileLanguage').addEventListener('change',e=>{lang=e.target.value;localStorage.setItem('tctl-lang',lang);const sideLang=$('language');if(sideLang)sideLang.value=lang;render();applyUILanguage()});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMore(false)});
+  }
+ }
+ function toggleMore(force){
+  const panel=$('pdkStaffMobileMorePanel'),shade=$('pdkStaffMobileMoreShade');if(!panel||!shade)return;
+  const open=typeof force==='boolean'?force:!panel.classList.contains('open');
+  panel.classList.toggle('open',open);shade.classList.toggle('open',open);
+  panel.setAttribute('aria-hidden',String(!open));shade.setAttribute('aria-hidden',String(!open));
+ }
+ function renderUI(){
+  ensureUI();
+  const enabled=!!(currentUser&&currentRole==='staff');
+  document.body.classList.toggle('pdk-staff-mobile-tabs-active',enabled);
+  const tabs=$('pdkStaffMobileTabs'),panel=$('pdkStaffMobileMorePanel');
+  if(!enabled){tabs.style.display='none';toggleMore(false);return}
+  tabs.style.display='';
+  const allowed=new Set(['all',selectedStaffDepartment]);
+  const deptIds=['sale','entry','playing'].filter(id=>selectedStaffDepartment==='all'||selectedStaffDepartment===id);
+  const visibleVisits=['entry','all'].includes(selectedStaffDepartment);
+  const tabItems=deptIds.map(id=>({id,icon:pageIcons[id]||'◈',label:tx(id)}));
+  if(visibleVisits)tabItems.push({id:'customer-visits',icon:pageIcons['customer-visits']||'👥',label:tx('visits')});
+  tabs.style.setProperty('--pdk-staff-tab-count',String(tabItems.length+1));
+  tabs.innerHTML=tabItems.map(item=>'<button type="button" data-page="'+item.id+'" class="'+(page===item.id?'active':'')+'"><span class="pdk-tab-icon">'+item.icon+'</span><span>'+item.label+'</span></button>').join('')+'<button type="button" data-action="more" class="'+(tabItems.some(x=>x.id===page)?'':'active')+'"><span class="pdk-tab-icon">☰</span><span>'+tx('more')+'</span></button>';
+  $('pdkStaffMobileMorePanel').querySelector('.pdk-more-heading span').textContent=tx('more');
+  $('pdkStaffMobileMoreClose').textContent=tx('close');
+  $('pdkStaffMobileLanguage').value=lang;
+  const source=$('nav'),moreNav=$('pdkStaffMobileMoreNav');
+  const navButtons=[...(source?.querySelectorAll('button[data-page]')||[])].filter(b=>!primaryIds.includes(b.dataset.page));
+  moreNav.innerHTML=navButtons.map(b=>{const id=b.dataset.page;const p=(PAGES||[]).find(x=>x.id===id);const label=b.textContent.trim().replace(/^\S+\s/,'')||id;return '<button type="button" data-page="'+id+'" class="'+(page===id?'active':'')+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+(p?.icon||pageIcons[id]||'◈')+'</span><span class="pdk-more-item-label">'+label+'</span></button>'}).join('');
+  const sideProfile=$('sidebarProfileCard'),mobileProfile=$('pdkStaffMobileProfileCard');
+  if(sideProfile&&mobileProfile)mobileProfile.innerHTML=sideProfile.innerHTML;
+  $('pdkStaffMobileAlarm').textContent='🚨 '+tx('emergency');
+  $('pdkStaffMobileInstall').textContent='📲 '+tx('install');
+  $('pdkStaffMobileLogout').textContent='↪ '+tx('logout');
+ }
+ const originalNavRender=navRender;
+ navRender=function(){originalNavRender();renderUI()};
+ const originalProfileUpdate=updateSidebarProfileCard;
+ updateSidebarProfileCard=function(profile){originalProfileUpdate(profile);const side=$('sidebarProfileCard'),mobile=$('pdkStaffMobileProfileCard');if(side&&mobile)mobile.innerHTML=side.innerHTML};
+ const originalGo=go;
+ go=function(p){toggleMore(false);return originalGo(p)};
+ ensureUI();
+ if(currentUser&&currentRole==='staff')navRender();
 })();
 </script>
 </body></html>
