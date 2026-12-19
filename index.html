@@ -7743,7 +7743,104 @@ function monthlyReportBuildHtml(data){
  '<h2>Daily ticket details</h2>'+dailySections+
  '<section class="monthly"><h2>Monthly total by ticket type</h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Total tickets</th><th>Total sales (THB)</th></tr></thead><tbody>'+monthlyRows+'</tbody><tfoot><tr><th colspan="3">MONTHLY GRAND TOTAL</th><th class="num">'+data.totalQuantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(data.totalAmount)+'</th></tr></tfoot></table><div class="grand"><strong>MONTHLY GRAND TOTAL</strong><strong>'+data.totalQuantity.toLocaleString('en-US')+' tickets · '+fmtMoney(data.totalAmount)+'</strong></div></section>'+
  '<p class="foot">Generated from saved daily ticket sales records. No ticket or staff data was changed.</p>'+
- '\n</body></html>';
+ '\n
+<style id="pdk-owner-normal-video-toggle-ui-v1">
+/* Owner-only: hide the normal-day background video and use a single slim Date / Time header row. */
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off{
+  width:100vw!important;height:44px!important;min-height:44px!important;max-height:44px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;overflow:hidden!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .pdk-festival-art,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .pdk-festival-scene,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .pdk-festival-video,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .pdk-datetime-resize-handle,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .app-datetime-caption,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off #appWeekdayValue,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .app-datetime-zone,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .app-holiday-label{
+  display:none!important;visibility:hidden!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .app-datetime-date,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .app-datetime-clock{
+  position:absolute!important;top:0!important;bottom:0!important;height:44px!important;min-height:44px!important;
+  display:flex!important;justify-content:center!important;gap:0!important;padding:0 12px!important;
+  background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .app-datetime-date{
+  left:0!important;right:auto!important;width:44%!important;align-items:flex-start!important;text-align:left!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .app-datetime-clock{
+  right:0!important;left:auto!important;width:56%!important;align-items:flex-end!important;text-align:right!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off #appDateValue,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off #appTimeValue{
+  color:#fff!important;font-size:clamp(14px,3.7vw,19px)!important;font-weight:800!important;
+  line-height:1!important;letter-spacing:.01em!important;font-variant-numeric:tabular-nums!important;
+  white-space:nowrap!important;text-shadow:0 1px 3px rgba(0,0,0,.35)!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off #appDateValue::after{content:"."}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .app-datetime-date *,
+html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .app-datetime-clock *{
+  position:relative!important;z-index:2!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock .pdk-owner-normal-video-toggle{
+  min-height:32px!important;height:32px!important;padding:0 10px!important;flex:0 0 auto!important;
+  border:1px solid rgba(231,195,110,.65)!important;border-radius:9px!important;
+  background:rgba(7,26,49,.72)!important;color:#f5d88e!important;
+  font-size:11px!important;font-weight:800!important;white-space:nowrap!important;
+}
+html.pdk-owner-hide-brand-header #pdkDateTimeDock .pdk-owner-normal-video-toggle[aria-pressed="false"]{
+  background:rgba(50,62,75,.72)!important;color:#fff!important;
+}
+@media(max-width:420px){
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off{height:42px!important;min-height:42px!important;max-height:42px!important}
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .app-datetime-date,
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off .app-datetime-clock{height:42px!important;min-height:42px!important;padding-left:9px!important;padding-right:9px!important}
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off #appDateValue,
+  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime.pdk-owner-normal-video-off #appTimeValue{font-size:clamp(13px,3.6vw,16px)!important}
+}
+</style>
+<script id="pdk-owner-normal-video-toggle-ui-v1-script">
+(function(){
+  'use strict';
+  const KEY='pdk-owner-normal-day-video-enabled-v1';
+  const enabled=()=>{try{return localStorage.getItem(KEY)!=='0'}catch(_){return true}};
+  function sync(){
+    const root=document.documentElement,card=document.getElementById('appDateTime'),dock=document.getElementById('pdkDateTimeDock');
+    if(!root.classList.contains('pdk-owner-hide-brand-header')||!card||!dock)return false;
+    card.classList.toggle('pdk-owner-normal-video-off',!enabled()&&card.dataset.pdkNormalVideoDate===new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
+    let btn=dock.querySelector('.pdk-owner-normal-video-toggle');
+    const bar=dock.querySelector('.pdk-datetime-controlbar');
+    if(!btn&&bar){
+      btn=document.createElement('button');btn.type='button';btn.className='pdk-owner-normal-video-toggle';
+      btn.addEventListener('click',()=>{
+        const next=!enabled();
+        try{localStorage.setItem(KEY,next?'1':'0')}catch(_){}
+        applyState();
+        window.dispatchEvent(new CustomEvent('pdk-owner-normal-video-toggle',{detail:{enabled:next}}));
+      });
+      bar.appendChild(btn);
+    }
+    if(btn){btn.textContent=enabled()?'Daily Video · ON':'Daily Video · OFF';btn.setAttribute('aria-pressed',enabled()?'true':'false');btn.title=enabled()?'Turn off the normal-day video':'Turn on the normal-day video';}
+    return true;
+  }
+  function applyState(){
+    const card=document.getElementById('appDateTime');
+    if(card){
+      const dateKey=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+      card.classList.toggle('pdk-owner-normal-video-off',!enabled()&&card.dataset.pdkNormalVideoDate===dateKey);
+    }
+    sync();
+  }
+  const observer=new MutationObserver(()=>{if(sync())applyState()});
+  const start=()=>{observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});sync();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+  window.addEventListener('storage',event=>{if(event.key===KEY)applyState()});
+})();
+</script>
+
+</body></html>';
 
 }
 function monthlyReportExcelContent(data){
