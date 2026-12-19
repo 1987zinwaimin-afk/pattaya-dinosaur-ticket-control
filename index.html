@@ -5306,7 +5306,7 @@ async function startCloudSession(session){
   if(currentRole!=='owner'){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error('This account is not marked as Owner. Please use the existing Owner account; do not create another account.')}
   // Hide the legacy banner immediately after Owner verification, before the Date & Time dock mounts.
   // This prevents a one-frame overlap while Cloud data and the first Dashboard render are loading.
-  document.documentElement.classList.add('pdk-owner-hide-brand-header');
+  document.documentElement.classList.add('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=true;legacyOwnerHeader.style.setProperty('display','none','important');legacyOwnerHeader.setAttribute('aria-hidden','true');}
    chatPresenceStart().catch(error=>console.warn('Owner Team Chat presence startup failed:',error?.message||error));
   // Refresh the already-authorized push endpoint whenever Owner signs in; never prompt automatically.
   refreshOwnerPushSubscription().catch(e=>console.warn('Owner push subscription refresh failed:',e.message||e));
@@ -8082,7 +8082,7 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
   if(cloudChannel){await sb.removeChannel(cloudChannel);cloudChannel=null}
   if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}
   if(staffNotifyTimer){clearInterval(staffNotifyTimer);staffNotifyTimer=null}
-  currentUser=null;currentRole='staff';document.documentElement.classList.remove('pdk-owner-hide-brand-header');const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
+  currentUser=null;currentRole='staff';document.documentElement.classList.remove('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=false;legacyOwnerHeader.style.removeProperty('display');legacyOwnerHeader.removeAttribute('aria-hidden');}const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
   document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');
   document.getElementById('authError').textContent='You have been logged out safely.';
   const authScreen=document.getElementById('authScreen');authScreen.classList.remove('owner-dashboard-loading');
@@ -9861,7 +9861,7 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #ownerEmergencyAlarmHeader{
    });
   }
   mounted=true;
-  document.documentElement.classList.add('pdk-owner-hide-brand-header');
+  document.documentElement.classList.add('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=true;legacyOwnerHeader.style.setProperty('display','none','important');legacyOwnerHeader.setAttribute('aria-hidden','true');}
   const syncDockHeight=()=>{const h=Math.ceil(dock.getBoundingClientRect().height);if(h>0)document.documentElement.style.setProperty('--pdk-header-height',h+'px');};
   syncDockHeight();
   if(!dock.__pdkTopDockResizeObserver&&'ResizeObserver'in window){dock.__pdkTopDockResizeObserver=new ResizeObserver(syncDockHeight);dock.__pdkTopDockResizeObserver.observe(dock);}
@@ -10110,5 +10110,189 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-zon
  html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-caption{
   font-size:clamp(8px,2.5vw,11px)!important;
  }
+}
+</style>
+
+<style id="pdk-customer-visits-compact-final-v1">
+/* Customer Visits compact pass — presentation only; keep all existing actions and data logic intact. */
+#pageContent[data-ui-page="customervisits"]>section.panel,
+#pageContent[data-ui-page="customer-visits"]>section.panel{
+ padding:10px!important;border-radius:16px!important;
+}
+#pageContent[data-ui-page="customervisits"] .section-title,
+#pageContent[data-ui-page="customer-visits"] .staff-cv-header{margin-bottom:6px!important}
+#pageContent[data-ui-page="customervisits"] .section-title h2,
+#pageContent[data-ui-page="customer-visits"] .staff-cv-heading-row h2{
+ font-size:1.12rem!important;line-height:1.2!important;
+}
+#pageContent[data-ui-page="customervisits"] .cards,
+#pageContent[data-ui-page="customer-visits"] .cards{
+ gap:6px!important;margin:6px 0 8px!important;
+}
+#pageContent[data-ui-page="customervisits"] .cards>.panel,
+#pageContent[data-ui-page="customer-visits"] .cards>.panel{
+ min-width:0!important;min-height:0!important;padding:7px 8px!important;
+ border-radius:13px!important;gap:2px!important;
+}
+#pageContent[data-ui-page="customervisits"] .cards>.panel>span,
+#pageContent[data-ui-page="customer-visits"] .cards>.panel>span{
+ font-size:11px!important;line-height:1.15!important;overflow-wrap:anywhere!important;
+}
+#pageContent[data-ui-page="customervisits"] .cards>.panel>strong,
+#pageContent[data-ui-page="customer-visits"] .cards>.panel>strong{
+ font-size:1.08rem!important;line-height:1.05!important;margin:0!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm,
+#pageContent[data-ui-page="customer-visits"] #staffCvForm{
+ padding:9px!important;margin:7px 0!important;border-radius:14px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:first-child,
+#pageContent[data-ui-page="customer-visits"] #staffCvForm>div:first-child{
+ margin-bottom:6px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm label,
+#pageContent[data-ui-page="customer-visits"] #staffCvForm label{
+ font-size:12px!important;line-height:1.2!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm input,
+#pageContent[data-ui-page="customervisits"] #visitSingleForm select,
+#pageContent[data-ui-page="customer-visits"] #staffCvForm input,
+#pageContent[data-ui-page="customer-visits"] #staffCvForm select{
+ height:40px!important;min-height:40px!important;padding:7px 9px!important;
+ margin-top:4px!important;border-radius:10px!important;font-size:14px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:nth-child(2),
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid{
+ gap:7px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitPeopleMinus,
+#pageContent[data-ui-page="customervisits"] #visitPeoplePlus,
+#pageContent[data-ui-page="customer-visits"] #staffCvMinus,
+#pageContent[data-ui-page="customer-visits"] #staffCvPlus{
+ width:38px!important;min-width:38px!important;max-width:38px!important;
+ height:40px!important;min-height:40px!important;padding:0!important;border-radius:10px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:nth-child(2)>label:first-child>div{
+ gap:4px!important;margin-top:4px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitPeopleCount,
+#pageContent[data-ui-page="customer-visits"] #staffCvCount{
+ height:40px!important;min-height:40px!important;padding:6px 8px!important;margin:0!important;
+ font-size:15px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitUseNow,
+#pageContent[data-ui-page="customervisits"] #visitPendingBtn,
+#pageContent[data-ui-page="customer-visits"] #staffCvNow,
+#pageContent[data-ui-page="customer-visits"] #staffCvSave{
+ height:42px!important;min-height:42px!important;padding:7px 8px!important;
+ border-radius:11px!important;font-size:13px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitFormStatus,
+#pageContent[data-ui-page="customer-visits"] #staffCvStatus{margin-top:5px!important;font-size:11px!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory,
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory{
+ border-radius:14px!important;
+}
+#pageContent[data-ui-page="customervisits"] .panel[style*="margin-top:10px"],
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]{
+ padding:9px!important;margin-top:8px!important;border-radius:14px!important;
+}
+#pageContent[data-ui-page="customervisits"] .panel[style*="margin-top:10px"]>.section-title,
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.section-title{
+ gap:6px!important;margin-bottom:6px!important;
+}
+#pageContent[data-ui-page="customervisits"] .panel[style*="margin-top:10px"]>.section-title h3,
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.section-title h3{
+ font-size:16px!important;line-height:1.2!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitDateFilter,
+#pageContent[data-ui-page="customervisits"] #visitSearch,
+#pageContent[data-ui-page="customervisits"] #visitTypeFilter,
+#pageContent[data-ui-page="customer-visits"] #staffCvFilter,
+#pageContent[data-ui-page="customer-visits"] #staffCvSearch,
+#pageContent[data-ui-page="customer-visits"] #staffCvTypeFilter{
+ height:40px!important;min-height:40px!important;padding:6px 8px!important;
+ font-size:13px!important;border-radius:10px!important;
+}
+#pageContent[data-ui-page="customervisits"] .actions,
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.actions{
+ gap:6px!important;margin:6px 0!important;
+}
+#pageContent[data-ui-page="customervisits"] .actions button,
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.actions button{
+ min-width:0!important;min-height:40px!important;padding:6px 7px!important;
+ border-radius:10px!important;font-size:12px!important;line-height:1.15!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory article,
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article{
+ min-width:0!important;padding:8px!important;margin:5px 0!important;border-radius:13px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory article>div,
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article>div{
+ gap:5px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory article>div:nth-child(2),
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article>div:nth-child(2){
+ font-size:11px!important;line-height:1.25!important;margin-top:3px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory article>div:last-child,
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article>div:last-child{
+ margin-top:5px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory article button,
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article button{
+ min-width:36px!important;min-height:38px!important;height:38px!important;
+ padding:4px 7px!important;border-radius:9px!important;font-size:11px!important;
+}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-status-tabs{gap:6px!important;margin:6px 0!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-status-tabs button{
+ min-height:38px!important;padding:6px 8px!important;border-radius:10px!important;font-size:12px!important;
+}
+@media(max-width:420px){
+ #pageContent[data-ui-page="customervisits"]>section.panel,
+ #pageContent[data-ui-page="customer-visits"]>section.panel{padding:8px!important}
+ #pageContent[data-ui-page="customervisits"] .cards,
+ #pageContent[data-ui-page="customer-visits"] .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #pageContent[data-ui-page="customervisits"] .cards>.panel,
+ #pageContent[data-ui-page="customer-visits"] .cards>.panel{padding:6px 7px!important}
+ #pageContent[data-ui-page="customervisits"] #visitSingleForm>div:nth-child(2),
+ #pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid{gap:6px!important}
+ #pageContent[data-ui-page="customervisits"] #visitHistory article button,
+ #pageContent[data-ui-page="customer-visits"] #staffCvHistory article button{padding:4px 5px!important}
+}
+</style>
+
+
+<style id="pdk-customer-visit-history-compact-v2">
+/* Visit History only: compact controls and cards; preserve all actions and data behavior. */
+#pageContent[data-ui-page="customervisits"] .panel:has(#visitHistory){padding:8px!important;margin-top:7px!important;border-radius:13px!important}
+#pageContent[data-ui-page="customervisits"] .panel:has(#visitHistory)>.section-title{gap:6px!important;margin:0 0 6px!important;align-items:center!important}
+#pageContent[data-ui-page="customervisits"] .panel:has(#visitHistory)>.section-title h3{font-size:15px!important;line-height:1.2!important}
+#pageContent[data-ui-page="customervisits"] .panel:has(#visitHistory)>.section-title label{max-width:145px!important;font-size:11px!important}
+#pageContent[data-ui-page="customervisits"] #visitDateFilter,
+#pageContent[data-ui-page="customervisits"] #visitSearch,
+#pageContent[data-ui-page="customervisits"] #visitTypeFilter{height:36px!important;min-height:36px!important;padding:5px 7px!important;font-size:12px!important;border-radius:9px!important}
+#pageContent[data-ui-page="customervisits"] .panel:has(#visitHistory)>div:has(>#visitSearch){gap:5px!important;margin:5px 0!important}
+#pageContent[data-ui-page="customervisits"] .panel:has(#visitHistory)>.actions{gap:5px!important;margin:5px 0!important;display:flex!important;flex-wrap:wrap!important}
+#pageContent[data-ui-page="customervisits"] .panel:has(#visitHistory)>.actions button{height:36px!important;min-height:36px!important;min-width:0!important;padding:5px 7px!important;font-size:11px!important;border-radius:9px!important;line-height:1.1!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory>div:first-child{gap:5px!important;margin:0 0 6px!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory>div:first-child button{height:35px!important;min-height:35px!important;padding:5px 7px!important;font-size:11px!important;border-radius:9px!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory>div:nth-child(2){font-size:10.5px!important;line-height:1.2!important;margin:0 0 5px!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card]{padding:7px!important;margin:4px 0!important;border-radius:11px!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card]>div:first-child{gap:5px!important;align-items:center!important;font-size:11px!important;line-height:1.2!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card]>div:first-child b,
+#pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card]>div:first-child strong{font-size:11.5px!important;line-height:1.2!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card]>div:nth-child(2){font-size:10px!important;line-height:1.25!important;margin-top:3px!important;overflow-wrap:anywhere!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card]>div:last-child{gap:5px!important;margin-top:4px!important;align-items:center!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card]>div:last-child>span{font-size:10px!important;line-height:1.2!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card]>div:last-child>div{display:flex!important;gap:4px!important;flex-wrap:wrap!important;justify-content:flex-end!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card] button{height:34px!important;min-height:34px!important;min-width:34px!important;padding:4px 6px!important;border-radius:8px!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important}
+@media(max-width:420px){
+ #pageContent[data-ui-page="customervisits"] .panel:has(#visitHistory){padding:7px!important}
+ #pageContent[data-ui-page="customervisits"] .panel:has(#visitHistory)>.section-title label{max-width:132px!important}
+ #pageContent[data-ui-page="customervisits"] .panel:has(#visitHistory)>div:has(>#visitSearch){grid-template-columns:minmax(0,1fr) minmax(105px,.65fr)!important}
+ #pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card]>div:first-child{flex-wrap:wrap!important}
+ #pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card]>div:last-child>div{gap:3px!important}
+ #pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card] button{padding:4px 5px!important}
 }
 </style>
