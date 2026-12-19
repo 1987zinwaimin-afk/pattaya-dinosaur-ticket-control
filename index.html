@@ -3724,7 +3724,7 @@ body:has(#pageContent[data-ui-page="team-chat"]) .top.brand-header{
 #appDateTime.pdk-video-fallback .pdk-festival-video{display:none!important;opacity:0!important;visibility:hidden!important}
 #appDateTime.pdk-video-fallback .pdk-festival-scene{display:block!important;opacity:1!important;visibility:visible!important}
 /* v4: visibility is managed by festival-media.js for all themes. */
-#appDateTime .pdk-auto-festival-canvas{mix-blend-mode:screen;opacity:.72!important}
+#appDateTime .pdk-auto-festival-canvas{display:none!important;visibility:hidden!important;opacity:0!important}
 
 /* One media surface only in the live Date & Time card. The single managed MP4 is primary; SVG is fallback only. */
 #appDateTime .pdk-festival-art>i,#appDateTime .pdk-festival-art>.pdk-auto-festival-canvas,#appDateTime .pdk-festival-art>.pdk-calendar-preview-art,#appDateTime .pdk-festival-art>.pdk-calendar-preview-video,#appDateTime .pdk-festival-art>.pdk-calendar-preview-gif{display:none!important}
@@ -8998,8 +8998,8 @@ function openThailandFestivalDate(date){
 </style>
 <style id="pdk-calendar-date-time-preview-v1">
 /* Calendar Preview appears in the live Date & Time card; date and clock stay readable. */
-#appDateTime .pdk-calendar-preview-art{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-#appDateTime .pdk-calendar-preview-gif{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;display:block!important;pointer-events:none!important;z-index:1!important;}
+#appDateTime .pdk-calendar-preview-art{display:none!important}
+#appDateTime .pdk-calendar-preview-gif{display:none!important}
 #appDateTime.is-calendar-preview .pdk-festival-art{opacity:1!important}
 #appDateTime .pdk-calendar-preview-symbol{position:absolute;font-size:clamp(20px,4vw,38px);line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45));will-change:transform,opacity}
 #appDateTime .pdk-calendar-preview-symbol.p1{left:8%;bottom:12%;animation:pdkCalendarPreviewFloatA 5s ease-in-out infinite}
@@ -9628,8 +9628,8 @@ function openThailandFestivalDate(date){
   draw();active.set(host,{canvas,theme});
  }
  function scan(){
-  const card=document.getElementById('appDateTime');
-  if(card){const art=card.querySelector('.pdk-festival-art');if(art)mount(art);}
+  // The live Date & Time card must never receive a decorative particle canvas.
+  // Keep festival artwork effects inside the explicitly opened Calendar modal only.
   document.querySelectorAll('#pdkThailandFestivalModal .pdk-fc-hero').forEach(mount);
  }
  const observer=new MutationObserver(scan);
