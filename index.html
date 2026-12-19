@@ -10112,3 +10112,152 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-zon
  }
 }
 </style>
+
+<style id="pdk-customer-visits-compact-final-v1">
+/* Customer Visits compact pass — presentation only; keep all existing actions and data logic intact. */
+#pageContent[data-ui-page="customervisits"]>section.panel,
+#pageContent[data-ui-page="customer-visits"]>section.panel{
+ padding:10px!important;border-radius:16px!important;
+}
+#pageContent[data-ui-page="customervisits"] .section-title,
+#pageContent[data-ui-page="customer-visits"] .staff-cv-header{margin-bottom:6px!important}
+#pageContent[data-ui-page="customervisits"] .section-title h2,
+#pageContent[data-ui-page="customer-visits"] .staff-cv-heading-row h2{
+ font-size:1.12rem!important;line-height:1.2!important;
+}
+#pageContent[data-ui-page="customervisits"] .cards,
+#pageContent[data-ui-page="customer-visits"] .cards{
+ gap:6px!important;margin:6px 0 8px!important;
+}
+#pageContent[data-ui-page="customervisits"] .cards>.panel,
+#pageContent[data-ui-page="customer-visits"] .cards>.panel{
+ min-width:0!important;min-height:0!important;padding:7px 8px!important;
+ border-radius:13px!important;gap:2px!important;
+}
+#pageContent[data-ui-page="customervisits"] .cards>.panel>span,
+#pageContent[data-ui-page="customer-visits"] .cards>.panel>span{
+ font-size:11px!important;line-height:1.15!important;overflow-wrap:anywhere!important;
+}
+#pageContent[data-ui-page="customervisits"] .cards>.panel>strong,
+#pageContent[data-ui-page="customer-visits"] .cards>.panel>strong{
+ font-size:1.08rem!important;line-height:1.05!important;margin:0!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm,
+#pageContent[data-ui-page="customer-visits"] #staffCvForm{
+ padding:9px!important;margin:7px 0!important;border-radius:14px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:first-child,
+#pageContent[data-ui-page="customer-visits"] #staffCvForm>div:first-child{
+ margin-bottom:6px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm label,
+#pageContent[data-ui-page="customer-visits"] #staffCvForm label{
+ font-size:12px!important;line-height:1.2!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm input,
+#pageContent[data-ui-page="customervisits"] #visitSingleForm select,
+#pageContent[data-ui-page="customer-visits"] #staffCvForm input,
+#pageContent[data-ui-page="customer-visits"] #staffCvForm select{
+ height:40px!important;min-height:40px!important;padding:7px 9px!important;
+ margin-top:4px!important;border-radius:10px!important;font-size:14px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:nth-child(2),
+#pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid{
+ gap:7px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitPeopleMinus,
+#pageContent[data-ui-page="customervisits"] #visitPeoplePlus,
+#pageContent[data-ui-page="customer-visits"] #staffCvMinus,
+#pageContent[data-ui-page="customer-visits"] #staffCvPlus{
+ width:38px!important;min-width:38px!important;max-width:38px!important;
+ height:40px!important;min-height:40px!important;padding:0!important;border-radius:10px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitSingleForm>div:nth-child(2)>label:first-child>div{
+ gap:4px!important;margin-top:4px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitPeopleCount,
+#pageContent[data-ui-page="customer-visits"] #staffCvCount{
+ height:40px!important;min-height:40px!important;padding:6px 8px!important;margin:0!important;
+ font-size:15px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitUseNow,
+#pageContent[data-ui-page="customervisits"] #visitPendingBtn,
+#pageContent[data-ui-page="customer-visits"] #staffCvNow,
+#pageContent[data-ui-page="customer-visits"] #staffCvSave{
+ height:42px!important;min-height:42px!important;padding:7px 8px!important;
+ border-radius:11px!important;font-size:13px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitFormStatus,
+#pageContent[data-ui-page="customer-visits"] #staffCvStatus{margin-top:5px!important;font-size:11px!important}
+#pageContent[data-ui-page="customervisits"] #visitHistory,
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory{
+ border-radius:14px!important;
+}
+#pageContent[data-ui-page="customervisits"] .panel[style*="margin-top:10px"],
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]{
+ padding:9px!important;margin-top:8px!important;border-radius:14px!important;
+}
+#pageContent[data-ui-page="customervisits"] .panel[style*="margin-top:10px"]>.section-title,
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.section-title{
+ gap:6px!important;margin-bottom:6px!important;
+}
+#pageContent[data-ui-page="customervisits"] .panel[style*="margin-top:10px"]>.section-title h3,
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.section-title h3{
+ font-size:16px!important;line-height:1.2!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitDateFilter,
+#pageContent[data-ui-page="customervisits"] #visitSearch,
+#pageContent[data-ui-page="customervisits"] #visitTypeFilter,
+#pageContent[data-ui-page="customer-visits"] #staffCvFilter,
+#pageContent[data-ui-page="customer-visits"] #staffCvSearch,
+#pageContent[data-ui-page="customer-visits"] #staffCvTypeFilter{
+ height:40px!important;min-height:40px!important;padding:6px 8px!important;
+ font-size:13px!important;border-radius:10px!important;
+}
+#pageContent[data-ui-page="customervisits"] .actions,
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.actions{
+ gap:6px!important;margin:6px 0!important;
+}
+#pageContent[data-ui-page="customervisits"] .actions button,
+#pageContent[data-ui-page="customer-visits"] .panel[style*="margin-top:10px"]>.actions button{
+ min-width:0!important;min-height:40px!important;padding:6px 7px!important;
+ border-radius:10px!important;font-size:12px!important;line-height:1.15!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory article,
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article{
+ min-width:0!important;padding:8px!important;margin:5px 0!important;border-radius:13px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory article>div,
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article>div{
+ gap:5px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory article>div:nth-child(2),
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article>div:nth-child(2){
+ font-size:11px!important;line-height:1.25!important;margin-top:3px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory article>div:last-child,
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article>div:last-child{
+ margin-top:5px!important;
+}
+#pageContent[data-ui-page="customervisits"] #visitHistory article button,
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory article button{
+ min-width:36px!important;min-height:38px!important;height:38px!important;
+ padding:4px 7px!important;border-radius:9px!important;font-size:11px!important;
+}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-status-tabs{gap:6px!important;margin:6px 0!important}
+#pageContent[data-ui-page="customer-visits"] .staff-cv-status-tabs button{
+ min-height:38px!important;padding:6px 8px!important;border-radius:10px!important;font-size:12px!important;
+}
+@media(max-width:420px){
+ #pageContent[data-ui-page="customervisits"]>section.panel,
+ #pageContent[data-ui-page="customer-visits"]>section.panel{padding:8px!important}
+ #pageContent[data-ui-page="customervisits"] .cards,
+ #pageContent[data-ui-page="customer-visits"] .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #pageContent[data-ui-page="customervisits"] .cards>.panel,
+ #pageContent[data-ui-page="customer-visits"] .cards>.panel{padding:6px 7px!important}
+ #pageContent[data-ui-page="customervisits"] #visitSingleForm>div:nth-child(2),
+ #pageContent[data-ui-page="customer-visits"] #staffCvForm .staff-cv-grid{gap:6px!important}
+ #pageContent[data-ui-page="customervisits"] #visitHistory article button,
+ #pageContent[data-ui-page="customer-visits"] #staffCvHistory article button{padding:4px 5px!important}
+}
+</style>
