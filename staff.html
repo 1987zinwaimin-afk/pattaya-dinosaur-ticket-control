@@ -4763,7 +4763,7 @@ function departmentTickets(){return tickets.filter(t=>!t.isArchived&&t.departmen
 async function profileCompressImage(file){
  if(!file)throw new Error('Please choose a photo first.');
  const declaredType=String(file.type||'').toLowerCase();
- if(declaredType&&!['image/jpeg','image/png','image/webp','application/octet-stream'].includes(declaredType))throw new Error('Choose a JPG, PNG or WebP image.');
+ if(declaredType&&!declaredType.startsWith('image/')&&declaredType!=='application/octet-stream')throw new Error('Please choose an image file.');
  if(file.size>12*1024*1024)throw new Error('Please choose an image smaller than 12 MB.');
  let bitmap=null,previewUrl=null;
  try{
@@ -4790,7 +4790,15 @@ async function renderMyProfile(){
  root.innerHTML='<section class="panel my-profile-panel"><div class="my-profile-heading"><div><h2>'+tx('My Profile','โปรไฟล์ของฉัน','ကျွန်ုပ်၏ Profile')+'</h2><p class="subtle">'+tx('Manage your personal photo and details.','จัดการรูปภาพและข้อมูลส่วนตัว','ကိုယ်ပိုင်ဓာတ်ပုံနှင့် အချက်အလက်များကို ပြင်ဆင်ပါ။')+'</p></div></div><form id="myProfileForm"><div class="my-profile-photo-area"><div class="my-profile-avatar" id="myProfileAvatar">?</div><div class="my-profile-photo-actions"><label class="my-profile-upload" for="myProfilePhoto">'+tx('Choose photo','เลือกรูปภาพ','ဓာတ်ပုံရွေးရန်')+'</label><input id="myProfilePhoto" type="file" accept="image/*" hidden><button type="button" id="myProfileRemovePhoto" class="my-profile-remove">'+tx('Remove photo','ลบรูปภาพ','ဓာတ်ပုံဖယ်ရှားရန်')+'</button><small>'+tx('JPG, PNG or WebP · auto-compressed','JPG, PNG หรือ WebP · บีบอัดอัตโนมัติ','JPG, PNG သို့မဟုတ် WebP · အလိုအလျောက်ချုံ့ပေးမည်')+'</small></div></div><label for="myProfileName">'+tx('Name','ชื่อ','အမည်')+'</label><input id="myProfileName" name="personal_name" maxlength="80" required autocomplete="name" placeholder="'+tx('Enter your name','กรอกชื่อของคุณ','အမည်ထည့်ပါ')+'"><label for="myProfileBirthDate">'+tx('Date of Birth','วันเกิด','မွေးနေ့')+'</label><input id="myProfileBirthDate" name="birth_date" type="date" max="'+new Date().toISOString().slice(0,10)+'"><p class="subtle">'+tx('Only your own profile can be edited from this account.','บัญชีนี้สามารถแก้ไขได้เฉพาะโปรไฟล์ของตนเอง','ဤ Account မှ မိမိ Profile ကိုသာ ပြင်ဆင်နိုင်ပါသည်။')+'</p><p id="myProfileMessage" class="my-profile-message" role="status" aria-live="polite"></p><button type="submit" class="gold my-profile-save" id="myProfileSave">'+tx('Save Profile','บันทึกโปรไฟล์','Profile သိမ်းရန်')+'</button></form></section>';
  const msg=document.getElementById('myProfileMessage'),photoInput=document.getElementById('myProfilePhoto'),avatar=document.getElementById('myProfileAvatar'),removeBtn=document.getElementById('myProfileRemovePhoto');
  let profile=null,selectedPhoto=null,removePhoto=false;
- const paint=(url,name)=>{avatar.innerHTML=url?'<img alt="Profile photo" src="'+String(url).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">':String(name||'?').trim().slice(0,1).toUpperCase()||'?';};
+ const paint=(url,name)=>{
+  avatar.replaceChildren();
+  if(url){
+   const img=document.createElement('img');img.alt='Profile photo';
+   img.onload=()=>{if(msg.textContent==='Loading photo preview…')msg.textContent=''};
+   img.onerror=()=>{msg.textContent='The selected image cannot be previewed by this browser. Please choose a JPG or PNG photo.'};
+   img.src=url;avatar.appendChild(img);
+  }else avatar.textContent=String(name||'?').trim().slice(0,1).toUpperCase()||'?';
+ };
  try{
   const {data,error}=await sb.from('profiles').select('display_name,personal_name,birth_date,avatar_url,role,is_archived').eq('id',currentUser.id).maybeSingle();
   if(error)throw error;if(!data||data.is_archived)throw new Error('Your active profile could not be found.');
@@ -4800,7 +4808,16 @@ async function renderMyProfile(){
   paint(data.avatar_url,data.personal_name||data.display_name);
  }catch(e){msg.textContent=(e.message||'Could not load your profile.');return}
  let selectedPreviewUrl=null;
- photoInput.addEventListener('change',()=>{selectedPhoto=photoInput.files?.[0]||null;removePhoto=false;if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}if(selectedPhoto){selectedPreviewUrl=URL.createObjectURL(selectedPhoto);paint(selectedPreviewUrl,document.getElementById('myProfileName').value)}}); 
+ photoInput.addEventListener('change',()=>{
+  selectedPhoto=photoInput.files&&photoInput.files.length?photoInput.files[0]:null;removePhoto=false;
+  if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
+  if(!selectedPhoto)return;
+  if(!selectedPhoto.type||selectedPhoto.type.startsWith('image/')||selectedPhoto.type==='application/octet-stream'){
+   if(selectedPhoto.size>12*1024*1024){selectedPhoto=null;photoInput.value='';msg.textContent='Please choose a photo smaller than 12 MB.';return}
+   try{selectedPreviewUrl=URL.createObjectURL(selectedPhoto);msg.textContent='Loading photo preview…';paint(selectedPreviewUrl,document.getElementById('myProfileName').value)}
+   catch(previewError){msg.textContent='Could not open this photo. Please choose another image.'}
+  }else{selectedPhoto=null;photoInput.value='';msg.textContent='Please choose an image file.'}
+ }); 
  document.getElementById('myProfileName').addEventListener('input',e=>{if(!selectedPhoto&&!profile.avatar_url)paint('',e.target.value)});
  removeBtn.addEventListener('click',()=>{selectedPhoto=null;removePhoto=true;photoInput.value='';if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}paint('',document.getElementById('myProfileName').value)});
  document.getElementById('myProfileForm').addEventListener('submit',async e=>{
@@ -4812,7 +4829,10 @@ async function renderMyProfile(){
    if(birthDate&&birthDate>new Date().toISOString().slice(0,10))throw new Error('Date of Birth cannot be in the future.');
    let avatarUrl=removePhoto?null:(profile.avatar_url||null);
    if(selectedPhoto){
-    const blob=await profileCompressImage(selectedPhoto),ext=blob.type==='image/webp'?'webp':'jpg',path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+    msg.textContent='Preparing photo…';
+    const blob=await profileCompressImage(selectedPhoto);
+    msg.textContent='Uploading photo…';
+    const ext=blob.type==='image/webp'?'webp':'jpg',path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
     const {error:uploadError}=await sb.storage.from('profile-photos').upload(path,blob,{contentType:blob.type,upsert:false,cacheControl:'3600'});
     if(uploadError)throw new Error('Photo upload failed: '+(uploadError.message||uploadError.error||String(uploadError)));
     uploadedPhotoPath=path;
@@ -4820,6 +4840,7 @@ async function renderMyProfile(){
     if(!publicData?.publicUrl)throw new Error('Photo uploaded but its public URL could not be created.');
     avatarUrl=publicData.publicUrl;
    }
+   msg.textContent='Saving profile…';
    const {data:savedResult,error}=await sb.rpc('save_my_profile_v2',{p_personal_name:personalName,p_birth_date:birthDate,p_avatar_url:avatarUrl});
    if(error)throw new Error('Profile save failed: '+(error.message||String(error))+(error.code?' ('+error.code+')':''));
    const saved=Array.isArray(savedResult)?savedResult[0]:savedResult;
