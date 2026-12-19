@@ -4608,7 +4608,7 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 <g class="pdk-svg-krathong pdk-svg-krathong-small" transform="translate(310 370) scale(.46)"><ellipse cy="12" rx="96" ry="22" fill="#154c31" stroke="#d8a64e" stroke-width="4"/><path d="M-90 8Q-50-60-22 0Q0-70 26 0Q60-52 90 8" fill="#277344" stroke="#a9bf62" stroke-width="4"/><g fill="url(#pdkPetal)"><path d="M-32 0Q-30-70 0-42Q0-12-32 0Z"/><path d="M0 0Q20-70 45-38Q32-10 0 0Z"/></g><path d="M0-30q-8-28 0-40q8 13 0 40" fill="#fff1b0"/></g>
 <g class="pdk-svg-krathong pdk-svg-krathong-small" transform="translate(1190 374) scale(.4)"><ellipse cy="12" rx="96" ry="22" fill="#154c31" stroke="#d8a64e" stroke-width="4"/><path d="M-90 8Q-50-60-22 0Q0-70 26 0Q60-52 90 8" fill="#277344" stroke="#a9bf62" stroke-width="4"/><g fill="url(#pdkPetal)"><path d="M-32 0Q-30-70 0-42Q0-12-32 0Z"/><path d="M0 0Q20-70 45-38Q32-10 0 0Z"/></g><path d="M0-30q-8-28 0-40q8 13 0 40" fill="#fff1b0"/></g>
 </svg><i class="pdk-sky-lantern pdk-lantern-one"></i><i class="pdk-sky-lantern pdk-lantern-two"></i><i class="pdk-sky-lantern pdk-lantern-three"></i><i class="pdk-water-light pdk-water-one"></i><i class="pdk-water-light pdk-water-two"></i><i class="pdk-krathong pdk-krathong-one"></i><i class="pdk-krathong pdk-krathong-two"></i><i class="pdk-petal pdk-petal-one"></i><i class="pdk-petal pdk-petal-two"></i><i class="pdk-petal pdk-petal-three"></i></div><div class="app-datetime-date"><span class="app-datetime-caption">DATE</span><strong id="appDateValue">--.--.----</strong><span id="appWeekdayValue">---</span><span id="appHolidayValue" class="app-holiday-label" hidden></span></div><div class="app-datetime-clock"><span class="app-datetime-caption">THAILAND TIME</span><strong id="appTimeValue">--:--:-- --</strong><span class="app-datetime-zone">Asia/Bangkok · UTC+7</span></div></div>
-<div class="side-shade" id="shade"></div><aside class="side" id="side"><h2>Ticket Control</h2><div class="menu-language-wrap"><label class="menu-language-label" for="language">Language / ภาษา</label><select class="menu-language" id="language" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option><option value="my">မြန်မာ</option></select></div><nav class="nav" id="nav"></nav><div style="margin-top:20px"><button id="ownerLogout" class="red" style="width:100%">↪ Logout</button></div></aside>
+<div class="side-shade" id="shade"></div><aside class="side" id="side"><div class="side-profile" id="sidebarProfileCard"><div class="side-profile-avatar">?</div><div class="side-profile-info"><div class="side-profile-name">My Profile</div><div class="side-profile-dob" hidden></div></div></div><div class="menu-language-wrap"><label class="menu-language-label" for="language">Language / ภาษา</label><select class="menu-language" id="language" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option><option value="my">မြန်မာ</option></select></div><nav class="nav" id="nav"></nav><div style="margin-top:20px"><button id="ownerLogout" class="red" style="width:100%">↪ Logout</button></div></aside>
 <main class="wrap">
 <section id="stats" class="stats"></section>
 <section id="pageContent"></section>
@@ -5550,8 +5550,48 @@ function eventTicketMatchesLocation(ticket,id){
 }
 function departmentTickets(){return tickets.filter(t=>!t.isArchived&&t.department===page&&(page!=='event'||eventTicketMatchesLocation(t,activeEventLocationNo)))}
 function canViewOwnerStaffActivity(){return !!(currentUser&&currentRole==='owner')}
+
+let sidebarProfileCacheUserId='',sidebarProfileCache=null,sidebarProfileLoadPromise=null;
+function updateSidebarProfileCard(profile){
+ const card=document.getElementById('sidebarProfileCard');if(!card)return;
+ const avatar=card.querySelector('.side-profile-avatar'),nameNode=card.querySelector('.side-profile-name'),dobNode=card.querySelector('.side-profile-dob');
+ const name=String(profile?.personal_name||profile?.display_name||currentUser?.display_name||currentUser?.name||'My Profile').trim();
+ const url=profile?.avatar_url||'';
+ avatar.replaceChildren();
+ if(url){const img=document.createElement('img');img.alt='Profile photo';img.src=url;avatar.appendChild(img)}
+ else avatar.textContent=name.slice(0,1).toUpperCase()||'?';
+ nameNode.textContent=name;
+ const dob=String(profile?.birth_date||'');
+ if(dob){const d=new Date(dob+'T00:00:00');dobNode.textContent=(lang==='my'?'မွေးနေ့ · ':lang==='th'?'วันเกิด · ':'Date of Birth · ')+(Number.isNaN(d.getTime())?dob:d.toLocaleDateString(lang==='my'?'my-MM':lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric'}));dobNode.hidden=false}
+ else{dobNode.textContent='';dobNode.hidden=true}
+}
+function loadSidebarProfile(){
+ if(!currentUser?.id)return;
+ const uid=String(currentUser.id);
+ if(window.__PDK_PREVIEW_READ_ONLY__){
+  try{const p=JSON.parse(localStorage.getItem('pdk-preview-profile:'+uid)||'null')||{display_name:currentUser.display_name||currentUser.name||''};sidebarProfileCacheUserId=uid;sidebarProfileCache=p;updateSidebarProfileCard(p)}catch(e){console.warn('Preview sidebar profile unavailable:',e)}
+  return;
+ }
+ if(sidebarProfileCacheUserId===uid&&sidebarProfileCache){updateSidebarProfileCard(sidebarProfileCache);return}
+ if(sidebarProfileCacheUserId===uid&&sidebarProfileLoadPromise)return;
+ sidebarProfileCacheUserId=uid;sidebarProfileCache=null;
+ sidebarProfileLoadPromise=(async()=>{try{
+  const {data,error}=await sb.from('profiles').select('display_name,personal_name,birth_date,avatar_url').eq('id',uid).maybeSingle();
+  if(error)throw error;
+  if(String(currentUser?.id||'')!==uid)return;
+  sidebarProfileCache=data||{display_name:currentUser.display_name||currentUser.name||''};
+  updateSidebarProfileCard(sidebarProfileCache);
+ }catch(e){console.warn('Could not load sidebar profile:',e);updateSidebarProfileCard({display_name:currentUser.display_name||currentUser.name||''})}
+ finally{sidebarProfileLoadPromise=null}})();
+}
+function syncSidebarProfile(profile){
+ sidebarProfileCacheUserId=String(currentUser?.id||'');sidebarProfileCache=profile||null;
+ updateSidebarProfileCard(profile||{});
+}
+
 function navRender(){
  const nav=document.getElementById('nav');if(!nav)return;
+ loadSidebarProfile();
  const allowedPages=PAGES.filter(p=>(p.id!=='staff'||canViewOwnerStaffActivity())&&(p.id!=='festivals'||canViewOwnerStaffActivity())&&(p.id!=='recordcleanup'||canViewOwnerStaffActivity()));
  const groups=[
   {id:'my-account',label:{en:'MY ACCOUNT',th:'บัญชีของฉัน',my:'ကျွန်ုပ်၏အကောင့်'},ids:['myprofile']},
@@ -5623,6 +5663,7 @@ async function renderMyProfile(){
    document.getElementById('myProfileName').value=data.personal_name||data.display_name||'';
    document.getElementById('myProfileBirthDate').value=data.birth_date||'';
    paint(data.avatar_url,data.personal_name||data.display_name);
+   syncSidebarProfile(data);
   }catch(e){msg.textContent=(e.message||'Could not load your profile.');return}
  }
  let selectedPreviewUrl=null;
@@ -5656,6 +5697,7 @@ async function renderMyProfile(){
     const localProfile={...profile,personal_name:personalName,birth_date:birthDate,avatar_url:localPhoto};
     localStorage.setItem('pdk-preview-profile:'+String(currentUser.id),JSON.stringify(localProfile));
     profile=localProfile;selectedPhoto=null;removePhoto=false;photoInput.value='';
+    syncSidebarProfile(profile);
     if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
     paint(profile.avatar_url,personalName);
     msg.textContent='Preview profile saved on this device only. Production data was not changed.';
@@ -5682,6 +5724,7 @@ async function renderMyProfile(){
    selectedPhoto=null;removePhoto=false;photoInput.value='';
    if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
    uploadedPhotoPath=null;paint(profile.avatar_url,personalName);
+   syncSidebarProfile(profile);
    msg.textContent=tx('Profile saved successfully.','บันทึกโปรไฟล์เรียบร้อยแล้ว','Profile ကို အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။');
   }catch(err){
    if(uploadedPhotoPath){try{await sb.storage.from('profile-photos').remove([uploadedPhotoPath])}catch(cleanupError){console.warn('Could not clean up unsaved profile photo:',cleanupError)}}
@@ -10461,4 +10504,13 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-zon
  #pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card]>div:last-child>div{gap:3px!important}
  #pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card] button{padding:4px 5px!important}
 }
+
+/* Compact signed-in profile identity at the top of the navigation drawer */
+.side .side-profile{display:flex;align-items:center;gap:11px;padding:13px 12px;margin:0 0 14px;border:1px solid rgba(225,190,119,.28);border-radius:13px;background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.035));min-width:0}
+.side .side-profile-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#d9b56d,#8d6630);color:#14283a;font-size:18px;font-weight:850;border:2px solid rgba(255,224,165,.8)}
+.side .side-profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.side .side-profile-info{min-width:0;display:flex;flex-direction:column;gap:4px}
+.side .side-profile-name{color:#fff4dc;font-size:14px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.side .side-profile-dob{color:#c5d1dc;font-size:11px;line-height:1.3}
+
 </style>
