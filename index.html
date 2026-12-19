@@ -10415,3 +10415,56 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #appDateTime .app-datetime-zon
  #pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card] button{padding:4px 5px!important}
 }
 </style>
+
+<style id="pdk-owner-tabbar-css-20261219">
+.pdk-tabbar{display:none}
+@media(max-width:979px){
+ body.pdk-has-tabbar .pdk-tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:15;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(6,22,41,.96);border-top:2px solid #e8b94f;backdrop-filter:blur(14px);box-shadow:0 -6px 22px rgba(0,0,0,.35)}
+ body.pdk-has-tabbar.pdk-kb .pdk-tabbar,body.pdk-has-tabbar.pdk-no-tabbar .pdk-tabbar{display:none}
+ body.pdk-has-tabbar #pdkTabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 2px;border:0!important;border-radius:12px;background:transparent!important;box-shadow:none!important;color:#b9c8da!important;text-shadow:none!important;font-size:11px;min-width:0;width:auto;margin:0;font-weight:700;line-height:1.15;touch-action:manipulation}
+ body.pdk-has-tabbar #pdkTabbar button .pdk-tab-icon{font-size:21px;line-height:1}
+ body.pdk-has-tabbar #pdkTabbar button .pdk-tab-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body.pdk-has-tabbar #pdkTabbar button.active,body.pdk-has-tabbar #pdkTabbar button.active *{color:#102039!important}
+ body.pdk-has-tabbar #pdkTabbar button.active{background:linear-gradient(135deg,#ffe8a7,#e8ad43 80%)!important}
+ body.pdk-has-tabbar #pdkTabbar button:focus-visible{outline:3px solid #ffda83;outline-offset:-2px}
+ body.pdk-has-tabbar:not(.pdk-no-tabbar) .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ body.pdk-has-tabbar:not(.pdk-no-tabbar) #cloudSyncStatus{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+}
+</style>
+<script id="pdk-owner-tabbar-20261219">
+(function(){
+ if(window.__pdkTabbar)return;window.__pdkTabbar=true;
+ var TABS=[
+  {id:'sale',icon:'\uD83C\uDF9F\uFE0F',l:{en:'Sale',th:'\u0E02\u0E32\u0E22\u0E15\u0E31\u0E4B\u0E27',my:'\u1021\u101B\u1031\u102C\u1004\u103A\u1038'}},
+  {id:'entry',icon:'\uD83C\uDFAB',l:{en:'Entry',th:'\u0E40\u0E02\u0E49\u0E32\u0E0A\u0E21',my:'\u101D\u1004\u103A\u1001\u103D\u1004\u103A\u1037'}},
+  {id:'playing',icon:'\uD83C\uDFAE',l:{en:'Playing',th:'\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E40\u0E25\u0E48\u0E19',my:'\u1000\u1005\u102C\u1038\u1005\u101B\u102C'}},
+  {id:'customervisits',icon:'\uD83D\uDC65',l:{en:'Visits',th:'\u0E1C\u0E39\u0E49\u0E40\u0E02\u0E49\u0E32\u0E0A\u0E21',my:'\u1027\u100A\u103A\u101E\u100A\u103A'}},
+  {id:'__more',icon:'\u2630',l:{en:'More',th:'\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E15\u0E34\u0E21',my:'\u1014\u1031\u102C\u1000\u103A\u1011\u1015\u103A'}}
+ ];
+ var bar=document.createElement('nav');bar.id='pdkTabbar';bar.className='pdk-tabbar';bar.setAttribute('aria-label','Quick navigation');
+ document.body.appendChild(bar);
+ bar.addEventListener('click',function(e){
+  var b=e.target.closest('button[data-tab]');if(!b)return;
+  var id=b.getAttribute('data-tab');
+  if(id==='__more'){var m=document.getElementById('openMenu');if(m)m.click();return}
+  try{go(id)}catch(err){console.error('Tab navigation failed',err)}
+ });
+ function paint(){
+  var show=false,cur='',lg='en';
+  try{show=!!(currentUser&&currentRole==='owner');cur=page;lg=lang||'en'}catch(e){}
+  document.body.classList.toggle('pdk-has-tabbar',show);
+  document.body.classList.toggle('pdk-no-tabbar',cur==='chat');
+  if(!show){bar.innerHTML='';return}
+  var known=TABS.some(function(t){return t.id===cur});
+  bar.innerHTML=TABS.map(function(t){
+   var on=t.id===cur||(t.id==='__more'&&!known);
+   return '<button type="button" data-tab="'+t.id+'" class="'+(on?'active':'')+'"'+(on&&t.id!=='__more'?' aria-current="page"':'')+'><span class="pdk-tab-icon" aria-hidden="true">'+t.icon+'</span><span class="pdk-tab-label">'+(t.l[lg]||t.l.en)+'</span></button>';
+  }).join('');
+ }
+ var orig=window.navRender;
+ if(typeof orig==='function'){window.navRender=navRender=function(){var r=orig.apply(this,arguments);try{paint()}catch(e){console.warn('Tab bar paint failed',e)}return r}}
+ document.addEventListener('focusin',function(e){var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')document.body.classList.add('pdk-kb')});
+ document.addEventListener('focusout',function(){setTimeout(function(){var a=document.activeElement,t=a&&a.tagName;if(!(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'))document.body.classList.remove('pdk-kb')},150)});
+ try{paint()}catch(e){}
+})();
+</script>
