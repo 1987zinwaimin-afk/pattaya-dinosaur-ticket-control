@@ -5543,7 +5543,7 @@ function navRender(){
 function go(p){if(p==='recordcleanup'&&!canViewOwnerStaffActivity()){alert('Monthly Record Cleanup is available to the Owner account only.');return}if(p==='festivals'&&!canViewOwnerStaffActivity()){alert('Thailand Festival Calendar ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p==='staff'&&!canViewOwnerStaffActivity()){alert('Staff Activity ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p!=='event')activeEventLocationNo='';page=p;try{if(currentRole==='owner'&&currentUser){if(p==='festivals')localStorage.setItem('tctl-owner-last-page-v1','festivals');else if(localStorage.getItem('tctl-owner-last-page-v1')==='festivals')localStorage.removeItem('tctl-owner-last-page-v1')}}catch(storageError){console.warn('Owner page preference could not be saved:',storageError)}const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render(true)}
 
 async function profileCompressImage(file){
- if(!file||!/^image\\/(jpeg|png|webp)$/.test(file.type))throw new Error('Choose a JPG, PNG or WebP image.');
+ if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error('Choose a JPG, PNG or WebP image.');
  if(file.size>12*1024*1024)throw new Error('Please choose an image smaller than 12 MB.');
  const bitmap=await createImageBitmap(file);
  const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
