@@ -233,6 +233,23 @@
     return '';
   }
 
+  function prioritizeVideoFetch(url) {
+    if (!url || !/^https?:/i.test(url)) return;
+    // Start a high-priority browser preload as soon as the private signed URL
+    // is known; the video element then reuses the same cached response.
+    const existing = document.querySelector('link[data-pdk-active-video-preload]');
+    if (existing && existing.href === url) return;
+    if (existing) existing.remove();
+    const hint = document.createElement('link');
+    hint.rel = 'preload';
+    hint.as = 'video';
+    hint.href = url;
+    hint.crossOrigin = 'anonymous';
+    hint.fetchPriority = 'high';
+    hint.dataset.pdkActiveVideoPreload = '1';
+    document.head.appendChild(hint);
+  }
+
   function bindVideoPlayback(card, video) {
     if (video.dataset.festivalPlaybackBound) return;
     const markReady = () => {
@@ -388,6 +405,7 @@
       }
 
       const url = await signedUrl(row.blob_path);
+      prioritizeVideoFetch(url);
       if(holidayLabel){holidayLabel.textContent=row.festival_name;holidayLabel.hidden=false;holidayLabel.classList.add('is-special');holidayLabel.classList.remove('is-holiday');}
       bindVideoPlayback(card,video);
       if (current !== url) {
