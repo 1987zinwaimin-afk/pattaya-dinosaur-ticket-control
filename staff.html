@@ -9480,3 +9480,68 @@ html.pdk-staff-normal-video-off #pageContent[data-ui-page="staff-dashboard"]>.st
  document.addEventListener('DOMContentLoaded',inject,{once:true});
 })();
 </script>
+
+
+<style id="pdk-staff-datetime-content-offset-v6">
+/* Keep the first Staff content row directly below the actual fixed Date/Time dock. */
+html.pdk-staff-hide-brand-header body>main.wrap,
+html.pdk-staff-hide-brand-header body>main.wrap>#stats,
+html.pdk-staff-hide-brand-header body>main.wrap>#pageContent,
+html.pdk-staff-hide-brand-header #pageContent[data-ui-page="staff-dashboard"]>.staff-dash-head{
+  margin-top:0!important;
+}
+html.pdk-staff-hide-brand-header body>main.wrap>#pageContent,
+html.pdk-staff-hide-brand-header #pageContent[data-ui-page="staff-dashboard"]>.staff-dash-head{
+  padding-top:0!important;
+}
+</style>
+<script id="pdk-staff-datetime-content-offset-v6">
+(function(){
+  if(window.__pdkStaffDateTimeContentOffsetV6)return;
+  window.__pdkStaffDateTimeContentOffsetV6=true;
+  const root=document.documentElement;
+  let frame=0,mutationObserver=null,resizeObserver=null,observedDock=null;
+  function sync(){
+    frame=0;
+    if(!root.classList.contains('pdk-staff-hide-brand-header'))return;
+    const dock=document.getElementById('pdkStaffDateTimeDock');
+    const main=document.querySelector('body>main.wrap');
+    if(!dock||!main)return;
+    if(dock!==observedDock&&'ResizeObserver'in window){
+      if(resizeObserver)resizeObserver.disconnect();
+      resizeObserver=new ResizeObserver(queue);
+      resizeObserver.observe(dock);
+      observedDock=dock;
+    }
+    const height=Math.ceil(dock.getBoundingClientRect().height);
+    if(height<=0)return;
+    root.style.setProperty('--pdk-staff-header-height',height+'px');
+    main.style.setProperty('padding-top',height+'px','important');
+    main.style.setProperty('margin-top','0px','important');
+    const stats=main.querySelector(':scope>#stats');
+    if(stats)stats.style.setProperty('margin-top','0px','important');
+    const content=main.querySelector(':scope>#pageContent');
+    if(content){
+      content.style.setProperty('margin-top','0px','important');
+      content.style.setProperty('padding-top','0px','important');
+    }
+  }
+  function queue(){
+    if(frame)cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(sync);
+  }
+  function start(){
+    queue();
+    if(!mutationObserver&&'MutationObserver'in window){
+      mutationObserver=new MutationObserver(queue);
+      mutationObserver.observe(root,{attributes:true,attributeFilter:['class']});
+      if(document.body)mutationObserver.observe(document.body,{childList:true,subtree:true});
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+  window.addEventListener('load',start,{once:true});
+  window.addEventListener('resize',queue,{passive:true});
+  window.addEventListener('orientationchange',queue,{passive:true});
+})();
+</script>
