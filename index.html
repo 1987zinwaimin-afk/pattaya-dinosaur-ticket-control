@@ -7789,62 +7789,7 @@ function monthlyReportBuildHtml(data){
  '<h2>Daily ticket details</h2>'+dailySections+
  '<section class="monthly"><h2>Monthly total by ticket type</h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Total tickets</th><th>Total sales (THB)</th></tr></thead><tbody>'+monthlyRows+'</tbody><tfoot><tr><th colspan="3">MONTHLY GRAND TOTAL</th><th class="num">'+data.totalQuantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(data.totalAmount)+'</th></tr></tfoot></table><div class="grand"><strong>MONTHLY GRAND TOTAL</strong><strong>'+data.totalQuantity.toLocaleString('en-US')+' tickets · '+fmtMoney(data.totalAmount)+'</strong></div></section>'+
  '<p class="foot">Generated from saved daily ticket sales records. No ticket or staff data was changed.</p>'+
- '
-<style id="pdk-password-visibility-v1">
-.pdk-password-wrap{position:relative;display:block;width:100%;min-width:0}
-.pdk-password-wrap>input[type="password"],.pdk-password-wrap>input[type="text"]{width:100%;padding-right:54px!important}
-.pdk-password-toggle{position:absolute!important;right:5px!important;top:50%!important;transform:translateY(-50%)!important;width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;padding:8px!important;display:grid!important;place-items:center!important;border:1px solid rgba(190,215,235,.24)!important;border-radius:10px!important;background:rgba(14,43,67,.92)!important;color:#f6d889!important;box-shadow:none!important;z-index:2}
-.pdk-password-toggle:active{transform:translateY(-50%) scale(.96)!important;box-shadow:none!important}
-.pdk-password-toggle svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pdk-password-toggle:focus-visible{outline:2px solid #ffd778;outline-offset:2px}
-</style>
-<script id="pdk-password-visibility-v1">
-(function(){
- if(window.__pdkPasswordVisibilityV1)return;
- window.__pdkPasswordVisibilityV1=true;
- const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
- const eyeOff='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.9"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.5 0 2.8-.4 4-1"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg>';
- function enhance(input){
-  if(!(input instanceof HTMLInputElement)||input.type!=='password'||input.dataset.pdkPasswordToggle==='1')return;
-  const parent=input.parentElement;
-  if(!parent)return;
-  const wrap=document.createElement('span');
-  wrap.className='pdk-password-wrap';
-  parent.insertBefore(wrap,input);
-  wrap.appendChild(input);
-  const button=document.createElement('button');
-  button.type='button';
-  button.className='pdk-password-toggle';
-  button.innerHTML=eyeOff;
-  button.setAttribute('aria-label','Show password');
-  button.setAttribute('aria-pressed','false');
-  button.title='Show password';
-  button.addEventListener('click',function(){
-   const show=input.type==='password';
-   input.type=show?'text':'password';
-   button.innerHTML=show?eye:eyeOff;
-   button.setAttribute('aria-label',show?'Hide password':'Show password');
-   button.setAttribute('aria-pressed',show?'true':'false');
-   button.title=show?'Hide password':'Show password';
-   input.focus({preventScroll:true});
-  });
-  wrap.appendChild(button);
-  input.dataset.pdkPasswordToggle='1';
- }
- function scan(root){
-  if(root instanceof HTMLInputElement)enhance(root);
-  if(root&&root.querySelectorAll)root.querySelectorAll('input[type="password"]').forEach(enhance);
- }
- scan(document);
- if('MutationObserver'in window){
-  new MutationObserver(records=>{
-   for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)scan(node);
-  }).observe(document.documentElement,{childList:true,subtree:true});
- }
-})();
-</script>
-
-</body></html>';
+ '</body></html>';
 
 }
 function monthlyReportExcelContent(data){
@@ -9721,6 +9666,61 @@ function openThailandFestivalDate(date){
  window.setTimeout(checkCustomerVisitReminder,2500);
 })();
 </script>
+
+<style id="pdk-password-visibility-v1">
+.pdk-password-wrap{position:relative;display:block;width:100%;min-width:0}
+.pdk-password-wrap>input[type="password"],.pdk-password-wrap>input[type="text"]{width:100%;padding-right:54px!important}
+.pdk-password-toggle{position:absolute!important;right:5px!important;top:50%!important;transform:translateY(-50%)!important;width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;padding:8px!important;display:grid!important;place-items:center!important;border:1px solid rgba(190,215,235,.24)!important;border-radius:10px!important;background:rgba(14,43,67,.92)!important;color:#f6d889!important;box-shadow:none!important;z-index:2}
+.pdk-password-toggle:active{transform:translateY(-50%) scale(.96)!important;box-shadow:none!important}
+.pdk-password-toggle svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pdk-password-toggle:focus-visible{outline:2px solid #ffd778;outline-offset:2px}
+</style>
+<script id="pdk-password-visibility-v1">
+(function(){
+ if(window.__pdkPasswordVisibilityV1)return;
+ window.__pdkPasswordVisibilityV1=true;
+ const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+ const eyeOff='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.9"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.5 0 2.8-.4 4-1"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg>';
+ function enhance(input){
+  if(!(input instanceof HTMLInputElement)||input.type!=='password'||input.dataset.pdkPasswordToggle==='1')return;
+  const parent=input.parentElement;
+  if(!parent)return;
+  const wrap=document.createElement('span');
+  wrap.className='pdk-password-wrap';
+  parent.insertBefore(wrap,input);
+  wrap.appendChild(input);
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='pdk-password-toggle';
+  button.innerHTML=eyeOff;
+  button.setAttribute('aria-label','Show password');
+  button.setAttribute('aria-pressed','false');
+  button.title='Show password';
+  button.addEventListener('click',function(){
+   const show=input.type==='password';
+   input.type=show?'text':'password';
+   button.innerHTML=show?eye:eyeOff;
+   button.setAttribute('aria-label',show?'Hide password':'Show password');
+   button.setAttribute('aria-pressed',show?'true':'false');
+   button.title=show?'Hide password':'Show password';
+   input.focus({preventScroll:true});
+  });
+  wrap.appendChild(button);
+  input.dataset.pdkPasswordToggle='1';
+ }
+ function scan(root){
+  if(root instanceof HTMLInputElement)enhance(root);
+  if(root&&root.querySelectorAll)root.querySelectorAll('input[type="password"]').forEach(enhance);
+ }
+ scan(document);
+ if('MutationObserver'in window){
+  new MutationObserver(records=>{
+   for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)scan(node);
+  }).observe(document.documentElement,{childList:true,subtree:true});
+ }
+})();
+</script>
+
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
