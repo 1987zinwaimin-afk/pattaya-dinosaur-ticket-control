@@ -216,6 +216,30 @@
     return '';
   }
 
+  // First-frame poster cache: shows the last-seen frame of a managed video instantly on later visits.
+  function posterKey(id){return 'pdk-video-poster-v1:'+id;}
+  function cachedPoster(id){try{return localStorage.getItem(posterKey(id))||'';}catch(_){return '';}}
+  function capturePoster(id,url){
+    try{
+      if(!id||!url||cachedPoster(id))return;
+      const probe=document.createElement('video');
+      probe.crossOrigin='anonymous';probe.muted=true;probe.preload='auto';probe.playsInline=true;
+      const done=()=>{try{probe.removeAttribute('src');probe.load();}catch(_){}};
+      probe.addEventListener('error',done,{once:true});
+      probe.addEventListener('loadeddata',()=>{
+        try{
+          const w=Math.min(480,probe.videoWidth||480),h=Math.round(w*(probe.videoHeight||270)/(probe.videoWidth||480));
+          const c=document.createElement('canvas');c.width=w;c.height=h;
+          c.getContext('2d').drawImage(probe,0,0,w,h);
+          const data=c.toDataURL('image/jpeg',0.6);
+          if(data.length<200000)localStorage.setItem(posterKey(id),data);
+        }catch(_){}
+        done();
+      },{once:true});
+      probe.src=url;
+    }catch(_){}
+  }
+
   function bindVideoPlayback(card, video) {
     if (video.dataset.festivalPlaybackBound) return;
     video.addEventListener('playing',()=>card.classList.add('pdk-video-ready'));
@@ -358,6 +382,8 @@
         delete video.dataset.festivalBuiltin;
         video.dataset.festivalManaged = '1';
         video.dataset.festivalMediaId = row.id;
+        { const pc=cachedPoster(row.id); if(pc) video.poster=pc; }
+        capturePoster(row.id,url);
         video.setAttribute('preload','auto');
           video.setAttribute('fetchpriority','high');
         video.setAttribute('muted','');

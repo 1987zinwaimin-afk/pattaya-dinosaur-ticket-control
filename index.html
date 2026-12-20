@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>/* pdk-early-owner-banner-v1: returning Owners never see the legacy banner flash */
+try{if(localStorage.getItem('pdk-owner-layout-v1')==='1')document.documentElement.classList.add('pdk-owner-hide-brand-header');}catch(_){}</script>
 <meta name="theme-color" content="#07172b"><link rel="preconnect" href="https://tlefnqzpilajeuyysujb.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="dns-prefetch" href="https://unpkg.com">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="/file_000000006da082119bbf212e4f6fad52.png">
@@ -4645,7 +4647,7 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
  if(image){if(!image.complete)image.addEventListener('load',syncParkHeaderHeight,{once:true});if('ResizeObserver'in window){new ResizeObserver(syncParkHeaderHeight).observe(image)}}
 })();
 </script>
-<div id="appDateTime" class="app-datetime" aria-label="Thailand date and time"><div class="pdk-festival-art" aria-hidden="true"><video class="pdk-festival-video" aria-hidden="true" muted loop playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" preload="none" poster="/pdk-loy-krathong-photoreal.webp"><source src="/Loy%20Krathong%20Festival.mp4?v=20261124-2" type="video/mp4"></video><svg class="pdk-festival-scene" viewBox="0 0 1536 513" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<div id="appDateTime" class="app-datetime" aria-label="Thailand date and time"><div class="pdk-festival-art" aria-hidden="true"><video class="pdk-festival-video" aria-hidden="true" muted loop playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" preload="none" poster="/pdk-loy-krathong-poster.jpg"><source src="/Loy%20Krathong%20Festival.mp4?v=20261124-2" type="video/mp4"></video><svg class="pdk-festival-scene" viewBox="0 0 1536 513" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>
  <linearGradient id="pdkSky" x2="0" y2="1"><stop stop-color="#06132e"/><stop offset=".52" stop-color="#0b2852"/><stop offset="1" stop-color="#123c62"/></linearGradient>
  <linearGradient id="pdkWater" x2="0" y2="1"><stop stop-color="#16466d"/><stop offset=".45" stop-color="#0b315b"/><stop offset="1" stop-color="#061b3b"/></linearGradient>
@@ -5454,7 +5456,7 @@ async function startCloudSession(session){
   if(currentRole!=='owner'){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error('This account is not marked as Owner. Please use the existing Owner account; do not create another account.')}
   // Hide the legacy banner immediately after Owner verification, before the Date & Time dock mounts.
   // This prevents a one-frame overlap while Cloud data and the first Dashboard render are loading.
-  document.documentElement.classList.add('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=true;legacyOwnerHeader.style.setProperty('display','none','important');legacyOwnerHeader.setAttribute('aria-hidden','true');}
+  try{localStorage.setItem('pdk-owner-layout-v1','1');}catch(_){}document.documentElement.classList.add('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=true;legacyOwnerHeader.style.setProperty('display','none','important');legacyOwnerHeader.setAttribute('aria-hidden','true');}
    chatPresenceStart().catch(error=>console.warn('Owner Team Chat presence startup failed:',error?.message||error));
   // Refresh the already-authorized push endpoint whenever Owner signs in; never prompt automatically.
   refreshOwnerPushSubscription().catch(e=>console.warn('Owner push subscription refresh failed:',e.message||e));
@@ -7299,7 +7301,7 @@ function renderDepartmentMediaPanel(){
  const cards=[
   {title:'New Year · Fireworks',file:'/Happy%20NewYear%E2%80%99s.mp4',tag:'FESTIVAL'},
   {title:'New Year · Alternate Fireworks',file:'/new-years-fireworks.mp4',tag:'FESTIVAL'},
-  {title:'Loy Krathong Festival',file:'/Loy%20Krathong%20Festival.mp4',poster:'/pdk-loy-krathong-photoreal.webp',tag:'FESTIVAL'},
+  {title:'Loy Krathong Festival',file:'/Loy%20Krathong%20Festival.mp4',poster:'/pdk-loy-krathong-poster.jpg',tag:'FESTIVAL'},
   {title:'Thailand National Children’s Day',file:'/Thailand%20National%20Children%E2%80%99s%20Day.mp4',tag:'FESTIVAL'},
   
  ];
@@ -8458,7 +8460,7 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
   if(cloudChannel){await sb.removeChannel(cloudChannel);cloudChannel=null}
   if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}
   if(staffNotifyTimer){clearInterval(staffNotifyTimer);staffNotifyTimer=null}
-  currentUser=null;currentRole='staff';document.documentElement.classList.remove('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=false;legacyOwnerHeader.style.removeProperty('display');legacyOwnerHeader.removeAttribute('aria-hidden');}const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
+  currentUser=null;currentRole='staff';try{localStorage.removeItem('pdk-owner-layout-v1');}catch(_){}document.documentElement.classList.remove('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=false;legacyOwnerHeader.style.removeProperty('display');legacyOwnerHeader.removeAttribute('aria-hidden');}const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
   document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');
   document.getElementById('authError').textContent='You have been logged out safely.';
   const authScreen=document.getElementById('authScreen');authScreen.classList.remove('owner-dashboard-loading');
@@ -9048,7 +9050,7 @@ input,select{border-color:rgba(94,179,222,.55)!important;background:#061a30!impo
 .pdk-fc-dialog{width:min(570px,100%);max-height:min(88dvh,820px);overflow:auto;border:1px solid rgba(255,220,145,.72);border-radius:23px;background:linear-gradient(155deg,#123d5b,#06182e 80%);box-shadow:0 24px 80px #000b;position:relative}
 .pdk-fc-hero{height:175px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:16px;background:linear-gradient(135deg,#075477,#102a65 55%,#542f73)}
 .pdk-fc-hero:before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 20% 25%,#fff7 0 2px,transparent 3px),radial-gradient(circle at 76% 32%,#ffe5a566 0 3px,transparent 4px),linear-gradient(0deg,#06172be8,transparent 75%);background-size:43px 43px,59px 59px,auto}
-.pdk-fc-hero[data-theme="loy"]{background-image:linear-gradient(0deg,#06172bda,transparent 80%),url('/pdk-loy-krathong-photoreal.webp');background-size:cover;background-position:center 54%}
+.pdk-fc-hero[data-theme="loy"]{background-image:linear-gradient(0deg,#06172bda,transparent 80%),url('/pdk-loy-krathong-poster.jpg');background-size:cover;background-position:center 54%}
 .pdk-fc-hero[data-theme="songkran"]{background:linear-gradient(130deg,#0c8bb2,#20c6b1 48%,#e7ad52)}
 .pdk-fc-hero[data-theme="buddhist"]{background:linear-gradient(130deg,#6c4b9e,#273d77 52%,#d6a64b)}
 .pdk-fc-hero[data-theme="chinese"]{background:linear-gradient(130deg,#9b1e35,#e35b34 55%,#f1b34c)}
@@ -9074,7 +9076,7 @@ input,select{border-color:rgba(94,179,222,.55)!important;background:#061a30!impo
 @media(max-width:520px){.pdk-fc-months{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pdk-fc-month{padding:8px;border-radius:13px}.pdk-fc-month h3{font-size:12px}.pdk-fc-day{min-height:31px;font-size:10px!important}.pdk-fc-empty{min-height:31px}.pdk-fc-summary span{font-size:10px}.pdk-fc-summary b{font-size:18px}.pdk-fc-hero{height:150px}.pdk-fc-hero-icon{font-size:62px;right:15px}.pdk-fc-modal-body{padding:12px}}
 
 /* Loy Krathong animated scene fallback: works even when mobile autoplay is restricted */
-.pdk-fc-hero[data-theme="loy"]{background-image:linear-gradient(180deg,rgba(3,15,35,.05),rgba(3,15,35,.2) 48%,#06172be8 100%),url('/pdk-loy-krathong-photoreal.webp');background-size:cover;background-position:center 54%}
+.pdk-fc-hero[data-theme="loy"]{background-image:linear-gradient(180deg,rgba(3,15,35,.05),rgba(3,15,35,.2) 48%,#06172be8 100%),url('/pdk-loy-krathong-poster.jpg');background-size:cover;background-position:center 54%}
 .pdk-fc-loy-scene{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .pdk-fc-loy-scene:before{content:"";position:absolute;left:-5%;right:-5%;bottom:-27px;height:82px;background:radial-gradient(ellipse at 50% 0%,rgba(80,207,232,.38),transparent 68%),linear-gradient(180deg,rgba(8,93,127,.38),rgba(3,25,53,.72));border-radius:50% 50% 0 0;animation:pdkWaterGlow 4s ease-in-out infinite alternate}
 .pdk-fc-lantern{position:absolute;bottom:35px;width:21px;height:29px;border-radius:48% 48% 38% 38%;background:radial-gradient(ellipse at 50% 78%,#fff8a8 0 10%,#ffbd4c 35%,#ff7b35 72%,#b83b2c 100%);box-shadow:0 0 12px 5px #ffb43b88,0 0 30px 9px #ff8a2d44;animation:pdkLanternRise 7s ease-in-out infinite}
@@ -9229,7 +9231,7 @@ function openThailandFestivalDate(date){
   'Chakri Memorial Day':{url:'https://www.pexels.com/download/video/34499360/',credit:'Grand Palace, Bangkok · Pexels'}
  };
  const footage=festivalFootage[title];
- const loyMedia='<video class="pdk-fc-hero-video" aria-hidden="true" muted autoplay loop playsinline webkit-playsinline preload="auto" poster="/pdk-loy-krathong-photoreal.webp"><source src="/Loy%20Krathong%20Festival.mp4?v=20261124-3" type="video/mp4"></video><div class="pdk-fc-loy-scene" aria-hidden="true"><span class="pdk-fc-lantern l1"></span><span class="pdk-fc-lantern l2"></span><span class="pdk-fc-lantern l3"></span><span class="pdk-fc-lantern l4"></span><span class="pdk-fc-lantern l5"></span><span class="pdk-fc-krathong k1"></span><span class="pdk-fc-krathong k2"></span></div>';
+ const loyMedia='<video class="pdk-fc-hero-video" aria-hidden="true" muted autoplay loop playsinline webkit-playsinline preload="auto" poster="/pdk-loy-krathong-poster.jpg"><source src="/Loy%20Krathong%20Festival.mp4?v=20261124-3" type="video/mp4"></video><div class="pdk-fc-loy-scene" aria-hidden="true"><span class="pdk-fc-lantern l1"></span><span class="pdk-fc-lantern l2"></span><span class="pdk-fc-lantern l3"></span><span class="pdk-fc-lantern l4"></span><span class="pdk-fc-lantern l5"></span><span class="pdk-fc-krathong k1"></span><span class="pdk-fc-krathong k2"></span></div>';
  const heroMedia=theme==='loy'?loyMedia:footage?(footage.type==='gif'?'<img class="pdk-fc-hero-video" aria-hidden="true" alt="New Year fireworks" src="'+footage.url+'" data-footage-credit="'+footage.credit+'">':'<video class="pdk-fc-hero-video" aria-hidden="true" muted autoplay loop playsinline webkit-playsinline preload="auto" data-footage-credit="'+footage.credit+'"><source src="'+footage.url+'" type="video/mp4"></video>')+(theme==='children'?'<div class="pdk-fc-children-scene" aria-hidden="true"><span class="pdk-child-balloon b1">🎈</span><span class="pdk-child-balloon b2">🎈</span><span class="pdk-child-balloon b3">🎈</span><span class="pdk-child-confetti">✦　✧　✦　✧　✦</span><span class="pdk-child-dino">🦖</span><span class="pdk-child-greeting">HAPPY CHILDREN’S DAY <small>สุขสันต์วันเด็ก</small></span></div>':'') :'';
  const sceneSets={songkran:['💦','🌊','💧','☀️'],buddhist:['🪷','🕯️','✨','🪷'],chinese:['🏮','🧧','🐉','✨'],royal:['👑','✨','💛','🌟'],vegetarian:['🥬','🏮','🌿','✨'],national:['🎆','🎉','✨','🎇']};
  const sceneItems=sceneSets[theme]||['✨',icon,'🌟','✨'];
@@ -9497,7 +9499,7 @@ function openThailandFestivalDate(date){
  #appDateTime.app-datetime,#appDateTime.app-datetime:after{transition:none!important;animation:none!important}
 }
 </style>
-<script src="/festival-media.js?v=20261219-owner-video-toggle-1"></script>
+<script src="/festival-media.js?v=20261220-first-frame-1"></script>
 <style id="pdk-owner-cv-pending-wave-v1">
 @keyframes pdkOwnerCvPendingWave{0%,100%{background:#ffca45;border-color:#a85b00;box-shadow:0 2px 8px #ffb02066;transform:translateX(0)}25%{background:#ff9f35;border-color:#c65a00;transform:translateX(-1px)}50%{background:#ef4444;border-color:#b71c1c;color:#fff;box-shadow:0 2px 12px #ef444488;transform:translateX(1px)}75%{background:#ff9f35;border-color:#c65a00;transform:translateX(-1px)}}
 @keyframes pdkOwnerCvUrgentPulse{0%,100%{background:#d32f2f;box-shadow:0 2px 8px #d32f2f66}50%{background:#a91520;box-shadow:0 2px 14px #ff334488}}
@@ -10279,7 +10281,7 @@ html.pdk-owner-hide-brand-header #pdkDateTimeDock #ownerEmergencyAlarmHeader{
    });
   }
   mounted=true;
-  document.documentElement.classList.add('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=true;legacyOwnerHeader.style.setProperty('display','none','important');legacyOwnerHeader.setAttribute('aria-hidden','true');}
+  try{localStorage.setItem('pdk-owner-layout-v1','1');}catch(_){}document.documentElement.classList.add('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=true;legacyOwnerHeader.style.setProperty('display','none','important');legacyOwnerHeader.setAttribute('aria-hidden','true');}
   const syncDockHeight=()=>{const h=Math.ceil(dock.getBoundingClientRect().height);if(h>0)document.documentElement.style.setProperty('--pdk-header-height',h+'px');};
   syncDockHeight();
   if(!dock.__pdkTopDockResizeObserver&&'ResizeObserver'in window){dock.__pdkTopDockResizeObserver=new ResizeObserver(syncDockHeight);dock.__pdkTopDockResizeObserver.observe(dock);}
