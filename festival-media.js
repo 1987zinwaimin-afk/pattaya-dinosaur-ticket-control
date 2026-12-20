@@ -395,6 +395,7 @@
       return;
     }
     if(!button){
+      if(window.getComputedStyle&&window.getComputedStyle(card).position==='static')card.style.position='relative';
       button=document.createElement('button');
       button.id='pdkVideoAdjustButton';
       button.type='button';
