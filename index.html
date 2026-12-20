@@ -7763,15 +7763,16 @@ function monthlyReportDateList(from,to){
  return out;
 }
 function monthlyReportBuildHtml(data){
+ const reportTitle=data.periodType==='daily'?'Daily Ticket Sales Report':'Monthly Ticket Sales Report';
  const e=monthlyReportEscape,fmtDate=v=>formatReportDate(v),fmtMoney=v=>monthlyReportMoney(v);
  const dailySections=data.days.map(day=>{
   const lines=day.items.length?day.items.map(item=>'<tr><td>'+e(item.departmentLabel)+'</td><td>'+e(item.name)+'</td><td class="num">'+Number(item.price||0).toLocaleString('en-US')+'</td><td class="num">'+Number(item.quantity||0).toLocaleString('en-US')+'</td><td class="num">'+fmtMoney(item.amount)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">No ticket sales recorded for this date</td></tr>';
   return '<section class="day"><h2>'+e(fmtDate(day.date))+' <small>'+day.quantity.toLocaleString('en-US')+' tickets · '+fmtMoney(day.amount)+'</small></h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Tickets</th><th>Sales (THB)</th></tr></thead><tbody>'+lines+'</tbody><tfoot><tr><th colspan="3">Daily total</th><th class="num">'+day.quantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(day.amount)+'</th></tr></tfoot></table></section>';
  }).join('');
  const monthlyRows=data.monthlyList.map(item=>'<tr><td>'+e(item.departmentLabel)+'</td><td>'+e(item.name)+'</td><td class="num">'+(item.priceVaries?'Varies':Number(item.price||0).toLocaleString('en-US'))+'</td><td class="num">'+Number(item.quantity||0).toLocaleString('en-US')+'</td><td class="num">'+fmtMoney(item.amount)+'</td></tr>').join('');
- return '<!doctype html><html><head><meta charset="utf-8"><title>Monthly Ticket Sales Report</title><style>'+
+ return '<!doctype html><html><head><meta charset="utf-8"><title>'+reportTitle+'</title><style>'+
  '@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font:12px/1.45 Arial,sans-serif;color:#14263a;margin:0;background:#fff}header{padding:22px 24px;background:#10243a;color:#fff;border-bottom:5px solid #d8b56d}header h1{font-size:24px;margin:0 0 5px;color:#f3d58c}header p{margin:0;color:#e7edf4}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #d8b56d;border-radius:9px;padding:12px}.kpi span{display:block;color:#64748b;font-size:10px}.kpi b{display:block;font-size:20px;margin-top:4px;color:#10243a}.day{margin:18px 0;page-break-inside:avoid}.day h2{font-size:14px;margin:0 0 7px;padding:8px 10px;background:#edf3f8;border-left:4px solid #d8b56d}.day h2 small{float:right;font-size:11px;color:#41566d;font-weight:normal}table{width:100%;border-collapse:collapse;font-size:10px}th,td{padding:6px 7px;border:1px solid #d7e0e8;text-align:left}thead th{background:#10243a;color:#fff}tfoot th{background:#f5e8c7;color:#10243a}.num{text-align:right;white-space:nowrap}.empty{text-align:center;color:#64748b;padding:10px}.monthly{page-break-before:always}.monthly h2{font-size:18px;color:#10243a;border-bottom:2px solid #d8b56d;padding-bottom:7px}.grand{margin:14px 0;padding:14px;background:#10243a;color:#fff;border-radius:8px;display:flex;justify-content:space-between;font-size:15px}.foot{margin-top:18px;color:#64748b;font-size:9px;text-align:center}@media print{.no-print{display:none!important}.day{break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}}'+
-'</style></head><body><header><h1>Pattaya Dinosaur Kingdom</h1><p>Monthly Ticket Sales Report · '+e(data.selected)+'</p><p>'+e(fmtDate(data.from))+' – '+e(fmtDate(data.to))+'</p></header>'+
+'</style></head><body><header><h1>Pattaya Dinosaur Kingdom</h1><p>'+reportTitle+' · '+e(data.selected)+'</p><p>'+e(fmtDate(data.from))+' – '+e(fmtDate(data.to))+'</p></header>'+
  '<div class="summary"><div class="kpi"><span>TOTAL TICKETS</span><b>'+data.totalQuantity.toLocaleString('en-US')+'</b></div><div class="kpi"><span>TOTAL SALES</span><b>'+fmtMoney(data.totalAmount)+'</b></div><div class="kpi"><span>REPORT DAYS</span><b>'+data.days.length.toLocaleString('en-US')+'</b></div></div>'+
  '<h2>Daily ticket details</h2>'+dailySections+
  '<section class="monthly"><h2>Monthly total by ticket type</h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Total tickets</th><th>Total sales (THB)</th></tr></thead><tbody>'+monthlyRows+'</tbody><tfoot><tr><th colspan="3">MONTHLY GRAND TOTAL</th><th class="num">'+data.totalQuantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(data.totalAmount)+'</th></tr></tfoot></table><div class="grand"><strong>MONTHLY GRAND TOTAL</strong><strong>'+data.totalQuantity.toLocaleString('en-US')+' tickets · '+fmtMoney(data.totalAmount)+'</strong></div></section>'+
@@ -7813,32 +7814,76 @@ function monthlyReportOpenPrintWindow(){
  if(!win)alert(reportText('Please allow pop-ups to save the PDF report.','PDF အစီရင်ခံစာသိမ်းရန် Pop-up ခွင့်ပြုပါ'));
  return win;
 }
+async function monthlyReportShareExcel(data){
+ const rows=[
+  ['Pattaya Dinosaur Kingdom',data.periodType==='daily'?'Daily Ticket Sales Report':'Monthly Ticket Sales Report'],
+  ['From',data.from,'To',data.to],
+  [],
+  ['Date','Department','Ticket type','Unit price (THB)','Tickets','Sales (THB)']
+ ];
+ (data.days||[]).forEach(day=>{
+  if(!day.items?.length)rows.push([day.date,'','','',0,0]);
+  else day.items.forEach(item=>rows.push([day.date,item.departmentLabel,item.name,Number(item.price)||0,Number(item.quantity)||0,Number(item.amount)||0]));
+ });
+ rows.push([],['TOTAL','','','',Number(data.totalQuantity)||0,Number(data.totalAmount)||0]);
+ const csv='\ufeff'+rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const fileName='Ticket-Report-'+String(data.selected||data.from).replace(/[^0-9-]/g,'-')+'.csv';
+ const file=new File([csv],fileName,{type:'text/csv;charset=utf-8'});
+ try{
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'Pattaya Dinosaur Kingdom Ticket Report'});
+   return true;
+  }
+ }catch(error){if(error?.name==='AbortError')return false}
+ const url=URL.createObjectURL(file),link=document.createElement('a');
+ link.href=url;link.download=fileName;document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ return true;
+}
+
 function renderMonthly(){
  const root=document.getElementById('pageContent');
  root.dataset.uiPage='monthly';
- const now=new Date(),selectedMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ const now=new Date(),selectedMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),selectedDate=localToday();
  root.innerHTML='<div class="report-page">'+
-  '<section class="panel report-hero"><div class="report-heading"><div><span class="report-eyebrow">'+reportText('TICKET CONTROL · REPORTS','ระบบจัดการตั๋ว · รายงาน')+'</span><h2>'+reportText('Monthly Ticket Report','รายงานตั๋วประจำเดือน')+'</h2><p class="subtle">'+reportText('Monthly ticket sales summary','สรุปยอดขายตั๋วประจำเดือน')+'</p></div><span class="report-icon">▤</span></div>'+
-  '<div class="report-filters"><label>'+reportText('Select month','เลือกเดือน')+'<input type="month" id="reportMonth" value="'+selectedMonth+'"></label></div>'+
+  '<section class="panel report-hero"><div class="report-heading"><div><span class="report-eyebrow">'+reportText('TICKET CONTROL · REPORTS','ระบบจัดการตั๋ว · รายงาน')+'</span><h2 id="monthlyReportTitle">'+reportText('Monthly Ticket Report','รายงานตั๋วประจำเดือน')+'</h2><p class="subtle" id="monthlyReportSubtitle">'+reportText('Monthly ticket sales summary','สรุปยอดขายตั๋วประจำเดือน')+'</p></div><span class="report-icon">▤</span></div>'+
+  '<div class="report-filters"><label for="reportPeriodType">'+reportText('Report type','รูปแบบรายงาน')+'<select id="reportPeriodType"><option value="monthly">'+reportText('Monthly','รายเดือน')+'</option><option value="daily">'+reportText('Daily','รายวัน')+'</option></select></label><label id="reportMonthWrap">'+reportText('Select month','เลือกเดือน')+'<input type="month" id="reportMonth" value="'+selectedMonth+'"></label><label id="reportDateWrap" hidden>'+reportText('Select date','เลือกวันที่')+'<input type="date" id="reportDate" value="'+selectedDate+'"></label></div>'+
   '<div class="report-department-filter"><label for="reportDepartment">'+reportText('Department','แผนก')+'</label><select id="reportDepartment"><option value="all">'+reportText('All Departments','ทุกแผนก')+'</option>'+DEPTS.map(d=>'<option value="'+esc(d.id)+'">'+esc(d[lang]||d.en)+'</option>').join('')+'</select></div>'+
-  '<div class="report-actions"><button class="gold" id="makeMonthly">▤ '+reportText('Generate report','สร้างรายงาน')+'</button><button id="downloadMonthly" class="report-secondary">⇩ '+reportText('Save Report · PDF','บันทึกรายงาน · PDF')+'</button><button class="blue" id="shareMonthly">↗ '+reportText('Share Report · Excel','แชร์รายงาน · Excel')+'</button></div>'+
+  '<div class="report-actions"><button class="gold" id="makeMonthly">▤ '+reportText('Generate report','สร้างรายงาน')+'</button><button id="downloadMonthly" class="report-secondary">⇩ '+reportText('Save Report · PDF','บันทึกรายงาน · PDF')+'</button><button class="blue" id="shareMonthly">↗ '+reportText('Share Report · Excel CSV','แชร์รายงาน · Excel CSV')+'</button></div>'+
   '<p id="monthlyError" class="report-error" role="alert" aria-live="polite"></p></section>'+
   '<section id="monthlyResults" class="report-results" aria-live="polite"></section>'+
-  '<p class="report-footnote">'+reportText('Daily sales are saved automatically. The current month includes records through today; completed months include every calendar day.','บันทึกยอดขายรายวันโดยอัตโนมัติ เดือนปัจจุบันจะแสดงข้อมูลถึงวันนี้ ส่วนเดือนที่สิ้นสุดแล้วจะแสดงครบทุกวัน')+'</p>'+
+  '<p class="report-footnote" id="monthlyReportFootnote">'+reportText('Daily sales are saved automatically. The current month includes records through today; completed months include every calendar day.','บันทึกยอดขายรายวันโดยอัตโนมัติ เดือนปัจจุบันจะแสดงข้อมูลถึงวันนี้ ส่วนเดือนที่สิ้นสุดแล้วจะแสดงครบทุกวัน')+'</p>'+
  '</div>';
- const month=document.getElementById('reportMonth'),results=document.getElementById('monthlyResults'),error=document.getElementById('monthlyError');
+ const month=document.getElementById('reportMonth'),dateInput=document.getElementById('reportDate'),periodType=document.getElementById('reportPeriodType'),monthWrap=document.getElementById('reportMonthWrap'),dateWrap=document.getElementById('reportDateWrap'),results=document.getElementById('monthlyResults'),error=document.getElementById('monthlyError');
  let requestNo=0,lastReportData=null;
+ const syncPeriodControls=()=>{
+  const daily=periodType.value==='daily';
+  monthWrap.hidden=daily;dateWrap.hidden=!daily;
+  const title=document.getElementById('monthlyReportTitle'),subtitle=document.getElementById('monthlyReportSubtitle'),footnote=document.getElementById('monthlyReportFootnote');
+  if(title)title.textContent=daily?reportText('Daily Ticket Report','รายงานตั๋วประจำวัน'):reportText('Monthly Ticket Report','รายงานตั๋วประจำเดือน');
+  if(subtitle)subtitle.textContent=daily?reportText('Selected day ticket sales summary','สรุปยอดขายตั๋วรายวัน'):reportText('Monthly ticket sales summary','สรุปยอดขายตั๋วประจำเดือน');
+  if(footnote)footnote.textContent=daily?reportText('Daily report includes only the selected date and department.','รายงานรายวันจะแสดงเฉพาะวันที่และแผนกที่เลือก'):reportText('Daily sales are saved automatically. The current month includes records through today; completed months include every calendar day.','บันทึกยอดขายรายวันโดยอัตโนมัติ เดือนปัจจุบันจะแสดงข้อมูลถึงวันนี้ ส่วนเดือนที่สิ้นสุดแล้วจะแสดงครบทุกวัน');
+ };
  const calc=async()=>{
-  const selected=month.value;
-  const digitsOnly=value=>value.length>0&&Array.from(value).every(ch=>ch>='0'&&ch<='9');
-  if(!selected||selected.length!==7||selected[4]!=='-'||!digitsOnly(selected.slice(0,4))||!digitsOnly(selected.slice(5,7))||Number(selected.slice(5,7))<1||Number(selected.slice(5,7))>12){error.textContent=reportText('Please select a valid month.','กรุณาเลือกเดือนที่ถูกต้อง');return null}
-  const [year,monthNumber]=selected.split('-').map(Number);
-  const first=new Date(year,monthNumber-1,1),last=new Date(year,monthNumber,0);
-  const today=localToday(),currentMonth=today.slice(0,7);
-  if(selected>currentMonth){error.textContent=reportText('Future months cannot be reported yet.','ยังไม่สามารถสร้างรายงานสำหรับเดือนในอนาคตได้');return null}
-  const reportEnd=selected===currentMonth?new Date(Number(today.slice(0,4)),Number(today.slice(5,7))-1,Number(today.slice(8,10))):last;
-  const from=first.getFullYear()+'-'+String(first.getMonth()+1).padStart(2,'0')+'-'+String(first.getDate()).padStart(2,'0');
-  const to=reportEnd.getFullYear()+'-'+String(reportEnd.getMonth()+1).padStart(2,'0')+'-'+String(reportEnd.getDate()).padStart(2,'0');
+  const reportType=periodType.value==='daily'?'daily':'monthly';
+  const selected=reportType==='daily'?dateInput.value:month.value;
+  const today=localToday();
+  let from='',to='';
+  if(reportType==='daily'){
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(selected)){error.textContent=reportText('Please select a valid date.','กรุณาเลือกวันที่ให้ถูกต้อง');return null}
+   if(selected>today){error.textContent=reportText('Future dates cannot be reported yet.','ยังไม่สามารถสร้างรายงานวันที่ในอนาคตได้');return null}
+   from=selected;to=selected;
+  }else{
+   const digitsOnly=value=>value.length>0&&Array.from(value).every(ch=>ch>='0'&&ch<='9');
+   if(!selected||selected.length!==7||selected[4]!=='-'||!digitsOnly(selected.slice(0,4))||!digitsOnly(selected.slice(5,7))||Number(selected.slice(5,7))<1||Number(selected.slice(5,7))>12){error.textContent=reportText('Please select a valid month.','กรุณาเลือกเดือนที่ถูกต้อง');return null}
+   const [year,monthNumber]=selected.split('-').map(Number);
+   const first=new Date(year,monthNumber-1,1),last=new Date(year,monthNumber,0);
+   const currentMonth=today.slice(0,7);
+   if(selected>currentMonth){error.textContent=reportText('Future months cannot be reported yet.','ยังไม่สามารถสร้างรายงานสำหรับเดือนในอนาคตได้');return null}
+   const reportEnd=selected===currentMonth?new Date(Number(today.slice(0,4)),Number(today.slice(5,7))-1,Number(today.slice(8,10))):last;
+   from=first.getFullYear()+'-'+String(first.getMonth()+1).padStart(2,'0')+'-'+String(first.getDate()).padStart(2,'0');
+   to=reportEnd.getFullYear()+'-'+String(reportEnd.getMonth()+1).padStart(2,'0')+'-'+String(reportEnd.getDate()).padStart(2,'0');
+  }
   error.textContent='';
   const dept=document.getElementById('reportDepartment')?.value||'all';
   await captureDailyTicketSales();
@@ -7874,7 +7919,7 @@ function renderMonthly(){
    return {date,items,quantity,amount};
   });
   const totalQuantity=days.reduce((sum,day)=>sum+day.quantity,0),totalAmount=days.reduce((sum,day)=>sum+day.amount,0);
-  return {selected,from,to,days,monthlyList,totalQuantity,totalAmount};
+  return {selected,periodType:reportType,key:reportType+'|'+selected,from,to,days,monthlyList,totalQuantity,totalAmount};
  };
  const report=async()=>{
   const thisRequest=++requestNo;
@@ -7890,15 +7935,18 @@ function renderMonthly(){
     const amount=rows.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
     return '<article class="report-dept"><div class="report-dept-title"><span class="report-dept-icon">'+d.icon+'</span><strong>'+esc(d[lang]||d.en)+'</strong></div><div class="report-dept-stats"><div><small>'+reportText('Ticket types','ประเภทตั๋ว')+'</small><b>'+rows.length.toLocaleString()+'</b></div><div><small>'+reportText('Tickets sold','ตั๋วที่ขายได้')+'</small><b>'+qty.toLocaleString()+'</b></div><div><small>'+reportText('Sales total','ยอดขาย')+'</small><b>'+monthlyReportMoney(amount)+'</b></div></div></article>';
    }).join('');
-   results.innerHTML='<div class="report-range"><span>'+reportText('REPORT PERIOD · ','ช่วงเวลารายงาน · ')+esc((document.getElementById('reportDepartment')?.selectedOptions[0]?.textContent)||reportText('All Departments','ทุกแผนก'))+'</span><strong>'+formatReportDate(data.from)+' – '+formatReportDate(data.to)+'</strong></div>'+
+   results.innerHTML='<div class="report-range"><span>'+(data.periodType==='daily'?reportText('DAILY REPORT · ','รายงานรายวัน · '):reportText('MONTHLY REPORT · ','รายงานรายเดือน · '))+esc((document.getElementById('reportDepartment')?.selectedOptions[0]?.textContent)||reportText('All Departments','ทุกแผนก'))+'</span><strong>'+formatReportDate(data.from)+' – '+formatReportDate(data.to)+'</strong></div>'+
     '<div class="report-kpis"><article class="report-kpi"><span>'+reportText('Ticket types','ประเภทตั๋ว')+'</span><strong>'+data.monthlyList.length.toLocaleString()+'</strong></article><article class="report-kpi"><span>'+reportText('Tickets sold','ตั๋วที่ขายได้')+'</span><strong>'+quantity.toLocaleString()+'</strong></article><article class="report-kpi report-kpi-gold"><span>'+reportText('Sales total','ยอดขายรวม')+'</span><strong>'+monthlyReportMoney(value)+'</strong></article></div>'+
     '<div class="report-section-title"><h3>'+reportText('Department breakdown','สรุปแยกตามแผนก')+'</h3><span>'+DEPTS.length+reportText(' departments',' แผนก')+'</span></div>'+
     (data.monthlyList.length?departments:'<div class="report-empty">'+reportText('No daily sales records were found for the selected month.','ไม่พบข้อมูลยอดขายรายวันในเดือนที่เลือก')+'</div>');
    return true;
   }catch(e){if(thisRequest!==requestNo)return false;lastReportData=null;results.innerHTML='';error.textContent=reportText('Could not load daily sales: ','ไม่สามารถโหลดข้อมูลยอดขายรายวันได้: ')+(e.message||e);return false}
  };
- const getFreshReport=async()=>{if(lastReportData&&lastReportData.selected===month.value)return lastReportData;return await report()?lastReportData:null};
+ const getFreshReport=async()=>{const key=periodType.value+'|'+(periodType.value==='daily'?dateInput.value:month.value);if(lastReportData&&lastReportData.key===key)return lastReportData;return await report()?lastReportData:null};
  month.onchange=report;
+ dateInput.onchange=report;
+ periodType.onchange=()=>{syncPeriodControls();report()};
+ syncPeriodControls();
  document.getElementById('reportDepartment').onchange=report;
  document.getElementById('makeMonthly').onclick=report;
  document.getElementById('downloadMonthly').onclick=async()=>{const win=monthlyReportOpenPrintWindow();if(!win)return;const data=await getFreshReport();if(data)monthlyReportPrint(data,win);else win.close()};
