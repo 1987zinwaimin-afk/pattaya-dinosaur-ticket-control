@@ -263,9 +263,15 @@
   async function fetchMedia(force) {
     if (!currentUser || !sb) return [];
     if (!force && Date.now() - lastMediaFetch < 30000) return mediaRows;
-    const {data,error} = await sb.from('festival_media')
-      .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes')
+    let result = await sb.from('festival_media')
+      .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes,display_settings')
       .order('festival_date',{ascending:true});
+    if (result.error && /display_settings/i.test(result.error.message||'')) {
+      result = await sb.from('festival_media')
+        .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes')
+        .order('festival_date',{ascending:true});
+    }
+    const {data,error} = result;
     if (error) throw error;
     mediaRows = data || [];
     lastMediaFetch = Date.now();
@@ -278,10 +284,17 @@
     if (!force && cached && cached.expires > Date.now()) return cached.rows;
     // Fetch only the selected date and the shared Normal-day video instead of
     // downloading every festival record before the Date & Time video can start.
-    const {data,error} = await sb.from('festival_media')
-      .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes')
+    let result = await sb.from('festival_media')
+      .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes,display_settings')
       .or('festival_date.eq.'+date+',festival_kind.eq.normal')
       .order('festival_date',{ascending:false});
+    if (result.error && /display_settings/i.test(result.error.message||'')) {
+      result = await sb.from('festival_media')
+        .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes')
+        .or('festival_date.eq.'+date+',festival_kind.eq.normal')
+        .order('festival_date',{ascending:false});
+    }
+    const {data,error} = result;
     if (error) throw error;
     const rows = data || [];
     activeMediaCache.set(date,{rows,expires:Date.now()+30000});
@@ -351,6 +364,125 @@
     video.dataset.festivalPlaybackBound='1';
   }
 
+  function clampVideoSetting(value,min,max,fallback) {
+    const number=Number(value);
+    return Number.isFinite(number)?Math.max(min,Math.min(max,number)):fallback;
+  }
+
+  function normalizeVideoDisplaySettings(value) {
+    const settings=value&&typeof value==='object'?value:{};
+    return {
+      zoom:clampVideoSetting(settings.zoom,1,2.2,1),
+      x:clampVideoSetting(settings.x,0,100,50),
+      y:clampVideoSetting(settings.y,0,100,50)
+    };
+  }
+
+  function applyVideoDisplaySettings(video,value) {
+    if(!video)return;
+    const settings=normalizeVideoDisplaySettings(value);
+    video.style.objectFit='cover';
+    video.style.objectPosition=settings.x+'% '+settings.y+'%';
+    video.style.transform='scale('+settings.zoom+')';
+    video.style.transformOrigin='center center';
+  }
+
+  function ensureVideoAdjustButton(card,row,video) {
+    let button=card.querySelector('#pdkVideoAdjustButton');
+    const hasSettings=row&&Object.prototype.hasOwnProperty.call(row,'display_settings');
+    if(currentRole!=='owner'||!hasSettings){
+      if(button)button.remove();
+      return;
+    }
+    if(!button){
+      button=document.createElement('button');
+      button.id='pdkVideoAdjustButton';
+      button.type='button';
+      button.textContent=t('⚙ Adjust video','⚙ Video ချိန်ညှိ');
+      button.setAttribute('aria-label',t('Adjust festival video framing','Festival Video ကို ချိန်ညှိရန်'));
+      card.appendChild(button);
+    }
+    button.onclick=event=>{
+      event.preventDefault();event.stopPropagation();
+      openVideoAdjuster(row,video);
+    };
+  }
+
+  function openVideoAdjuster(row,sourceVideo) {
+    if(currentRole!=='owner'||!row||!Object.prototype.hasOwnProperty.call(row,'display_settings'))return;
+    const sourceUrl=sourceVideo?.currentSrc||sourceVideo?.querySelector('source')?.src||sourceVideo?.src||'';
+    if(!sourceUrl)return;
+    const initial=normalizeVideoDisplaySettings(row.display_settings);
+    let zoom=initial.zoom,x=initial.x,y=initial.y,drag=null;
+    const modal=document.createElement('div');
+    modal.id='pdkVideoAdjuster';
+    modal.innerHTML='<section class="pdk-vadj-panel" role="dialog" aria-modal="true" aria-labelledby="pdkVideoAdjustTitle">'+
+      '<h3 id="pdkVideoAdjustTitle">'+t('Adjust video framing','Video အနေအထား ချိန်ညှိရန်')+'</h3>'+
+      '<p>'+t('Drag the video to move the crop. Use Zoom to enlarge or reduce the visible area.','Video ကို လက်ဖြင့်ဆွဲ၍ နေရာရွှေ့ပါ။ Zoom ဖြင့် ချဲ့/ချုံ့နိုင်ပါသည်။')+'</p>'+
+      '<div class="pdk-vadj-preview"><video muted loop playsinline preload="auto"></video></div>'+
+      '<label>'+t('Zoom','Zoom')+' · <strong data-zoom-label></strong><input data-zoom type="range" min="100" max="220" step="1"></label>'+
+      '<div class="pdk-vadj-actions"><button type="button" data-reset>'+t('Reset','မူလအတိုင်း')+'</button><button type="button" data-cancel>'+t('Cancel','မလုပ်တော့ပါ')+'</button><button type="button" class="gold" data-save>'+t('Save for Owner and Staff','Owner / Staff အတွက် သိမ်းမည်')+'</button></div>'+
+      '<p class="pdk-vadj-status" aria-live="polite"></p></section>';
+    document.body.appendChild(modal);
+    const preview=modal.querySelector('.pdk-vadj-preview');
+    const previewVideo=modal.querySelector('video');
+    const zoomInput=modal.querySelector('[data-zoom]');
+    const zoomLabel=modal.querySelector('[data-zoom-label]');
+    const status=modal.querySelector('.pdk-vadj-status');
+    const save=modal.querySelector('[data-save]');
+    previewVideo.src=sourceUrl;
+    previewVideo.style.objectFit='cover';
+    previewVideo.muted=true;previewVideo.loop=true;previewVideo.playsInline=true;
+    previewVideo.load();
+    const play=previewVideo.play();if(play?.catch)play.catch(()=>{});
+    const apply=()=>{
+      previewVideo.style.objectPosition=x+'% '+y+'%';
+      previewVideo.style.transform='scale('+zoom+')';
+      previewVideo.style.transformOrigin='center center';
+      zoomInput.value=String(Math.round(zoom*100));
+      zoomLabel.textContent=Math.round(zoom*100)+'%';
+    };
+    const close=()=>{previewVideo.pause();modal.remove()};
+    apply();
+    preview.addEventListener('pointerdown',event=>{
+      drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+      preview.setPointerCapture(event.pointerId);
+      preview.style.cursor='grabbing';
+    });
+    preview.addEventListener('pointermove',event=>{
+      if(!drag||drag.id!==event.pointerId)return;
+      const width=Math.max(1,preview.clientWidth),height=Math.max(1,preview.clientHeight);
+      x=Math.max(0,Math.min(100,x-(event.clientX-drag.x)/width*100));
+      y=Math.max(0,Math.min(100,y-(event.clientY-drag.y)/height*100));
+      drag.x=event.clientX;drag.y=event.clientY;apply();
+    });
+    const endDrag=()=>{drag=null;preview.style.cursor='grab'};
+    preview.addEventListener('pointerup',endDrag);
+    preview.addEventListener('pointercancel',endDrag);
+    zoomInput.oninput=()=>{zoom=clampVideoSetting(Number(zoomInput.value)/100,1,2.2,1);apply()};
+    modal.querySelector('[data-reset]').onclick=()=>{zoom=1;x=50;y=50;apply()};
+    modal.querySelector('[data-cancel]').onclick=close;
+    modal.addEventListener('click',event=>{if(event.target===modal)close()});
+    save.onclick=async()=>{
+      save.disabled=true;save.textContent=t('Saving…','သိမ်းနေသည်…');status.textContent='';
+      try{
+        const settings={zoom:Number(zoom.toFixed(2)),x:Math.round(x),y:Math.round(y)};
+        const {error}=await sb.from('festival_media').update({display_settings:settings}).eq('id',row.id);
+        if(error)throw error;
+        row.display_settings=settings;
+        mediaRows=mediaRows.map(item=>item.id===row.id?{...item,display_settings:settings}:item);
+        activeMediaCache.forEach(cache=>{cache.rows=cache.rows.map(item=>item.id===row.id?{...item,display_settings:settings}:item)});
+        lastMediaFetch=0;
+        applyVideoDisplaySettings(sourceVideo,settings);
+        close();
+        alert(t('Video framing saved. Staff devices will use the same view.','Video အနေအထား သိမ်းပြီးပါပြီ။ Staff ဖုန်းများတွင်လည်း အတူတူ ပြသပါမည်။'));
+      }catch(error){
+        status.textContent=t('Could not save video framing: ','Video အနေအထား မသိမ်းနိုင်ပါ: ')+(error.message||error);
+        save.disabled=false;save.textContent=t('Save for Owner and Staff','Owner / Staff အတွက် သိမ်းမည်');
+      }
+    };
+  }
+
   async function syncDateTimeVideo(force) {
     const card = document.getElementById('appDateTime');
     if (!card || !currentUser) return;
@@ -398,6 +530,10 @@
       if (normalVideoDisabled) row = null;
       const video = card.querySelector('.pdk-festival-video');
       if (!video) return;
+      if (!row) {
+        ensureVideoAdjustButton(card,null,video);
+        applyVideoDisplaySettings(video,null);
+      }
       const source = video.querySelector('source');
       if (!video.dataset.pdkOriginalSrc) {
         video.dataset.pdkOriginalSrc = source?.getAttribute('src') || video.getAttribute('src') || '';
@@ -488,6 +624,8 @@
       }
 
       const url = await signedUrl(row.blob_path);
+      applyVideoDisplaySettings(video,row.display_settings);
+      ensureVideoAdjustButton(card,row,video);
       prioritizeVideoFetch(url);
       if(holidayLabel){holidayLabel.textContent=row.festival_name;holidayLabel.hidden=false;holidayLabel.classList.add('is-special');holidayLabel.classList.remove('is-holiday');}
       bindVideoPlayback(card,video);
@@ -1011,6 +1149,15 @@
     const style = document.createElement('style');
     style.id = 'pdk-festival-video-manager-css';
     style.textContent = `
+      #pdkVideoAdjustButton{position:absolute;top:8px;right:8px;z-index:30;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.68);color:#fff;border:1px solid rgba(255,255,255,.55);font-size:12px;line-height:1.2}
+      #pdkVideoAdjuster{position:fixed;inset:0;z-index:2147483605;display:grid;place-items:center;padding:14px;background:rgba(0,5,15,.9);backdrop-filter:blur(8px)}
+      #pdkVideoAdjuster .pdk-vadj-panel{width:min(760px,96vw);max-height:92vh;overflow:auto;padding:16px;border-radius:16px;background:#10243a;color:#fff;border:1px solid #ffffff30}
+      #pdkVideoAdjuster .pdk-vadj-preview{width:100%;aspect-ratio:3/1;min-height:120px;max-height:260px;overflow:hidden;border-radius:10px;background:#000;touch-action:none;cursor:grab;position:relative}
+      #pdkVideoAdjuster .pdk-vadj-preview video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none}
+      #pdkVideoAdjuster label{display:block;margin:12px 0}
+      #pdkVideoAdjuster input[type=range]{width:100%}
+      #pdkVideoAdjuster .pdk-vadj-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+      #pdkVideoAdjuster .pdk-vadj-status{min-height:20px;color:#ffd27a}
       #pdkNormalDayVideoModal{display:none;position:fixed;inset:0;z-index:2147483600;align-items:center;justify-content:center;padding:14px;background:rgba(0,5,15,.88);backdrop-filter:blur(8px)}
       #pdkNormalDayVideoModal.open{display:flex}
       #pdkNormalDayVideoModal .pdk-ndv-dialog{width:min(760px,96vw);max-height:92dvh;overflow:auto;padding:18px;border:1px solid rgba(220,190,120,.45);border-radius:16px;background:#10243a;color:#fff;box-shadow:0 20px 70px #0009}
