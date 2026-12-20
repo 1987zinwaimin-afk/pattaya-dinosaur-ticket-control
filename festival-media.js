@@ -28,6 +28,7 @@
         });
       }
       const ffmpeg = new window.FFmpegWASM.FFmpeg();
+      ffmpeg.on('progress',({progress})=>window.__pdkFfmpegProgressCallback?.(progress));
       const baseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
       const toBlobURL = async (url,type) => {
         const response = await fetch(url);
@@ -51,13 +52,13 @@
     const extension = (file.name.match(/\.([^.]+)$/)?.[1] || 'mp4').toLowerCase();
     const inputName = 'pdk-input-'+Date.now()+'.'+extension;
     const outputName = 'pdk-compressed-'+Date.now()+'.mp4';
-    await ffmpeg.writeFile(inputName,new Uint8Array(await file.arrayBuffer()));
     const profiles = [
       {width:1920,crf:22,audio:'128k'},
       {width:1280,crf:25,audio:'96k'},
       {width:960,crf:28,audio:'64k'}
     ];
     try {
+      await ffmpeg.writeFile(inputName,new Uint8Array(await file.arrayBuffer()));
       for (let index=0; index<profiles.length; index++) {
         const profile = profiles[index];
         window.__pdkFfmpegProgressCallback = progress => {
@@ -84,6 +85,9 @@
       window.__pdkFfmpegProgressCallback = null;
       await ffmpeg.deleteFile(inputName).catch(()=>{});
       await ffmpeg.deleteFile(outputName).catch(()=>{});
+      if (typeof ffmpeg.terminate === 'function') ffmpeg.terminate();
+      ffmpegInstance = null;
+      ffmpegLoaderPromise = null;
     }
   }
   // Owner explicitly approved Preview testing against the currently configured
@@ -589,7 +593,7 @@
       const events = eventsForYear(managerYear).sort((a,b)=>a.date.localeCompare(b.date));
       const options = events.map(e => '<option value="'+escapeHtml(e.date+'|'+e.title)+'">'+escapeHtml(dateLabel(e.date)+' — '+e.title)+'</option>').join('');
       const existing = rows.filter(r => r.festival_kind !== 'normal' && r.festival_date.slice(0,4) === String(managerYear));
-      host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · max 500 MB)','Video ဖိုင် (MP4, WebM, MOV · အများဆုံး 500 MB)')+'</label><input id="pdkFestivalFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><div id="pdkFestivalUploadProgress" class="pdk-fvm-progress" hidden><div class="pdk-fvm-progress-track"><span></span></div><small>0%</small></div><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" data-fvm-edit="'+escapeHtml(r.id)+'">'+t('Edit','ပြင်ဆင်ရန်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
+      host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · max 500 MB)','Video ဖိုင် (MP4, WebM, MOV · အများဆုံး 500 MB)')+'</label><input id="pdkFestivalFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><div id="pdkFestivalUploadProgress" class="pdk-fvm-progress" hidden><div class="pdk-fvm-progress-track"><span></span></div><small>0%</small></div><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time. Videos over 50 MB are compressed in this browser before upload.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။ 50 MB ကျော် Video များကို Upload မလုပ်မီ Browser ထဲတွင် ချုံ့ပေးပါမည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" data-fvm-edit="'+escapeHtml(r.id)+'">'+t('Edit','ပြင်ဆင်ရန်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
       const storageSummary = document.createElement('div');
       storageSummary.className = 'pdk-fvm-storage-summary';
       storageSummary.innerHTML = '<strong>'+t('Storage in this list','ဤစာရင်း၏ Storage အသုံးပြုမှု')+'</strong><span>'+existing.length+' '+t('videos','ဗီဒီယို')+' · '+(existing.reduce((sum,row)=>sum+Number(row.file_size_bytes||0),0)/1048576).toFixed(1)+' MB</span>';
