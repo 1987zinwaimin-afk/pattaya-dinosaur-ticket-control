@@ -30,5 +30,15 @@
     button.textContent=label||'✓ Saved';
     timers.set(button,setTimeout(()=>finish(button),1300));
   }
-  window.PDKButtonFeedback={start,success,finish};
+  async function run(button,task,labels){
+    labels=labels||{};
+    if(!start(button,labels.loading||'Preparing…'))return false;
+    try{
+      const result=await task();
+      if(result===false){finish(button);return false;}
+      success(button,labels.success||'✓ Done');
+      return true;
+    }catch(error){finish(button);throw error;}
+  }
+  window.PDKButtonFeedback={start,success,finish,run};
 })();
