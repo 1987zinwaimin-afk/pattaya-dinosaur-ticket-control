@@ -5052,6 +5052,7 @@ function navRender(){
 }
 function go(p){
  if(p==='event'){
+  if(STAFF_MODE)return;
   ensureStaffEventTicketsAccess().then(allowed=>{
    if(!allowed){alert('Event Tickets access is disabled for your Staff ID. Please ask Owner to enable it.');return}
    page='event';const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render();
