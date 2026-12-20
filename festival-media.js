@@ -5,8 +5,87 @@
   'use strict';
 
   const BUCKET = 'festival-videos';
-  const MAX_BYTES = 500 * 1024 * 1024; // 500 MB; TUS streams in 6 MB chunks.
+  const MAX_BYTES = 500 * 1024 * 1024; // Maximum original file size.
+  const STORAGE_LIMIT_BYTES = 50 * 1024 * 1024; // Current Free Storage bucket limit.
   const TZ = 'Asia/Bangkok';
+  let ffmpegLoaderPromise = null;
+  let ffmpegInstance = null;
+
+  async function loadVideoCompressor() {
+    if (ffmpegInstance) return ffmpegInstance;
+    if (ffmpegLoaderPromise) return ffmpegLoaderPromise;
+    ffmpegLoaderPromise = (async () => {
+      if (!window.FFmpegWASM?.FFmpeg) {
+        await new Promise((resolve,reject) => {
+          const existing = document.querySelector('script[data-pdk-ffmpeg-wasm]');
+          if (existing && window.FFmpegWASM?.FFmpeg) return resolve();
+          const script = existing || document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js';
+          script.dataset.pdkFfmpegWasm = '1';
+          script.onload = () => window.FFmpegWASM?.FFmpeg ? resolve() : reject(new Error('Video compressor did not initialize.'));
+          script.onerror = () => reject(new Error('Could not load the free video compression engine.'));
+          if (!existing) document.head.appendChild(script);
+        });
+      }
+      const ffmpeg = new window.FFmpegWASM.FFmpeg();
+      const baseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+      const toBlobURL = async (url,type) => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Could not download the video compression engine.');
+        return URL.createObjectURL(new Blob([await response.arrayBuffer()],{type}));
+      };
+      const [coreURL,wasmURL] = await Promise.all([
+        toBlobURL(baseURL+'/ffmpeg-core.js','text/javascript'),
+        toBlobURL(baseURL+'/ffmpeg-core.wasm','application/wasm')
+      ]);
+      await ffmpeg.load({coreURL,wasmURL});
+      ffmpegInstance = ffmpeg;
+      return ffmpeg;
+    })();
+    try { return await ffmpegLoaderPromise; }
+    catch (error) { ffmpegLoaderPromise = null; throw error; }
+  }
+
+  async function compressVideoForStorage(file,onProgress) {
+    const ffmpeg = await loadVideoCompressor();
+    const extension = (file.name.match(/\.([^.]+)$/)?.[1] || 'mp4').toLowerCase();
+    const inputName = 'pdk-input-'+Date.now()+'.'+extension;
+    const outputName = 'pdk-compressed-'+Date.now()+'.mp4';
+    await ffmpeg.writeFile(inputName,new Uint8Array(await file.arrayBuffer()));
+    const profiles = [
+      {width:1920,crf:22,audio:'128k'},
+      {width:1280,crf:25,audio:'96k'},
+      {width:960,crf:28,audio:'64k'}
+    ];
+    try {
+      for (let index=0; index<profiles.length; index++) {
+        const profile = profiles[index];
+        window.__pdkFfmpegProgressCallback = progress => {
+          if (typeof onProgress === 'function') onProgress((index+Math.max(0,Math.min(1,Number(progress)||0)))/profiles.length);
+        };
+        const code = await ffmpeg.exec([
+          '-y','-i',inputName,
+          '-vf',"scale=w='min("+profile.width+",iw)':h=-2",
+          '-c:v','libx264','-preset','veryfast','-crf',String(profile.crf),
+          '-c:a','aac','-b:a',profile.audio,'-movflags','+faststart',
+          outputName
+        ]);
+        if (code !== 0) throw new Error('Video compression failed. Please choose another MP4, WebM or MOV file.');
+        const data = await ffmpeg.readFile(outputName);
+        if (data.byteLength <= STORAGE_LIMIT_BYTES-256*1024) {
+          const buffer = data.slice().buffer;
+          const name = file.name.replace(/\.[^.]+$/,'')+'.mp4';
+          return new File([buffer],name,{type:'video/mp4',lastModified:file.lastModified||Date.now()});
+        }
+        await ffmpeg.deleteFile(outputName).catch(()=>{});
+      }
+      throw new Error('This video is still larger than the 50 MB Free Storage limit after compression. Please choose a shorter video.');
+    } finally {
+      window.__pdkFfmpegProgressCallback = null;
+      await ffmpeg.deleteFile(inputName).catch(()=>{});
+      await ffmpeg.deleteFile(outputName).catch(()=>{});
+    }
+  }
   // Owner explicitly approved Preview testing against the currently configured
   // Supabase backend. Preview writes therefore affect the shared live database.
   const isPreviewEnvironment = () => false;
@@ -700,10 +779,9 @@
       if (progressLabel) progressLabel.textContent = value+'% · '+(uploaded/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB';
       if (button) button.textContent = t('Uploading… ','တင်နေသည်… ')+value+'%';
     };
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90) || 'festival-video.mp4';
     // randomUUID is unavailable in some embedded Android browsers. Avoid an
     // uncaught exception before the upload error handler can report the cause.
-    // Stable object path lets the same file/festival resume after re-selection.
+    // Keep the resume key based on the original file so re-selection is stable.
     const resumeKey = 'pdk-festival-upload-v1:'+date+'|'+name+'|'+file.name+'|'+file.size+'|'+(file.lastModified||0);
     let uploadId = '';
     try { uploadId = localStorage.getItem(resumeKey) || ''; } catch (_) {}
@@ -713,9 +791,27 @@
         : 'pdk-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
       try { localStorage.setItem(resumeKey,uploadId); } catch (_) {}
     }
-    const path = date+'/'+uploadId+'-'+safeName;
     let uploadStage = 'starting';
+    let uploadFile = file;
+    let uploadMime = detectedMime;
     try {
+      if (uploadFile.size > STORAGE_LIMIT_BYTES) {
+        uploadStage = 'compressing video for Free Storage';
+        if (button) button.textContent = t('Compressing video…','Video ချုံ့နေသည်…');
+        uploadFile = await compressVideoForStorage(uploadFile,progress => {
+          const percent=Math.max(0,Math.min(100,Math.round(progress*100)));
+          if (progressWrap) {
+            progressWrap.hidden=false;
+            if (progressFill) progressFill.style.width=percent+'%';
+            if (progressLabel) progressLabel.textContent=t('Compressing… ','ချုံ့နေသည်… ')+percent+'%';
+          }
+          if (button) button.textContent=t('Compressing… ','ချုံ့နေသည်… ')+percent+'%';
+        });
+        uploadMime = 'video/mp4';
+        if (uploadFile.size > STORAGE_LIMIT_BYTES) throw new Error('Compressed video exceeds the 50 MB Free Storage limit.');
+      }
+      const safeName = uploadFile.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90) || 'festival-video.mp4';
+      const path = date+'/'+uploadId+'-'+safeName;
       uploadStage = 'checking login session';
       const {data:{session},error:sessionError} = await sb.auth.getSession();
       if (sessionError) throw sessionError;
@@ -725,7 +821,7 @@
       uploadStage = 'uploading video to storage';
       await new Promise((resolve,reject)=>{
         let tusUpload;
-        tusUpload = new tus.Upload(file,{
+        tusUpload = new tus.Upload(uploadFile,{
           endpoint:'https://tlefnqzpilajeuyysujb.storage.supabase.co/storage/v1/upload/resumable',
           headers:{authorization:'Bearer '+session.access_token,apikey:SUPABASE_KEY},
           retryDelays:[0,3000,5000,10000,20000],
@@ -733,7 +829,7 @@
           removeFingerprintOnSuccess:true,
           storeFingerprintForResuming:true,
           chunkSize:6*1024*1024,
-          metadata:{bucketName:BUCKET,objectName:path,contentType:detectedMime,cacheControl:'0'},
+          metadata:{bucketName:BUCKET,objectName:path,contentType:uploadMime,cacheControl:'0'},
           onError:error=>{reject(error)},
           onProgress:(uploaded,total)=>{
             const percent=Math.min(100,Math.round(uploaded/total*100));
@@ -754,7 +850,7 @@
         festival_theme:isNormalDayUpload ? 'normal' : (selectedEvent.theme || 'national'),
         display_time:'00:00:00',timezone:TZ,
         blob_url:'storage://'+BUCKET+'/'+path,blob_path:path,
-        content_type:detectedMime,file_size_bytes:file.size,created_by:currentUser.id
+        content_type:uploadMime,file_size_bytes:uploadFile.size,created_by:currentUser.id
       }).select('id,festival_date,festival_name,blob_path,content_type,file_size_bytes').single();
       if (insertError) {
         await sb.storage.from(BUCKET).remove([path]);
