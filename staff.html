@@ -3680,6 +3680,7 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 <div class="modal" id="ticketModal"><div class="modalbox"><h2 id="modalTitle">Add ticket</h2><form id="ticketForm"><input type="hidden" id="editId"><label id="imageLabel">Ticket image</label><input type="file" id="imageFile" accept="image/*"><div id="imageHint" class="subtle">Ticket images are uploaded to secure cloud storage.</div><label id="ticketDepartmentLabel" class="hidden" for="ticketDepartment">Department</label><select id="ticketDepartment" class="hidden"><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option><option value="event">Event Department</option></select><label for="ticketName" id="nameLabel">Ticket name *</label><input id="ticketName" required maxlength="100" placeholder="e.g. Adult admission"><label for="ticketPrice" id="priceLabel">Price (THB)</label><input id="ticketPrice" type="number" min="0" step="0.01" placeholder="100"><label for="ticketInitial" id="initialLabel">Initial quantity</label><input id="ticketInitial" type="number" min="0" step="1" value="0"><label id="eventLocationLabel" class="hidden" for="eventLocation">Event location</label><input id="eventLocation" class="hidden" maxlength="160" placeholder="Event location"><div class="modal-actions"><button type="button" id="cancelModal">Cancel</button><button class="gold" type="submit" id="saveTicket">Save ticket</button></div></form></div></div>
 <div class="modal" id="actionModal"><div class="modalbox"><h2 id="actionTitle">More options</h2><div id="actionBody"></div><div class="modal-actions"><button id="closeAction">Close</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/preview-readonly.js"></script>
 <script>
 const SUPABASE_URL="https://tlefnqzpilajeuyysujb.supabase.co";
 const SUPABASE_KEY="sb_publishable_7A7k-Dh3I7r3Gxk7EaakOQ_GLDon5wm";
@@ -9478,5 +9479,70 @@ html.pdk-staff-normal-video-off #pageContent[data-ui-page="staff-dashboard"]>.st
   inject();
  }
  document.addEventListener('DOMContentLoaded',inject,{once:true});
+})();
+</script>
+
+
+<style id="pdk-staff-datetime-content-offset-v6">
+/* Keep the first Staff content row directly below the actual fixed Date/Time dock. */
+html.pdk-staff-hide-brand-header body>main.wrap,
+html.pdk-staff-hide-brand-header body>main.wrap>#stats,
+html.pdk-staff-hide-brand-header body>main.wrap>#pageContent,
+html.pdk-staff-hide-brand-header #pageContent[data-ui-page="staff-dashboard"]>.staff-dash-head{
+  margin-top:0!important;
+}
+html.pdk-staff-hide-brand-header body>main.wrap>#pageContent,
+html.pdk-staff-hide-brand-header #pageContent[data-ui-page="staff-dashboard"]>.staff-dash-head{
+  padding-top:0!important;
+}
+</style>
+<script id="pdk-staff-datetime-content-offset-v6">
+(function(){
+  if(window.__pdkStaffDateTimeContentOffsetV6)return;
+  window.__pdkStaffDateTimeContentOffsetV6=true;
+  const root=document.documentElement;
+  let frame=0,mutationObserver=null,resizeObserver=null,observedDock=null;
+  function sync(){
+    frame=0;
+    if(!root.classList.contains('pdk-staff-hide-brand-header'))return;
+    const dock=document.getElementById('pdkStaffDateTimeDock');
+    const main=document.querySelector('body>main.wrap');
+    if(!dock||!main)return;
+    if(dock!==observedDock&&'ResizeObserver'in window){
+      if(resizeObserver)resizeObserver.disconnect();
+      resizeObserver=new ResizeObserver(queue);
+      resizeObserver.observe(dock);
+      observedDock=dock;
+    }
+    const height=Math.ceil(dock.getBoundingClientRect().height);
+    if(height<=0)return;
+    root.style.setProperty('--pdk-staff-header-height',height+'px');
+    main.style.setProperty('padding-top',height+'px','important');
+    main.style.setProperty('margin-top','0px','important');
+    const stats=main.querySelector(':scope>#stats');
+    if(stats)stats.style.setProperty('margin-top','0px','important');
+    const content=main.querySelector(':scope>#pageContent');
+    if(content){
+      content.style.setProperty('margin-top','0px','important');
+      content.style.setProperty('padding-top','0px','important');
+    }
+  }
+  function queue(){
+    if(frame)cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(sync);
+  }
+  function start(){
+    queue();
+    if(!mutationObserver&&'MutationObserver'in window){
+      mutationObserver=new MutationObserver(queue);
+      mutationObserver.observe(root,{attributes:true,attributeFilter:['class']});
+      if(document.body)mutationObserver.observe(document.body,{childList:true,subtree:true});
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+  window.addEventListener('load',start,{once:true});
+  window.addEventListener('resize',queue,{passive:true});
+  window.addEventListener('orientationchange',queue,{passive:true});
 })();
 </script>
