@@ -231,11 +231,16 @@
     // It only depends on the local setting, so it must not wait for (or fail with) the media fetch.
     const staffDateTime = !!card.closest('#pdkStaffDateTimeDock');
     let normalVideoDisabled = false;
-    if (!staffDateTime && !selected.title) {
-      try { normalVideoDisabled = localStorage.getItem('pdk-owner-normal-day-video-v1') === 'off'; } catch (_) {}
+    if (!selected.title) {
+      const preferenceKey = staffDateTime
+        ? 'pdk-staff-normal-day-video-v1'
+        : 'pdk-owner-normal-day-video-v1';
+      try { normalVideoDisabled = localStorage.getItem(preferenceKey) === 'off'; } catch (_) {}
     }
-    card.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled);
-    document.documentElement.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled);
+    card.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled && !staffDateTime);
+    card.classList.toggle('pdk-staff-normal-video-off',normalVideoDisabled && staffDateTime);
+    document.documentElement.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled && !staffDateTime);
+    document.documentElement.classList.toggle('pdk-staff-normal-video-off',normalVideoDisabled && staffDateTime);
     try {
       const rows = await fetchMedia(!!force);
       const normalRows = rows
