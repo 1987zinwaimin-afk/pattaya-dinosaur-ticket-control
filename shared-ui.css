@@ -46,3 +46,72 @@ textarea:focus-visible,
     transition-duration: .01ms !important;
   }
 }
+
+/* PDK Button Interaction Motion v1 — shared by Owner and Staff */
+button,
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 180ms cubic-bezier(.2,.75,.25,1),
+    filter 180ms ease,
+    box-shadow 180ms ease;
+}
+button,
+[role="button"] {
+  position: relative;
+  isolation: isolate;
+}
+button::after,
+[role="button"]::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(111,239,220,.42) 0%, rgba(111,239,220,.16) 48%, transparent 72%);
+  transform: translate(-50%,-50%) scale(0);
+}
+button:active,
+[role="button"]:active,
+input[type="button"]:active,
+input[type="submit"]:active,
+input[type="reset"]:active {
+  transform: translateY(1px) scale(.97);
+  filter: brightness(1.08);
+  transition-duration: 90ms;
+}
+button:active::after,
+[role="button"]:active::after {
+  animation: pdk-button-ripple 420ms ease-out;
+}
+@keyframes pdk-button-ripple {
+  0% { opacity: .9; transform: translate(-50%,-50%) scale(0); }
+  70% { opacity: .38; }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(18); }
+}
+@media (hover:hover) and (pointer:fine) {
+  button:not(:disabled):hover,
+  [role="button"]:not([aria-disabled="true"]):hover {
+    filter: brightness(1.08);
+  }
+}
+button:disabled,
+[role="button"][aria-disabled="true"] {
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"] {
+    transition: none !important;
+  }
+  button:active::after, [role="button"]:active::after {
+    animation: none !important;
+  }
+}
