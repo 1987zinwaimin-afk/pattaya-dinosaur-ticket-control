@@ -6206,7 +6206,7 @@ async function renderPayroll(){
  root.innerHTML='<div class="report-page"><section class="panel"><div class="report-heading"><div><h2>'+esc(signedInStaffName)+' · '+reportText('Staff Payroll','เงินเดือนพนักงาน')+'</h2></div></div>'+
  (owner?'<label for="payrollPerson">Staff / Owner account</label><select id="payrollPerson" style="width:100%;margin:6px 0 14px"><option value="'+esc(currentUser.id)+'">My Owner Payroll</option></select>':'')+
  '<div class="report-filters"><label>'+reportText('Salary period start','วันเริ่มรอบเงินเดือน')+'<input type="date" id="payrollStart" value="'+iso(defaultStart)+'"></label><label>'+reportText('Salary closing date','วันสิ้นสุดรอบเงินเดือน')+'<input type="date" id="payrollEnd" value="'+iso(defaultEnd)+'"></label></div>'+
- '<div id="payrollRateWrap" style="margin:12px 0"><label for="payrollRate">'+reportText('Daily wage (THB)','ค่าจ้างรายวัน (บาท)')+'</label><input id="payrollRate" type="number" min="0" step="0.01" placeholder="Set by Owner" style="width:100%"></div>'+
+ '<div id="payrollSalaryTypeWrap" style="margin:8px 0"><label for="payrollSalaryType">'+reportText('Salary type','လစာအမျိုးအစား')+'</label><select id="payrollSalaryType" style="width:100%"><option value="daily">'+reportText('Daily wage','နေ့စားခ')+'</option><option value="monthly">'+reportText('Monthly salary','လစဉ်လစာ')+'</option></select><small class="subtle">'+reportText('Monthly salary is prorated over 26 standard workdays.','လစဉ်လစာကို ပုံမှန်အလုပ်ရက် ၂၆ ရက်ဖြင့် ခွဲတွက်ပါမည်။')+'</small></div><div id="payrollRateWrap" style="margin:12px 0"><label for="payrollRate">'+reportText('Daily wage (THB)','ค่าจ้างรายวัน (บาท)')+'</label><input id="payrollRate" type="number" min="0" step="0.01" placeholder="Set by Owner" style="width:100%"></div>'+
  '<div class="actions" style="margin-top:10px"><button class="gold" id="savePayrollSettings">Save salary settings</button><button id="refreshPayroll">↻ Refresh</button></div></section>'+
  '<section class="panel payroll-calendar-panel" style="margin-top:10px"><h3>'+reportText('Attendance calendar','ปฏิทินการเข้างาน')+'</h3><p class="subtle">'+reportText('Choose Work day or Day off. Changes save automatically.','เลือกวันทำงานหรือวันหยุด ระบบจะบันทึกการเปลี่ยนแปลงอัตโนมัติ')+'</p><div id="payrollCalendar">Loading…</div><p id="payrollAutoSaveStatus" class="subtle" style="font-size:12px;margin:8px 0">'+reportText('Attendance auto-save is ready.','พร้อมบันทึกข้อมูลการเข้างานอัตโนมัติ')+'</p><div class="actions"><button class="gold" id="savePayrollAttendance">Save monthly payroll image</button></div></section>'+
  '<section class="panel payroll-summary-panel" style="margin-top:10px"><h3>'+reportText('Salary calculation','การคำนวณเงินเดือน')+'</h3><div id="payrollSummary">Loading…</div></section></div>';
@@ -6233,9 +6233,19 @@ async function renderPayroll(){
    sel.innerHTML='<option value="'+esc(currentUser.id)+'">My Owner Payroll</option>'+people.filter(p=>p.id!==currentUser.id).map(p=>{const a=activityById.get(p.id);const staffName=a?.display_name||p.display_name||'Staff';const staffId=a?.staff_id||p.staff_id;const label=staffId?staffName+' · '+staffId:staffName;return '<option value="'+esc(p.id)+'">'+esc(label)+'</option>'}).join('');
   }catch(e){document.getElementById('payrollSummary').textContent='Could not load staff accounts: '+e.message}
  }
- const start=document.getElementById('payrollStart'),end=document.getElementById('payrollEnd'),rate=document.getElementById('payrollRate');
+ const start=document.getElementById('payrollStart'),end=document.getElementById('payrollEnd'),rate=document.getElementById('payrollRate'),salaryType=document.getElementById('payrollSalaryType');
  const calendar=document.getElementById('payrollCalendar'),summary=document.getElementById('payrollSummary');
- let attendance=[];
+ let attendance=[],loadedSalarySetting=null;
+ function syncPayrollSalaryTypeUI(){
+  const monthly=salaryType.value==='monthly';
+  document.getElementById('payrollRateWrap').querySelector('label').textContent=owner?(monthly?reportText('Monthly salary (THB)','လစဉ်လစာ (ဘတ်)'):reportText('Daily wage (THB)','နေ့စားခ (ဘတ်)')):(monthly?reportText('My monthly salary (THB)','မိမိ၏ လစဉ်လစာ (ဘတ်)'):reportText('My daily wage (THB)','မိမိ၏ နေ့စားခ (ဘတ်)'));
+  rate.placeholder=monthly?reportText('Enter monthly salary','လစဉ်လစာ ထည့်ပါ'):reportText('Enter daily wage','နေ့စားခ ထည့်ပါ');
+ }
+ salaryType.addEventListener('change',()=>{
+  const value=salaryType.value==='monthly'?loadedSalarySetting?.monthly_salary:loadedSalarySetting?.daily_rate;
+  rate.value=value==null?'':String(value);
+  syncPayrollSalaryTypeUI();
+ });
  let attendanceQueue=Promise.resolve(),pendingAttendanceSaves=0,lastAttendanceSaveError=null;
  async function load(){
   const nextTargetUserId=owner?(document.getElementById('payrollPerson').value||currentUser.id):currentUser.id;
@@ -6250,14 +6260,15 @@ async function renderPayroll(){
    if(aliasError)throw aliasError;
    payrollAliasIds=[...new Set([targetUserId,...(aliases||[]).filter(x=>String(x.staff_id||'').trim().toUpperCase()===payrollStaffId).map(x=>x.id).filter(Boolean)])];
   }
-  const {data:settingRows,error:se}=await sb.from('payroll_settings').select('daily_rate,period_start,period_end,updated_at,user_id').in('user_id',payrollAliasIds).order('updated_at',{ascending:false});
+  const {data:settingRows,error:se}=await sb.from('payroll_settings').select('daily_rate,monthly_salary,salary_type,period_start,period_end,updated_at,user_id').in('user_id',payrollAliasIds).order('updated_at',{ascending:false});
   if(se)throw se;
   const setting=(settingRows||[])[0]||null;
+  loadedSalarySetting=setting;
+  salaryType.value=setting?.salary_type==='monthly'?'monthly':'daily';
+  rate.value=salaryType.value==='monthly'?(setting?.monthly_salary??''):(setting?.daily_rate??'');
   if(setting){
-   rate.value=setting.daily_rate;
    if(targetChanged){start.value=setting.period_start;end.value=setting.period_end}
   }else{
-   rate.value='';
    if(targetChanged||!start.value)start.value=iso(defaultStart);
    if(targetChanged||!end.value)end.value=iso(defaultEnd);
   }
@@ -6266,8 +6277,7 @@ async function renderPayroll(){
   start.disabled=!owner;end.disabled=!owner;
   document.getElementById('savePayrollSettings').style.display='inline-flex';
   document.getElementById('savePayrollSettings').textContent=owner?reportText('Save salary settings','บันทึกการตั้งค่าเงินเดือน'):reportText('Save my daily wage','บันทึกค่าจ้างรายวัน');
-  document.getElementById('payrollRateWrap').querySelector('label').textContent=owner?reportText('Daily wage (THB)','ค่าจ้างรายวัน (บาท)'):reportText('My daily wage (THB)','ค่าจ้างรายวันของฉัน (บาท)');
-  rate.placeholder=owner?reportText('Enter daily wage','กรอกค่าจ้างรายวัน'):reportText('Enter your daily wage (THB)','กรอกค่าจ้างรายวันของคุณ (บาท)');
+  syncPayrollSalaryTypeUI();
   if(!start.value||!end.value||start.value>end.value){
    calendar.innerHTML='<p class="auth-error">'+reportText('Please select a valid salary period.','กรุณาเลือกช่วงเงินเดือนที่ถูกต้อง')+'</p>';
    summary.textContent=reportText('Choose a valid start date and closing date.','กรุณาเลือกวันเริ่มต้นและวันสิ้นสุดที่ถูกต้อง');
@@ -6299,20 +6309,22 @@ async function renderPayroll(){
   const work=days.filter(x=>x.status==='work').length;
   const off=days.filter(x=>x.status==='off').length;
   const unmarked=days.length-work-off;
-  const dayRate=Number(setting?.daily_rate||0),amount=work*dayRate;
+  const salaryKind=salaryType.value==='monthly'?'monthly':'daily',salaryValue=Number(rate.value||0),dayRate=salaryKind==='monthly'?salaryValue/26:salaryValue,amount=work*dayRate;
   const detailRows=days.map(d=>{
    const status=d.status==='work'?reportText('Work day','วันทำงาน'):d.status==='off'?reportText('Day off','วันหยุด'):reportText('Not marked','ยังไม่ได้ระบุ');
    const pay=d.status==='work'?dayRate:0;
    return '<tr><td style="padding:7px 5px;border-bottom:1px solid var(--line)">'+formatReportDate(d.date)+'</td><td style="padding:7px 5px;border-bottom:1px solid var(--line)">'+status+'</td><td style="padding:7px 5px;border-bottom:1px solid var(--line);text-align:right">'+money(pay)+'</td></tr>';
   }).join('');
-  summary.innerHTML='<div class="summary-row"><span>'+reportText('Salary period','รอบเงินเดือน')+'</span><b>'+formatReportDate(start.value)+' → '+formatReportDate(end.value)+'</b></div><div class="summary-row"><span>'+reportText('Work days','วันทำงาน')+'</span><b>'+work+' / '+days.length+' '+reportText('days','วัน')+'</b></div><div class="summary-row"><span>'+reportText('Days off','วันหยุด')+'</span><b>'+off+' '+reportText('days','วัน')+'</b></div><div class="summary-row"><span>'+reportText('Not marked','ยังไม่ได้ระบุ')+'</span><b>'+unmarked+' '+reportText('days','วัน')+'</b></div><div class="summary-row"><span>'+reportText('Daily wage','ค่าจ้างรายวัน')+'</span><b>'+money(dayRate)+'</b></div><div class="summary-row"><span>'+reportText('Calculation','วิธีคำนวณ')+'</span><b>'+work+' × '+money(dayRate)+'</b></div><div style="margin-top:12px;padding:14px;border-radius:14px;background:var(--panel2,#102b45);border:1px solid var(--line)"><span class="subtle">'+reportText('Estimated salary','เงินเดือนโดยประมาณ')+'</span><div style="font-size:clamp(25px,6vw,34px);font-weight:900;color:var(--gold)">'+money(amount)+'</div></div><details style="margin-top:12px"><summary style="cursor:pointer;font-weight:750;color:var(--gold);padding:8px 0">'+reportText('View daily wage breakdown','ดูรายละเอียดค่าจ้างรายวัน')+' ('+days.length+' '+reportText('days','วัน')+')</summary><div style="overflow-x:auto"><table style="width:100%;min-width:300px;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Date','วันที่')+'</th><th style="text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Attendance','การเข้างาน')+'</th><th style="text-align:right;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Wage','ค่าจ้าง')+'</th></tr></thead><tbody>'+detailRows+'</tbody></table></div></details><p class="subtle" style="font-size:12px">'+reportText('Salary is calculated from saved Work day entries only. Day off and unmarked dates are not included.','คำนวณเงินเดือนจากวันที่บันทึกเป็นวันทำงานเท่านั้น ไม่รวมวันหยุดและวันที่ยังไม่ได้ระบุ')+'</p>';
+  summary.innerHTML='<div class="summary-row"><span>'+reportText('Salary period','รอบเงินเดือน')+'</span><b>'+formatReportDate(start.value)+' → '+formatReportDate(end.value)+'</b></div><div class="summary-row"><span>'+reportText('Work days','วันทำงาน')+'</span><b>'+work+' / '+days.length+' '+reportText('days','วัน')+'</b></div><div class="summary-row"><span>'+reportText('Days off','วันหยุด')+'</span><b>'+off+' '+reportText('days','วัน')+'</b></div><div class="summary-row"><span>'+reportText('Not marked','ยังไม่ได้ระบุ')+'</span><b>'+unmarked+' '+reportText('days','วัน')+'</b></div><div class="summary-row"><span>'+(salaryKind==='monthly'?reportText('Monthly salary','လစဉ်လစာ'):reportText('Daily wage','နေ့စားခ'))+'</span><b>'+money(salaryValue)+'</b></div><div class="summary-row"><span>'+reportText('Calculation','วิธีคำนวณ')+'</span><b>'+(salaryKind==='monthly'?money(salaryValue)+' ÷ 26 × '+work:work+' × '+money(dayRate))+'</b></div><div style="margin-top:12px;padding:14px;border-radius:14px;background:var(--panel2,#102b45);border:1px solid var(--line)"><span class="subtle">'+reportText('Estimated salary','เงินเดือนโดยประมาณ')+'</span><div style="font-size:clamp(25px,6vw,34px);font-weight:900;color:var(--gold)">'+money(amount)+'</div></div><details style="margin-top:12px"><summary style="cursor:pointer;font-weight:750;color:var(--gold);padding:8px 0">'+reportText('View daily wage breakdown','ดูรายละเอียดค่าจ้างรายวัน')+' ('+days.length+' '+reportText('days','วัน')+')</summary><div style="overflow-x:auto"><table style="width:100%;min-width:300px;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Date','วันที่')+'</th><th style="text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Attendance','การเข้างาน')+'</th><th style="text-align:right;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Wage','ค่าจ้าง')+'</th></tr></thead><tbody>'+detailRows+'</tbody></table></div></details><p class="subtle" style="font-size:12px">'+reportText('Salary is calculated from saved Work day entries only. Day off and unmarked dates are not included.','คำนวณเงินเดือนจากวันที่บันทึกเป็นวันทำงานเท่านั้น ไม่รวมวันหยุดและวันที่ยังไม่ได้ระบุ')+'</p>';
  }
  document.getElementById('savePayrollSettings').onclick=async()=>{
   if(owner&&(!start.value||!end.value||start.value>end.value)){alert(reportText('Enter a valid salary period.','กรุณาระบุช่วงเงินเดือนให้ถูกต้อง'));return}
-  if(rate.value===''||!Number.isFinite(Number(rate.value))||Number(rate.value)<0){alert(reportText('Enter a valid daily wage (0 or higher).','กรุณาระบุค่าจ้างรายวันให้ถูกต้อง (0 หรือมากกว่า)'));return}
-  const {error}=await sb.from('payroll_settings').upsert({user_id:targetUserId,daily_rate:Number(rate.value),period_start:start.value||iso(defaultStart),period_end:end.value||iso(defaultEnd),updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-  if(error){alert(reportText('Could not save daily wage: ','ไม่สามารถบันทึกค่าจ้างรายวันได้: ')+error.message);return}
-  alert(owner?reportText('Salary settings saved.','บันทึกการตั้งค่าเงินเดือนแล้ว'):reportText('Your daily wage has been saved. Owner can view it in Staff Payroll.','บันทึกค่าจ้างรายวันแล้ว เจ้าของสามารถดูได้ในหน้าเงินเดือนพนักงาน'));
+  const salaryKind=salaryType.value==='monthly'?'monthly':'daily',salaryAmount=Number(rate.value);
+  if(rate.value===''||!Number.isFinite(salaryAmount)||salaryAmount<0){alert(salaryKind==='monthly'?reportText('Enter a valid monthly salary (0 or higher).','လစဉ်လစာ မှန်ကန်စွာထည့်ပါ (၀ သို့မဟုတ် ပိုများ)'):reportText('Enter a valid daily wage (0 or higher).','နေ့စားခ မှန်ကန်စွာထည့်ပါ (၀ သို့မဟုတ် ပိုများ)'));return}
+  const saved=loadedSalarySetting||{};
+  const {error}=await sb.from('payroll_settings').upsert({user_id:targetUserId,daily_rate:salaryKind==='daily'?salaryAmount:Number(saved.daily_rate||0),monthly_salary:salaryKind==='monthly'?salaryAmount:Number(saved.monthly_salary||0),salary_type:salaryKind,period_start:start.value||iso(defaultStart),period_end:end.value||iso(defaultEnd),updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error){alert(reportText('Could not save salary settings: ','လစာအချက်အလက် သိမ်းမရပါ: ')+error.message);return}
+  alert(owner?reportText('Salary settings saved.','လစာအချက်အလက် သိမ်းပြီးပါပြီ'):reportText('Your salary settings have been saved. Owner can view them in Staff Payroll.','မိမိလစာအချက်အလက် သိမ်းပြီးပါပြီ။ Owner က Staff Payroll မှာ ကြည့်နိုင်ပါသည်။'));
   await load();
  };
  calendar.addEventListener('change',event=>{
@@ -6364,7 +6376,7 @@ async function renderPayroll(){
    await load();
    const rows=[...document.querySelectorAll('.payroll-day')].map(x=>({date:x.dataset.date,status:x.value}));
    const work=rows.filter(x=>x.status==='work').length,off=rows.filter(x=>x.status==='off').length;
-   const dayRate=Number(rate.value||0),total=work*dayRate;
+   const salaryKind=salaryType.value==='monthly'?'monthly':'daily',salaryValue=Number(rate.value||0),dayRate=salaryKind==='monthly'?salaryValue/26:salaryValue,total=work*dayRate;
    const selectedPerson=owner?people.find(p=>p.id===targetUserId):null;
    const personName=owner?(targetUserId===currentUser.id?'My Owner Payroll':(selectedPerson?.display_name||'Staff')):(currentUser.display_name||currentUser.email||'Staff');
    const width=1080,rowHeight=54,top=390,height=top+rows.length*rowHeight+90;
