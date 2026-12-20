@@ -3850,6 +3850,7 @@ const staffDepartmentLabels={sale:'Sale Department',entry:'Entry Department',pla
 let selectedStaffDepartment='sale';
 let staffEventTicketsAllowed=false,staffEventTicketsPermissionLoaded=false,staffEventTicketsPermissionPromise=null;
 async function ensureStaffEventTicketsAccess(force=false){
+ if(STAFF_MODE){staffEventTicketsPermissionLoaded=true;staffEventTicketsAllowed=false;return false}
  if(currentRole!=='staff'||!currentUser)return false;
  if(!force&&staffEventTicketsPermissionLoaded)return staffEventTicketsAllowed;
  if(staffEventTicketsPermissionPromise)return staffEventTicketsPermissionPromise;
