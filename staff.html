@@ -9354,3 +9354,54 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
   }
 }
 </style>
+
+<style id="pdk-staff-video-off-header-offset-v2">
+/* The dock is fixed: in OFF mode it is exactly 42px Date/Time + 42px controls.
+   Override the later fixed-header offset so page content starts immediately below it. */
+html.pdk-staff-hide-brand-header.pdk-staff-normal-video-off body>main.wrap{
+  padding-top:86px!important;
+  margin-top:0!important;
+}
+@media(max-width:700px){
+ html.pdk-staff-hide-brand-header.pdk-staff-normal-video-off body>main.wrap{
+   padding-top:84px!important;
+ }
+}
+</style>
+
+<style id="pdk-staff-video-off-stats-gap-v3">
+/* In normal-video OFF mode, the inventory summary cards are the first content row.
+   Remove their default top margin so they sit directly under the fixed Date/Time dock. */
+html.pdk-staff-hide-brand-header.pdk-staff-normal-video-off body>main.wrap>.stats{
+  margin-top:0!important;
+}
+html.pdk-staff-hide-brand-header.pdk-staff-normal-video-off body>main.wrap{
+  padding-top:84px!important;
+}
+@media(min-width:701px){
+ html.pdk-staff-hide-brand-header.pdk-staff-normal-video-off body>main.wrap{
+   padding-top:86px!important;
+ }
+}
+</style>
+
+<style id="pdk-staff-video-off-dynamic-gap-v4">
+/* Use the measured fixed dock height, not a guessed pixel offset.
+   Keep the OFF-mode content directly below the real Date/Time + control bar. */
+html.pdk-staff-hide-brand-header.pdk-staff-normal-video-off body>main.wrap{
+  padding-top:var(--pdk-staff-header-height,89px)!important;
+  margin-top:0!important;
+}
+html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime{
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+}
+html.pdk-staff-normal-video-off #pdkStaffDateTimeDock .pdk-staff-datetime-controlbar{
+  min-height:44px!important;
+}
+html.pdk-staff-normal-video-off body>main.wrap>#pageContent{
+  margin-top:0!important;padding-top:0!important;
+}
+html.pdk-staff-normal-video-off #pageContent[data-ui-page="staff-dashboard"]>.staff-dash-head{
+  padding-top:0!important;margin-top:0!important;
+}
+</style>
