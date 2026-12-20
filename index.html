@@ -7711,7 +7711,7 @@ async function renderPayroll(){
    await load();
    const rows=[...document.querySelectorAll('.payroll-day')].map(x=>({date:x.dataset.date,status:x.value}));
    const work=rows.filter(x=>x.status==='work').length,off=rows.filter(x=>x.status==='off').length;
-   const salaryKind=salaryType.value==='monthly'?'monthly':'daily',salaryValue=Number(rate.value||0),dayRate=salaryKind==='monthly'?salaryValue/26:salaryValue,total=work*dayRate;
+   const salaryKind=salaryType.value==='monthly'?'monthly':salaryType.value==='both'?'both':'daily',dailyRateValue=Number(rate.value||0),monthlySalaryValue=Number(monthlyRate.value||0),dayRate=salaryKind==='monthly'?monthlySalaryValue/26:dailyRateValue,total=salaryKind==='both'?monthlySalaryValue+(work*dailyRateValue):work*dayRate;
    const selectedPerson=owner?people.find(p=>p.id===targetUserId):null;
    const personName=owner?(targetUserId===currentUser.id?'My Owner Payroll':(selectedPerson?.display_name||'Staff')):(currentUser.display_name||currentUser.email||'Staff');
    const width=1080,rowHeight=54,top=390,height=top+rows.length*rowHeight+150;
