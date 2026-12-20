@@ -5,8 +5,92 @@
   'use strict';
 
   const BUCKET = 'festival-videos';
-  const MAX_BYTES = 500 * 1024 * 1024; // 500 MB; TUS streams in 6 MB chunks.
+  const MAX_BYTES = 500 * 1024 * 1024; // Maximum original file size.
+  const STORAGE_LIMIT_BYTES = 50 * 1024 * 1024; // Current Free Storage bucket limit.
   const TZ = 'Asia/Bangkok';
+  let ffmpegLoaderPromise = null;
+  let ffmpegInstance = null;
+
+  async function loadVideoCompressor() {
+    if (ffmpegInstance) return ffmpegInstance;
+    if (ffmpegLoaderPromise) return ffmpegLoaderPromise;
+    ffmpegLoaderPromise = (async () => {
+      if (!window.FFmpegWASM?.FFmpeg) {
+        await new Promise((resolve,reject) => {
+          // Remove a stale or previously failed loader. Reusing a script whose
+          // load event already fired can leave this promise pending forever.
+          document.querySelectorAll('script[data-pdk-ffmpeg-wasm]').forEach(node=>node.remove());
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js';
+          script.dataset.pdkFfmpegWasm = '1';
+          script.onload = () => window.FFmpegWASM?.FFmpeg ? resolve() : reject(new Error('Video compressor did not initialize.'));
+          script.onerror = () => reject(new Error('Could not load the free video compression engine.'));
+          document.head.appendChild(script);
+        });
+      }
+      const ffmpeg = new window.FFmpegWASM.FFmpeg();
+      ffmpeg.on('progress',({progress})=>window.__pdkFfmpegProgressCallback?.(progress));
+      const baseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+      const toBlobURL = async (url,type) => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Could not download the video compression engine.');
+        return URL.createObjectURL(new Blob([await response.arrayBuffer()],{type}));
+      };
+      const [coreURL,wasmURL] = await Promise.all([
+        toBlobURL(baseURL+'/ffmpeg-core.js','text/javascript'),
+        toBlobURL(baseURL+'/ffmpeg-core.wasm','application/wasm')
+      ]);
+      await ffmpeg.load({coreURL,wasmURL});
+      ffmpegInstance = ffmpeg;
+      return ffmpeg;
+    })();
+    try { return await ffmpegLoaderPromise; }
+    catch (error) { ffmpegLoaderPromise = null; throw error; }
+  }
+
+  async function compressVideoForStorage(file,onProgress) {
+    const ffmpeg = await loadVideoCompressor();
+    const extension = (file.name.match(/\.([^.]+)$/)?.[1] || 'mp4').toLowerCase();
+    const inputName = 'pdk-input-'+Date.now()+'.'+extension;
+    const outputName = 'pdk-compressed-'+Date.now()+'.mp4';
+    const profiles = [
+      {width:1920,crf:22,audio:'128k'},
+      {width:1280,crf:25,audio:'96k'},
+      {width:960,crf:28,audio:'64k'}
+    ];
+    try {
+      await ffmpeg.writeFile(inputName,new Uint8Array(await file.arrayBuffer()));
+      for (let index=0; index<profiles.length; index++) {
+        const profile = profiles[index];
+        window.__pdkFfmpegProgressCallback = progress => {
+          if (typeof onProgress === 'function') onProgress((index+Math.max(0,Math.min(1,Number(progress)||0)))/profiles.length);
+        };
+        const code = await ffmpeg.exec([
+          '-y','-i',inputName,
+          '-vf',"scale=w='min("+profile.width+",iw)':h=-2",
+          '-c:v','libx264','-preset','veryfast','-crf',String(profile.crf),
+          '-c:a','aac','-b:a',profile.audio,'-movflags','+faststart',
+          outputName
+        ]);
+        if (code !== 0) throw new Error('Video compression failed. Please choose another MP4, WebM or MOV file.');
+        const data = await ffmpeg.readFile(outputName);
+        if (data.byteLength <= STORAGE_LIMIT_BYTES-256*1024) {
+          const buffer = data.slice().buffer;
+          const name = file.name.replace(/\.[^.]+$/,'')+'.mp4';
+          return new File([buffer],name,{type:'video/mp4',lastModified:file.lastModified||Date.now()});
+        }
+        await ffmpeg.deleteFile(outputName).catch(()=>{});
+      }
+      throw new Error('This video is still larger than the 50 MB Free Storage limit after compression. Please choose a shorter video.');
+    } finally {
+      window.__pdkFfmpegProgressCallback = null;
+      await ffmpeg.deleteFile(inputName).catch(()=>{});
+      await ffmpeg.deleteFile(outputName).catch(()=>{});
+      if (typeof ffmpeg.terminate === 'function') ffmpeg.terminate();
+      ffmpegInstance = null;
+      ffmpegLoaderPromise = null;
+    }
+  }
   // Owner explicitly approved Preview testing against the currently configured
   // Supabase backend. Preview writes therefore affect the shared live database.
   const isPreviewEnvironment = () => false;
@@ -180,9 +264,15 @@
   async function fetchMedia(force) {
     if (!currentUser || !sb) return [];
     if (!force && Date.now() - lastMediaFetch < 30000) return mediaRows;
-    const {data,error} = await sb.from('festival_media')
-      .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes')
+    let result = await sb.from('festival_media')
+      .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes,display_settings')
       .order('festival_date',{ascending:true});
+    if (result.error && /display_settings/i.test(result.error.message||'')) {
+      result = await sb.from('festival_media')
+        .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes')
+        .order('festival_date',{ascending:true});
+    }
+    const {data,error} = result;
     if (error) throw error;
     mediaRows = data || [];
     lastMediaFetch = Date.now();
@@ -195,10 +285,17 @@
     if (!force && cached && cached.expires > Date.now()) return cached.rows;
     // Fetch only the selected date and the shared Normal-day video instead of
     // downloading every festival record before the Date & Time video can start.
-    const {data,error} = await sb.from('festival_media')
-      .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes')
+    let result = await sb.from('festival_media')
+      .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes,display_settings')
       .or('festival_date.eq.'+date+',festival_kind.eq.normal')
       .order('festival_date',{ascending:false});
+    if (result.error && /display_settings/i.test(result.error.message||'')) {
+      result = await sb.from('festival_media')
+        .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes')
+        .or('festival_date.eq.'+date+',festival_kind.eq.normal')
+        .order('festival_date',{ascending:false});
+    }
+    const {data,error} = result;
     if (error) throw error;
     const rows = data || [];
     activeMediaCache.set(date,{rows,expires:Date.now()+30000});
@@ -268,6 +365,126 @@
     video.dataset.festivalPlaybackBound='1';
   }
 
+  function clampVideoSetting(value,min,max,fallback) {
+    const number=Number(value);
+    return Number.isFinite(number)?Math.max(min,Math.min(max,number)):fallback;
+  }
+
+  function normalizeVideoDisplaySettings(value) {
+    const settings=value&&typeof value==='object'?value:{};
+    return {
+      zoom:clampVideoSetting(settings.zoom,1,2.2,1),
+      x:clampVideoSetting(settings.x,0,100,50),
+      y:clampVideoSetting(settings.y,0,100,50)
+    };
+  }
+
+  function applyVideoDisplaySettings(video,value) {
+    if(!video)return;
+    const settings=normalizeVideoDisplaySettings(value);
+    video.style.objectFit='cover';
+    video.style.objectPosition=settings.x+'% '+settings.y+'%';
+    video.style.transform='scale('+settings.zoom+')';
+    video.style.transformOrigin='center center';
+  }
+
+  function ensureVideoAdjustButton(card,row,video) {
+    let button=card.querySelector('#pdkVideoAdjustButton');
+    const hasSettings=row&&Object.prototype.hasOwnProperty.call(row,'display_settings');
+    if(currentRole!=='owner'||!hasSettings){
+      if(button)button.remove();
+      return;
+    }
+    if(!button){
+      if(window.getComputedStyle&&window.getComputedStyle(card).position==='static')card.style.position='relative';
+      button=document.createElement('button');
+      button.id='pdkVideoAdjustButton';
+      button.type='button';
+      button.textContent=t('⚙ Adjust video','⚙ Video ချိန်ညှိ');
+      button.setAttribute('aria-label',t('Adjust festival video framing','Festival Video ကို ချိန်ညှိရန်'));
+      card.appendChild(button);
+    }
+    button.onclick=event=>{
+      event.preventDefault();event.stopPropagation();
+      openVideoAdjuster(row,video);
+    };
+  }
+
+  function openVideoAdjuster(row,sourceVideo) {
+    if(currentRole!=='owner'||!row||!Object.prototype.hasOwnProperty.call(row,'display_settings'))return;
+    const sourceUrl=sourceVideo?.currentSrc||sourceVideo?.querySelector('source')?.src||sourceVideo?.src||'';
+    if(!sourceUrl)return;
+    const initial=normalizeVideoDisplaySettings(row.display_settings);
+    let zoom=initial.zoom,x=initial.x,y=initial.y,drag=null;
+    const modal=document.createElement('div');
+    modal.id='pdkVideoAdjuster';
+    modal.innerHTML='<section class="pdk-vadj-panel" role="dialog" aria-modal="true" aria-labelledby="pdkVideoAdjustTitle">'+
+      '<h3 id="pdkVideoAdjustTitle">'+t('Adjust video framing','Video အနေအထား ချိန်ညှိရန်')+'</h3>'+
+      '<p>'+t('Drag the video to move the crop. Use Zoom to enlarge or reduce the visible area.','Video ကို လက်ဖြင့်ဆွဲ၍ နေရာရွှေ့ပါ။ Zoom ဖြင့် ချဲ့/ချုံ့နိုင်ပါသည်။')+'</p>'+
+      '<div class="pdk-vadj-preview"><video muted loop playsinline preload="auto"></video></div>'+
+      '<label>'+t('Zoom','Zoom')+' · <strong data-zoom-label></strong><input data-zoom type="range" min="100" max="220" step="1"></label>'+
+      '<div class="pdk-vadj-actions"><button type="button" data-reset>'+t('Reset','မူလအတိုင်း')+'</button><button type="button" data-cancel>'+t('Cancel','မလုပ်တော့ပါ')+'</button><button type="button" class="gold" data-save>'+t('Save for Owner and Staff','Owner / Staff အတွက် သိမ်းမည်')+'</button></div>'+
+      '<p class="pdk-vadj-status" aria-live="polite"></p></section>';
+    document.body.appendChild(modal);
+    const preview=modal.querySelector('.pdk-vadj-preview');
+    const previewVideo=modal.querySelector('video');
+    const zoomInput=modal.querySelector('[data-zoom]');
+    const zoomLabel=modal.querySelector('[data-zoom-label]');
+    const status=modal.querySelector('.pdk-vadj-status');
+    const save=modal.querySelector('[data-save]');
+    previewVideo.src=sourceUrl;
+    previewVideo.style.objectFit='cover';
+    previewVideo.muted=true;previewVideo.loop=true;previewVideo.playsInline=true;
+    previewVideo.load();
+    const play=previewVideo.play();if(play?.catch)play.catch(()=>{});
+    const apply=()=>{
+      previewVideo.style.objectPosition=x+'% '+y+'%';
+      previewVideo.style.transform='scale('+zoom+')';
+      previewVideo.style.transformOrigin='center center';
+      zoomInput.value=String(Math.round(zoom*100));
+      zoomLabel.textContent=Math.round(zoom*100)+'%';
+    };
+    const close=()=>{previewVideo.pause();modal.remove()};
+    apply();
+    preview.addEventListener('pointerdown',event=>{
+      drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+      preview.setPointerCapture(event.pointerId);
+      preview.style.cursor='grabbing';
+    });
+    preview.addEventListener('pointermove',event=>{
+      if(!drag||drag.id!==event.pointerId)return;
+      const width=Math.max(1,preview.clientWidth),height=Math.max(1,preview.clientHeight);
+      x=Math.max(0,Math.min(100,x-(event.clientX-drag.x)/width*100));
+      y=Math.max(0,Math.min(100,y-(event.clientY-drag.y)/height*100));
+      drag.x=event.clientX;drag.y=event.clientY;apply();
+    });
+    const endDrag=()=>{drag=null;preview.style.cursor='grab'};
+    preview.addEventListener('pointerup',endDrag);
+    preview.addEventListener('pointercancel',endDrag);
+    zoomInput.oninput=()=>{zoom=clampVideoSetting(Number(zoomInput.value)/100,1,2.2,1);apply()};
+    modal.querySelector('[data-reset]').onclick=()=>{zoom=1;x=50;y=50;apply()};
+    modal.querySelector('[data-cancel]').onclick=close;
+    modal.addEventListener('click',event=>{if(event.target===modal)close()});
+    save.onclick=async()=>{
+      save.disabled=true;save.textContent=t('Saving…','သိမ်းနေသည်…');status.textContent='';
+      try{
+        const settings={zoom:Number(zoom.toFixed(2)),x:Math.round(x),y:Math.round(y)};
+        const {error}=await sb.from('festival_media').update({display_settings:settings}).eq('id',row.id);
+        if(error)throw error;
+        row.display_settings=settings;
+        mediaRows=mediaRows.map(item=>item.id===row.id?{...item,display_settings:settings}:item);
+        activeMediaCache.forEach(cache=>{cache.rows=cache.rows.map(item=>item.id===row.id?{...item,display_settings:settings}:item)});
+        lastMediaFetch=0;
+        applyVideoDisplaySettings(sourceVideo,settings);
+        close();
+        alert(t('Video framing saved. Staff devices will use the same view.','Video အနေအထား သိမ်းပြီးပါပြီ။ Staff ဖုန်းများတွင်လည်း အတူတူ ပြသပါမည်။'));
+      }catch(error){
+        status.textContent=t('Could not save video framing: ','Video အနေအထား မသိမ်းနိုင်ပါ: ')+(error.message||error);
+        save.disabled=false;save.textContent=t('Save for Owner and Staff','Owner / Staff အတွက် သိမ်းမည်');
+      }
+    };
+  }
+
   async function syncDateTimeVideo(force) {
     const card = document.getElementById('appDateTime');
     if (!card || !currentUser) return;
@@ -315,6 +532,10 @@
       if (normalVideoDisabled) row = null;
       const video = card.querySelector('.pdk-festival-video');
       if (!video) return;
+      if (!row) {
+        ensureVideoAdjustButton(card,null,video);
+        applyVideoDisplaySettings(video,null);
+      }
       const source = video.querySelector('source');
       if (!video.dataset.pdkOriginalSrc) {
         video.dataset.pdkOriginalSrc = source?.getAttribute('src') || video.getAttribute('src') || '';
@@ -405,6 +626,8 @@
       }
 
       const url = await signedUrl(row.blob_path);
+      applyVideoDisplaySettings(video,row.display_settings);
+      ensureVideoAdjustButton(card,row,video);
       prioritizeVideoFetch(url);
       if(holidayLabel){holidayLabel.textContent=row.festival_name;holidayLabel.hidden=false;holidayLabel.classList.add('is-special');holidayLabel.classList.remove('is-holiday');}
       bindVideoPlayback(card,video);
@@ -510,7 +733,7 @@
       const events = eventsForYear(managerYear).sort((a,b)=>a.date.localeCompare(b.date));
       const options = events.map(e => '<option value="'+escapeHtml(e.date+'|'+e.title)+'">'+escapeHtml(dateLabel(e.date)+' — '+e.title)+'</option>').join('');
       const existing = rows.filter(r => r.festival_kind !== 'normal' && r.festival_date.slice(0,4) === String(managerYear));
-      host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · max 500 MB)','Video ဖိုင် (MP4, WebM, MOV · အများဆုံး 500 MB)')+'</label><input id="pdkFestivalFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><div id="pdkFestivalUploadProgress" class="pdk-fvm-progress" hidden><div class="pdk-fvm-progress-track"><span></span></div><small>0%</small></div><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" data-fvm-edit="'+escapeHtml(r.id)+'">'+t('Edit','ပြင်ဆင်ရန်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
+      host.innerHTML = '<div class="pdk-fvm-upload"><label for="pdkFestivalChoice">'+t('Festival / date','ပွဲတော် / ရက်စွဲ')+'</label><select id="pdkFestivalChoice">'+options+'</select><label for="pdkFestivalFile">'+t('Video file (MP4, WebM, MOV · max 500 MB)','Video ဖိုင် (MP4, WebM, MOV · အများဆုံး 500 MB)')+'</label><input id="pdkFestivalFile" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" id="pdkFestivalUploadBtn" class="gold">'+t('＋ Upload Video','＋ Video တင်မည်')+'</button><div id="pdkFestivalUploadProgress" class="pdk-fvm-progress" hidden><div class="pdk-fvm-progress-track"><span></span></div><small>0%</small></div><p class="pdk-fvm-note">'+t('Only the Owner can upload or delete. Staff can view the scheduled video in Date & Time. Videos over 50 MB are compressed in this browser before upload.','Owner သာ Upload / Delete လုပ်နိုင်ပြီး Staff များက Date & Time တွင် ကြည့်ရှုနိုင်ပါသည်။ 50 MB ကျော် Video များကို Upload မလုပ်မီ Browser ထဲတွင် ချုံ့ပေးပါမည်။')+'</p></div><div class="pdk-fvm-list">'+(existing.length?existing.map(r=>'<article class="pdk-fvm-item"><div><strong>'+escapeHtml(r.festival_name)+'</strong><small>'+escapeHtml(dateLabel(r.festival_date))+' · '+(r.file_size_bytes/1048576).toFixed(1)+' MB</small></div><div class="pdk-fvm-actions"><button type="button" data-fvm-preview="'+escapeHtml(r.id)+'">'+t('▶ Preview','▶ ကြိုကြည့်')+'</button><button type="button" data-fvm-edit="'+escapeHtml(r.id)+'">'+t('Edit','ပြင်ဆင်ရန်')+'</button><button type="button" class="danger" data-fvm-delete="'+escapeHtml(r.id)+'">'+t('Delete','ဖျက်မည်')+'</button></div></article>').join(''):'<p>'+t('No videos uploaded for this year yet.','ယခုနှစ်အတွက် Video မတင်ရသေးပါ။')+'</p>')+'</div>';
       const storageSummary = document.createElement('div');
       storageSummary.className = 'pdk-fvm-storage-summary';
       storageSummary.innerHTML = '<strong>'+t('Storage in this list','ဤစာရင်း၏ Storage အသုံးပြုမှု')+'</strong><span>'+existing.length+' '+t('videos','ဗီဒီယို')+' · '+(existing.reduce((sum,row)=>sum+Number(row.file_size_bytes||0),0)/1048576).toFixed(1)+' MB</span>';
@@ -700,10 +923,9 @@
       if (progressLabel) progressLabel.textContent = value+'% · '+(uploaded/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB';
       if (button) button.textContent = t('Uploading… ','တင်နေသည်… ')+value+'%';
     };
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90) || 'festival-video.mp4';
     // randomUUID is unavailable in some embedded Android browsers. Avoid an
     // uncaught exception before the upload error handler can report the cause.
-    // Stable object path lets the same file/festival resume after re-selection.
+    // Keep the resume key based on the original file so re-selection is stable.
     const resumeKey = 'pdk-festival-upload-v1:'+date+'|'+name+'|'+file.name+'|'+file.size+'|'+(file.lastModified||0);
     let uploadId = '';
     try { uploadId = localStorage.getItem(resumeKey) || ''; } catch (_) {}
@@ -713,9 +935,27 @@
         : 'pdk-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
       try { localStorage.setItem(resumeKey,uploadId); } catch (_) {}
     }
-    const path = date+'/'+uploadId+'-'+safeName;
     let uploadStage = 'starting';
+    let uploadFile = file;
+    let uploadMime = detectedMime;
     try {
+      if (uploadFile.size > STORAGE_LIMIT_BYTES) {
+        uploadStage = 'compressing video for Free Storage';
+        if (button) button.textContent = t('Compressing video…','Video ချုံ့နေသည်…');
+        uploadFile = await compressVideoForStorage(uploadFile,progress => {
+          const percent=Math.max(0,Math.min(100,Math.round(progress*100)));
+          if (progressWrap) {
+            progressWrap.hidden=false;
+            if (progressFill) progressFill.style.width=percent+'%';
+            if (progressLabel) progressLabel.textContent=t('Compressing… ','ချုံ့နေသည်… ')+percent+'%';
+          }
+          if (button) button.textContent=t('Compressing… ','ချုံ့နေသည်… ')+percent+'%';
+        });
+        uploadMime = 'video/mp4';
+        if (uploadFile.size > STORAGE_LIMIT_BYTES) throw new Error('Compressed video exceeds the 50 MB Free Storage limit.');
+      }
+      const safeName = uploadFile.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90) || 'festival-video.mp4';
+      const path = date+'/'+uploadId+'-'+safeName;
       uploadStage = 'checking login session';
       const {data:{session},error:sessionError} = await sb.auth.getSession();
       if (sessionError) throw sessionError;
@@ -725,7 +965,7 @@
       uploadStage = 'uploading video to storage';
       await new Promise((resolve,reject)=>{
         let tusUpload;
-        tusUpload = new tus.Upload(file,{
+        tusUpload = new tus.Upload(uploadFile,{
           endpoint:'https://tlefnqzpilajeuyysujb.storage.supabase.co/storage/v1/upload/resumable',
           headers:{authorization:'Bearer '+session.access_token,apikey:SUPABASE_KEY},
           retryDelays:[0,3000,5000,10000,20000],
@@ -733,7 +973,7 @@
           removeFingerprintOnSuccess:true,
           storeFingerprintForResuming:true,
           chunkSize:6*1024*1024,
-          metadata:{bucketName:BUCKET,objectName:path,contentType:detectedMime,cacheControl:'0'},
+          metadata:{bucketName:BUCKET,objectName:path,contentType:uploadMime,cacheControl:'0'},
           onError:error=>{reject(error)},
           onProgress:(uploaded,total)=>{
             const percent=Math.min(100,Math.round(uploaded/total*100));
@@ -754,7 +994,7 @@
         festival_theme:isNormalDayUpload ? 'normal' : (selectedEvent.theme || 'national'),
         display_time:'00:00:00',timezone:TZ,
         blob_url:'storage://'+BUCKET+'/'+path,blob_path:path,
-        content_type:detectedMime,file_size_bytes:file.size,created_by:currentUser.id
+        content_type:uploadMime,file_size_bytes:uploadFile.size,created_by:currentUser.id
       }).select('id,festival_date,festival_name,blob_path,content_type,file_size_bytes').single();
       if (insertError) {
         await sb.storage.from(BUCKET).remove([path]);
@@ -911,6 +1151,15 @@
     const style = document.createElement('style');
     style.id = 'pdk-festival-video-manager-css';
     style.textContent = `
+      #pdkVideoAdjustButton{position:absolute;top:8px;right:8px;z-index:30;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.68);color:#fff;border:1px solid rgba(255,255,255,.55);font-size:12px;line-height:1.2}
+      #pdkVideoAdjuster{position:fixed;inset:0;z-index:2147483605;display:grid;place-items:center;padding:14px;background:rgba(0,5,15,.9);backdrop-filter:blur(8px)}
+      #pdkVideoAdjuster .pdk-vadj-panel{width:min(760px,96vw);max-height:92vh;overflow:auto;padding:16px;border-radius:16px;background:#10243a;color:#fff;border:1px solid #ffffff30}
+      #pdkVideoAdjuster .pdk-vadj-preview{width:100%;aspect-ratio:3/1;min-height:120px;max-height:260px;overflow:hidden;border-radius:10px;background:#000;touch-action:none;cursor:grab;position:relative}
+      #pdkVideoAdjuster .pdk-vadj-preview video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none}
+      #pdkVideoAdjuster label{display:block;margin:12px 0}
+      #pdkVideoAdjuster input[type=range]{width:100%}
+      #pdkVideoAdjuster .pdk-vadj-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+      #pdkVideoAdjuster .pdk-vadj-status{min-height:20px;color:#ffd27a}
       #pdkNormalDayVideoModal{display:none;position:fixed;inset:0;z-index:2147483600;align-items:center;justify-content:center;padding:14px;background:rgba(0,5,15,.88);backdrop-filter:blur(8px)}
       #pdkNormalDayVideoModal.open{display:flex}
       #pdkNormalDayVideoModal .pdk-ndv-dialog{width:min(760px,96vw);max-height:92dvh;overflow:auto;padding:18px;border:1px solid rgba(220,190,120,.45);border-radius:16px;background:#10243a;color:#fff;box-shadow:0 20px 70px #0009}

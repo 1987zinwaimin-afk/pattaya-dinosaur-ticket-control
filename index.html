@@ -7486,8 +7486,8 @@ async function createReportBlob(list,titleText,periodLabel){
 }
 async function saveReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ticket-report-'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){alert('Could not save report image: '+(e.message||e))}}
 async function shareReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const file=new File([blob], 'ticket-report-'+new Date().toISOString().slice(0,10)+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:titleText||(lang==='th'?'รายงานตั๋ว':'Ticket Report')});return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.')}catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e))}}
-async function saveReport(){try{const list=dep()?departmentTickets():tickets;const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');const blob=await createReportBlob(list,reportTitle);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(dep()?page:'all')+'-ticket-report-'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){alert('Could not save report image: '+(e.message||e))}}
-async function shareReport(){try{const list=dep()?departmentTickets():tickets;const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');const blob=await createReportBlob(list,reportTitle);if(!blob)throw new Error('Could not create image');const file=new File([blob], 'ticket-report-'+new Date().toISOString().slice(0,10)+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Ticket Report'});return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.')}catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e))}}
+async function saveReport(){try{const source=dep()?departmentTickets():tickets;const list=backdateEntryDate?source.map(t=>({...t,quantity:Number(backdateSalesByTicket[t.id]||0)})):source;const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');const periodLabel=backdateEntryDate?reportText('Missed Ticket Sales · ','လွတ်သွားသော လက်မှတ်အရောင်း · ')+formatReportDate(backdateEntryDate):undefined;const blob=await createReportBlob(list,reportTitle,periodLabel);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;const datePart=backdateEntryDate||new Date().toISOString().slice(0,10);a.download=(dep()?page:'all')+'-ticket-report-'+datePart+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){alert('Could not save report image: '+(e.message||e))}}
+async function shareReport(){try{const source=dep()?departmentTickets():tickets;const list=backdateEntryDate?source.map(t=>({...t,quantity:Number(backdateSalesByTicket[t.id]||0)})):source;const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');const periodLabel=backdateEntryDate?reportText('Missed Ticket Sales · ','လွတ်သွားသော လက်မှတ်အရောင်း · ')+formatReportDate(backdateEntryDate):undefined;const blob=await createReportBlob(list,reportTitle,periodLabel);if(!blob)throw new Error('Could not create image');const datePart=backdateEntryDate||new Date().toISOString().slice(0,10);const file=new File([blob], 'ticket-report-'+datePart+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:periodLabel?reportTitle+' · '+periodLabel:reportTitle});return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.')}catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e))}}
 
 async function renderPayroll(){
  const root=document.getElementById('pageContent');
@@ -7501,7 +7501,7 @@ async function renderPayroll(){
  root.innerHTML='<div class="report-page"><section class="panel"><div class="report-heading"><div><span class="report-eyebrow">'+reportText('STAFF & OWNER · PAYROLL','พนักงานและเจ้าของ · เงินเดือน')+'</span><h2>'+reportText('Staff Payroll','เงินเดือนพนักงาน')+'</h2><p class="subtle">'+reportText('Daily attendance and salary calculation','บันทึกการเข้างานและคำนวณเงินเดือนรายวัน')+'</p></div><span class="report-icon">฿</span></div>'+
  (owner?'<label for="payrollPerson">Staff / Owner account</label><select id="payrollPerson" style="width:100%;margin:6px 0 8px"><option value="'+esc(currentUser.id)+'">My Owner Payroll</option></select><label style="display:flex;align-items:center;gap:8px;margin:4px 0 8px;color:var(--muted);font-size:13px"><input id="showRemovedPayrollAccounts" type="checkbox" style="width:auto"> Show removed test accounts (restore)</label><div class="actions" style="margin:0 0 14px"><button id="archivePayrollAccount" class="red" type="button" style="display:none">Remove test account</button></div>':'<div class="notice" style="margin:8px 0 14px">Your attendance is saved under your signed-in staff account. Owner can view it in Staff Database → Staff Payroll.</div>')+
  '<div class="report-filters"><label>'+reportText('Salary period start','วันเริ่มรอบเงินเดือน')+'<input type="date" id="payrollStart" value="'+iso(defaultStart)+'"></label><label>'+reportText('Salary closing date','วันสิ้นสุดรอบเงินเดือน')+'<input type="date" id="payrollEnd" value="'+iso(defaultEnd)+'"></label></div>'+
- '<div id="payrollRateWrap" style="margin:12px 0"><label for="payrollRate">'+reportText('Daily wage (THB)','ค่าจ้างรายวัน (บาท)')+'</label><input id="payrollRate" type="number" min="0" step="0.01" placeholder="Set by Owner" style="width:100%"></div>'+
+ '<div id="payrollSalaryTypeWrap" style="margin:8px 0"><label for="payrollSalaryType">'+reportText('Salary type','လစာအမျိုးအစား')+'</label><select id="payrollSalaryType" style="width:100%"><option value="daily">'+reportText('Daily wage','နေ့စားခ')+'</option><option value="monthly">'+reportText('Monthly salary','လစဉ်လစာ')+'</option><option value="both">'+reportText('Monthly + daily','လစဉ်လစာ + နေ့စားခ')+'</option></select><small class="subtle">'+reportText('Monthly salary is prorated over 26 standard workdays.','လစဉ်လစာကို ပုံမှန်အလုပ်ရက် ၂၆ ရက်ဖြင့် ခွဲတွက်ပါမည်။')+'</small></div><div id="payrollRateWrap" style="margin:12px 0"><label for="payrollRate">'+reportText('Daily wage (THB)','နေ့စားခ (ဘတ်)')+'</label><input id="payrollRate" type="number" min="0" step="0.01" placeholder="Enter daily wage" style="width:100%"></div><div id="payrollMonthlyRateWrap" style="margin:12px 0"><label for="payrollMonthlySalary">'+reportText('Monthly base salary (THB)','အခြေခံလစဉ်လစာ (ဘတ်)')+'</label><input id="payrollMonthlySalary" type="number" min="0" step="0.01" placeholder="Enter monthly base salary" style="width:100%"></div>'+
  '<div class="actions" style="margin-top:10px"><button class="gold" id="savePayrollSettings">Save salary settings</button><button id="refreshPayroll">↻ Refresh</button></div></section>'+
  '<section class="panel payroll-calendar-panel" style="margin-top:10px"><h3>'+reportText('Attendance calendar','ปฏิทินการเข้างาน')+'</h3><p class="subtle">'+reportText('Choose Work day or Day off. Changes save automatically.','เลือกวันทำงานหรือวันหยุด ระบบจะบันทึกการเปลี่ยนแปลงอัตโนมัติ')+'</p><div id="payrollCalendar">Loading…</div><p id="payrollAutoSaveStatus" class="subtle" style="font-size:12px;margin:8px 0">'+reportText('Attendance auto-save is ready.','พร้อมบันทึกข้อมูลการเข้างานอัตโนมัติ')+'</p><div class="actions"><button class="gold" id="savePayrollAttendance">Save monthly payroll image</button></div></section>'+
  '<section class="panel payroll-summary-panel" style="margin-top:10px"><h3>'+reportText('Salary calculation','การคำนวณเงินเดือน')+'</h3><div id="payrollSummary">Loading…</div></section></div>';
@@ -7554,9 +7554,23 @@ async function renderPayroll(){
    };
   }catch(e){document.getElementById('payrollSummary').textContent='Could not load staff accounts: '+e.message}
  }
- const start=document.getElementById('payrollStart'),end=document.getElementById('payrollEnd'),rate=document.getElementById('payrollRate');
+ const start=document.getElementById('payrollStart'),end=document.getElementById('payrollEnd'),rate=document.getElementById('payrollRate'),monthlyRate=document.getElementById('payrollMonthlySalary'),salaryType=document.getElementById('payrollSalaryType');
  const calendar=document.getElementById('payrollCalendar'),summary=document.getElementById('payrollSummary');
- let attendance=[];
+ let attendance=[],loadedSalarySetting=null;
+ function syncPayrollSalaryTypeUI(){
+  const kind=salaryType.value,showDaily=kind==='daily'||kind==='both',showMonthly=kind==='monthly'||kind==='both';
+  document.getElementById('payrollRateWrap').style.display=showDaily?'block':'none';
+  document.getElementById('payrollMonthlyRateWrap').style.display=showMonthly?'block':'none';
+  document.getElementById('payrollRateWrap').querySelector('label').textContent=owner?reportText('Daily wage (THB)','နေ့စားခ (ဘတ်)'):reportText('My daily wage (THB)','မိမိ၏ နေ့စားခ (ဘတ်)');
+  document.getElementById('payrollMonthlyRateWrap').querySelector('label').textContent=owner?reportText('Monthly base salary (THB)','အခြေခံလစဉ်လစာ (ဘတ်)'):reportText('My monthly base salary (THB)','မိမိ၏ အခြေခံလစဉ်လစာ (ဘတ်)');
+  rate.placeholder=reportText('Enter daily wage','နေ့စားခ ထည့်ပါ');
+  monthlyRate.placeholder=reportText('Enter monthly base salary','အခြေခံလစဉ်လစာ ထည့်ပါ');
+ }
+ salaryType.addEventListener('change',()=>{
+  rate.value=loadedSalarySetting?.daily_rate==null?'':String(loadedSalarySetting.daily_rate);
+  monthlyRate.value=loadedSalarySetting?.monthly_salary==null?'':String(loadedSalarySetting.monthly_salary);
+  syncPayrollSalaryTypeUI();
+ });
  let attendanceQueue=Promise.resolve(),pendingAttendanceSaves=0,lastAttendanceSaveError=null;
  async function load(){
   const nextTargetUserId=owner?(document.getElementById('payrollPerson').value||currentUser.id):currentUser.id;
@@ -7572,14 +7586,16 @@ async function renderPayroll(){
    if(aliasError)throw aliasError;
    payrollAliasIds=[...new Set([targetUserId,...(aliases||[]).filter(x=>String(x.staff_id||'').trim().toUpperCase()===payrollStaffId).map(x=>x.id).filter(Boolean)])];
   }
-  const {data:settingRows,error:se}=await sb.from('payroll_settings').select('daily_rate,period_start,period_end,updated_at,user_id').in('user_id',payrollAliasIds).order('updated_at',{ascending:false});
+  const {data:settingRows,error:se}=await sb.from('payroll_settings').select('daily_rate,monthly_salary,salary_type,period_start,period_end,updated_at,user_id').in('user_id',payrollAliasIds).order('updated_at',{ascending:false});
   if(se)throw se;
   const setting=(settingRows||[])[0]||null;
+  loadedSalarySetting=setting;
+  salaryType.value=['monthly','both'].includes(setting?.salary_type)?setting.salary_type:'daily';
+  rate.value=setting?.daily_rate??'';
+  monthlyRate.value=setting?.monthly_salary??'';
   if(setting){
-   rate.value=setting.daily_rate;
    if(targetChanged){start.value=setting.period_start;end.value=setting.period_end}
   }else{
-   rate.value='';
    if(targetChanged||!start.value)start.value=iso(defaultStart);
    if(targetChanged||!end.value)end.value=iso(defaultEnd);
   }
@@ -7588,8 +7604,7 @@ async function renderPayroll(){
   start.disabled=!owner;end.disabled=!owner;
   document.getElementById('savePayrollSettings').style.display='inline-flex';
   document.getElementById('savePayrollSettings').textContent=owner?reportText('Save salary settings','บันทึกการตั้งค่าเงินเดือน'):reportText('Save my daily wage','บันทึกค่าจ้างรายวัน');
-  document.getElementById('payrollRateWrap').querySelector('label').textContent=owner?reportText('Daily wage (THB)','ค่าจ้างรายวัน (บาท)'):reportText('My daily wage (THB)','ค่าจ้างรายวันของฉัน (บาท)');
-  rate.placeholder=owner?reportText('Enter daily wage','กรอกค่าจ้างรายวัน'):reportText('Enter your daily wage (THB)','กรอกค่าจ้างรายวันของคุณ (บาท)');
+  syncPayrollSalaryTypeUI();
   if(!start.value||!end.value||start.value>end.value){
    calendar.innerHTML='<p class="auth-error">'+reportText('Please select a valid salary period.','กรุณาเลือกช่วงเงินเดือนที่ถูกต้อง')+'</p>';
    summary.textContent=reportText('Choose a valid start date and closing date.','กรุณาเลือกวันเริ่มต้นและวันสิ้นสุดที่ถูกต้อง');
@@ -7621,21 +7636,30 @@ async function renderPayroll(){
   const work=days.filter(x=>x.status==='work').length;
   const off=days.filter(x=>x.status==='off').length;
   const unmarked=days.length-work-off;
-  const dayRate=Number(setting?.daily_rate||0),amount=work*dayRate;
+  const salaryKind=['monthly','both'].includes(salaryType.value)?salaryType.value:'daily';
+  const dailyRateValue=Number(rate.value||0),monthlySalaryValue=Number(monthlyRate.value||0);
+  const dayRate=salaryKind==='monthly'?monthlySalaryValue/26:dailyRateValue;
+  const monthlyBase=salaryKind==='both'?monthlySalaryValue:0;
+  const amount=salaryKind==='both'?monthlyBase+(work*dailyRateValue):work*dayRate;
   const detailRows=days.map(d=>{
    const status=d.status==='work'?reportText('Work day','วันทำงาน'):d.status==='off'?reportText('Day off','วันหยุด'):reportText('Not marked','ยังไม่ได้ระบุ');
-   const pay=d.status==='work'?dayRate:0;
+   const pay=d.status==='work'?(salaryKind==='monthly'?dayRate:dailyRateValue):0;
    return '<tr><td style="padding:7px 5px;border-bottom:1px solid var(--line)">'+formatReportDate(d.date)+'</td><td style="padding:7px 5px;border-bottom:1px solid var(--line)">'+status+'</td><td style="padding:7px 5px;border-bottom:1px solid var(--line);text-align:right">'+money(pay)+'</td></tr>';
   }).join('');
   const calendarScroller=calendar.querySelector('#payrollCalendarScroller');if(calendarScroller){calendarScroller.scrollLeft=targetChanged?0:previousCalendarScroll;requestAnimationFrame(()=>{const currentScroller=calendar.querySelector('#payrollCalendarScroller');if(currentScroller)currentScroller.scrollLeft=targetChanged?0:previousCalendarScroll})}
-  summary.innerHTML='<div class="summary-row"><span>'+reportText('Salary period','รอบเงินเดือน')+'</span><b>'+formatReportDate(start.value)+' → '+formatReportDate(end.value)+'</b></div><div class="summary-row"><span>'+reportText('Work days','วันทำงาน')+'</span><b>'+work+' / '+days.length+' '+reportText('days','วัน')+'</b></div><div class="summary-row"><span>'+reportText('Days off','วันหยุด')+'</span><b>'+off+' '+reportText('days','วัน')+'</b></div><div class="summary-row"><span>'+reportText('Not marked','ยังไม่ได้ระบุ')+'</span><b>'+unmarked+' '+reportText('days','วัน')+'</b></div><div class="summary-row"><span>'+reportText('Daily wage','ค่าจ้างรายวัน')+'</span><b>'+money(dayRate)+'</b></div><div class="summary-row"><span>'+reportText('Calculation','วิธีคำนวณ')+'</span><b>'+work+' × '+money(dayRate)+'</b></div><div style="margin-top:12px;padding:14px;border-radius:14px;background:var(--panel2,#102b45);border:1px solid var(--line)"><span class="subtle">'+reportText('Estimated salary','เงินเดือนโดยประมาณ')+'</span><div style="font-size:clamp(25px,6vw,34px);font-weight:900;color:var(--gold)">'+money(amount)+'</div></div><details style="margin-top:12px"><summary style="cursor:pointer;font-weight:750;color:var(--gold);padding:8px 0">'+reportText('View daily wage breakdown','ดูรายละเอียดค่าจ้างรายวัน')+' ('+days.length+' '+reportText('days','วัน')+')</summary><div style="overflow-x:auto"><table style="width:100%;min-width:300px;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Date','วันที่')+'</th><th style="text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Attendance','การเข้างาน')+'</th><th style="text-align:right;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Wage','ค่าจ้าง')+'</th></tr></thead><tbody>'+detailRows+'</tbody></table></div></details><p class="subtle" style="font-size:12px">'+reportText('Salary is calculated from saved Work day entries only. Day off and unmarked dates are not included.','คำนวณเงินเดือนจากวันที่บันทึกเป็นวันทำงานเท่านั้น ไม่รวมวันหยุดและวันที่ยังไม่ได้ระบุ')+'</p>';
+  summary.innerHTML='<div class="summary-row"><span>'+reportText('Salary period','รอบเงินเดือน')+'</span><b>'+formatReportDate(start.value)+' → '+formatReportDate(end.value)+'</b></div><div class="summary-row"><span>'+reportText('Work days','အလုပ်လုပ်ရက်')+'</span><b>'+work+' / '+days.length+' '+reportText('days','ရက်')+'</b></div><div class="summary-row"><span>'+reportText('Days off','နားရက်')+'</span><b>'+off+' '+reportText('days','ရက်')+'</b></div><div class="summary-row"><span>'+reportText('Not marked','မသတ်မှတ်ရသေး')+'</span><b>'+unmarked+' '+reportText('days','ရက်')+'</b></div>'+(salaryKind==='monthly'?'<div class="summary-row"><span>'+reportText('Monthly salary','လစဉ်လစာ')+'</span><b>'+money(monthlySalaryValue)+'</b></div>':salaryKind==='both'?'<div class="summary-row"><span>'+reportText('Monthly base salary','အခြေခံလစဉ်လစာ')+'</span><b>'+money(monthlyBase)+'</b></div><div class="summary-row"><span>'+reportText('Daily wage','နေ့စားခ')+'</span><b>'+money(dailyRateValue)+'</b></div>':'<div class="summary-row"><span>'+reportText('Daily wage','နေ့စားခ')+'</span><b>'+money(dailyRateValue)+'</b></div>')+'<div class="summary-row"><span>'+reportText('Calculation','တွက်ချက်ပုံ')+'</span><b>'+(salaryKind==='both'?money(monthlyBase)+' + ('+money(dailyRateValue)+' × '+work+')':salaryKind==='monthly'?money(monthlySalaryValue)+' ÷ 26 × '+work:work+' × '+money(dailyRateValue))+'</b></div><div style="margin-top:12px;padding:14px;border-radius:14px;background:var(--panel2,#102b45);border:1px solid var(--line)"><span class="subtle">'+reportText('Estimated salary','ခန့်မှန်းစုစုပေါင်းလစာ')+'</span><div style="font-size:clamp(25px,6vw,34px);font-weight:900;color:var(--gold)">'+money(amount)+'</div></div><details style="margin-top:12px"><summary style="cursor:pointer;font-weight:750;color:var(--gold);padding:8px 0">'+reportText('View daily wage breakdown','ดูรายละเอียดค่าจ้างรายวัน')+' ('+days.length+' '+reportText('days','วัน')+')</summary><div style="overflow-x:auto"><table style="width:100%;min-width:300px;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Date','วันที่')+'</th><th style="text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Attendance','การเข้างาน')+'</th><th style="text-align:right;padding:7px 5px;border-bottom:1px solid var(--line)">'+reportText('Wage','ค่าจ้าง')+'</th></tr></thead><tbody>'+detailRows+'</tbody></table></div></details><p class="subtle" style="font-size:12px">'+reportText('Salary is calculated from saved Work day entries only. Day off and unmarked dates are not included.','คำนวณเงินเดือนจากวันที่บันทึกเป็นวันทำงานเท่านั้น ไม่รวมวันหยุดและวันที่ยังไม่ได้ระบุ')+'</p>';
  }
  document.getElementById('savePayrollSettings').onclick=async()=>{
   if(owner&&(!start.value||!end.value||start.value>end.value)){alert(reportText('Enter a valid salary period.','กรุณาระบุช่วงเงินเดือนให้ถูกต้อง'));return}
-  if(rate.value===''||!Number.isFinite(Number(rate.value))||Number(rate.value)<0){alert(reportText('Enter a valid daily wage (0 or higher).','กรุณาระบุค่าจ้างรายวันให้ถูกต้อง (0 หรือมากกว่า)'));return}
-  const {error}=await sb.from('payroll_settings').upsert({user_id:targetUserId,daily_rate:Number(rate.value),period_start:start.value||iso(defaultStart),period_end:end.value||iso(defaultEnd),updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-  if(error){alert(reportText('Could not save daily wage: ','ไม่สามารถบันทึกค่าจ้างรายวันได้: ')+error.message);return}
-  alert(owner?reportText('Salary settings saved.','บันทึกการตั้งค่าเงินเดือนแล้ว'):reportText('Your daily wage has been saved. Owner can view it in Staff Payroll.','บันทึกค่าจ้างรายวันแล้ว เจ้าของสามารถดูได้ในหน้าเงินเดือนพนักงาน'));
+  const salaryKind=salaryType.value==='monthly'||salaryType.value==='both'?salaryType.value:'daily';
+  const dailyValue=rate.value===''?null:Number(rate.value),monthlyValue=monthlyRate.value===''?null:Number(monthlyRate.value);
+  const validNumber=value=>value!==null&&Number.isFinite(value)&&value>=0;
+  if((salaryKind==='daily'||salaryKind==='both')&&!validNumber(dailyValue)){alert(reportText('Enter a valid daily wage (0 or higher).','နေ့စားခ မှန်ကန်စွာထည့်ပါ (၀ သို့မဟုတ် ပိုများ)'));return}
+  if((salaryKind==='monthly'||salaryKind==='both')&&!validNumber(monthlyValue)){alert(reportText('Enter a valid monthly salary (0 or higher).','လစဉ်လစာ မှန်ကန်စွာထည့်ပါ (၀ သို့မဟုတ် ပိုများ)'));return}
+  const saved=loadedSalarySetting||{};
+  const {error}=await sb.from('payroll_settings').upsert({user_id:targetUserId,daily_rate:salaryKind==='monthly'?Number(saved.daily_rate||0):dailyValue,monthly_salary:salaryKind==='daily'?Number(saved.monthly_salary||0):monthlyValue,salary_type:salaryKind,period_start:start.value||iso(defaultStart),period_end:end.value||iso(defaultEnd),updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error){alert(reportText('Could not save salary settings: ','လစာအချက်အလက် သိမ်းမရပါ: ')+error.message);return}
+  alert(owner?reportText('Salary settings saved.','လစာအချက်အလက် သိမ်းပြီးပါပြီ'):reportText('Your salary settings have been saved. Owner can view them in Staff Payroll.','မိမိလစာအချက်အလက် သိမ်းပြီးပါပြီ။ Owner က Staff Payroll မှာ ကြည့်နိုင်ပါသည်။'));
   await load();
  };
  calendar.addEventListener('change',event=>{
@@ -7687,7 +7711,7 @@ async function renderPayroll(){
    await load();
    const rows=[...document.querySelectorAll('.payroll-day')].map(x=>({date:x.dataset.date,status:x.value}));
    const work=rows.filter(x=>x.status==='work').length,off=rows.filter(x=>x.status==='off').length;
-   const dayRate=Number(rate.value||0),total=work*dayRate;
+   const salaryKind=salaryType.value==='monthly'?'monthly':salaryType.value==='both'?'both':'daily',dailyRateValue=Number(rate.value||0),monthlySalaryValue=Number(monthlyRate.value||0),dayRate=salaryKind==='monthly'?monthlySalaryValue/26:dailyRateValue,total=salaryKind==='both'?monthlySalaryValue+(work*dailyRateValue):work*dayRate;
    const selectedPerson=owner?people.find(p=>p.id===targetUserId):null;
    const personName=owner?(targetUserId===currentUser.id?'My Owner Payroll':(selectedPerson?.display_name||'Staff')):(currentUser.display_name||currentUser.email||'Staff');
    const width=1080,rowHeight=54,top=390,height=top+rows.length*rowHeight+150;
@@ -7751,15 +7775,16 @@ function monthlyReportDateList(from,to){
  return out;
 }
 function monthlyReportBuildHtml(data){
+ const reportTitle=data.periodType==='daily'?'Daily Ticket Sales Report':'Monthly Ticket Sales Report';
  const e=monthlyReportEscape,fmtDate=v=>formatReportDate(v),fmtMoney=v=>monthlyReportMoney(v);
  const dailySections=data.days.map(day=>{
   const lines=day.items.length?day.items.map(item=>'<tr><td>'+e(item.departmentLabel)+'</td><td>'+e(item.name)+'</td><td class="num">'+Number(item.price||0).toLocaleString('en-US')+'</td><td class="num">'+Number(item.quantity||0).toLocaleString('en-US')+'</td><td class="num">'+fmtMoney(item.amount)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">No ticket sales recorded for this date</td></tr>';
   return '<section class="day"><h2>'+e(fmtDate(day.date))+' <small>'+day.quantity.toLocaleString('en-US')+' tickets · '+fmtMoney(day.amount)+'</small></h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Tickets</th><th>Sales (THB)</th></tr></thead><tbody>'+lines+'</tbody><tfoot><tr><th colspan="3">Daily total</th><th class="num">'+day.quantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(day.amount)+'</th></tr></tfoot></table></section>';
  }).join('');
  const monthlyRows=data.monthlyList.map(item=>'<tr><td>'+e(item.departmentLabel)+'</td><td>'+e(item.name)+'</td><td class="num">'+(item.priceVaries?'Varies':Number(item.price||0).toLocaleString('en-US'))+'</td><td class="num">'+Number(item.quantity||0).toLocaleString('en-US')+'</td><td class="num">'+fmtMoney(item.amount)+'</td></tr>').join('');
- return '<!doctype html><html><head><meta charset="utf-8"><title>Monthly Ticket Sales Report</title><style>'+
+ return '<!doctype html><html><head><meta charset="utf-8"><title>'+reportTitle+'</title><style>'+
  '@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font:12px/1.45 Arial,sans-serif;color:#14263a;margin:0;background:#fff}header{padding:22px 24px;background:#10243a;color:#fff;border-bottom:5px solid #d8b56d}header h1{font-size:24px;margin:0 0 5px;color:#f3d58c}header p{margin:0;color:#e7edf4}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.kpi{border:1px solid #d8b56d;border-radius:9px;padding:12px}.kpi span{display:block;color:#64748b;font-size:10px}.kpi b{display:block;font-size:20px;margin-top:4px;color:#10243a}.day{margin:18px 0;page-break-inside:avoid}.day h2{font-size:14px;margin:0 0 7px;padding:8px 10px;background:#edf3f8;border-left:4px solid #d8b56d}.day h2 small{float:right;font-size:11px;color:#41566d;font-weight:normal}table{width:100%;border-collapse:collapse;font-size:10px}th,td{padding:6px 7px;border:1px solid #d7e0e8;text-align:left}thead th{background:#10243a;color:#fff}tfoot th{background:#f5e8c7;color:#10243a}.num{text-align:right;white-space:nowrap}.empty{text-align:center;color:#64748b;padding:10px}.monthly{page-break-before:always}.monthly h2{font-size:18px;color:#10243a;border-bottom:2px solid #d8b56d;padding-bottom:7px}.grand{margin:14px 0;padding:14px;background:#10243a;color:#fff;border-radius:8px;display:flex;justify-content:space-between;font-size:15px}.foot{margin-top:18px;color:#64748b;font-size:9px;text-align:center}@media print{.no-print{display:none!important}.day{break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}}'+
-'</style></head><body><header><h1>Pattaya Dinosaur Kingdom</h1><p>Monthly Ticket Sales Report · '+e(data.selected)+'</p><p>'+e(fmtDate(data.from))+' – '+e(fmtDate(data.to))+'</p></header>'+
+'</style></head><body><header><h1>Pattaya Dinosaur Kingdom</h1><p>'+reportTitle+' · '+e(data.selected)+'</p><p>'+e(fmtDate(data.from))+' – '+e(fmtDate(data.to))+'</p></header>'+
  '<div class="summary"><div class="kpi"><span>TOTAL TICKETS</span><b>'+data.totalQuantity.toLocaleString('en-US')+'</b></div><div class="kpi"><span>TOTAL SALES</span><b>'+fmtMoney(data.totalAmount)+'</b></div><div class="kpi"><span>REPORT DAYS</span><b>'+data.days.length.toLocaleString('en-US')+'</b></div></div>'+
  '<h2>Daily ticket details</h2>'+dailySections+
  '<section class="monthly"><h2>Monthly total by ticket type</h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Total tickets</th><th>Total sales (THB)</th></tr></thead><tbody>'+monthlyRows+'</tbody><tfoot><tr><th colspan="3">MONTHLY GRAND TOTAL</th><th class="num">'+data.totalQuantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(data.totalAmount)+'</th></tr></tfoot></table><div class="grand"><strong>MONTHLY GRAND TOTAL</strong><strong>'+data.totalQuantity.toLocaleString('en-US')+' tickets · '+fmtMoney(data.totalAmount)+'</strong></div></section>'+
@@ -7801,32 +7826,76 @@ function monthlyReportOpenPrintWindow(){
  if(!win)alert(reportText('Please allow pop-ups to save the PDF report.','PDF အစီရင်ခံစာသိမ်းရန် Pop-up ခွင့်ပြုပါ'));
  return win;
 }
+async function monthlyReportShareExcel(data){
+ const rows=[
+  ['Pattaya Dinosaur Kingdom',data.periodType==='daily'?'Daily Ticket Sales Report':'Monthly Ticket Sales Report'],
+  ['From',data.from,'To',data.to],
+  [],
+  ['Date','Department','Ticket type','Unit price (THB)','Tickets','Sales (THB)']
+ ];
+ (data.days||[]).forEach(day=>{
+  if(!day.items?.length)rows.push([day.date,'','','',0,0]);
+  else day.items.forEach(item=>rows.push([day.date,item.departmentLabel,item.name,Number(item.price)||0,Number(item.quantity)||0,Number(item.amount)||0]));
+ });
+ rows.push([],['TOTAL','','','',Number(data.totalQuantity)||0,Number(data.totalAmount)||0]);
+ const csv='\ufeff'+rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const fileName='Ticket-Report-'+String(data.selected||data.from).replace(/[^0-9-]/g,'-')+'.csv';
+ const file=new File([csv],fileName,{type:'text/csv;charset=utf-8'});
+ try{
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'Pattaya Dinosaur Kingdom Ticket Report'});
+   return true;
+  }
+ }catch(error){if(error?.name==='AbortError')return false}
+ const url=URL.createObjectURL(file),link=document.createElement('a');
+ link.href=url;link.download=fileName;document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ return true;
+}
+
 function renderMonthly(){
  const root=document.getElementById('pageContent');
  root.dataset.uiPage='monthly';
- const now=new Date(),selectedMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ const now=new Date(),selectedMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),selectedDate=localToday();
  root.innerHTML='<div class="report-page">'+
-  '<section class="panel report-hero"><div class="report-heading"><div><span class="report-eyebrow">'+reportText('TICKET CONTROL · REPORTS','ระบบจัดการตั๋ว · รายงาน')+'</span><h2>'+reportText('Monthly Ticket Report','รายงานตั๋วประจำเดือน')+'</h2><p class="subtle">'+reportText('Monthly ticket sales summary','สรุปยอดขายตั๋วประจำเดือน')+'</p></div><span class="report-icon">▤</span></div>'+
-  '<div class="report-filters"><label>'+reportText('Select month','เลือกเดือน')+'<input type="month" id="reportMonth" value="'+selectedMonth+'"></label></div>'+
+  '<section class="panel report-hero"><div class="report-heading"><div><span class="report-eyebrow">'+reportText('TICKET CONTROL · REPORTS','ระบบจัดการตั๋ว · รายงาน')+'</span><h2 id="monthlyReportTitle">'+reportText('Monthly Ticket Report','รายงานตั๋วประจำเดือน')+'</h2><p class="subtle" id="monthlyReportSubtitle">'+reportText('Monthly ticket sales summary','สรุปยอดขายตั๋วประจำเดือน')+'</p></div><span class="report-icon">▤</span></div>'+
+  '<div class="report-filters"><label for="reportPeriodType">'+reportText('Report type','รูปแบบรายงาน')+'<select id="reportPeriodType"><option value="monthly">'+reportText('Monthly','รายเดือน')+'</option><option value="daily">'+reportText('Daily','รายวัน')+'</option></select></label><label id="reportMonthWrap">'+reportText('Select month','เลือกเดือน')+'<input type="month" id="reportMonth" value="'+selectedMonth+'"></label><label id="reportDateWrap" hidden>'+reportText('Select date','เลือกวันที่')+'<input type="date" id="reportDate" value="'+selectedDate+'"></label></div>'+
   '<div class="report-department-filter"><label for="reportDepartment">'+reportText('Department','แผนก')+'</label><select id="reportDepartment"><option value="all">'+reportText('All Departments','ทุกแผนก')+'</option>'+DEPTS.map(d=>'<option value="'+esc(d.id)+'">'+esc(d[lang]||d.en)+'</option>').join('')+'</select></div>'+
-  '<div class="report-actions"><button class="gold" id="makeMonthly">▤ '+reportText('Generate report','สร้างรายงาน')+'</button><button id="downloadMonthly" class="report-secondary">⇩ '+reportText('Save Report · PDF','บันทึกรายงาน · PDF')+'</button><button class="blue" id="shareMonthly">↗ '+reportText('Share Report · Excel','แชร์รายงาน · Excel')+'</button></div>'+
+  '<div class="report-actions"><button class="gold" id="makeMonthly">▤ '+reportText('Generate report','สร้างรายงาน')+'</button><button id="downloadMonthly" class="report-secondary">⇩ '+reportText('Save Report · PDF','บันทึกรายงาน · PDF')+'</button><button class="blue" id="shareMonthly">↗ '+reportText('Share Report · Excel CSV','แชร์รายงาน · Excel CSV')+'</button></div>'+
   '<p id="monthlyError" class="report-error" role="alert" aria-live="polite"></p></section>'+
   '<section id="monthlyResults" class="report-results" aria-live="polite"></section>'+
-  '<p class="report-footnote">'+reportText('Daily sales are saved automatically. The current month includes records through today; completed months include every calendar day.','บันทึกยอดขายรายวันโดยอัตโนมัติ เดือนปัจจุบันจะแสดงข้อมูลถึงวันนี้ ส่วนเดือนที่สิ้นสุดแล้วจะแสดงครบทุกวัน')+'</p>'+
+  '<p class="report-footnote" id="monthlyReportFootnote">'+reportText('Daily sales are saved automatically. The current month includes records through today; completed months include every calendar day.','บันทึกยอดขายรายวันโดยอัตโนมัติ เดือนปัจจุบันจะแสดงข้อมูลถึงวันนี้ ส่วนเดือนที่สิ้นสุดแล้วจะแสดงครบทุกวัน')+'</p>'+
  '</div>';
- const month=document.getElementById('reportMonth'),results=document.getElementById('monthlyResults'),error=document.getElementById('monthlyError');
+ const month=document.getElementById('reportMonth'),dateInput=document.getElementById('reportDate'),periodType=document.getElementById('reportPeriodType'),monthWrap=document.getElementById('reportMonthWrap'),dateWrap=document.getElementById('reportDateWrap'),results=document.getElementById('monthlyResults'),error=document.getElementById('monthlyError');
  let requestNo=0,lastReportData=null;
+ const syncPeriodControls=()=>{
+  const daily=periodType.value==='daily';
+  monthWrap.hidden=daily;dateWrap.hidden=!daily;
+  const title=document.getElementById('monthlyReportTitle'),subtitle=document.getElementById('monthlyReportSubtitle'),footnote=document.getElementById('monthlyReportFootnote');
+  if(title)title.textContent=daily?reportText('Daily Ticket Report','รายงานตั๋วประจำวัน'):reportText('Monthly Ticket Report','รายงานตั๋วประจำเดือน');
+  if(subtitle)subtitle.textContent=daily?reportText('Selected day ticket sales summary','สรุปยอดขายตั๋วรายวัน'):reportText('Monthly ticket sales summary','สรุปยอดขายตั๋วประจำเดือน');
+  if(footnote)footnote.textContent=daily?reportText('Daily report includes only the selected date and department.','รายงานรายวันจะแสดงเฉพาะวันที่และแผนกที่เลือก'):reportText('Daily sales are saved automatically. The current month includes records through today; completed months include every calendar day.','บันทึกยอดขายรายวันโดยอัตโนมัติ เดือนปัจจุบันจะแสดงข้อมูลถึงวันนี้ ส่วนเดือนที่สิ้นสุดแล้วจะแสดงครบทุกวัน');
+ };
  const calc=async()=>{
-  const selected=month.value;
-  const digitsOnly=value=>value.length>0&&Array.from(value).every(ch=>ch>='0'&&ch<='9');
-  if(!selected||selected.length!==7||selected[4]!=='-'||!digitsOnly(selected.slice(0,4))||!digitsOnly(selected.slice(5,7))||Number(selected.slice(5,7))<1||Number(selected.slice(5,7))>12){error.textContent=reportText('Please select a valid month.','กรุณาเลือกเดือนที่ถูกต้อง');return null}
-  const [year,monthNumber]=selected.split('-').map(Number);
-  const first=new Date(year,monthNumber-1,1),last=new Date(year,monthNumber,0);
-  const today=localToday(),currentMonth=today.slice(0,7);
-  if(selected>currentMonth){error.textContent=reportText('Future months cannot be reported yet.','ยังไม่สามารถสร้างรายงานสำหรับเดือนในอนาคตได้');return null}
-  const reportEnd=selected===currentMonth?new Date(Number(today.slice(0,4)),Number(today.slice(5,7))-1,Number(today.slice(8,10))):last;
-  const from=first.getFullYear()+'-'+String(first.getMonth()+1).padStart(2,'0')+'-'+String(first.getDate()).padStart(2,'0');
-  const to=reportEnd.getFullYear()+'-'+String(reportEnd.getMonth()+1).padStart(2,'0')+'-'+String(reportEnd.getDate()).padStart(2,'0');
+  const reportType=periodType.value==='daily'?'daily':'monthly';
+  const selected=reportType==='daily'?dateInput.value:month.value;
+  const today=localToday();
+  let from='',to='';
+  if(reportType==='daily'){
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(selected)){error.textContent=reportText('Please select a valid date.','กรุณาเลือกวันที่ให้ถูกต้อง');return null}
+   if(selected>today){error.textContent=reportText('Future dates cannot be reported yet.','ยังไม่สามารถสร้างรายงานวันที่ในอนาคตได้');return null}
+   from=selected;to=selected;
+  }else{
+   const digitsOnly=value=>value.length>0&&Array.from(value).every(ch=>ch>='0'&&ch<='9');
+   if(!selected||selected.length!==7||selected[4]!=='-'||!digitsOnly(selected.slice(0,4))||!digitsOnly(selected.slice(5,7))||Number(selected.slice(5,7))<1||Number(selected.slice(5,7))>12){error.textContent=reportText('Please select a valid month.','กรุณาเลือกเดือนที่ถูกต้อง');return null}
+   const [year,monthNumber]=selected.split('-').map(Number);
+   const first=new Date(year,monthNumber-1,1),last=new Date(year,monthNumber,0);
+   const currentMonth=today.slice(0,7);
+   if(selected>currentMonth){error.textContent=reportText('Future months cannot be reported yet.','ยังไม่สามารถสร้างรายงานสำหรับเดือนในอนาคตได้');return null}
+   const reportEnd=selected===currentMonth?new Date(Number(today.slice(0,4)),Number(today.slice(5,7))-1,Number(today.slice(8,10))):last;
+   from=first.getFullYear()+'-'+String(first.getMonth()+1).padStart(2,'0')+'-'+String(first.getDate()).padStart(2,'0');
+   to=reportEnd.getFullYear()+'-'+String(reportEnd.getMonth()+1).padStart(2,'0')+'-'+String(reportEnd.getDate()).padStart(2,'0');
+  }
   error.textContent='';
   const dept=document.getElementById('reportDepartment')?.value||'all';
   await captureDailyTicketSales();
@@ -7862,7 +7931,7 @@ function renderMonthly(){
    return {date,items,quantity,amount};
   });
   const totalQuantity=days.reduce((sum,day)=>sum+day.quantity,0),totalAmount=days.reduce((sum,day)=>sum+day.amount,0);
-  return {selected,from,to,days,monthlyList,totalQuantity,totalAmount};
+  return {selected,periodType:reportType,key:reportType+'|'+selected,from,to,days,monthlyList,totalQuantity,totalAmount};
  };
  const report=async()=>{
   const thisRequest=++requestNo;
@@ -7878,15 +7947,18 @@ function renderMonthly(){
     const amount=rows.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
     return '<article class="report-dept"><div class="report-dept-title"><span class="report-dept-icon">'+d.icon+'</span><strong>'+esc(d[lang]||d.en)+'</strong></div><div class="report-dept-stats"><div><small>'+reportText('Ticket types','ประเภทตั๋ว')+'</small><b>'+rows.length.toLocaleString()+'</b></div><div><small>'+reportText('Tickets sold','ตั๋วที่ขายได้')+'</small><b>'+qty.toLocaleString()+'</b></div><div><small>'+reportText('Sales total','ยอดขาย')+'</small><b>'+monthlyReportMoney(amount)+'</b></div></div></article>';
    }).join('');
-   results.innerHTML='<div class="report-range"><span>'+reportText('REPORT PERIOD · ','ช่วงเวลารายงาน · ')+esc((document.getElementById('reportDepartment')?.selectedOptions[0]?.textContent)||reportText('All Departments','ทุกแผนก'))+'</span><strong>'+formatReportDate(data.from)+' – '+formatReportDate(data.to)+'</strong></div>'+
+   results.innerHTML='<div class="report-range"><span>'+(data.periodType==='daily'?reportText('DAILY REPORT · ','รายงานรายวัน · '):reportText('MONTHLY REPORT · ','รายงานรายเดือน · '))+esc((document.getElementById('reportDepartment')?.selectedOptions[0]?.textContent)||reportText('All Departments','ทุกแผนก'))+'</span><strong>'+formatReportDate(data.from)+' – '+formatReportDate(data.to)+'</strong></div>'+
     '<div class="report-kpis"><article class="report-kpi"><span>'+reportText('Ticket types','ประเภทตั๋ว')+'</span><strong>'+data.monthlyList.length.toLocaleString()+'</strong></article><article class="report-kpi"><span>'+reportText('Tickets sold','ตั๋วที่ขายได้')+'</span><strong>'+quantity.toLocaleString()+'</strong></article><article class="report-kpi report-kpi-gold"><span>'+reportText('Sales total','ยอดขายรวม')+'</span><strong>'+monthlyReportMoney(value)+'</strong></article></div>'+
     '<div class="report-section-title"><h3>'+reportText('Department breakdown','สรุปแยกตามแผนก')+'</h3><span>'+DEPTS.length+reportText(' departments',' แผนก')+'</span></div>'+
     (data.monthlyList.length?departments:'<div class="report-empty">'+reportText('No daily sales records were found for the selected month.','ไม่พบข้อมูลยอดขายรายวันในเดือนที่เลือก')+'</div>');
    return true;
   }catch(e){if(thisRequest!==requestNo)return false;lastReportData=null;results.innerHTML='';error.textContent=reportText('Could not load daily sales: ','ไม่สามารถโหลดข้อมูลยอดขายรายวันได้: ')+(e.message||e);return false}
  };
- const getFreshReport=async()=>{if(lastReportData&&lastReportData.selected===month.value)return lastReportData;return await report()?lastReportData:null};
+ const getFreshReport=async()=>{const key=periodType.value+'|'+(periodType.value==='daily'?dateInput.value:month.value);if(lastReportData&&lastReportData.key===key)return lastReportData;return await report()?lastReportData:null};
  month.onchange=report;
+ dateInput.onchange=report;
+ periodType.onchange=()=>{syncPeriodControls();report()};
+ syncPeriodControls();
  document.getElementById('reportDepartment').onchange=report;
  document.getElementById('makeMonthly').onclick=report;
  document.getElementById('downloadMonthly').onclick=async()=>{const win=monthlyReportOpenPrintWindow();if(!win)return;const data=await getFreshReport();if(data)monthlyReportPrint(data,win);else win.close()};
@@ -8073,8 +8145,8 @@ async function getCustomerVisitReportData(){
  return {rows:rows||[],date};
 }
 async function createCustomerVisitReportBlobs(rows,date){
- const list=Array.isArray(rows)?rows:[],width=1200,pad=36,top=330,rowH=58,headerH=56,perPage=20;
- const pageCount=Math.max(1,Math.ceil(list.length/perPage)),sum=k=>list.reduce((n,x)=>n+(Number(x[k])||0),0),total=sum('total_visitors'),thai=sum('thai_visitors'),foreign=sum('foreign_visitors'),review=sum('review_visitors');
+ const list=Array.isArray(rows)?rows:[],width=1200,pad=36,top=330,rowH=58,headerH=56;
+ const pageCount=Math.max(1,Math.min(3,Math.ceil(list.length/20))),perPage=Math.ceil(list.length/pageCount),sum=k=>list.reduce((n,x)=>n+(Number(x[k])||0),0),total=sum('total_visitors'),thai=sum('thai_visitors'),foreign=sum('foreign_visitors'),review=sum('review_visitors');
  const reportDateParts=String(date).split('-'),reportDateLabel=reportDateParts.length===3?reportDateParts[2]+'.'+reportDateParts[1]+'.'+reportDateParts[0]:date;
  const timeFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const durationLabel=r=>{if(!r.exit_at)return reportText('Pending','ဆိုင်းငံ့');const mins=Math.max(0,Math.floor((new Date(r.exit_at)-new Date(r.entry_at))/60000));const h=Math.floor(mins/60),m=mins%60;return h?String(h)+' hr '+String(m)+' min':String(m)+' min'};
@@ -8277,14 +8349,49 @@ async function createEventStaffAccount(e){
  }catch(ex){err.textContent=ex.message||'Could not create Event Staff account.'}
  finally{btn.disabled=false}
 }
+async function loadStaffEventTicketAccess(){
+ const host=document.getElementById('staffEventTicketAccessList');
+ if(!host||currentRole!=='owner')return;
+ host.innerHTML='<p class="subtle">Loading approved Staff IDs…</p>';
+ try{
+  const [{data:directory,error:directoryError},{data:access,error:accessError}]=await Promise.all([
+   sb.from('staff_directory').select('staff_id,display_name,department').order('display_name',{ascending:true}),
+   sb.from('staff_department_access').select('staff_id,event_tickets_enabled')
+  ]);
+  if(directoryError)throw directoryError;
+  if(accessError)throw accessError;
+  const accessMap=new Map((access||[]).map(row=>[String(row.staff_id||'').trim().toUpperCase(),row.event_tickets_enabled===true]));
+  const rows=(directory||[]).filter(row=>String(row.staff_id||'').trim()).sort((a,b)=>String(a.display_name||'').localeCompare(String(b.display_name||'')));
+  if(!rows.length){host.innerHTML='<p class="subtle">No Owner-approved Staff IDs found.</p>';return}
+  host.innerHTML=rows.map(row=>{
+   const id=String(row.staff_id).trim().toUpperCase(),enabled=accessMap.get(id)===true;
+   return '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin:7px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel2,#102b45)"><span style="min-width:0"><strong style="display:block">'+esc(row.display_name||id)+'</strong><small class="subtle">'+esc(id)+' · '+esc(row.department||'all')+'</small><small class="event-access-status subtle" style="display:block;margin-top:3px">'+(enabled?'Event Tickets enabled':'Event Tickets disabled')+'</small></span><input type="checkbox" data-event-ticket-access="'+esc(id)+'" '+(enabled?'checked':'')+' style="width:22px;height:22px;flex:0 0 auto"></label>';
+  }).join('');
+  host.querySelectorAll('[data-event-ticket-access]').forEach(input=>input.onchange=async()=>{
+   const staffId=input.dataset.eventTicketAccess,enabled=input.checked,status=input.closest('label')?.querySelector('.event-access-status');
+   input.disabled=true;if(status)status.textContent='Saving…';
+   try{
+    const {error}=await sb.from('staff_department_access').upsert({staff_id:staffId,event_tickets_enabled:enabled,updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'staff_id'});
+    if(error)throw error;
+    if(status)status.textContent=enabled?'Event Tickets enabled':'Event Tickets disabled';
+   }catch(error){
+    input.checked=!enabled;
+    if(status)status.textContent='Could not save access';
+    alert('Could not update Event Tickets access for '+staffId+': '+(error.message||error));
+   }finally{input.disabled=false}
+  });
+ }catch(error){host.innerHTML='<p class="auth-error">Could not load Event Tickets access: '+esc(error.message||error)+'</p>'}
+}
+
 function renderDatabase(){if(page==='staff'&&!canViewOwnerStaffActivity()){const root=document.getElementById('pageContent');if(root)root.innerHTML='<section class="panel" role="alert"><h2>Owner access required</h2><p class="subtle">Staff Activity ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။</p></section>';return}const pageRoot=document.getElementById('pageContent');const staleProfileModal=document.getElementById('staffProfileModal');if(staleProfileModal&&pageRoot&&!pageRoot.contains(staleProfileModal))staleProfileModal.remove();const staffLink='https://pattaya-dinosaur-ticket-control.vercel.app/staff.html';const eventStaffLink='https://pattaya-dinosaur-ticket-control-eight.vercel.app/event-staff.html';document.getElementById('pageContent').dataset.uiPage=page;document.getElementById('pageContent').innerHTML='<div class="panel"><h2>'+(page==='owner'?'Owner Database':'Staff Database')+'</h2><p>'+(page==='owner'?'Owner account and sign-in information.':'Staff Database is available. Select a section below to view staff activity, payroll, and website links.')+'</p>'+(page==='owner'?'<div id="ownerLoginHistory" class="panel" style="margin-top:14px;padding:16px">Loading Owner login history…</div>':'')+(page==='staff'?'<div class="panel" style="margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px"><h3 style="margin:0 0 8px">Staff Website Link</h3><p class="subtle" style="overflow-wrap:anywhere;margin:0 0 12px">'+staffLink+'</p><div class="actions"><button class="blue" id="openStaffWebsite">↗ Open Staff Website</button><button id="copyStaffWebsite">▢ Copy Staff Link</button></div></div>':'')+(page==='staff'?'<div class="panel" style="margin:14px 0;padding:14px;border:1px solid var(--gold);border-radius:16px"><h3 style="margin:0 0 8px">🎪 Event Staff Website Link</h3><p class="subtle" style="overflow-wrap:anywhere;margin:0 0 12px">Dedicated Event Ticket Department login. This is separate from the Normal Staff Website and Owner account.</p><p style="overflow-wrap:anywhere;margin:0 0 12px;color:var(--gold)">'+eventStaffLink+'</p><div class="actions"><button type="button" class="gold" id="openEventStaffWebsite">↗ Open Event Staff Website</button><button type="button" id="copyEventStaffWebsite">▢ Copy Event Staff Link</button></div><p id="eventStaffLinkStatus" class="subtle" aria-live="polite" style="margin:10px 0 0"></p></div>':'')+(page==='staff'?'<div class="notice">Edit each staff member name and profile photo here. The staff member does not need to upload a photo.</div><div class="panel" style="margin:14px 0;padding:14px;border:1px solid var(--gold);border-radius:16px"><h3 style="margin:0 0 6px">Staff Payroll</h3><p class="subtle">Set daily wages, salary periods and review each staff member’s work days and days off.</p><button type="button" class="gold" id="openStaffPayroll">฿ Open Staff Payroll</button></div><div id="staffActivityTabs" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px"><button type="button" id="showNormalStaffTab" class="gold" aria-pressed="true">👥 Normal Staff</button><button type="button" id="showEventStaffTab" aria-pressed="false">🎪 Event Staff</button></div><div id="staffActivityToolbar" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px"><div id="normalStaffActivityActions" class="actions" style="margin:0"><button id="enableStaffNotifications" class="gold">🔔 Enable notifications</button><button id="refreshStaffActivity">↻ Refresh</button></div><div id="eventStaffActivityActions" class="actions" style="display:none;margin:0"><button type="button" id="refreshEventStaffActivity">↻ Refresh Event Staff</button></div></div><div id="normalStaffActivitySection"><div class="section-title" style="margin-top:8px"><div><h3>Staff Login Activity</h3><span class="subtle">Owner only · Same staff name is grouped into one row. Active status updates automatically.</span></div></div><div id="staffActivityList" class="panel" style="padding:10px">Loading staff activity…</div></div><div id="eventStaffActivitySection" style="display:none"><div class="section-title" style="margin-top:8px"><div><h3>🎪 Event Staff Login Activity</h3><span class="subtle">Event Staff login records are shown separately from Normal Staff.</span></div></div><div id="eventStaffAccountsList" class="panel" style="padding:10px">Loading Event Staff activity…</div></div><div id="staffProfileModal" class="modal"><div class="modalbox"><h2>Edit Staff Profile</h2><p class="subtle">Change the display name and optional profile photo. Existing ticket data will not be changed.</p><form id="staffProfileForm"><input type="hidden" id="staffProfileUserId"><input type="hidden" id="staffProfileOldName"><label for="staffProfileName">Staff name</label><input id="staffProfileName" maxlength="80" required><label for="staffProfileId" style="margin-top:10px">Permanent Staff ID (Owner assigned)</label><input id="staffProfileId" maxlength="32" placeholder="Example: STF-001" autocomplete="off"><small class="subtle">Unique ID. Changing the staff name will not change this ID.</small><label for="staffProfileBirthday" style="margin-top:10px">🎂 Birthday (optional)</label><input id="staffProfileBirthday" type="date" max="9999-12-31"><small class="subtle">Used only to show this Staff member a birthday greeting each year.</small><label for="staffProfilePhoto" style="margin-top:10px">Profile photo (optional)</label><input id="staffProfilePhoto" type="file" accept="image/*"><div id="staffProfilePreview" style="margin:12px 0"></div><div id="staffAvatarCropPanel" style="display:none;margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:#071a2c"><strong style="display:block;margin-bottom:8px">Adjust profile photo</strong><div style="display:flex;justify-content:center"><canvas id="staffAvatarCropCanvas" width="280" height="280" style="width:min(280px,75vw);height:min(280px,75vw);border-radius:50%;border:3px solid var(--gold);touch-action:none;background:#06182b"></canvas></div><p class="subtle" style="font-size:13px;line-height:1.6;margin:10px 0">Use <strong>two fingers</strong> to pinch in or out. Use <strong>one finger</strong> to move the photo and position it precisely. You can repeat these gestures until the crop looks right.</p><div class="actions" style="margin-top:8px"><button type="button" id="staffAvatarCropReset">↺ Reset position</button></div></div><div class="actions"><button class="gold" type="submit" id="staffProfileSave">Save Profile</button><button type="button" id="staffProfileRemovePhoto">Remove Photo</button><button type="button" id="staffProfileCancel">Cancel</button></div><div id="staffProfileError" class="auth-error"></div></form></div></div>':'<div class="notice">Edit each staff member name and profile photo here. The staff member does not need to upload a photo.</div>')+'</div>';
 if(page==='staff'){
  const shell=document.getElementById('pageContent').firstElementChild;
  const nav=document.createElement('div');nav.id='staffDatabaseSections';nav.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0';
  const content=document.createElement('div');content.id='staffDatabaseSectionContent';
- const definitions=[['login','🔔 Staff Login Activity'],['payroll','฿ Staff Payroll'],['stafflink','🔗 Staff Website Link'],['eventlink','🎪 Event Staff Website Link']];
+ const definitions=[['login','🔔 Staff Login Activity'],['payroll','฿ Staff Payroll'],['eventaccess','🎟 Event Tickets Access'],['stafflink','🔗 Staff Website Link'],['eventlink','🎪 Event Staff Website Link']];
  definitions.forEach(([id,label],index)=>{const b=document.createElement('button');b.type='button';b.className=index===0?'gold':'blue';b.textContent=label;b.dataset.staffDbTab=id;b.style.cssText='min-height:54px;padding:10px 8px;white-space:normal';nav.appendChild(b)});
  const sections={};definitions.forEach(([id,label])=>{const section=document.createElement('section');section.dataset.staffDbSection=id;section.style.display=id==='login'?'block':'none';sections[id]=section;content.appendChild(section)});
+ sections.eventaccess.innerHTML='<div class="panel" style="padding:14px"><h3 style="margin:0 0 6px">🎟 Event Tickets Access</h3><p class="subtle" style="margin:0 0 10px">Only Staff IDs enabled here can open the normal Staff Event Tickets Department. Owner-created Event Locations remain visible to enabled Staff. Event Staff accounts are managed separately.</p><div id="staffEventTicketAccessList">Loading…</div></div>';
  const move=(node,id)=>{if(node)sections[id].appendChild(node)};
  ['staffActivityTabs','staffActivityToolbar','normalStaffActivitySection','eventStaffActivitySection','staffProfileModal'].forEach(id=>move(document.getElementById(id),'login'));
  const payroll=document.getElementById('openStaffPayroll')?.closest('.panel');move(payroll,'payroll');
@@ -8294,7 +8401,7 @@ if(page==='staff'){
  shell.insertBefore(nav,shell.firstChild);shell.appendChild(content);
  nav.querySelectorAll('[data-staff-db-tab]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.staffDbTab;Object.entries(sections).forEach(([key,section])=>section.style.display=key===id?'block':'none');nav.querySelectorAll('button').forEach(b=>{b.classList.toggle('gold',b.dataset.staffDbTab===id);b.classList.toggle('blue',b.dataset.staffDbTab!==id)})});
 }
-const normalTab=document.getElementById('showNormalStaffTab'),eventTab=document.getElementById('showEventStaffTab');const normalSection=document.getElementById('normalStaffActivitySection'),eventSection=document.getElementById('eventStaffActivitySection');const selectActivityTab=(which)=>{const showEvent=which==='event';if(normalSection)normalSection.style.display=showEvent?'none':'block';if(eventSection)eventSection.style.display=showEvent?'block':'none';const normalActions=document.getElementById('normalStaffActivityActions'),eventActions=document.getElementById('eventStaffActivityActions');if(normalActions)normalActions.style.display=showEvent?'none':'flex';if(eventActions)eventActions.style.display=showEvent?'flex':'none';if(normalTab){normalTab.classList.toggle('gold',!showEvent);normalTab.setAttribute('aria-pressed',String(!showEvent))}if(eventTab){eventTab.classList.toggle('gold',showEvent);eventTab.setAttribute('aria-pressed',String(showEvent))}};if(normalTab)normalTab.onclick=()=>selectActivityTab('normal');if(eventTab)eventTab.onclick=()=>selectActivityTab('event');selectActivityTab('normal');const eventStaffForm=document.getElementById('eventStaffCreateForm');if(eventStaffForm){eventStaffForm.onsubmit=createEventStaffAccount;loadEventStaffAccounts()}if(page==='staff'){loadStaffActivity();loadEventStaffAccounts();const refreshEvent=document.getElementById('refreshEventStaffActivity');if(refreshEvent)refreshEvent.onclick=loadEventStaffAccounts()}const ownerPayroll=document.getElementById('openOwnerPayroll');if(ownerPayroll)ownerPayroll.onclick=()=>go('payroll');const open=document.getElementById('openStaffWebsite');if(open)open.onclick=()=>window.open(staffLink,'_blank','noopener');const copy=document.getElementById('copyStaffWebsite');if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(staffLink);copy.textContent='✓ Copied'}catch(e){prompt('Copy Staff Website Link',staffLink)}};const openEventStaff=document.getElementById('openEventStaffWebsite');if(openEventStaff)openEventStaff.onclick=()=>window.open(eventStaffLink,'_blank','noopener');const copyEventStaff=document.getElementById('copyEventStaffWebsite');if(copyEventStaff)copyEventStaff.onclick=async()=>{const status=document.getElementById('eventStaffLinkStatus');try{await navigator.clipboard.writeText(eventStaffLink);copyEventStaff.textContent='✓ Copied';if(status)status.textContent='Event Staff Website link copied.'}catch(e){if(status)status.textContent='Please copy the link shown above.';prompt('Copy Event Staff Website Link',eventStaffLink)}};const payrollBtn=document.getElementById('openStaffPayroll');if(payrollBtn)payrollBtn.onclick=()=>go('payroll');const refresh=document.getElementById('refreshStaffActivity');document.querySelectorAll('#enableStaffNotifications').forEach(enable=>enable.onclick=enableStaffLoginNotifications);if(refresh)refresh.onclick=loadStaffActivity;const prefs=getStaffNotifyPrefs();document.querySelectorAll('input[name="staffNotifyStyle"]').forEach(x=>x.checked=x.value===prefs.style);document.querySelectorAll('input[name="staffNotifySound"]').forEach(x=>x.checked=x.value===prefs.sound);document.querySelectorAll('input[name="staffNotifyBg"]').forEach(x=>x.checked=x.value===prefs.background);const testSound=document.getElementById('testStaffNotifySound');if(testSound)testSound.onclick=()=>playStaffLoginTone(document.querySelector('input[name="staffNotifySound"]:checked')?.value||'bell');const preview=document.getElementById('previewStaffNotify');if(preview)preview.onclick=()=>showStaffLoginNotice({display_name:'Example Staff',department:'playing',normalized_name:'preview'});const savePrefs=document.getElementById('saveStaffNotifyPrefs');if(savePrefs)savePrefs.onclick=saveStaffNotifyPrefs;const photo=document.getElementById('staffProfilePhoto');if(photo){photo.addEventListener('click',()=>{const modal=document.getElementById('staffProfileModal');if(modal){modal.dataset.photoPickerOpen='1';modal.dataset.keepOpenAfterPicker='1'}});}
+const normalTab=document.getElementById('showNormalStaffTab'),eventTab=document.getElementById('showEventStaffTab');const normalSection=document.getElementById('normalStaffActivitySection'),eventSection=document.getElementById('eventStaffActivitySection');const selectActivityTab=(which)=>{const showEvent=which==='event';if(normalSection)normalSection.style.display=showEvent?'none':'block';if(eventSection)eventSection.style.display=showEvent?'block':'none';const normalActions=document.getElementById('normalStaffActivityActions'),eventActions=document.getElementById('eventStaffActivityActions');if(normalActions)normalActions.style.display=showEvent?'none':'flex';if(eventActions)eventActions.style.display=showEvent?'flex':'none';if(normalTab){normalTab.classList.toggle('gold',!showEvent);normalTab.setAttribute('aria-pressed',String(!showEvent))}if(eventTab){eventTab.classList.toggle('gold',showEvent);eventTab.setAttribute('aria-pressed',String(showEvent))}};if(normalTab)normalTab.onclick=()=>selectActivityTab('normal');if(eventTab)eventTab.onclick=()=>selectActivityTab('event');selectActivityTab('normal');const eventStaffForm=document.getElementById('eventStaffCreateForm');if(eventStaffForm){eventStaffForm.onsubmit=createEventStaffAccount;loadEventStaffAccounts()}if(page==='staff'){loadStaffActivity();loadEventStaffAccounts();loadStaffEventTicketAccess();const refreshEvent=document.getElementById('refreshEventStaffActivity');if(refreshEvent)refreshEvent.onclick=loadEventStaffAccounts()}const ownerPayroll=document.getElementById('openOwnerPayroll');if(ownerPayroll)ownerPayroll.onclick=()=>go('payroll');const open=document.getElementById('openStaffWebsite');if(open)open.onclick=()=>window.open(staffLink,'_blank','noopener');const copy=document.getElementById('copyStaffWebsite');if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(staffLink);copy.textContent='✓ Copied'}catch(e){prompt('Copy Staff Website Link',staffLink)}};const openEventStaff=document.getElementById('openEventStaffWebsite');if(openEventStaff)openEventStaff.onclick=()=>window.open(eventStaffLink,'_blank','noopener');const copyEventStaff=document.getElementById('copyEventStaffWebsite');if(copyEventStaff)copyEventStaff.onclick=async()=>{const status=document.getElementById('eventStaffLinkStatus');try{await navigator.clipboard.writeText(eventStaffLink);copyEventStaff.textContent='✓ Copied';if(status)status.textContent='Event Staff Website link copied.'}catch(e){if(status)status.textContent='Please copy the link shown above.';prompt('Copy Event Staff Website Link',eventStaffLink)}};const payrollBtn=document.getElementById('openStaffPayroll');if(payrollBtn)payrollBtn.onclick=()=>go('payroll');const refresh=document.getElementById('refreshStaffActivity');document.querySelectorAll('#enableStaffNotifications').forEach(enable=>enable.onclick=enableStaffLoginNotifications);if(refresh)refresh.onclick=loadStaffActivity;const prefs=getStaffNotifyPrefs();document.querySelectorAll('input[name="staffNotifyStyle"]').forEach(x=>x.checked=x.value===prefs.style);document.querySelectorAll('input[name="staffNotifySound"]').forEach(x=>x.checked=x.value===prefs.sound);document.querySelectorAll('input[name="staffNotifyBg"]').forEach(x=>x.checked=x.value===prefs.background);const testSound=document.getElementById('testStaffNotifySound');if(testSound)testSound.onclick=()=>playStaffLoginTone(document.querySelector('input[name="staffNotifySound"]:checked')?.value||'bell');const preview=document.getElementById('previewStaffNotify');if(preview)preview.onclick=()=>showStaffLoginNotice({display_name:'Example Staff',department:'playing',normalized_name:'preview'});const savePrefs=document.getElementById('saveStaffNotifyPrefs');if(savePrefs)savePrefs.onclick=saveStaffNotifyPrefs;const photo=document.getElementById('staffProfilePhoto');if(photo){photo.addEventListener('click',()=>{const modal=document.getElementById('staffProfileModal');if(modal){modal.dataset.photoPickerOpen='1';modal.dataset.keepOpenAfterPicker='1'}});}
 
 // Android photo picker may temporarily background Chrome and return focus without dispatching the file change immediately. Keep the edit modal open until the picker result is handled.
 if(!window.staffPhotoPickerReturnBound){window.staffPhotoPickerReturnBound=true;const restoreStaffPhotoModal=()=>{const m=document.getElementById('staffProfileModal');if(m&&m.dataset.keepOpenAfterPicker==='1'&&document.getElementById('staffProfileUserId')?.value){m.style.setProperty('display','flex','important');m.setAttribute('aria-hidden','false');m.classList.add('open')}};window.addEventListener('focus',()=>setTimeout(restoreStaffPhotoModal,180));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(restoreStaffPhotoModal,180)});window.addEventListener('pageshow',restoreStaffPhotoModal);document.addEventListener('change',e=>{if(e.target?.id==='staffProfilePhoto'){const m=document.getElementById('staffProfileModal');if(m&&document.getElementById('staffProfileUserId')?.value){m.classList.add('open');m.dataset.keepOpenAfterPicker='0'}}},true)}
