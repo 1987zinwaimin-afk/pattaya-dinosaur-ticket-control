@@ -7676,7 +7676,7 @@ input:focus,select:focus{border-color:#55d6ff!important;box-shadow:0 0 0 3px rgb
   return value;
  }
  async function checkCustomerVisitReminder(){
-  if(checking||document.visibilityState!=='visible'||!window.currentUser||window.currentRole!=='staff')return;
+  if(checking||document.visibilityState!=='visible'||!currentUser||currentRole!=='staff')return;
   if(!('Notification'in window)||Notification.permission!=='granted'||!('serviceWorker'in navigator))return;
   const now=bangkokParts(),hour=Number(now.hour),minute=Number(now.minute),date=now.year+'-'+now.month+'-'+now.day;
   const slot=slots.find(x=>hour===x.hour&&minute>=x.minute&&minute<=x.minute+4);
@@ -7689,9 +7689,9 @@ input:focus,select:focus{border-color:#55d6ff!important;box-shadow:0 0 0 3px rgb
    if(error)throw error;
    const groups=Array.isArray(rows)?rows.length:0;
    const people=(rows||[]).reduce((sum,row)=>sum+Number(row.total_visitors||0),0);
-   const messages=window.lang==='my'
+   const messages=lang==='my'
     ?{title:'⏳ Customer Visits Pending',body:'ဆိုင်းငံ့အဖွဲ့ '+groups+' ဖွဲ့ · လူဦးရေ '+people+' ဦး'}
-    :window.lang==='th'
+    :lang==='th'
     ?{title:'⏳ Customer Visits ค้างอยู่',body:'กลุ่มที่รอดำเนินการ '+groups+' กลุ่ม · '+people+' คน'}
     :{title:'⏳ Customer Visits Pending',body:groups+' pending groups · '+people+' people'};
    const reg=await navigator.serviceWorker.ready;
