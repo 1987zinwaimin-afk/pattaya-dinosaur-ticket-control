@@ -49,10 +49,11 @@ with check (
 );
 
 drop policy if exists "event_location_sessions_access_restriction" on public.event_location_sessions;
-create policy "event_location_sessions_access_restriction"
+drop policy if exists "event_location_sessions_select_access_restriction" on public.event_location_sessions;
+create policy "event_location_sessions_select_access_restriction"
 on public.event_location_sessions
 as restrictive
-for all
+for select
 to authenticated
 using (
   public.ticket_control_is_owner()
@@ -66,6 +67,51 @@ using (
       and coalesce(p.is_archived, false) = false
       and a.event_tickets_enabled = true
   )
+);
+
+drop policy if exists "event_location_sessions_insert_access_restriction" on public.event_location_sessions;
+create policy "event_location_sessions_insert_access_restriction"
+on public.event_location_sessions
+as restrictive
+for insert
+to authenticated
+with check (
+  public.ticket_control_is_owner()
+  or exists (
+    select 1
+    from public.profiles p
+    join public.staff_department_access a
+      on a.staff_id = upper(btrim(coalesce(p.staff_id, '')))
+    where p.id = auth.uid()
+      and p.role = 'staff'
+      and coalesce(p.is_archived, false) = false
+      and a.event_tickets_enabled = true
+      and event_location_sessions.created_by = auth.uid()
+      and event_location_sessions.staff_id = p.staff_id
+  )
+);
+
+drop policy if exists "event_location_sessions_update_access_restriction" on public.event_location_sessions;
+create policy "event_location_sessions_update_access_restriction"
+on public.event_location_sessions
+as restrictive
+for update
+to authenticated
+using (
+  public.ticket_control_is_owner()
+  or exists (
+    select 1
+    from public.profiles p
+    join public.staff_department_access a
+      on a.staff_id = upper(btrim(coalesce(p.staff_id, '')))
+    where p.id = auth.uid()
+      and p.role = 'staff'
+      and coalesce(p.is_archived, false) = false
+      and a.event_tickets_enabled = true
+      and event_location_sessions.created_by = auth.uid()
+      and event_location_sessions.staff_id = p.staff_id
+      and event_location_sessions.is_archived = false
+  )
 )
 with check (
   public.ticket_control_is_owner()
@@ -78,8 +124,18 @@ with check (
       and p.role = 'staff'
       and coalesce(p.is_archived, false) = false
       and a.event_tickets_enabled = true
+      and event_location_sessions.created_by = auth.uid()
+      and event_location_sessions.staff_id = p.staff_id
   )
 );
+
+drop policy if exists "event_location_sessions_delete_owner_only" on public.event_location_sessions;
+create policy "event_location_sessions_delete_owner_only"
+on public.event_location_sessions
+as restrictive
+for delete
+to authenticated
+using (public.ticket_control_is_owner());
 
 drop policy if exists "event_locations_access_restriction" on public.event_locations;
 create policy "event_locations_access_restriction"
