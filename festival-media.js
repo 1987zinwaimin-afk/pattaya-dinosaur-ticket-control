@@ -17,14 +17,15 @@
     ffmpegLoaderPromise = (async () => {
       if (!window.FFmpegWASM?.FFmpeg) {
         await new Promise((resolve,reject) => {
-          const existing = document.querySelector('script[data-pdk-ffmpeg-wasm]');
-          if (existing && window.FFmpegWASM?.FFmpeg) return resolve();
-          const script = existing || document.createElement('script');
+          // Remove a stale or previously failed loader. Reusing a script whose
+          // load event already fired can leave this promise pending forever.
+          document.querySelectorAll('script[data-pdk-ffmpeg-wasm]').forEach(node=>node.remove());
+          const script = document.createElement('script');
           script.src = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js';
           script.dataset.pdkFfmpegWasm = '1';
           script.onload = () => window.FFmpegWASM?.FFmpeg ? resolve() : reject(new Error('Video compressor did not initialize.'));
           script.onerror = () => reject(new Error('Could not load the free video compression engine.'));
-          if (!existing) document.head.appendChild(script);
+          document.head.appendChild(script);
         });
       }
       const ffmpeg = new window.FFmpegWASM.FFmpeg();
