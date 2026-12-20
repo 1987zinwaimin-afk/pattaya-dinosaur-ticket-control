@@ -11,6 +11,7 @@
   // Supabase backend. Preview writes therefore affect the shared live database.
   const isPreviewEnvironment = () => false;
   const signedUrlCache = new Map();
+  const activeMediaCache = new Map();
   let mediaRows = [];
   let seed2027 = [];
   let lastCalendarYear = null;
@@ -188,6 +189,22 @@
     return mediaRows;
   }
 
+  async function fetchActiveMedia(date, force) {
+    if (!currentUser || !sb) return [];
+    const cached = activeMediaCache.get(date);
+    if (!force && cached && cached.expires > Date.now()) return cached.rows;
+    // Fetch only the selected date and the shared Normal-day video instead of
+    // downloading every festival record before the Date & Time video can start.
+    const {data,error} = await sb.from('festival_media')
+      .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes')
+      .or('festival_date.eq.'+date+',festival_kind.eq.normal')
+      .order('festival_date',{ascending:false});
+    if (error) throw error;
+    const rows = data || [];
+    activeMediaCache.set(date,{rows,expires:Date.now()+30000});
+    return rows;
+  }
+
   async function signedUrl(path) {
     const cached = signedUrlCache.get(path);
     if (cached && cached.expires > Date.now()) return cached.url;
@@ -216,16 +233,48 @@
     return '';
   }
 
+  function prioritizeVideoFetch(url) {
+    if (!url || !/^https?:/i.test(url)) return;
+    // Start a high-priority browser preload as soon as the private signed URL
+    // is known; the video element then reuses the same cached response.
+    const existing = document.querySelector('link[data-pdk-active-video-preload]');
+    if (existing && existing.href === url) return;
+    if (existing) existing.remove();
+    const hint = document.createElement('link');
+    hint.rel = 'preload';
+    hint.as = 'video';
+    hint.href = url;
+    hint.crossOrigin = 'anonymous';
+    hint.fetchPriority = 'high';
+    hint.dataset.pdkActiveVideoPreload = '1';
+    document.head.appendChild(hint);
+  }
+
   function bindVideoPlayback(card, video) {
     if (video.dataset.festivalPlaybackBound) return;
-    video.addEventListener('playing',()=>card.classList.add('pdk-video-ready'));
-    video.addEventListener('error',()=>card.classList.add('pdk-video-fallback'));
+    const markReady = () => {
+      card.classList.remove('pdk-video-pending','pdk-video-no-media','pdk-video-fallback');
+      card.classList.add('pdk-video-ready');
+    };
+    // loadeddata means the first frame is decoded; don't wait for the later
+    // "playing" event before revealing the video card to the user.
+    video.addEventListener('loadeddata',markReady);
+    video.addEventListener('canplay',markReady);
+    video.addEventListener('playing',markReady);
+    video.addEventListener('error',()=>{
+      card.classList.remove('pdk-video-pending','pdk-video-ready','pdk-video-fallback');
+      card.classList.add('pdk-video-no-media');
+    });
     video.dataset.festivalPlaybackBound='1';
   }
 
   async function syncDateTimeVideo(force) {
     const card = document.getElementById('appDateTime');
     if (!card || !currentUser) return;
+    if (!card.classList.contains('pdk-video-ready')) {
+      card.classList.add('pdk-video-pending');
+      card.classList.remove('pdk-video-no-media','pdk-video-fallback');
+    }
     const selected = activeDateAndTitle();
     // Apply the Owner normal-day Video ON/OFF layout immediately and synchronously.
     // It only depends on the local setting, so it must not wait for (or fail with) the media fetch.
@@ -242,7 +291,7 @@
     document.documentElement.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled && !staffDateTime);
     document.documentElement.classList.toggle('pdk-staff-normal-video-off',normalVideoDisabled && staffDateTime);
     try {
-      const rows = await fetchMedia(!!force);
+      const rows = await fetchActiveMedia(selected.date,!!force);
       const normalRows = rows
         .filter(x => x.festival_kind === 'normal')
         .sort((a,b) => b.festival_date.localeCompare(a.festival_date));
@@ -294,8 +343,9 @@
           delete video.dataset.festivalManaged;
           delete video.dataset.festivalMediaId;
           delete video.dataset.festivalBuiltin;
-          card.classList.remove('has-owner-festival-video','pdk-video-ready','pdk-video-fallback');
-          if (scene) scene.style.display = '';
+          card.classList.remove('has-owner-festival-video','pdk-video-ready','pdk-video-fallback','pdk-video-pending');
+          card.classList.add('pdk-video-no-media');
+          if (scene) scene.style.display = 'none';
           if (holidayLabel) holidayLabel.hidden = true;
           return;
         }
@@ -312,8 +362,9 @@
           delete video.dataset.festivalManaged;
           delete video.dataset.festivalMediaId;
           delete video.dataset.festivalBuiltin;
-          card.classList.remove('has-owner-festival-video','pdk-video-ready','pdk-video-fallback');
-          if (scene) scene.style.display = '';
+          card.classList.remove('has-owner-festival-video','pdk-video-ready','pdk-video-fallback','pdk-video-pending');
+          card.classList.add('pdk-video-no-media');
+          if (scene) scene.style.display = 'none';
           if (holidayLabel) {
             holidayLabel.textContent = t('No video uploaded · ','Video မတင်ရသေးပါ · ')+event.title;
             holidayLabel.hidden = false;
@@ -322,9 +373,9 @@
           }
           return;
         }
+        bindVideoPlayback(card,video);
         if (current !== url) {
           card.classList.remove('pdk-video-ready','pdk-video-fallback');
-          bindVideoPlayback(card,video);
           video.pause();
           if (source) source.src = url; else video.src = url;
           delete video.dataset.festivalManaged;
@@ -354,10 +405,11 @@
       }
 
       const url = await signedUrl(row.blob_path);
+      prioritizeVideoFetch(url);
       if(holidayLabel){holidayLabel.textContent=row.festival_name;holidayLabel.hidden=false;holidayLabel.classList.add('is-special');holidayLabel.classList.remove('is-holiday');}
+      bindVideoPlayback(card,video);
       if (current !== url) {
         card.classList.remove('pdk-video-ready','pdk-video-fallback');
-        bindVideoPlayback(card,video);
         video.pause();
         if (source) source.src = url; else video.src = url;
         delete video.dataset.festivalBuiltin;
@@ -378,6 +430,8 @@
       if (scene) scene.style.display = 'none';
       card.classList.add('has-owner-festival-video');
     } catch (error) {
+      card.classList.remove('pdk-video-pending','pdk-video-ready','pdk-video-fallback');
+      card.classList.add('pdk-video-no-media');
       console.warn('Festival video sync failed:',error);
     }
   }
