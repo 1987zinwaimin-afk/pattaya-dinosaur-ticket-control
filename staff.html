@@ -4522,7 +4522,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  }
  Promise.allSettled(backgroundTasks);
 }
-// Staff ID lookup: existing IDs fill the registered name; new IDs remain available for self-registration.
+// Staff ID lookup: only Owner-approved directory IDs may sign in; unknown IDs must be added by Owner.
 let staffNameLookupTimer=null,staffNameLookupSequence=0,staffLookupError=null,staffLookupCompletedId='';
 let staffSessionCreationPromise=null;
 async function ensureStaffLookupSession(){
@@ -4559,7 +4559,7 @@ async function lookupStaffNameById(){
  if(hint)hint.textContent='Checking Staff ID…';
  if(err)err.textContent='';
  if(!staffId){
-  if(hint)hint.textContent='Enter an existing Staff ID to fill the registered name automatically. For a new ID, enter any available number and your name.';
+  if(hint)hint.textContent='Enter your Owner-approved Staff ID. The registered name and department will be filled automatically.';
   return;
  }
  if(staffId.length<2||staffId.length>32||!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(staffId)){
@@ -4587,10 +4587,13 @@ async function lookupStaffNameById(){
    if(departmentSelect&&['all','sale','entry','playing','event'].includes(data.department))departmentSelect.value=data.department;
    if(hint)hint.textContent='✓ Existing Staff ID verified. Registered name and department filled automatically.';
   }else{
-   // Keep any manually entered name for a new Staff ID.
-   nameInput.readOnly=false;
-   nameInput.placeholder='Enter your name for this new Staff ID';
-   if(hint)hint.textContent='New Staff ID available. Enter your name to create the account.';
+   // Unknown IDs cannot self-register. Owner must create the directory entry first.
+   nameInput.value='';
+   nameInput.readOnly=true;
+   nameInput.placeholder='Owner approval required';
+   nameInput.dataset.resolvedStaffId='';
+   staffLookupError=new Error('This Staff ID is not approved by Owner. Please contact Owner.');
+   if(hint)hint.textContent='This Staff ID is not approved by Owner. Please contact Owner.';
   }
   // Mark completion only for the latest lookup of the exact ID currently in the field.
   if(sequence===staffNameLookupSequence&&idInput.value.trim().toUpperCase()===staffId.toUpperCase())staffLookupCompletedId=staffId.toUpperCase();
@@ -4651,7 +4654,7 @@ document.getElementById('authForm').onsubmit=async e=>{
   if(staffLookupError&&!nameInput.value.trim())throw staffLookupError;
   if(staffLookupCompletedId!==staffId.toUpperCase()&&!nameInput.value.trim())throw new Error('Staff ID verification has not finished yet. Please wait and try again.');
   const name=nameInput.value.trim();
- if(!staffId||!name){err.textContent='Please enter a Staff ID. Existing IDs fill the name automatically; for a new ID, enter your name.';return}
+ if(!staffId||!name){err.textContent='Please enter an Owner-approved Staff ID. Contact Owner if your ID is not listed.';return}
  if(document.getElementById('authName').dataset.resolvedStaffId&&document.getElementById('authName').dataset.resolvedStaffId!==staffId.toUpperCase()){err.textContent='Staff ID changed. Please verify the ID again.';return}
  err.textContent='Checking Staff ID…';
   // Reuse the saved anonymous identity after a failed attempt; never create a new Auth user on every retry.
