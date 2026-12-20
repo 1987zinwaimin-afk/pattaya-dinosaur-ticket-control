@@ -3848,10 +3848,11 @@ const T={en:{types:'Ticket types',qty:'Total quantity',value:'Inventory value',a
 let lang=localStorage.getItem('tctl-lang')||'en',page='sale',tickets=readTickets(),lastInput={},theme=localStorage.getItem('tctl-theme-staff')||'dark';if(theme==='emerald'||theme==='midnight'||theme==='luxury'){theme='dark';localStorage.setItem('tctl-theme-staff',theme);}
 const staffDepartmentLabels={sale:'Sale Department',entry:'Entry Department',playing:'Playing Department',event:'Event Department',all:'All Department'};
 let selectedStaffDepartment='sale';
-let staffEventTicketsAllowed=false,staffEventTicketsPermissionLoaded=false,staffEventTicketsPermissionPromise=null;
+let staffEventTicketsAllowed=false,staffEventTicketsPermissionLoaded=false,staffEventTicketsPermissionPromise=null,staffEventTicketsPermissionUserId=null;
 async function ensureStaffEventTicketsAccess(force=false){
  if(STAFF_MODE){staffEventTicketsPermissionLoaded=true;staffEventTicketsAllowed=false;return false}
  if(currentRole!=='staff'||!currentUser)return false;
+ if(staffEventTicketsPermissionUserId!==currentUser.id){staffEventTicketsPermissionUserId=currentUser.id;staffEventTicketsPermissionLoaded=false;staffEventTicketsAllowed=false}
  if(!force&&staffEventTicketsPermissionLoaded)return staffEventTicketsAllowed;
  if(staffEventTicketsPermissionPromise)return staffEventTicketsPermissionPromise;
  staffEventTicketsPermissionPromise=(async()=>{
