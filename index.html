@@ -4751,11 +4751,12 @@ window.addEventListener('unhandledrejection',function(e){try{const r=e.reason;wi
 </script>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>if(!window.supabase){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')}</script>
-<script src="/preview-readonly.js"></script>
 <script>
 window.__ownerBootDiagnostics.stage="main-script-start";
-const SUPABASE_URL="https://tlefnqzpilajeuyysujb.supabase.co";
-const SUPABASE_KEY="sb_publishable_7A7k-Dh3I7r3Gxk7EaakOQ_GLDon5wm";
+const PDK_IS_PRODUCTION = window.location.hostname === 'pattaya-dinosaur-ticket-control.vercel.app';
+const SUPABASE_URL = PDK_IS_PRODUCTION ? "https://tlefnqzpilajeuyysujb.supabase.co" : "https://mwctmwcdhlbowrovdluw.supabase.co";
+const SUPABASE_KEY = PDK_IS_PRODUCTION ? "sb_publishable_7A7k-Dh3I7r3Gxk7EaakOQ_GLDon5wm" : "sb_publishable_UbkUEnXxenkntKZ3J8LOyw_ropEBYNk";
+window.__PDK_DATABASE_ENV__ = PDK_IS_PRODUCTION ? 'production' : 'test';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'ticket-control-owner-auth-v1'}});
 let authMode="signin",currentUser=null,currentRole="staff",cloudReady=false,cloudChannel=null;
 const DEPTS=[{id:'sale',en:'Sale Ticket Department',th:'แผนกจำหน่ายตั๋ว',my:'လက်မှတ်အရောင်းဌာန',icon:'🎟️'},{id:'entry',en:'Entry Ticket Department',th:'แผนกบัตรเข้าชม',my:'ဝင်ခွင့်လက်မှတ်ဌာန',icon:'🎫'},{id:'playing',en:'Playing Ticket Department',th:'แผนกบัตรเครื่องเล่น',my:'ကစားစရာလက်မှတ်ဌာန',icon:'🎮'},{id:'event',en:'Event Ticket Department',th:'แผนกบัตรกิจกรรม',my:'ပွဲလက်မှတ်ဌာန',icon:'🎪'}];
