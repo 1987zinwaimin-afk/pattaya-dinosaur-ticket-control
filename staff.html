@@ -3850,7 +3850,6 @@ const staffDepartmentLabels={sale:'Sale Department',entry:'Entry Department',pla
 let selectedStaffDepartment='sale';
 let staffEventTicketsAllowed=false;
 async function ensureStaffEventTicketsAccess(){
- if(STAFF_MODE)return false;
  if(currentRole!=='staff'||!currentUser)return false;
  let staffId=String(currentStaffId||'').trim().toUpperCase();
  if(!staffId){
@@ -4496,7 +4495,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  if(!claimedIdentity||String(claimedIdentity).toUpperCase()!==String(identityStaffId).toUpperCase()){
   throw new Error('Staff session could not be reconnected. Please log in again.');
  }
- currentRole=profile.role;currentStaffId=profile.staff_id||null;
+ currentRole=profile.role;currentStaffId=profile.staff_id||null;staffEventTicketsAllowed=false;try{await ensureStaffEventTicketsAccess()}catch(eventAccessError){staffEventTicketsAllowed=false;console.warn('Event Tickets access could not be loaded; access remains disabled:',eventAccessError?.message||eventAccessError)}
   chatPresenceStart().catch(error=>console.warn('Staff Team Chat presence startup failed:',error?.message||error));
  // Refresh an existing background push subscription as soon as the Staff identity is verified.
  // This is non-blocking and never changes login, ticket, or payroll data.
@@ -5036,7 +5035,7 @@ function syncSidebarProfile(profile){
 }
 
 function navRender(){
- const visiblePages=PAGES.filter(p=>p.id==='myprofile'||p.id==='dashboard'||p.id==='chat'||p.id==='archive'||p.id==='payroll'||p.id==='settings'||(p.id==='customer-visits'&&['entry','all'].includes(selectedStaffDepartment))||(p.id==='train'&&['playing','all'].includes(selectedStaffDepartment))||(['sale','entry','playing'].includes(p.id)&&(selectedStaffDepartment==='all'||p.id===selectedStaffDepartment)));
+ const visiblePages=PAGES.filter(p=>p.id==='myprofile'||p.id==='dashboard'||p.id==='chat'||p.id==='archive'||p.id==='payroll'||p.id==='settings'||(p.id==='customer-visits'&&['entry','all'].includes(selectedStaffDepartment))||(p.id==='train'&&['playing','all'].includes(selectedStaffDepartment))||(p.id==='event'&&staffEventTicketsAllowed)||(['sale','entry','playing'].includes(p.id)&&(selectedStaffDepartment==='all'||p.id===selectedStaffDepartment)));
  const fixedLabels={sale:{en:'Sale Ticket Department',th:'แผนกจำหน่ายตั๋ว',my:'လက်မှတ်အရောင်းဌာန'},entry:{en:'Entry Ticket Department',th:'แผนกบัตรเข้าชม',my:'ဝင်ခွင့်လက်မှတ်ဌာန'},playing:{en:'Playing Ticket Department',th:'แผนกบัตรเครื่องเล่น',my:'ကစားစရာလက်မှတ်ဌာန'},event:{en:'Event Ticket Department',th:'แผนกบัตรกิจกรรม',my:'ပွဲလက်မှတ်ဌာန'},payroll:{en:'My Payroll',th:'เงินเดือนของฉัน',my:'ကျွန်ုပ်၏လစာ'},settings:{en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်များ'},'customer-visits':{en:'Customer Visits',th:'บันทึกผู้เข้าชม',my:'ဧည့်သည်မှတ်တမ်း'},train:{en:'Garden Train',th:'Garden Train',my:'Garden Train'}};
  const labelFor=p=>fixedLabels[p.id]?.[lang]||p[lang]||p.en;
  const groups=[
@@ -5048,19 +5047,17 @@ function navRender(){
  loadSidebarProfile();
  nav.innerHTML=groups.map(group=>{const items=visiblePages.filter(p=>group.ids.includes(p.id));if(!items.length)return '';return '<section class="pdk-nav-group"><div class="pdk-nav-group-title">'+(group.label[lang]||group.label.en)+'</div>'+items.map(p=>'<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'">'+p.icon+' '+labelFor(p)+'</button>').join('')+'</section>'}).join('')+'<button type="button" id="staffLogout" style="margin-top:12px;border:1px solid #d36b78;color:#ffdce0;background:#54212b">↪ Logout</button>';
  document.querySelectorAll('#nav [data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
- document.getElementById('staffLogout').onclick=async()=>{if(!confirm('Log out of Staff Ticket Control?'))return;try{await recordStaffActivity(false,false)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await sendStaffOwnerNotification('logout')}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await sb.auth.signOut();if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');return}if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';document.getElementById('authScreen').style.display='grid';document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
+ document.getElementById('staffLogout').onclick=async()=>{if(!confirm('Log out of Staff Ticket Control?'))return;try{await recordStaffActivity(false,false)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await sendStaffOwnerNotification('logout')}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await sb.auth.signOut();if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');return}if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';document.getElementById('authScreen').style.display='grid';document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';staffEventTicketsAllowed=false;page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
 }
 function go(p){
  if(p==='event'){
-  if(STAFF_MODE)return;
   ensureStaffEventTicketsAccess().then(allowed=>{
    if(!allowed){alert('Event Tickets access is disabled for your Staff ID. Please ask Owner to enable it.');return}
    page='event';const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render();
   }).catch(error=>alert('Could not verify Event Tickets access: '+(error.message||error)));
   return;
  }
- if(STAFF_MODE&&p==='event')return;
- if(STAFF_MODE&&!['myprofile','dashboard','chat','archive','sale','entry','playing','train','monthly','payroll','settings','customer-visits'].includes(p))return;
+ if(STAFF_MODE&&!['myprofile','dashboard','chat','archive','sale','entry','playing','event','train','monthly','payroll','settings','customer-visits'].includes(p))return;
  page=p;const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render()
 }
 
@@ -5993,8 +5990,8 @@ function renderArchivedTickets(){
  search.oninput=filter;dept.onchange=filter;
  root.querySelectorAll('[data-restore-ticket]').forEach(btn=>btn.onclick=()=>restoreTicket(btn.dataset.restoreTicket));
 }
-function render(){if(page==='chat'&&document.getElementById('pageContent')?.dataset.uiPage==='team-chat'&&document.getElementById('pageContent')?.children.length)return;if(STAFF_MODE&&page==='event')page=selectedStaffDepartment;if(STAFF_MODE&&!['myprofile','dashboard','chat','archive','sale','entry','playing' ,'train','monthly','payroll','settings','customer-visits'].includes(page))page=selectedStaffDepartment;if(page==='customer-visits'&&!['entry','all'].includes(selectedStaffDepartment))page=selectedStaffDepartment;navRender();let p=PAGES.find(x=>x.id===page);document.getElementById('pageTitle').textContent=p?(p[lang]||p.en):'Ticket Control';document.getElementById('language').value=lang;
-let visible=dep()?departmentTickets():(STAFF_MODE?(selectedStaffDepartment==='all'?tickets.filter(t=>!t.isArchived&&['sale','entry','playing'].includes(t.department)):tickets.filter(t=>!t.isArchived&&t.department===selectedStaffDepartment)):tickets.filter(t=>!t.isArchived));
+function render(){if(page==='chat'&&document.getElementById('pageContent')?.dataset.uiPage==='team-chat'&&document.getElementById('pageContent')?.children.length)return;if(STAFF_MODE&&page==='event'&&!staffEventTicketsAllowed)page=selectedStaffDepartment;if(STAFF_MODE&&!['myprofile','dashboard','chat','archive','sale','entry','playing','event','train','monthly','payroll','settings','customer-visits'].includes(page))page=selectedStaffDepartment;if(page==='customer-visits'&&!['entry','all'].includes(selectedStaffDepartment))page=selectedStaffDepartment;navRender();let p=PAGES.find(x=>x.id===page);document.getElementById('pageTitle').textContent=p?(p[lang]||p.en):'Ticket Control';document.getElementById('language').value=lang;
+let visible=dep()?departmentTickets():(STAFF_MODE?(selectedStaffDepartment==='all'?tickets.filter(t=>!t.isArchived&&(['sale','entry','playing'].includes(t.department)||(staffEventTicketsAllowed&&t.department==='event'))):tickets.filter(t=>!t.isArchived&&t.department===selectedStaffDepartment)):tickets.filter(t=>!t.isArchived));
 let total=visible.reduce((a,t)=>a+t.quantity,0),value=visible.reduce((a,t)=>a+t.quantity*(t.price||0),0);
 document.getElementById('stats').innerHTML='<div class="stat"><span>'+tr('types')+'</span><strong>'+visible.length+'</strong></div><div class="stat"><span>'+tr('qty')+'</span><strong>'+total.toLocaleString()+'</strong></div><div class="stat"><span>'+tr('value')+'</span><strong>'+money(value)+'</strong></div>';
 document.getElementById('stats').style.display=dep()?'':'none';
@@ -6005,7 +6002,7 @@ function renderStaffDashboard(visible){
  const scoped=selectedStaffDepartment==='event'?scopedBase.filter(t=>!!selectedStaffEventLocationId&&String(t.location||'')==='event:'+selectedStaffEventLocationId):scopedBase;
  const quantity=scoped.reduce((sum,t)=>sum+Number(t.quantity||0),0);
  const value=scoped.reduce((sum,t)=>sum+Number(t.quantity||0)*Number(t.price||0),0);
- const departmentList=selectedStaffDepartment==='all'?DEPTS.filter(d=>['sale','entry','playing'].includes(d.id)):DEPTS.filter(d=>d.id===selectedStaffDepartment);
+ const departmentList=selectedStaffDepartment==='all'?DEPTS.filter(d=>['sale','entry','playing'].includes(d.id)||(staffEventTicketsAllowed&&d.id==='event')):DEPTS.filter(d=>d.id===selectedStaffDepartment);
  const label=(en,th,my)=>lang==='my'?my:lang==='th'?th:en;
  const fmt=n=>Number(n||0).toLocaleString();
  const deptCards=departmentList.map(d=>{
