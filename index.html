@@ -4636,6 +4636,127 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
 #appDateTime.pdk-video-no-media .pdk-festival-video{display:none!important;visibility:hidden!important;opacity:0!important}
 #appDateTime .app-datetime-zone{display:none!important}
 </style>
+
+<style id="pdk-premium-compact-ui-ux-v1">
+:root{
+ --pdk-teal:#25c2ae;--pdk-teal-strong:#159b8c;--pdk-teal-soft:rgba(37,194,174,.14);
+ --pdk-surface:#0c2238;--pdk-surface-raised:#122d47;--pdk-border:#294b64;
+ --pdk-focus:rgba(37,194,174,.28);
+}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+ background:radial-gradient(ellipse at 50% 0%,rgba(20,87,105,.28),transparent 44%),var(--bg);
+}
+button,input,select,textarea{font-family:inherit}
+button{
+ min-height:44px;border-radius:12px;padding:10px 13px;
+ transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s;
+}
+button:not(.gold):not(.red):not(.danger):not(.delete):not(.blue){
+ background:linear-gradient(145deg,#17465a,#102c45);
+ border-color:#326478;
+}
+button:not(.gold):not(.red):not(.danger):not(.delete):not(.blue):hover{
+ border-color:var(--pdk-teal);filter:brightness(1.08);
+}
+button.gold{box-shadow:0 3px 10px rgba(220,165,59,.14)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:2px solid var(--pdk-teal);outline-offset:2px;
+}
+input,select,textarea{
+ min-height:44px;padding:10px 12px;border-radius:11px;
+ border-color:#35546c;background:#071b2d;
+}
+input:focus,select:focus,textarea:focus{
+ border-color:var(--pdk-teal);box-shadow:0 0 0 3px var(--pdk-focus);
+}
+label{font-size:13px;margin:8px 0 5px}
+.top{
+ gap:9px;padding:9px 12px;
+ background:rgba(7,23,43,.94);border-bottom-color:rgba(37,194,174,.22);
+}
+.brand h1{letter-spacing:.01em}
+.brand small{font-size:12px}
+.hamb{min-width:44px;min-height:44px;border-radius:12px;padding:8px;font-size:21px}
+.report-icon-btn{width:48px;min-width:48px;height:48px;padding:8px;border-radius:13px}
+.report-icon-btn svg{width:22px;height:22px}
+.wrap{padding:14px 14px 38px}
+.stats{gap:8px;margin:12px 0}
+.stat,.panel{
+ padding:12px;border-radius:15px;border-color:var(--pdk-border);
+ background:linear-gradient(150deg,rgba(18,48,72,.97),rgba(10,30,49,.98));
+ box-shadow:0 5px 16px rgba(0,0,0,.16);
+}
+.stat span{font-size:12px;letter-spacing:.01em}
+.stat strong{font-size:clamp(18px,2.4vw,23px);color:#53d8c5;margin-top:3px}
+.section-title{color:#eaf5f8;letter-spacing:.01em}
+.section-title:after{background:linear-gradient(90deg,var(--pdk-teal),transparent)}
+.cards{gap:10px}
+.ticket{border-radius:15px;border-color:var(--pdk-border)}
+.ticket-body{padding:11px}
+.ticket h3{font-size:15px;line-height:1.3}
+.ticket-actions{gap:7px}
+.ticket-actions button{min-height:44px;border-radius:11px}
+.side{
+ padding:18px 14px;background:linear-gradient(180deg,#0b243b,#071a2d);
+ border-right-color:rgba(37,194,174,.28);
+}
+.side h2{color:#55d7c4;font-size:19px;margin:8px 8px 16px}
+.nav{gap:6px}
+.nav button{
+ min-height:44px;padding:10px 12px;border-radius:11px;
+ background:rgba(20,54,78,.74);border-color:rgba(89,133,153,.35);
+ box-shadow:none;font-size:14px;
+}
+.nav button.active{
+ background:linear-gradient(135deg,#1aa995,#117c78);
+ border-color:#4edbc8;color:#fff;box-shadow:0 4px 12px rgba(16,155,140,.2);
+}
+.modal{padding:12px}
+.modalbox{
+ padding:17px;border-radius:18px;border-color:#3a6379;
+ background:linear-gradient(155deg,#112f49,#091d31);
+}
+.modalbox h2{font-size:20px}
+.modal-actions{gap:8px}
+.modal-actions button{flex:1;min-height:44px}
+.notice{padding:10px 12px;border-radius:12px}
+.empty{padding:30px 14px;border-radius:15px}
+.search{margin:10px 0}
+.actions{gap:7px;margin:10px 0}
+.actions button{min-height:44px}
+table{border-collapse:separate;border-spacing:0}
+th,td{padding:9px 10px}
+:where(.panel,.stat,.ticket,.modalbox,.side) a{ text-underline-offset:3px }
+@media(max-width:760px){
+ .top{padding:8px 9px;gap:7px}
+ .brand h1{font-size:clamp(16px,4vw,21px)}
+ .brand small{font-size:11px}
+ .wrap{padding:11px 10px 32px}
+ .stats{gap:7px;margin:10px 0}
+ .stat{padding:9px;border-radius:12px}
+ .stat strong{font-size:18px}
+ .panel{padding:11px;border-radius:13px}
+ .cards{gap:8px}
+ .ticket-body{padding:9px}
+ .actions{gap:6px}
+ .actions button{min-width:0}
+}
+@media(max-width:380px){
+ .wrap{padding-left:8px;padding-right:8px}
+ .stats{gap:5px}
+ .stat{padding:8px}
+ .stat span{font-size:11px}
+ .stat strong{font-size:16px}
+}
+@media(hover:hover){
+ .panel,.stat,.ticket{transition:border-color .16s,box-shadow .16s}
+ .panel:hover,.stat:hover,.ticket:hover{border-color:rgba(37,194,174,.42)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+</style>
 </head>
 <body>
 <header class="top brand-header"><img class="brand-banner" src="/file_000000002a408207ab0d9bef49f92c89.png" alt="Pattaya Dinosaur Kingdom" fetchpriority="high"><span class="green-dino-cover" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="none"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b9d35"/><stop offset=".55" stop-color="#245b28"/><stop offset="1" stop-color="#103b25"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bbd45"/><stop offset=".6" stop-color="#3f792d"/><stop offset="1" stop-color="#174629"/></linearGradient></defs><path d="M0 70 Q10 43 26 49 Q34 20 48 37 Q57 5 72 30 Q90 13 94 42 Q112 28 120 55 L120 70Z" fill="#173f27"/><g fill="url(#leafA)" stroke="#163d24" stroke-width="1.2"><path d="M9 70 Q-2 34 17 7 Q31 34 9 70Z"/><path d="M26 70 Q12 30 38 1 Q47 36 26 70Z"/><path d="M48 70 Q32 29 58 4 Q68 38 48 70Z"/><path d="M69 70 Q55 31 82 7 Q91 42 69 70Z"/><path d="M91 70 Q78 39 105 14 Q111 45 91 70Z"/><path d="M109 70 Q96 47 117 28 Q124 52 109 70Z"/></g><g fill="url(#leafB)" stroke="#1b4b29" stroke-width="1"><path d="M4 66 Q17 37 32 40 Q25 62 4 66Z"/><path d="M30 67 Q42 38 59 39 Q51 62 30 67Z"/><path d="M57 68 Q72 38 89 43 Q78 64 57 68Z"/><path d="M83 69 Q99 45 116 49 Q105 67 83 69Z"/></g><g stroke="#b2c96a" stroke-width="1" opacity=".65" fill="none"><path d="M9 68L17 10M26 68L38 4M48 68L58 7M69 68L82 10M91 68L105 17"/></g></svg></span><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="ownerEmergencyAlarmHeader" class="owner-emergency-alarm-header" aria-label="Send Emergency Alarm to all Normal Staff" title="Emergency Alarm" hidden>🚨</button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
