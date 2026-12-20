@@ -9467,7 +9467,6 @@ html.pdk-staff-normal-video-off #pageContent[data-ui-page="staff-dashboard"]>.st
    return label;
   };
   const test=document.createElement('button');test.type='button';test.textContent='▶ '+t.test;test.style.cssText='min-height:42px;padding:9px 13px;border:1px solid #e9c36f;border-radius:10px;background:linear-gradient(135deg,#fff0b5,#ffd05c);color:#17283d;font-weight:800';
-  test.addEventListener('click',()=>{if(prefs.sound)playClick();if(prefs.vibration&&typeof navigator.vibrate==='function')navigator.vibrate(35)});
   const note=document.createElement('p');note.textContent=t.note;note.style.cssText='margin:9px 0 0;font-size:11px;line-height:1.5;color:#afc4d9';
   section.append(heading,makeToggle('pdkButtonSound',t.sound,t.soundDesc,prefs.sound),makeToggle('pdkButtonVibration',t.vibration,t.vibrationDesc,prefs.vibration),test,note);
   const first=root.firstElementChild;
