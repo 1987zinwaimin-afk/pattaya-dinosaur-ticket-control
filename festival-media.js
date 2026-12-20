@@ -334,9 +334,9 @@
           }
           return;
         }
+        bindVideoPlayback(card,video);
         if (current !== url) {
           card.classList.remove('pdk-video-ready','pdk-video-fallback');
-          bindVideoPlayback(card,video);
           video.pause();
           if (source) source.src = url; else video.src = url;
           delete video.dataset.festivalManaged;
@@ -367,9 +367,9 @@
 
       const url = await signedUrl(row.blob_path);
       if(holidayLabel){holidayLabel.textContent=row.festival_name;holidayLabel.hidden=false;holidayLabel.classList.add('is-special');holidayLabel.classList.remove('is-holiday');}
+      bindVideoPlayback(card,video);
       if (current !== url) {
         card.classList.remove('pdk-video-ready','pdk-video-fallback');
-        bindVideoPlayback(card,video);
         video.pause();
         if (source) source.src = url; else video.src = url;
         delete video.dataset.festivalBuiltin;
