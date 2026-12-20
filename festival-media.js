@@ -240,11 +240,16 @@
       // for both Owner and Staff instead of requiring a separate upload per date.
       const staffDateTime = !!card.closest('#pdkStaffDateTimeDock');
       let normalVideoDisabled = false;
-      if (!staffDateTime && !selected.title) {
-        try { normalVideoDisabled = localStorage.getItem('pdk-owner-normal-day-video-v1') === 'off'; } catch (_) {}
+      if (!selected.title) {
+        const preferenceKey = staffDateTime
+          ? 'pdk-staff-normal-day-video-v1'
+          : 'pdk-owner-normal-day-video-v1';
+        try { normalVideoDisabled = localStorage.getItem(preferenceKey) === 'off'; } catch (_) {}
       }
-      card.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled);
-      document.documentElement.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled);
+      card.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled && !staffDateTime);
+      card.classList.toggle('pdk-staff-normal-video-off',normalVideoDisabled && staffDateTime);
+      document.documentElement.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled && !staffDateTime);
+      document.documentElement.classList.toggle('pdk-staff-normal-video-off',normalVideoDisabled && staffDateTime);
       let row = selected.title
         ? (rows.find(x => x.festival_date === selected.date && String(x.festival_name || '').trim().toLowerCase() === String(selected.title || '').trim().toLowerCase() && x.festival_kind !== 'normal')
           || (staffDateTime
