@@ -11,6 +11,7 @@
   // Supabase backend. Preview writes therefore affect the shared live database.
   const isPreviewEnvironment = () => false;
   const signedUrlCache = new Map();
+  const activeMediaCache = new Map();
   let mediaRows = [];
   let seed2027 = [];
   let lastCalendarYear = null;
@@ -188,6 +189,22 @@
     return mediaRows;
   }
 
+  async function fetchActiveMedia(date, force) {
+    if (!currentUser || !sb) return [];
+    const cached = activeMediaCache.get(date);
+    if (!force && cached && cached.expires > Date.now()) return cached.rows;
+    // Fetch only the selected date and the shared Normal-day video instead of
+    // downloading every festival record before the Date & Time video can start.
+    const {data,error} = await sb.from('festival_media')
+      .select('id,festival_date,festival_name,festival_kind,festival_theme,display_time,blob_path,content_type,file_size_bytes')
+      .or('festival_date.eq.'+date+',festival_kind.eq.normal')
+      .order('festival_date',{ascending:false});
+    if (error) throw error;
+    const rows = data || [];
+    activeMediaCache.set(date,{rows,expires:Date.now()+30000});
+    return rows;
+  }
+
   async function signedUrl(path) {
     const cached = signedUrlCache.get(path);
     if (cached && cached.expires > Date.now()) return cached.url;
@@ -218,10 +235,15 @@
 
   function bindVideoPlayback(card, video) {
     if (video.dataset.festivalPlaybackBound) return;
-    video.addEventListener('playing',()=>{
+    const markReady = () => {
       card.classList.remove('pdk-video-pending','pdk-video-no-media','pdk-video-fallback');
       card.classList.add('pdk-video-ready');
-    });
+    };
+    // loadeddata means the first frame is decoded; don't wait for the later
+    // "playing" event before revealing the video card to the user.
+    video.addEventListener('loadeddata',markReady);
+    video.addEventListener('canplay',markReady);
+    video.addEventListener('playing',markReady);
     video.addEventListener('error',()=>{
       card.classList.remove('pdk-video-pending','pdk-video-ready','pdk-video-fallback');
       card.classList.add('pdk-video-no-media');
@@ -252,7 +274,7 @@
     document.documentElement.classList.toggle('pdk-owner-normal-video-off',normalVideoDisabled && !staffDateTime);
     document.documentElement.classList.toggle('pdk-staff-normal-video-off',normalVideoDisabled && staffDateTime);
     try {
-      const rows = await fetchMedia(!!force);
+      const rows = await fetchActiveMedia(selected.date,!!force);
       const normalRows = rows
         .filter(x => x.festival_kind === 'normal')
         .sort((a,b) => b.festival_date.localeCompare(a.festival_date));
