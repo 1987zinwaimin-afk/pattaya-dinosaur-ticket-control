@@ -5217,8 +5217,8 @@ async function createStaffCustomerVisitReportBlob(rows,date){
 async function getStaffCustomerVisitReportData(){const date=document.getElementById('staffCvFilter')?.value||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const {data,error}=await sb.from('customer_visit_logs').select('id,visit_date,group_number,group_name,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status').eq('visit_date',date).order('group_number',{ascending:true});if(error)throw error;return {rows:data||[],date}}
 async function createStaffCustomerVisitReportBlobs(rows,date){
  const reportT=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
- const list=Array.isArray(rows)?rows:[],width=1200,pad=36,top=330,rowH=58,headerH=56,perPage=20;
- const pageCount=Math.max(1,Math.ceil(list.length/perPage)),sum=k=>list.reduce((n,x)=>n+(Number(x[k])||0),0),total=sum('total_visitors'),thai=sum('thai_visitors'),foreign=sum('foreign_visitors'),review=sum('review_visitors');
+ const list=Array.isArray(rows)?rows:[],width=1200,pad=36,top=330,rowH=58,headerH=56;
+ const pageCount=Math.max(1,Math.min(3,Math.ceil(list.length/20))),perPage=Math.ceil(list.length/pageCount),sum=k=>list.reduce((n,x)=>n+(Number(x[k])||0),0),total=sum('total_visitors'),thai=sum('thai_visitors'),foreign=sum('foreign_visitors'),review=sum('review_visitors');
  const reportDateParts=String(date).split('-'),reportDateLabel=reportDateParts.length===3?reportDateParts[2]+'.'+reportDateParts[1]+'.'+reportDateParts[0]:date;
  const timeFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const durationLabel=r=>{if(!r.exit_at)return reportT('Pending','รอดำเนินการ','ဆိုင်းငံ့');const mins=Math.max(0,Math.floor((new Date(r.exit_at)-new Date(r.entry_at))/60000));const h=Math.floor(mins/60),m=mins%60;return h?String(h)+' hr '+String(m)+' min':String(m)+' min'};
