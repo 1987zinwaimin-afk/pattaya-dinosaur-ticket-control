@@ -10879,3 +10879,78 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
   }
 }
 </style>
+
+<script id="pdk-button-feedback-owner-v1">
+(function(){
+ const ROLE='owner',KEY='pdk-button-feedback-'+ROLE+'-v1';
+ if(window.__pdkButtonFeedbackBound===ROLE)return;
+ window.__pdkButtonFeedbackBound=ROLE;
+ const defaults={sound:false,vibration:false};
+ function read(){
+  try{return Object.assign({},defaults,JSON.parse(localStorage.getItem(KEY)||'{}'))}
+  catch(_){return {...defaults}}
+ }
+ let prefs=read(),audioContext=null;
+ function playClick(){
+  try{
+   const Ctx=window.AudioContext||window.webkitAudioContext;
+   if(!Ctx)return;
+   if(!audioContext)audioContext=new Ctx();
+   if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+   const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();
+   osc.type='sine';osc.frequency.setValueAtTime(880,now);
+   gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.035,now+0.006);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.045);
+   osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+0.05);
+  }catch(error){console.debug('Button click sound unavailable:',error)}
+ }
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs))}catch(error){console.warn('Button feedback preference could not be saved:',error)}}
+ document.addEventListener('click',function(event){
+  const button=event.target&&event.target.closest&&event.target.closest('button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]');
+  if(!button||button.disabled||button.getAttribute('aria-disabled')==='true')return;
+  if(prefs.sound)playClick();
+  if(prefs.vibration&&typeof navigator.vibrate==='function'){try{navigator.vibrate(18)}catch(_){}}
+ },true);
+ function inject(){
+  const root=document.getElementById('pageContent');
+  if(!root||root.dataset.uiPage!=='settings'||root.querySelector('#pdkButtonFeedbackSettings'))return;
+  const lang=(localStorage.getItem('tctl-lang')||'en').toLowerCase();
+  const copy={
+   en:{title:'Button Feedback',desc:'Choose whether buttons give a short sound and vibration when tapped.',sound:'Button sound',soundDesc:'Play a soft click sound when you tap buttons.',vibration:'Button vibration',vibrationDesc:'Give a short vibration when you tap buttons (supported devices only).',test:'Test feedback',note:'Saved on this device for this account. Vibration depends on your phone and browser support.'},
+   th:{title:'เสียงและการสั่นของปุ่ม',desc:'เลือกให้ปุ่มมีเสียงสั้น ๆ และการสั่นเมื่อแตะ',sound:'เสียงปุ่ม',soundDesc:'เล่นเสียงคลิกเบา ๆ เมื่อแตะปุ่ม',vibration:'การสั่นของปุ่ม',vibrationDesc:'สั่นสั้น ๆ เมื่อแตะปุ่ม (เฉพาะอุปกรณ์ที่รองรับ)',test:'ทดสอบเสียงและการสั่น',note:'บันทึกไว้ในอุปกรณ์นี้ การสั่นขึ้นอยู่กับการรองรับของโทรศัพท์และเบราว์เซอร์'},
+   my:{title:'ခလုတ်အသံနှင့် တုန်ခါမှု',desc:'ခလုတ်နှိပ်သည့်အခါ အသံတိုနှင့် တုန်ခါမှု ထည့်ဖွင့်နိုင်ပါသည်။',sound:'ခလုတ်နှိပ်သံ',soundDesc:'ခလုတ်နှိပ်တိုင်း အသံပျော့လေး ထွက်စေမည်။',vibration:'ခလုတ်တုန်ခါမှု',vibrationDesc:'ခလုတ်နှိပ်တိုင်း ခဏတုန်ခါစေမည် (ထောက်ပံ့သောစက်များတွင်သာ)။',test:'အသံနှင့် တုန်ခါမှု စမ်းသပ်ရန်',note:'ဤစက်တွင်သာ သိမ်းဆည်းထားမည်။ တုန်ခါမှုရရှိခြင်းသည် ဖုန်းနှင့် Browser ပံ့ပိုးမှုအပေါ် မူတည်သည်။'}
+  };
+  const t=copy[lang]||copy.en;
+  const section=document.createElement('section');
+  section.id='pdkButtonFeedbackSettings';
+  section.className=ROLE==='owner'?'panel owner-settings-card':'staff-settings-section';
+  section.style.cssText='margin:12px 0;padding:14px;border:1px solid rgba(91,184,231,.38);border-radius:15px;background:linear-gradient(145deg,rgba(20,62,94,.98),rgba(7,28,51,.98));color:#f6f8fc';
+  const heading=document.createElement('div');heading.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:10px';
+  const icon=document.createElement('span');icon.textContent='🔊';icon.style.fontSize='23px';
+  const headingText=document.createElement('div');
+  const title=document.createElement('h3');title.textContent=t.title;title.style.cssText='margin:0;font-size:16px;color:#ffe08a';
+  const desc=document.createElement('p');desc.textContent=t.desc;desc.style.cssText='margin:4px 0 0;font-size:12px;color:#c7d9eb;line-height:1.45';
+  headingText.append(title,desc);heading.append(icon,headingText);
+  const makeToggle=(id,labelText,detail,checked)=>{
+   const label=document.createElement('label');label.style.cssText='display:flex;align-items:flex-start;gap:10px;padding:10px 0;cursor:pointer;border-top:1px solid rgba(160,195,220,.16)';
+   const input=document.createElement('input');input.type='checkbox';input.id=id;input.checked=checked;input.setAttribute('data-ui-feedback-control','');input.style.cssText='width:20px;height:20px;flex:0 0 20px;margin:2px 0 0;accent-color:#e9b94f';
+   const textWrap=document.createElement('span');textWrap.style.cssText='display:grid;gap:3px';
+   const strong=document.createElement('b');strong.textContent=labelText;strong.style.fontSize='13px';
+   const small=document.createElement('small');small.textContent=detail;small.style.cssText='font-size:11px;color:#afc4d9;line-height:1.4';
+   textWrap.append(strong,small);label.append(input,textWrap);
+   input.addEventListener('change',()=>{prefs[id==='pdkButtonSound'?'sound':'vibration']=input.checked;save()});
+   return label;
+  };
+  const test=document.createElement('button');test.type='button';test.textContent='▶ '+t.test;test.style.cssText='min-height:42px;padding:9px 13px;border:1px solid #e9c36f;border-radius:10px;background:linear-gradient(135deg,#fff0b5,#ffd05c);color:#17283d;font-weight:800';
+  const note=document.createElement('p');note.textContent=t.note;note.style.cssText='margin:9px 0 0;font-size:11px;line-height:1.5;color:#afc4d9';
+  section.append(heading,makeToggle('pdkButtonSound',t.sound,t.soundDesc,prefs.sound),makeToggle('pdkButtonVibration',t.vibration,t.vibrationDesc,prefs.vibration),test,note);
+  const first=root.firstElementChild;
+  if(first)first.insertAdjacentElement('afterend',section);else root.appendChild(section);
+ }
+ const root=document.getElementById('pageContent');
+ if(root){
+  new MutationObserver(inject).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ui-page']});
+  inject();
+ }
+ document.addEventListener('DOMContentLoaded',inject,{once:true});
+})();
+</script>
