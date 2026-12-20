@@ -9354,3 +9354,17 @@ html.pdk-staff-hide-brand-header body>main.wrap{padding-top:calc(var(--pdk-staff
   }
 }
 </style>
+
+<style id="pdk-staff-video-off-header-offset-v2">
+/* The dock is fixed: in OFF mode it is exactly 42px Date/Time + 42px controls.
+   Override the later fixed-header offset so page content starts immediately below it. */
+html.pdk-staff-hide-brand-header.pdk-staff-normal-video-off body>main.wrap{
+  padding-top:86px!important;
+  margin-top:0!important;
+}
+@media(max-width:700px){
+ html.pdk-staff-hide-brand-header.pdk-staff-normal-video-off body>main.wrap{
+   padding-top:84px!important;
+ }
+}
+</style>
