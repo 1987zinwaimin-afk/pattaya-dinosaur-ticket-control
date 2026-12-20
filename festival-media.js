@@ -218,14 +218,24 @@
 
   function bindVideoPlayback(card, video) {
     if (video.dataset.festivalPlaybackBound) return;
-    video.addEventListener('playing',()=>card.classList.add('pdk-video-ready'));
-    video.addEventListener('error',()=>card.classList.add('pdk-video-fallback'));
+    video.addEventListener('playing',()=>{
+      card.classList.remove('pdk-video-pending','pdk-video-no-media','pdk-video-fallback');
+      card.classList.add('pdk-video-ready');
+    });
+    video.addEventListener('error',()=>{
+      card.classList.remove('pdk-video-pending','pdk-video-ready','pdk-video-fallback');
+      card.classList.add('pdk-video-no-media');
+    });
     video.dataset.festivalPlaybackBound='1';
   }
 
   async function syncDateTimeVideo(force) {
     const card = document.getElementById('appDateTime');
     if (!card || !currentUser) return;
+    if (!card.classList.contains('pdk-video-ready')) {
+      card.classList.add('pdk-video-pending');
+      card.classList.remove('pdk-video-no-media','pdk-video-fallback');
+    }
     const selected = activeDateAndTitle();
     // Apply the Owner normal-day Video ON/OFF layout immediately and synchronously.
     // It only depends on the local setting, so it must not wait for (or fail with) the media fetch.
@@ -294,8 +304,9 @@
           delete video.dataset.festivalManaged;
           delete video.dataset.festivalMediaId;
           delete video.dataset.festivalBuiltin;
-          card.classList.remove('has-owner-festival-video','pdk-video-ready','pdk-video-fallback');
-          if (scene) scene.style.display = '';
+          card.classList.remove('has-owner-festival-video','pdk-video-ready','pdk-video-fallback','pdk-video-pending');
+          card.classList.add('pdk-video-no-media');
+          if (scene) scene.style.display = 'none';
           if (holidayLabel) holidayLabel.hidden = true;
           return;
         }
@@ -312,8 +323,9 @@
           delete video.dataset.festivalManaged;
           delete video.dataset.festivalMediaId;
           delete video.dataset.festivalBuiltin;
-          card.classList.remove('has-owner-festival-video','pdk-video-ready','pdk-video-fallback');
-          if (scene) scene.style.display = '';
+          card.classList.remove('has-owner-festival-video','pdk-video-ready','pdk-video-fallback','pdk-video-pending');
+          card.classList.add('pdk-video-no-media');
+          if (scene) scene.style.display = 'none';
           if (holidayLabel) {
             holidayLabel.textContent = t('No video uploaded · ','Video မတင်ရသေးပါ · ')+event.title;
             holidayLabel.hidden = false;
@@ -378,6 +390,8 @@
       if (scene) scene.style.display = 'none';
       card.classList.add('has-owner-festival-video');
     } catch (error) {
+      card.classList.remove('pdk-video-pending','pdk-video-ready','pdk-video-fallback');
+      card.classList.add('pdk-video-no-media');
       console.warn('Festival video sync failed:',error);
     }
   }
