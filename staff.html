@@ -9384,3 +9384,24 @@ html.pdk-staff-hide-brand-header.pdk-staff-normal-video-off body>main.wrap{
  }
 }
 </style>
+
+<style id="pdk-staff-video-off-dynamic-gap-v4">
+/* Use the measured fixed dock height, not a guessed pixel offset.
+   Keep the OFF-mode content directly below the real Date/Time + control bar. */
+html.pdk-staff-hide-brand-header.pdk-staff-normal-video-off body>main.wrap{
+  padding-top:var(--pdk-staff-header-height,89px)!important;
+  margin-top:0!important;
+}
+html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime{
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+}
+html.pdk-staff-normal-video-off #pdkStaffDateTimeDock .pdk-staff-datetime-controlbar{
+  min-height:44px!important;
+}
+html.pdk-staff-normal-video-off body>main.wrap>#pageContent{
+  margin-top:0!important;padding-top:0!important;
+}
+html.pdk-staff-normal-video-off #pageContent[data-ui-page="staff-dashboard"]>.staff-dash-head{
+  padding-top:0!important;margin-top:0!important;
+}
+</style>
