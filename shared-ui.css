@@ -1,0 +1,48 @@
+/* PDK Shared UI Foundation
+ * Loaded by both Owner and Staff. Presentation only: no auth, data, permissions,
+ * navigation, storage, or business logic is changed here.
+ */
+:root {
+  --pdk-ui-radius: 14px;
+  --pdk-ui-radius-small: 10px;
+  --pdk-ui-space: 10px;
+  --pdk-ui-focus: rgba(244, 202, 112, .72);
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { color: var(--text, #f4f7fb); }
+button, input, select, textarea { font: inherit; }
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--pdk-ui-focus);
+  outline-offset: 2px;
+}
+#pageContent { min-width: 0; }
+#pageContent .panel,
+#pageContent .stat,
+#pageContent .ticket {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#pageContent img { max-width: 100%; }
+#pageContent table { max-width: 100%; }
+@media (max-width: 520px) {
+  #pageContent .panel { min-width: 0; }
+  #pageContent input,
+  #pageContent select,
+  #pageContent textarea { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
