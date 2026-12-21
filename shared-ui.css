@@ -272,3 +272,18 @@ button[data-pdk-state="success"]{filter:brightness(1.12);box-shadow:0 0 0 2px rg
  .auth-card .auth-actions button.gold,.auth-card form>button.gold,
  .auth-card:has(.auth-error:not(:empty)){animation:none!important}
 }
+
+/* Unified non-blocking app notifications and PWA install help */
+.pdk-app-toast-host{position:fixed;z-index:2147483600;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,440px);display:grid;gap:8px;pointer-events:none}
+.pdk-app-toast{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border:1px solid rgba(110,204,197,.38);border-radius:15px;background:linear-gradient(145deg,rgba(14,47,69,.97),rgba(5,22,39,.98));color:#f5f8fc;box-shadow:0 14px 38px rgba(0,0,0,.38);font:600 13px/1.45 system-ui,sans-serif;animation:pdk-toast-in .24s cubic-bezier(.2,.8,.2,1) both;pointer-events:auto}
+.pdk-app-toast:before{content:"";flex:0 0 8px;width:8px;height:8px;margin-top:5px;border-radius:50%;background:#65d4c3;box-shadow:0 0 12px rgba(101,212,195,.6)}
+.pdk-app-toast.is-error:before{background:#ff8a82;box-shadow:0 0 12px rgba(255,138,130,.5)}
+.pdk-app-toast.is-warning:before{background:#f4ca70;box-shadow:0 0 12px rgba(244,202,112,.5)}
+@keyframes pdk-toast-in{from{opacity:0;transform:translateY(-9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.pdk-install-action{width:100%;margin:8px 0!important;min-height:44px;border:1px solid rgba(244,202,112,.38)!important;border-radius:12px!important;background:linear-gradient(110deg,rgba(244,202,112,.16),rgba(83,190,185,.12))!important;color:#ffe3a0!important;font-weight:750!important}
+.pdk-install-help{position:fixed;inset:0;z-index:2147483500;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,10,20,.76);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.pdk-install-help.open{display:flex}
+.pdk-install-help-card{position:relative;width:min(100%,390px);padding:25px 20px 18px;border:1px solid rgba(244,202,112,.42);border-radius:21px;background:linear-gradient(145deg,#123653,#071a2d);color:#f5f8fc;box-shadow:0 24px 70px rgba(0,0,0,.55);animation:pdk-install-card-in .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pdk-install-card-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.pdk-install-help-icon{font-size:28px;margin-bottom:8px}.pdk-install-help-card h2{margin:0 38px 9px 0;font-size:19px;color:#ffe3a0}.pdk-install-help-copy{font-size:13px;line-height:1.5;color:#dce8f1}.pdk-install-help-steps{padding-left:21px;margin:12px 0 18px;font-size:13px;line-height:1.65;color:#f4f7fa}.pdk-install-help-steps li{padding-left:3px;margin:5px 0}.pdk-install-help-close{position:absolute;top:11px;right:11px;width:36px;height:36px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:23px}.pdk-install-help-done{width:100%;min-height:44px;border:0;border-radius:12px;background:linear-gradient(110deg,#f4ca70,#ffe8aa);color:#17283a;font-weight:800}
+@media(prefers-reduced-motion:reduce){.pdk-app-toast,.pdk-install-help-card{animation:none!important}}
