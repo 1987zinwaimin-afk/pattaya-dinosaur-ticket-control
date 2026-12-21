@@ -4841,6 +4841,7 @@ th,td{padding:9px 10px}
  <div class="side-profile" id="pdkMoreProfileCard"><div class="side-profile-avatar">?</div><div class="side-profile-info"><div class="side-profile-name">My Profile</div><div class="side-profile-dob" hidden></div></div></div>
  <div class="menu-language-wrap pdk-more-language"><label class="menu-language-label" for="pdkMoreLanguage">Language / ภาษา</label><select class="menu-language" id="pdkMoreLanguage" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option><option value="my">မြန်မာ</option></select></div>
  <nav id="pdkOwnerMobileMoreNav"></nav>
+ <button type="button" class="pdk-more-action pdk-install-action" id="pdkOwnerMobileInstall">📲 Install App / Add to Home Screen</button>
  <button type="button" class="red pdk-more-logout" id="pdkMoreLogout">↪ Logout</button>
 </section>
 <nav id="pdkOwnerMobileTabs" aria-label="Main navigation">
@@ -9843,6 +9844,51 @@ function openThailandFestivalDate(date){
 })();
 </script>
 
+
+<script id="pdk-owner-pwa-install-v1">
+(()=> {
+ let deferred=null;
+ const button=document.getElementById('pdkOwnerMobileInstall');
+ const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ const apple=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let help;
+ function showHelp(){
+  if(!help){
+   help=document.createElement('div');help.id='pdkOwnerInstallHelp';help.className='pdk-install-help';
+   help.innerHTML='<section class="pdk-install-help-card" role="dialog" aria-modal="true" aria-labelledby="pdkOwnerInstallTitle"><button type="button" class="pdk-install-help-close" aria-label="Close">×</button><div class="pdk-install-help-icon">📲</div><h2 id="pdkOwnerInstallTitle">Install Owner App</h2><p class="pdk-install-help-copy"></p><ol class="pdk-install-help-steps"></ol><button type="button" class="pdk-install-help-done">Got it</button></section>';
+   document.body.appendChild(help);
+   help.addEventListener('click',e=>{if(e.target===help||e.target.closest('.pdk-install-help-close,.pdk-install-help-done'))help.classList.remove('open')});
+  }
+  const copy=help.querySelector('.pdk-install-help-copy'),steps=help.querySelector('.pdk-install-help-steps');
+  if(apple()){
+   copy.textContent='Install this Owner website on your iPhone or iPad:';
+   steps.innerHTML='<li>Open this website in Safari.</li><li>Tap Share, then Add to Home Screen.</li><li>Tap Add and open the new Owner app icon.</li>';
+  }else{
+   copy.textContent='If the install window does not appear automatically:';
+   steps.innerHTML='<li>Open the browser menu ⋮.</li><li>Choose Install app or Add to Home screen.</li><li>Confirm Install / Add.</li>';
+  }
+  help.classList.add('open');
+ }
+ if(button){
+  if(standalone()){button.hidden=true}
+  button.addEventListener('click',async()=>{
+   if(standalone()){button.hidden=true;return}
+   if(deferred){
+    try{deferred.prompt();await deferred.userChoice}catch(err){console.warn('Owner install prompt was dismissed',err)}
+    deferred=null;return;
+   }
+   showHelp();
+  });
+ }
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();deferred=event;
+  if(button){button.hidden=false;button.textContent='⬇ Install Owner App / Add to Home Screen'}
+ });
+ window.addEventListener('appinstalled',()=>{
+  deferred=null;if(button)button.hidden=true;
+ });
+})();
+</script>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
