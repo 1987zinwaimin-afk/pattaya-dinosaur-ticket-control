@@ -122,3 +122,76 @@ button[data-pdk-state="loading"]::before{content:"";display:inline-block;width:1
 button[data-pdk-state="success"]{filter:brightness(1.12);box-shadow:0 0 0 2px rgba(75,220,165,.35),0 4px 14px rgba(75,220,165,.18)}
 @keyframes pdk-save-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){button[data-pdk-state="loading"]::before{animation:none;border-right-color:currentColor}}
+
+
+/* PDK Login Motion v1 — presentation only; shared Owner + Staff */
+.auth-screen:not([style*="display:none"]) .auth-card{
+  animation:pdk-auth-enter .52s cubic-bezier(.2,.8,.2,1) both;
+  transform-origin:50% 65%;
+}
+@keyframes pdk-auth-enter{
+  0%{opacity:0;transform:translate3d(0,18px,0) scale(.975);filter:blur(3px)}
+  72%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:none}
+}
+.auth-card:before{animation:pdk-auth-emblem 4.5s ease-in-out 1s infinite}
+@keyframes pdk-auth-emblem{
+  0%,100%{transform:translateY(0);box-shadow:0 0 24px rgba(244,202,112,.15),inset 0 1px rgba(255,255,255,.12)}
+  50%{transform:translateY(-3px);box-shadow:0 0 30px rgba(75,190,190,.22),inset 0 1px rgba(255,255,255,.15)}
+}
+.auth-card form label{
+  animation:pdk-auth-field-in .36s ease both;
+}
+.auth-card form label:nth-of-type(1){animation-delay:.08s}
+.auth-card form label:nth-of-type(2){animation-delay:.14s}
+.auth-card form label:nth-of-type(3){animation-delay:.20s}
+.auth-card form label:nth-of-type(4){animation-delay:.26s}
+.auth-card form input:not([type=checkbox]),.auth-card form select{
+  transition:border-color .22s ease,box-shadow .22s ease,background-color .22s ease,transform .22s ease!important;
+}
+.auth-card form input:not([type=checkbox]):focus,.auth-card form select:focus{
+  border-color:#52c9c0!important;
+  box-shadow:0 0 0 3px rgba(82,201,192,.15),0 0 18px rgba(82,201,192,.10),inset 0 1px 5px rgba(0,0,0,.16)!important;
+  transform:translateY(-1px);
+}
+@keyframes pdk-auth-field-in{
+  from{opacity:0;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.auth-card .auth-actions button,.auth-card form>button{
+  overflow:hidden;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .2s ease,box-shadow .2s ease!important;
+}
+.auth-card .auth-actions button.gold,.auth-card form>button.gold{
+  position:relative;
+  background-size:180% 100%!important;
+  background-position:0% 50%!important;
+  transition:background-position .45s ease,transform .2s ease,box-shadow .2s ease!important;
+}
+@media(hover:hover) and (pointer:fine){
+  .auth-card .auth-actions button:hover,.auth-card form>button:hover{
+    transform:translateY(-2px);
+    filter:brightness(1.07);
+    box-shadow:0 8px 22px rgba(55,160,180,.20)!important;
+  }
+  .auth-card .auth-actions button.gold:hover,.auth-card form>button.gold:hover{background-position:100% 50%!important}
+}
+.auth-card .auth-actions button:active,.auth-card form>button:active{transform:translateY(1px) scale(.985)!important}
+.auth-card:has(.auth-error:not(:empty)){animation:pdk-auth-error .34s ease both}
+@keyframes pdk-auth-error{
+  0%,100%{transform:translateX(0)}
+  20%,60%{transform:translateX(-5px)}
+  40%,80%{transform:translateX(5px)}
+}
+.auth-card .auth-error:not(:empty){animation:pdk-auth-error-message .25s ease both}
+@keyframes pdk-auth-error-message{
+  from{opacity:0;transform:translateY(-4px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .auth-screen:not([style*="display:none"]) .auth-card,
+  .auth-card:before,.auth-card form label,.auth-card:has(.auth-error:not(:empty)),
+  .auth-card .auth-error:not(:empty){animation:none!important}
+  .auth-card form input:not([type=checkbox]),.auth-card form select,
+  .auth-card .auth-actions button,.auth-card form>button{transition:none!important}
+}
