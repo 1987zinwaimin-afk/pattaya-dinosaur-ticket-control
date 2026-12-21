@@ -195,3 +195,80 @@ button[data-pdk-state="success"]{filter:brightness(1.12);box-shadow:0 0 0 2px rg
   .auth-card form input:not([type=checkbox]),.auth-card form select,
   .auth-card .auth-actions button,.auth-card form>button{transition:none!important}
 }
+
+
+/* PDK Login Motion v2 — more visible cinematic entrance, still lightweight */
+.auth-screen:not([style*="display:none"]) .auth-card{
+  animation:pdk-login-cinematic .82s cubic-bezier(.16,1,.3,1) both!important;
+  box-shadow:0 26px 70px rgba(0,0,0,.52),0 0 0 1px rgba(244,202,112,.24),0 0 42px rgba(48,190,190,.18),inset 0 1px rgba(255,255,255,.18)!important;
+}
+@keyframes pdk-login-cinematic{
+  0%{opacity:0;transform:translate3d(0,42px,0) scale(.91);filter:blur(7px);box-shadow:0 0 0 rgba(0,0,0,0)}
+  58%{opacity:1;filter:blur(0);transform:translate3d(0,-5px,0) scale(1.012)}
+  78%{transform:translate3d(0,2px,0) scale(.998)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:none}
+}
+.auth-screen:not([style*="display:none"]) .auth-card h2{
+  animation:pdk-login-title .65s .16s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes pdk-login-title{
+  from{opacity:0;transform:translateY(13px);letter-spacing:.12em}
+  to{opacity:1;transform:translateY(0);letter-spacing:normal}
+}
+.auth-screen:not([style*="display:none"]) .auth-card form label,
+.auth-screen:not([style*="display:none"]) .auth-card form input,
+.auth-screen:not([style*="display:none"]) .auth-card form select{
+  animation:pdk-login-field .52s cubic-bezier(.2,.8,.2,1) both;
+}
+.auth-screen:not([style*="display:none"]) .auth-card form label:nth-of-type(1){animation-delay:.22s}
+.auth-screen:not([style*="display:none"]) .auth-card form input:nth-of-type(1){animation-delay:.27s}
+.auth-screen:not([style*="display:none"]) .auth-card form label:nth-of-type(2){animation-delay:.32s}
+.auth-screen:not([style*="display:none"]) .auth-card form input:nth-of-type(2){animation-delay:.37s}
+.auth-screen:not([style*="display:none"]) .auth-card form select{animation-delay:.42s}
+@keyframes pdk-login-field{
+  from{opacity:0;transform:translateX(-18px) translateY(4px);filter:blur(2px)}
+  to{opacity:1;transform:translateX(0) translateY(0);filter:none}
+}
+.auth-card input:not([type=checkbox]):focus,.auth-card select:focus{
+  border-color:#53e0d0!important;
+  box-shadow:0 0 0 3px rgba(83,224,208,.2),0 0 24px rgba(83,224,208,.24),inset 0 1px 7px rgba(0,0,0,.18)!important;
+  transform:translateY(-2px) scale(1.008)!important;
+}
+.auth-card .auth-actions button.gold,.auth-card form>button.gold{
+  background-image:linear-gradient(110deg,#ffedb6 0%,#f2c55f 34%,#fff1bd 50%,#d99d35 68%,#ffdf91 100%)!important;
+  background-size:240% 100%!important;
+  background-position:100% 50%!important;
+  box-shadow:0 6px 22px rgba(228,173,67,.34),0 0 0 1px rgba(255,230,160,.22),inset 0 1px rgba(255,255,255,.7)!important;
+  animation:pdk-login-button-glint 3.2s ease-in-out 1.1s infinite!important;
+}
+@keyframes pdk-login-button-glint{
+  0%,22%{background-position:100% 50%;filter:brightness(1)}
+  48%{background-position:0% 50%;filter:brightness(1.12)}
+  70%,100%{background-position:100% 50%;filter:brightness(1)}
+}
+@media(hover:hover) and (pointer:fine){
+ .auth-card .auth-actions button.gold:hover,.auth-card form>button.gold:hover{
+   transform:translateY(-3px) scale(1.012)!important;
+   box-shadow:0 10px 28px rgba(228,173,67,.42),0 0 22px rgba(255,220,130,.2)!important;
+ }
+}
+.auth-card .auth-actions button:active,.auth-card form>button:active{
+ transform:translateY(1px) scale(.975)!important;
+}
+.auth-card:has(.auth-error:not(:empty)){
+ animation:pdk-login-shake .38s ease!important;
+}
+@keyframes pdk-login-shake{
+  0%,100%{transform:translateX(0)}
+  18%,54%{transform:translateX(-7px)}
+  36%,72%{transform:translateX(7px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .auth-screen:not([style*="display:none"]) .auth-card,
+ .auth-screen:not([style*="display:none"]) .auth-card h2,
+ .auth-screen:not([style*="display:none"]) .auth-card form label,
+ .auth-screen:not([style*="display:none"]) .auth-card form input,
+ .auth-screen:not([style*="display:none"]) .auth-card form select,
+ .auth-card .auth-actions button.gold,.auth-card form>button.gold,
+ .auth-card:has(.auth-error:not(:empty)){animation:none!important}
+}
