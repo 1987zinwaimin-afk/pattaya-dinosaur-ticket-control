@@ -4583,6 +4583,10 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
  #pdkOwnerMobileMorePanel .pdk-more-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px;color:#f4ca70;font-weight:800}
  #pdkOwnerMobileMorePanel .pdk-more-close{min-height:36px;padding:6px 12px;font-size:12px}
  #pdkOwnerMobileMoreNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #pdkOwnerMoreUtilityActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}
+ #pdkOwnerMoreUtilityActions button{min-width:0;min-height:54px;padding:9px 10px;display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;column-gap:8px;text-align:left;font-size:12px;font-weight:700;line-height:1.3;white-space:normal;overflow-wrap:break-word;word-break:normal;border-radius:11px;box-shadow:none}
+ #pdkOwnerMoreUtilityActions .pdk-more-item-icon{width:22px;display:inline-grid;place-items:center;font-size:17px;line-height:1}
+ #pdkOwnerMoreUtilityActions .pdk-more-item-label{min-width:0;display:block;text-align:left;line-height:1.3}
  #pdkOwnerMobileMoreNav button{
   min-width:0;min-height:54px;padding:9px 10px;
   display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;column-gap:8px;
@@ -4841,6 +4845,10 @@ th,td{padding:9px 10px}
  <div class="side-profile" id="pdkMoreProfileCard"><div class="side-profile-avatar">?</div><div class="side-profile-info"><div class="side-profile-name">My Profile</div><div class="side-profile-dob" hidden></div></div></div>
  <div class="menu-language-wrap pdk-more-language"><label class="menu-language-label" for="pdkMoreLanguage">Language / ภาษา</label><select class="menu-language" id="pdkMoreLanguage" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option><option value="my">မြန်မာ</option></select></div>
  <nav id="pdkOwnerMobileMoreNav"></nav>
+ <div id="pdkOwnerMoreUtilityActions" aria-label="Quick actions">
+  <button type="button" id="pdkOwnerEmergencyAlarmButton" data-action="emergency-alarm" aria-label="Emergency Alarm" title="Emergency Alarm"><span class="pdk-more-item-icon" aria-hidden="true">🚨</span><span class="pdk-more-item-label">Emergency Alarm</span></button>
+  <button type="button" class="pdk-install-action" id="pdkOwnerMobileInstall" data-action="owner-install" aria-label="Install Owner App" title="Install Owner App"><span class="pdk-more-item-icon" aria-hidden="true">📲</span><span class="pdk-more-item-label">Install App</span></button>
+ </div>
  <button type="button" class="red pdk-more-logout" id="pdkMoreLogout">↪ Logout</button>
 </section>
 <nav id="pdkOwnerMobileTabs" aria-label="Main navigation">
@@ -5873,7 +5881,7 @@ function renderOwnerMobileTabs(){
   .filter(p=>(p.id!=='staff'||canViewOwnerStaffActivity())&&(p.id!=='festivals'||canViewOwnerStaffActivity())&&(p.id!=='recordcleanup'||canViewOwnerStaffActivity()));
  moreNav.innerHTML=allowed.map(p=>{const label=p[lang]||p.en||p.id;return '<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+p.icon+'</span><span class="pdk-more-item-label">'+label+'</span></button>'}).join('');
  const alarmLabel=({en:'Emergency Alarm',th:'สัญญาณฉุกเฉิน',my:'အရေးပေါ် Alarm'})[lang]||'Emergency Alarm';
- moreNav.insertAdjacentHTML('beforeend','<button type="button" data-action="emergency-alarm" aria-label="'+alarmLabel+'" title="'+alarmLabel+'"><span class="pdk-more-item-icon" aria-hidden="true">🚨</span><span class="pdk-more-item-label">'+alarmLabel+'</span></button><button type="button" class="pdk-install-action" id="pdkOwnerMobileInstall" data-action="owner-install" aria-label="Install Owner App" title="Install Owner App"><span class="pdk-more-item-icon" aria-hidden="true">📲</span><span class="pdk-more-item-label">Install App</span></button>');
+ const alarmButton=document.getElementById('pdkOwnerEmergencyAlarmButton');if(alarmButton){alarmButton.setAttribute('aria-label',alarmLabel);alarmButton.title=alarmLabel;alarmButton.querySelector('.pdk-more-item-label').textContent=alarmLabel}
 }
 function toggleOwnerMobileMore(force){
  const panel=document.getElementById('pdkOwnerMobileMorePanel');
@@ -5892,7 +5900,8 @@ function bindOwnerMobileTabs(){
   if(more){e.preventDefault();toggleOwnerMobileMore();return}
   const b=e.target.closest('button[data-page]');if(b){e.preventDefault();go(b.dataset.page)}
  });
- moreNav?.addEventListener('click',e=>{const alarm=e.target.closest('button[data-action="emergency-alarm"]');if(alarm){e.preventDefault();if(currentRole==='owner'&&currentUser){toggleOwnerMobileMore(false);sendOwnerEmergencyAlarm(alarm)}return}const install=e.target.closest('button[data-action="owner-install"]');if(install){e.preventDefault();window.PDKOwnerInstall?.();return}const b=e.target.closest('button[data-page]');if(b){e.preventDefault();toggleOwnerMobileMore(false);go(b.dataset.page)}});
+ moreNav?.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b){e.preventDefault();toggleOwnerMobileMore(false);go(b.dataset.page)}});
+ document.getElementById('pdkOwnerMoreUtilityActions')?.addEventListener('click',e=>{const alarm=e.target.closest('button[data-action="emergency-alarm"]');if(alarm){e.preventDefault();if(currentRole==='owner'&&currentUser){toggleOwnerMobileMore(false);sendOwnerEmergencyAlarm(alarm)}return}const install=e.target.closest('button[data-action="owner-install"]');if(install){e.preventDefault();window.PDKOwnerInstall?.()}});
  document.getElementById('pdkOwnerMobileMoreClose')?.addEventListener('click',()=>toggleOwnerMobileMore(false));
  document.getElementById('pdkOwnerMobileMoreShade')?.addEventListener('click',()=>toggleOwnerMobileMore(false));
  const moreLanguage=document.getElementById('pdkMoreLanguage');
