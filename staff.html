@@ -6266,7 +6266,7 @@ function openTicketMoreMenu(id){
  overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('.ticket-more-close')||e.target.closest('.ticket-more-cancel'))closeTicketMoreMenu()});
  overlay.querySelector('[data-choice="edit"]').onclick=()=>{closeTicketMoreMenu();openTicket(id)};
  overlay.querySelector('[data-choice="archive"]').onclick=()=>{closeTicketMoreMenu();archiveTicket(id)};
- overlay.querySelector('[data-choice="delete"]').onclick=()=>{closeTicketMoreMenu();if(confirm('Permanently delete "'+t.name+'"? This removes the ticket from active and archived lists. Saved sales history remains.'))deleteTicket(id)};
+ overlay.querySelector('[data-choice="delete"]').onclick=()=>{closeTicketMoreMenu();window.PDKDialog.confirm('Permanently delete “'+t.name+'”? This removes the ticket from active and archived lists. Saved sales history remains.','Delete ticket?').then(ok=>{if(ok)deleteTicket(id)})};
 }
 async function deleteTicket(id){
  const t=tickets.find(x=>String(x.id)===String(id));if(!t)return;
