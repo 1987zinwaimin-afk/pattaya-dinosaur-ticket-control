@@ -9889,6 +9889,24 @@ function openThailandFestivalDate(date){
  });
 })();
 </script>
+
+<script id="pdk-app-toast-system-v1">
+(()=> {
+ if(window.__pdkToastSystemReady)return;window.__pdkToastSystemReady=true;
+ let host=null;
+ function ensureHost(){if(host&&host.isConnected)return host;host=document.createElement('div');host.className='pdk-app-toast-host';host.setAttribute('aria-live','polite');host.setAttribute('aria-atomic','false');document.body.appendChild(host);return host}
+ window.PDKToast={
+  show(message,kind='info',duration=3600){
+   const node=document.createElement('div');node.className='pdk-app-toast'+(kind==='error'?' is-error':kind==='warning'?' is-warning':'');
+   node.textContent=String(message??'');ensureHost().appendChild(node);
+   window.setTimeout(()=>{node.style.transition='opacity .2s ease,transform .2s ease';node.style.opacity='0';node.style.transform='translateY(-5px)';window.setTimeout(()=>node.remove(),220)},Math.max(1800,Number(duration)||3600));
+   while(host.children.length>3)host.firstElementChild.remove();
+  }
+ };
+ const nativeAlert=window.alert.bind(window);
+ window.alert=function(message){try{window.PDKToast.show(message,/failed|error|could not|unable|invalid/i.test(String(message))?'error':'info')}catch(e){nativeAlert(message)}};
+})();
+</script>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
@@ -11299,4 +11317,4 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
 })();
 </script>
 
-<link rel="stylesheet" href="/shared-ui.css?v=20261221-login-motion-2">
+<link rel="stylesheet" href="/shared-ui.css?v=20261221-login-motion-3">
