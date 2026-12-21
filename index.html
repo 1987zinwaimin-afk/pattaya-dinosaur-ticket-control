@@ -9845,48 +9845,55 @@ function openThailandFestivalDate(date){
 </script>
 
 
-<script id="pdk-owner-pwa-install-v1">
-(()=> {
- let deferred=null;
- const button=document.getElementById('pdkOwnerMobileInstall');
- const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
- const apple=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- let help;
+<script id="pdk-owner-pwa-install-v2">
+(()=>{
+ let deferredInstallPrompt=null;
+ const installBtn=document.getElementById('pdkOwnerMobileInstall');
+ const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ const isAppleMobile=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let help=null;
+ const closeHelp=()=>{if(help)help.classList.remove('open')};
  function showHelp(){
   if(!help){
    help=document.createElement('div');help.id='pdkOwnerInstallHelp';help.className='pdk-install-help';
-   help.innerHTML='<section class="pdk-install-help-card" role="dialog" aria-modal="true" aria-labelledby="pdkOwnerInstallTitle"><button type="button" class="pdk-install-help-close" aria-label="Close">×</button><div class="pdk-install-help-icon">📲</div><h2 id="pdkOwnerInstallTitle">Install Owner App</h2><p class="pdk-install-help-copy"></p><ol class="pdk-install-help-steps"></ol><button type="button" class="pdk-install-help-done">Got it</button></section>';
+   help.innerHTML='<section class="pdk-install-help-card" role="dialog" aria-modal="true" aria-labelledby="pdkOwnerInstallTitle"><button type="button" class="pdk-install-help-close" aria-label="Close">×</button><div class="pdk-install-help-icon">📲</div><h2 id="pdkOwnerInstallTitle">Install Owner App</h2><p class="pdk-install-help-copy"></p><div class="pdk-install-help-steps"></div><button type="button" class="pdk-install-help-done">Got it</button></section>';
    document.body.appendChild(help);
-   help.addEventListener('click',e=>{if(e.target===help||e.target.closest('.pdk-install-help-close,.pdk-install-help-done'))help.classList.remove('open')});
+   help.addEventListener('click',event=>{if(event.target===help||event.target.closest('.pdk-install-help-close,.pdk-install-help-done'))closeHelp()});
   }
   const copy=help.querySelector('.pdk-install-help-copy'),steps=help.querySelector('.pdk-install-help-steps');
-  if(apple()){
-   copy.textContent='Install this Owner website on your iPhone or iPad:';
-   steps.innerHTML='<li>Open this website in Safari.</li><li>Tap Share, then Add to Home Screen.</li><li>Tap Add and open the new Owner app icon.</li>';
+  if(isAppleMobile()){
+   copy.textContent='Install the Owner App on your iPhone or iPad:';
+   steps.innerHTML='<ol><li>Open this Owner website in <b>Safari</b> (not inside another app).</li><li>Tap <b>Share</b> → <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>, then open the new <b>Dinosaur Tickets</b> app icon.</li></ol>';
   }else{
-   copy.textContent='If the install window does not appear automatically:';
-   steps.innerHTML='<li>Open the browser menu ⋮.</li><li>Choose Install app or Add to Home screen.</li><li>Confirm Install / Add.</li>';
+   copy.textContent='Install the Owner App on your Android phone:';
+   steps.innerHTML='<ol><li>If the install prompt appears, tap <b>Install</b> or <b>Add</b>.</li><li>If it does not appear, open the browser menu <b>⋮</b>.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm <b>Install / Add</b>. The Owner App icon will appear on your Home Screen.</li></ol>';
   }
   help.classList.add('open');
  }
- if(button){
-  if(standalone()){button.hidden=true}
-  button.addEventListener('click',async()=>{
-   if(standalone()){button.hidden=true;return}
-   if(deferred){
-    try{deferred.prompt();await deferred.userChoice}catch(err){console.warn('Owner install prompt was dismissed',err)}
-    deferred=null;return;
+ if(installBtn){
+  if(isStandalone())installBtn.hidden=true;
+  installBtn.addEventListener('click',async()=>{
+   if(isStandalone()){installBtn.hidden=true;return}
+   if(deferredInstallPrompt){
+    const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+    try{await promptEvent.prompt();await promptEvent.userChoice}catch(error){console.warn('Owner app installation prompt was dismissed or unavailable',error)}
+    return;
    }
    showHelp();
   });
  }
  window.addEventListener('beforeinstallprompt',event=>{
-  event.preventDefault();deferred=event;
-  if(button){button.hidden=false;button.textContent='⬇ Install Owner App / Add to Home Screen'}
+  event.preventDefault();deferredInstallPrompt=event;
+  if(installBtn){installBtn.hidden=false;installBtn.textContent='⬇ Install App / Add to Home Screen'}
  });
  window.addEventListener('appinstalled',()=>{
-  deferred=null;if(button)button.hidden=true;
+  deferredInstallPrompt=null;if(installBtn)installBtn.hidden=true;closeHelp();
  });
+ if('serviceWorker' in navigator){
+  const registerOwnerServiceWorker=()=>navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(registration=>registration.update()).catch(error=>console.warn('Owner app service worker registration failed',error));
+  if(document.readyState==='complete')registerOwnerServiceWorker();
+  else window.addEventListener('load',registerOwnerServiceWorker,{once:true});
+ }
 })();
 </script>
 
