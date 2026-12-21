@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script id="pdk-early-install-capture-v1">/* keep the Android install prompt even if it fires before the page script runs */
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pdkInstallEvt=e;window.dispatchEvent(new Event('pdk-install-ready'));});</script>
 <meta name="theme-color" content="#07172b"><link rel="preconnect" href="https://tlefnqzpilajeuyysujb.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="dns-prefetch" href="https://unpkg.com">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="/file_000000006da082119bbf212e4f6fad52.png">
@@ -9855,7 +9857,7 @@ function openThailandFestivalDate(date){
 
 <script id="pdk-owner-pwa-install-v3">
 (()=>{
- let deferredInstallPrompt=null;
+ let deferredInstallPrompt=window.__pdkInstallEvt||null;
  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
  const isAppleMobile=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  let help=null;
@@ -9882,8 +9884,14 @@ function openThailandFestivalDate(date){
  }
  window.PDKOwnerInstall=async()=>{
   if(isStandalone()){showAlreadyInstalled();return}
+  if(!deferredInstallPrompt&&window.__pdkInstallEvt)deferredInstallPrompt=window.__pdkInstallEvt;
+  if(!deferredInstallPrompt&&!isAppleMobile()){
+   /* Android: the browser may still be deciding the app is installable; wait briefly, then prompt automatically */
+   await new Promise(resolve=>{const done=()=>{window.removeEventListener('pdk-install-ready',done);resolve()};window.addEventListener('pdk-install-ready',done);setTimeout(done,3000)});
+   if(window.__pdkInstallEvt)deferredInstallPrompt=window.__pdkInstallEvt;
+  }
   if(deferredInstallPrompt){
-   const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+   const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;window.__pdkInstallEvt=null;
    try{
     await promptEvent.prompt();
     const choice=await promptEvent.userChoice;
@@ -9892,9 +9900,10 @@ function openThailandFestivalDate(date){
    return;
   }
   showHelp();
+  if(isAppleMobile()&&navigator.share){try{await navigator.share({title:document.title,url:location.href.split('#')[0]})}catch(_){}}
  };
  window.addEventListener('beforeinstallprompt',event=>{
-  event.preventDefault();deferredInstallPrompt=event;
+  event.preventDefault();deferredInstallPrompt=event;window.__pdkInstallEvt=event;
  });
  window.addEventListener('appinstalled',()=>{
   deferredInstallPrompt=null;
