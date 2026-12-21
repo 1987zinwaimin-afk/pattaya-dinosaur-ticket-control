@@ -122,3 +122,187 @@ button[data-pdk-state="loading"]::before{content:"";display:inline-block;width:1
 button[data-pdk-state="success"]{filter:brightness(1.12);box-shadow:0 0 0 2px rgba(75,220,165,.35),0 4px 14px rgba(75,220,165,.18)}
 @keyframes pdk-save-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){button[data-pdk-state="loading"]::before{animation:none;border-right-color:currentColor}}
+
+
+/* PDK Login Motion v1 — presentation only; shared Owner + Staff */
+.auth-screen:not([style*="display:none"]) .auth-card{
+  animation:pdk-auth-enter .52s cubic-bezier(.2,.8,.2,1) both;
+  transform-origin:50% 65%;
+}
+@keyframes pdk-auth-enter{
+  0%{opacity:0;transform:translate3d(0,18px,0) scale(.975);filter:blur(3px)}
+  72%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:none}
+}
+.auth-card:before{animation:pdk-auth-emblem 4.5s ease-in-out 1s infinite}
+@keyframes pdk-auth-emblem{
+  0%,100%{transform:translateY(0);box-shadow:0 0 24px rgba(244,202,112,.15),inset 0 1px rgba(255,255,255,.12)}
+  50%{transform:translateY(-3px);box-shadow:0 0 30px rgba(75,190,190,.22),inset 0 1px rgba(255,255,255,.15)}
+}
+.auth-card form label{
+  animation:pdk-auth-field-in .36s ease both;
+}
+.auth-card form label:nth-of-type(1){animation-delay:.08s}
+.auth-card form label:nth-of-type(2){animation-delay:.14s}
+.auth-card form label:nth-of-type(3){animation-delay:.20s}
+.auth-card form label:nth-of-type(4){animation-delay:.26s}
+.auth-card form input:not([type=checkbox]),.auth-card form select{
+  transition:border-color .22s ease,box-shadow .22s ease,background-color .22s ease,transform .22s ease!important;
+}
+.auth-card form input:not([type=checkbox]):focus,.auth-card form select:focus{
+  border-color:#52c9c0!important;
+  box-shadow:0 0 0 3px rgba(82,201,192,.15),0 0 18px rgba(82,201,192,.10),inset 0 1px 5px rgba(0,0,0,.16)!important;
+  transform:translateY(-1px);
+}
+@keyframes pdk-auth-field-in{
+  from{opacity:0;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.auth-card .auth-actions button,.auth-card form>button{
+  overflow:hidden;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .2s ease,box-shadow .2s ease!important;
+}
+.auth-card .auth-actions button.gold,.auth-card form>button.gold{
+  position:relative;
+  background-size:180% 100%!important;
+  background-position:0% 50%!important;
+  transition:background-position .45s ease,transform .2s ease,box-shadow .2s ease!important;
+}
+@media(hover:hover) and (pointer:fine){
+  .auth-card .auth-actions button:hover,.auth-card form>button:hover{
+    transform:translateY(-2px);
+    filter:brightness(1.07);
+    box-shadow:0 8px 22px rgba(55,160,180,.20)!important;
+  }
+  .auth-card .auth-actions button.gold:hover,.auth-card form>button.gold:hover{background-position:100% 50%!important}
+}
+.auth-card .auth-actions button:active,.auth-card form>button:active{transform:translateY(1px) scale(.985)!important}
+.auth-card:has(.auth-error:not(:empty)){animation:pdk-auth-error .34s ease both}
+@keyframes pdk-auth-error{
+  0%,100%{transform:translateX(0)}
+  20%,60%{transform:translateX(-5px)}
+  40%,80%{transform:translateX(5px)}
+}
+.auth-card .auth-error:not(:empty){animation:pdk-auth-error-message .25s ease both}
+@keyframes pdk-auth-error-message{
+  from{opacity:0;transform:translateY(-4px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .auth-screen:not([style*="display:none"]) .auth-card,
+  .auth-card:before,.auth-card form label,.auth-card:has(.auth-error:not(:empty)),
+  .auth-card .auth-error:not(:empty){animation:none!important}
+  .auth-card form input:not([type=checkbox]),.auth-card form select,
+  .auth-card .auth-actions button,.auth-card form>button{transition:none!important}
+}
+
+
+/* PDK Login Motion v2 — more visible cinematic entrance, still lightweight */
+.auth-screen:not([style*="display:none"]) .auth-card{
+  animation:pdk-login-cinematic .82s cubic-bezier(.16,1,.3,1) both!important;
+  box-shadow:0 26px 70px rgba(0,0,0,.52),0 0 0 1px rgba(244,202,112,.24),0 0 42px rgba(48,190,190,.18),inset 0 1px rgba(255,255,255,.18)!important;
+}
+@keyframes pdk-login-cinematic{
+  0%{opacity:0;transform:translate3d(0,42px,0) scale(.91);filter:blur(7px);box-shadow:0 0 0 rgba(0,0,0,0)}
+  58%{opacity:1;filter:blur(0);transform:translate3d(0,-5px,0) scale(1.012)}
+  78%{transform:translate3d(0,2px,0) scale(.998)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:none}
+}
+.auth-screen:not([style*="display:none"]) .auth-card h2{
+  animation:pdk-login-title .65s .16s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes pdk-login-title{
+  from{opacity:0;transform:translateY(13px);letter-spacing:.12em}
+  to{opacity:1;transform:translateY(0);letter-spacing:normal}
+}
+.auth-screen:not([style*="display:none"]) .auth-card form label,
+.auth-screen:not([style*="display:none"]) .auth-card form input,
+.auth-screen:not([style*="display:none"]) .auth-card form select{
+  animation:pdk-login-field .52s cubic-bezier(.2,.8,.2,1) both;
+}
+.auth-screen:not([style*="display:none"]) .auth-card form label:nth-of-type(1){animation-delay:.22s}
+.auth-screen:not([style*="display:none"]) .auth-card form input:nth-of-type(1){animation-delay:.27s}
+.auth-screen:not([style*="display:none"]) .auth-card form label:nth-of-type(2){animation-delay:.32s}
+.auth-screen:not([style*="display:none"]) .auth-card form input:nth-of-type(2){animation-delay:.37s}
+.auth-screen:not([style*="display:none"]) .auth-card form select{animation-delay:.42s}
+@keyframes pdk-login-field{
+  from{opacity:0;transform:translateX(-18px) translateY(4px);filter:blur(2px)}
+  to{opacity:1;transform:translateX(0) translateY(0);filter:none}
+}
+.auth-card input:not([type=checkbox]):focus,.auth-card select:focus{
+  border-color:#53e0d0!important;
+  box-shadow:0 0 0 3px rgba(83,224,208,.2),0 0 24px rgba(83,224,208,.24),inset 0 1px 7px rgba(0,0,0,.18)!important;
+  transform:translateY(-2px) scale(1.008)!important;
+}
+.auth-card .auth-actions button.gold,.auth-card form>button.gold{
+  background-image:linear-gradient(110deg,#ffedb6 0%,#f2c55f 34%,#fff1bd 50%,#d99d35 68%,#ffdf91 100%)!important;
+  background-size:240% 100%!important;
+  background-position:100% 50%!important;
+  box-shadow:0 6px 22px rgba(228,173,67,.34),0 0 0 1px rgba(255,230,160,.22),inset 0 1px rgba(255,255,255,.7)!important;
+  animation:pdk-login-button-glint 3.2s ease-in-out 1.1s infinite!important;
+}
+@keyframes pdk-login-button-glint{
+  0%,22%{background-position:100% 50%;filter:brightness(1)}
+  48%{background-position:0% 50%;filter:brightness(1.12)}
+  70%,100%{background-position:100% 50%;filter:brightness(1)}
+}
+@media(hover:hover) and (pointer:fine){
+ .auth-card .auth-actions button.gold:hover,.auth-card form>button.gold:hover{
+   transform:translateY(-3px) scale(1.012)!important;
+   box-shadow:0 10px 28px rgba(228,173,67,.42),0 0 22px rgba(255,220,130,.2)!important;
+ }
+}
+.auth-card .auth-actions button:active,.auth-card form>button:active{
+ transform:translateY(1px) scale(.975)!important;
+}
+.auth-card:has(.auth-error:not(:empty)){
+ animation:pdk-login-shake .38s ease!important;
+}
+@keyframes pdk-login-shake{
+  0%,100%{transform:translateX(0)}
+  18%,54%{transform:translateX(-7px)}
+  36%,72%{transform:translateX(7px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .auth-screen:not([style*="display:none"]) .auth-card,
+ .auth-screen:not([style*="display:none"]) .auth-card h2,
+ .auth-screen:not([style*="display:none"]) .auth-card form label,
+ .auth-screen:not([style*="display:none"]) .auth-card form input,
+ .auth-screen:not([style*="display:none"]) .auth-card form select,
+ .auth-card .auth-actions button.gold,.auth-card form>button.gold,
+ .auth-card:has(.auth-error:not(:empty)){animation:none!important}
+}
+
+/* Unified non-blocking app notifications and PWA install help */
+.pdk-app-toast-host{position:fixed;z-index:2147483600;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,440px);display:grid;gap:8px;pointer-events:none}
+.pdk-app-toast{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border:1px solid rgba(110,204,197,.38);border-radius:15px;background:linear-gradient(145deg,rgba(14,47,69,.97),rgba(5,22,39,.98));color:#f5f8fc;box-shadow:0 14px 38px rgba(0,0,0,.38);font:600 13px/1.45 system-ui,sans-serif;animation:pdk-toast-in .24s cubic-bezier(.2,.8,.2,1) both;pointer-events:auto}
+.pdk-app-toast:before{content:"";flex:0 0 8px;width:8px;height:8px;margin-top:5px;border-radius:50%;background:#65d4c3;box-shadow:0 0 12px rgba(101,212,195,.6)}
+.pdk-app-toast.is-error:before{background:#ff8a82;box-shadow:0 0 12px rgba(255,138,130,.5)}
+.pdk-app-toast.is-warning:before{background:#f4ca70;box-shadow:0 0 12px rgba(244,202,112,.5)}
+@keyframes pdk-toast-in{from{opacity:0;transform:translateY(-9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.pdk-install-action{width:100%;margin:8px 0!important;min-height:44px;border:1px solid rgba(244,202,112,.38)!important;border-radius:12px!important;background:linear-gradient(110deg,rgba(244,202,112,.16),rgba(83,190,185,.12))!important;color:#ffe3a0!important;font-weight:750!important}
+.pdk-install-help{position:fixed;inset:0;z-index:2147483500;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,10,20,.76);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.pdk-install-help.open{display:flex}
+.pdk-install-help-card{position:relative;width:min(100%,390px);padding:25px 20px 18px;border:1px solid rgba(244,202,112,.42);border-radius:21px;background:linear-gradient(145deg,#123653,#071a2d);color:#f5f8fc;box-shadow:0 24px 70px rgba(0,0,0,.55);animation:pdk-install-card-in .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pdk-install-card-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.pdk-install-help-icon{font-size:28px;margin-bottom:8px}.pdk-install-help-card h2{margin:0 38px 9px 0;font-size:19px;color:#ffe3a0}.pdk-install-help-copy{font-size:13px;line-height:1.5;color:#dce8f1}.pdk-install-help-steps{padding-left:21px;margin:12px 0 18px;font-size:13px;line-height:1.65;color:#f4f7fa}.pdk-install-help-steps li{padding-left:3px;margin:5px 0}.pdk-install-help-close{position:absolute;top:11px;right:11px;width:36px;height:36px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:23px}.pdk-install-help-done{width:100%;min-height:44px;border:0;border-radius:12px;background:linear-gradient(110deg,#f4ca70,#ffe8aa);color:#17283a;font-weight:800}
+@media(prefers-reduced-motion:reduce){.pdk-app-toast,.pdk-install-help-card{animation:none!important}}
+
+/* Premium custom prompt and confirmation dialogs */
+.pdk-dialog-overlay{position:fixed;inset:0;z-index:2147483550;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(1,9,19,.76);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);opacity:0;transition:opacity .16s ease}
+.pdk-dialog-overlay.open{opacity:1}
+.pdk-dialog-card{width:min(100%,390px);padding:22px 19px 17px;border:1px solid rgba(110,177,204,.42);border-radius:21px;background:linear-gradient(150deg,#123653,#071a2d 76%);color:#f4f8fc;box-shadow:0 24px 70px rgba(0,0,0,.56);transform:translateY(12px) scale(.98);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.pdk-dialog-overlay.open .pdk-dialog-card{transform:translateY(0) scale(1)}
+.pdk-dialog-icon{width:43px;height:43px;display:grid;place-items:center;margin:0 auto 10px;border:1px solid rgba(244,202,112,.42);border-radius:50%;background:rgba(244,202,112,.12);color:#ffe3a0;font-size:21px}
+.pdk-dialog-card.is-confirm .pdk-dialog-icon{border-color:rgba(255,145,130,.48);background:rgba(186,52,64,.2);color:#ffaaa4}
+.pdk-dialog-title{margin:0 0 8px;text-align:center;color:#ffe3a0;font-size:18px;line-height:1.25}
+.pdk-dialog-message{margin:0 auto 15px;max-width:42ch;text-align:center;color:#dce7f0;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.pdk-dialog-input-wrap{margin:0 0 14px}
+.pdk-dialog-input{width:100%;min-height:46px;padding:10px 12px;border:1px solid rgba(123,172,198,.48);border-radius:12px;background:rgba(1,14,28,.62);color:#fff;font:600 15px system-ui,sans-serif;outline:none}
+.pdk-dialog-input:focus{border-color:#5bd0c5;box-shadow:0 0 0 3px rgba(91,208,197,.16)}
+.pdk-dialog-actions{display:flex;gap:9px}
+.pdk-dialog-actions button{flex:1;min-height:44px;border-radius:12px;font-weight:750}
+.pdk-dialog-cancel{border:1px solid rgba(190,211,227,.26);background:rgba(255,255,255,.07);color:#e6eef5}
+.pdk-dialog-accept{border:1px solid rgba(255,226,154,.55);background:linear-gradient(110deg,#e8b94f,#ffe7a5);color:#172b3c}
+.pdk-dialog-cancel[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.pdk-dialog-overlay,.pdk-dialog-card{transition:none!important}}
