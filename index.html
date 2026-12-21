@@ -4583,6 +4583,10 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
  #pdkOwnerMobileMorePanel .pdk-more-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px;color:#f4ca70;font-weight:800}
  #pdkOwnerMobileMorePanel .pdk-more-close{min-height:36px;padding:6px 12px;font-size:12px}
  #pdkOwnerMobileMoreNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #pdkOwnerMoreUtilityActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}
+ #pdkOwnerMoreUtilityActions button{min-width:0;min-height:54px;padding:9px 10px;display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;column-gap:8px;text-align:left;font-size:12px;font-weight:700;line-height:1.3;white-space:normal;overflow-wrap:break-word;word-break:normal;border-radius:11px;box-shadow:none}
+ #pdkOwnerMoreUtilityActions .pdk-more-item-icon{width:22px;display:inline-grid;place-items:center;font-size:17px;line-height:1}
+ #pdkOwnerMoreUtilityActions .pdk-more-item-label{min-width:0;display:block;text-align:left;line-height:1.3}
  #pdkOwnerMobileMoreNav button{
   min-width:0;min-height:54px;padding:9px 10px;
   display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;column-gap:8px;
@@ -4841,7 +4845,10 @@ th,td{padding:9px 10px}
  <div class="side-profile" id="pdkMoreProfileCard"><div class="side-profile-avatar">?</div><div class="side-profile-info"><div class="side-profile-name">My Profile</div><div class="side-profile-dob" hidden></div></div></div>
  <div class="menu-language-wrap pdk-more-language"><label class="menu-language-label" for="pdkMoreLanguage">Language / ภาษา</label><select class="menu-language" id="pdkMoreLanguage" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option><option value="my">မြန်မာ</option></select></div>
  <nav id="pdkOwnerMobileMoreNav"></nav>
- <button type="button" class="pdk-more-action pdk-install-action" id="pdkOwnerMobileInstall">📲 Install App / Add to Home Screen</button>
+ <div id="pdkOwnerMoreUtilityActions" aria-label="Quick actions">
+  <button type="button" id="pdkOwnerEmergencyAlarmButton" data-action="emergency-alarm" aria-label="Emergency Alarm" title="Emergency Alarm"><span class="pdk-more-item-icon" aria-hidden="true">🚨</span><span class="pdk-more-item-label">Emergency Alarm</span></button>
+  <button type="button" class="pdk-install-action" id="pdkOwnerMobileInstall" data-action="owner-install" aria-label="Install Owner App" title="Install Owner App"><span class="pdk-more-item-icon" aria-hidden="true">📲</span><span class="pdk-more-item-label">Install App</span></button>
+ </div>
  <button type="button" class="red pdk-more-logout" id="pdkMoreLogout">↪ Logout</button>
 </section>
 <nav id="pdkOwnerMobileTabs" aria-label="Main navigation">
@@ -5874,7 +5881,7 @@ function renderOwnerMobileTabs(){
   .filter(p=>(p.id!=='staff'||canViewOwnerStaffActivity())&&(p.id!=='festivals'||canViewOwnerStaffActivity())&&(p.id!=='recordcleanup'||canViewOwnerStaffActivity()));
  moreNav.innerHTML=allowed.map(p=>{const label=p[lang]||p.en||p.id;return '<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+p.icon+'</span><span class="pdk-more-item-label">'+label+'</span></button>'}).join('');
  const alarmLabel=({en:'Emergency Alarm',th:'สัญญาณฉุกเฉิน',my:'အရေးပေါ် Alarm'})[lang]||'Emergency Alarm';
- moreNav.insertAdjacentHTML('beforeend','<button type="button" data-action="emergency-alarm" aria-label="'+alarmLabel+'" title="'+alarmLabel+'"><span class="pdk-more-item-icon" aria-hidden="true">🚨</span><span class="pdk-more-item-label">'+alarmLabel+'</span></button>');
+ const alarmButton=document.getElementById('pdkOwnerEmergencyAlarmButton');if(alarmButton){alarmButton.setAttribute('aria-label',alarmLabel);alarmButton.title=alarmLabel;alarmButton.querySelector('.pdk-more-item-label').textContent=alarmLabel}
 }
 function toggleOwnerMobileMore(force){
  const panel=document.getElementById('pdkOwnerMobileMorePanel');
@@ -5893,7 +5900,8 @@ function bindOwnerMobileTabs(){
   if(more){e.preventDefault();toggleOwnerMobileMore();return}
   const b=e.target.closest('button[data-page]');if(b){e.preventDefault();go(b.dataset.page)}
  });
- moreNav?.addEventListener('click',e=>{const alarm=e.target.closest('button[data-action="emergency-alarm"]');if(alarm){e.preventDefault();if(currentRole==='owner'&&currentUser){toggleOwnerMobileMore(false);sendOwnerEmergencyAlarm(alarm)}return}const b=e.target.closest('button[data-page]');if(b){e.preventDefault();toggleOwnerMobileMore(false);go(b.dataset.page)}});
+ moreNav?.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b){e.preventDefault();toggleOwnerMobileMore(false);go(b.dataset.page)}});
+ document.getElementById('pdkOwnerMoreUtilityActions')?.addEventListener('click',e=>{const alarm=e.target.closest('button[data-action="emergency-alarm"]');if(alarm){e.preventDefault();if(currentRole==='owner'&&currentUser){toggleOwnerMobileMore(false);sendOwnerEmergencyAlarm(alarm)}return}const install=e.target.closest('button[data-action="owner-install"]');if(install){e.preventDefault();window.PDKOwnerInstall?.()}});
  document.getElementById('pdkOwnerMobileMoreClose')?.addEventListener('click',()=>toggleOwnerMobileMore(false));
  document.getElementById('pdkOwnerMobileMoreShade')?.addEventListener('click',()=>toggleOwnerMobileMore(false));
  const moreLanguage=document.getElementById('pdkMoreLanguage');
@@ -9845,48 +9853,57 @@ function openThailandFestivalDate(date){
 </script>
 
 
-<script id="pdk-owner-pwa-install-v1">
-(()=> {
- let deferred=null;
- const button=document.getElementById('pdkOwnerMobileInstall');
- const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
- const apple=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- let help;
+<script id="pdk-owner-pwa-install-v3">
+(()=>{
+ let deferredInstallPrompt=null;
+ const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ const isAppleMobile=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let help=null;
+ const showAlreadyInstalled=()=>{
+  if(window.PDKToast)window.PDKToast.show('Owner App is already installed on this device. You can open it from your Home Screen.','info',4200);
+  else window.alert('Owner App is already installed on this device. You can open it from your Home Screen.');
+ };
  function showHelp(){
   if(!help){
    help=document.createElement('div');help.id='pdkOwnerInstallHelp';help.className='pdk-install-help';
-   help.innerHTML='<section class="pdk-install-help-card" role="dialog" aria-modal="true" aria-labelledby="pdkOwnerInstallTitle"><button type="button" class="pdk-install-help-close" aria-label="Close">×</button><div class="pdk-install-help-icon">📲</div><h2 id="pdkOwnerInstallTitle">Install Owner App</h2><p class="pdk-install-help-copy"></p><ol class="pdk-install-help-steps"></ol><button type="button" class="pdk-install-help-done">Got it</button></section>';
+   help.innerHTML='<section class="pdk-install-help-card" role="dialog" aria-modal="true" aria-labelledby="pdkOwnerInstallTitle"><button type="button" class="pdk-install-help-close" aria-label="Close">×</button><div class="pdk-install-help-icon">📲</div><h2 id="pdkOwnerInstallTitle">Install Owner App</h2><p class="pdk-install-help-copy"></p><div class="pdk-install-help-steps"></div><button type="button" class="pdk-install-help-done">Got it</button></section>';
    document.body.appendChild(help);
-   help.addEventListener('click',e=>{if(e.target===help||e.target.closest('.pdk-install-help-close,.pdk-install-help-done'))help.classList.remove('open')});
+   help.addEventListener('click',event=>{if(event.target===help||event.target.closest('.pdk-install-help-close,.pdk-install-help-done'))help.classList.remove('open')});
   }
   const copy=help.querySelector('.pdk-install-help-copy'),steps=help.querySelector('.pdk-install-help-steps');
-  if(apple()){
-   copy.textContent='Install this Owner website on your iPhone or iPad:';
-   steps.innerHTML='<li>Open this website in Safari.</li><li>Tap Share, then Add to Home Screen.</li><li>Tap Add and open the new Owner app icon.</li>';
+  if(isAppleMobile()){
+   copy.textContent='Install the Owner App on your iPhone or iPad:';
+   steps.innerHTML='<ol><li>Open this Owner website in <b>Safari</b> (not inside another app).</li><li>Tap <b>Share</b> → <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>, then open the new <b>Dinosaur Tickets</b> app icon.</li></ol>';
   }else{
-   copy.textContent='If the install window does not appear automatically:';
-   steps.innerHTML='<li>Open the browser menu ⋮.</li><li>Choose Install app or Add to Home screen.</li><li>Confirm Install / Add.</li>';
+   copy.textContent='Install the Owner App on your Android phone:';
+   steps.innerHTML='<ol><li>Tap <b>Install</b> if your browser shows the install prompt.</li><li>If no prompt appears, open the browser menu <b>⋮</b>.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>, then confirm.</li><li>If the app is already installed, open <b>Dinosaur Tickets</b> from your Home Screen.</li></ol>';
   }
   help.classList.add('open');
  }
- if(button){
-  if(standalone()){button.hidden=true}
-  button.addEventListener('click',async()=>{
-   if(standalone()){button.hidden=true;return}
-   if(deferred){
-    try{deferred.prompt();await deferred.userChoice}catch(err){console.warn('Owner install prompt was dismissed',err)}
-    deferred=null;return;
-   }
-   showHelp();
-  });
- }
+ window.PDKOwnerInstall=async()=>{
+  if(isStandalone()){showAlreadyInstalled();return}
+  if(deferredInstallPrompt){
+   const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+   try{
+    await promptEvent.prompt();
+    const choice=await promptEvent.userChoice;
+    if(choice&&choice.outcome==='accepted'&&window.PDKToast)window.PDKToast.show('Owner App installation started.','info');
+   }catch(error){console.warn('Owner app installation prompt was dismissed or unavailable',error);showHelp()}
+   return;
+  }
+  showHelp();
+ };
  window.addEventListener('beforeinstallprompt',event=>{
-  event.preventDefault();deferred=event;
-  if(button){button.hidden=false;button.textContent='⬇ Install Owner App / Add to Home Screen'}
+  event.preventDefault();deferredInstallPrompt=event;
  });
  window.addEventListener('appinstalled',()=>{
-  deferred=null;if(button)button.hidden=true;
+  deferredInstallPrompt=null;
  });
+ if('serviceWorker' in navigator){
+  const registerOwnerServiceWorker=()=>navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(registration=>registration.update()).catch(error=>console.warn('Owner app service worker registration failed',error));
+  if(document.readyState==='complete')registerOwnerServiceWorker();
+  else window.addEventListener('load',registerOwnerServiceWorker,{once:true});
+ }
 })();
 </script>
 
