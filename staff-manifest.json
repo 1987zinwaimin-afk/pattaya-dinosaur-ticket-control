@@ -6,12 +6,21 @@
   "start_url": "/staff.html",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#07172b",
   "theme_color": "#07172b",
   "prefer_related_applications": false,
   "icons": [
+    {
+      "src": "/pdk-app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "/staff-app-icon.svg",
       "sizes": "any",

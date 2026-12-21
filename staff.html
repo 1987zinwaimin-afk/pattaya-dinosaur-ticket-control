@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* pdk-early-install-capture-v1: keep the Android install prompt even if it fires before the page script loads */
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pdkInstallEvt=e;});</script>
 <meta name="theme-color" content="#07172b">
 <link rel="manifest" href="/staff-manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="/file_000000006da082119bbf212e4f6fad52.png">
@@ -6627,7 +6629,7 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
 
 /* Cross-platform Staff PWA installation */
 (()=>{
- let deferredInstallPrompt=null;
+ let deferredInstallPrompt=window.__pdkInstallEvt||null;
  const installBtn=document.getElementById('staffInstallBtn');
  const help=document.getElementById('staffInstallHelp');
  const steps=document.getElementById('staffInstallSteps');
@@ -6656,11 +6658,16 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
     deferredInstallPrompt=null;
     return;
    }
-   showHelp(isAppleMobile()?'ios':'android');
+   if(isAppleMobile()){
+    showHelp('ios');
+    try{if(navigator.share)await navigator.share({title:document.title,url:location.href.split('#')[0]});}catch(_){}
+    return;
+   }
+   showHelp('android');
   });
  }
  window.addEventListener('beforeinstallprompt',event=>{
-  event.preventDefault();deferredInstallPrompt=event;
+  event.preventDefault();deferredInstallPrompt=event;window.__pdkInstallEvt=event;
   if(installBtn)installBtn.textContent='⬇ Install App / Add to Home Screen';
  });
  window.addEventListener('appinstalled',()=>{
