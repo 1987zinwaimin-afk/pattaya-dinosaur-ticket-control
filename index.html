@@ -8011,58 +8011,7 @@ function monthlyReportBuildHtml(data){
  '<section class="monthly"><h2>Monthly total by ticket type</h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Total tickets</th><th>Total sales (THB)</th></tr></thead><tbody>'+monthlyRows+'</tbody><tfoot><tr><th colspan="3">MONTHLY GRAND TOTAL</th><th class="num">'+data.totalQuantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(data.totalAmount)+'</th></tr></tfoot></table><div class="grand"><strong>MONTHLY GRAND TOTAL</strong><strong>'+data.totalQuantity.toLocaleString('en-US')+' tickets · '+fmtMoney(data.totalAmount)+'</strong></div></section>'+
  '<p class="foot">Generated from saved daily ticket sales records. No ticket or staff data was changed.</p>'+
  '<script src="/pdk-button-feedback.js?v=20261221-1" defer><\/script>
-<style id="pdk-owner-festival-video-controls-relocation-v1">
-/* Keep the original functional controls mounted on the Date-Time card; expose clean calendar-page proxies for Owner only. */
-#pdkDateTimeDock #appDateTime #pdkOwnerNormalVideoToggle,
-#pdkDateTimeDock #appDateTime #pdkVideoAdjustButton{display:none!important}
-#pdkFestivalCalendarVideoControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
-#pdkFestivalCalendarVideoControls .pdk-fc-video-control{min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid rgba(226,194,125,.42);background:linear-gradient(135deg,rgba(22,49,73,.96),rgba(10,27,45,.96));color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.16)}
-#pdkFestivalCalendarVideoControls .pdk-fc-video-control:disabled{opacity:.45;cursor:not-allowed}
-#pdkFestivalCalendarVideoControls .pdk-fc-video-control.is-off{border-color:rgba(100,220,175,.48);color:#9df0cb}
-@media(max-width:520px){#pdkFestivalCalendarVideoControls{gap:7px}#pdkFestivalCalendarVideoControls .pdk-fc-video-control{min-height:42px;padding:8px 9px;font-size:12px}}
-</style>
-<script id="pdk-owner-festival-video-controls-relocation-v1">
-(function(){
- let observer=null,queued=false;
- const isOwner=()=>{try{return typeof currentRole!=='undefined'&&String(currentRole).toLowerCase()==='owner'}catch(_){return false}};
- function sync(){
-  queued=false;
-  const root=document.getElementById('pageContent');
-  if(!root||!isOwner()||root.dataset.uiPage!=='festivals')return;
-  const calendar=root.querySelector('.pdk-festival-calendar');
-  if(!calendar)return;
-  let panel=root.querySelector('#pdkFestivalCalendarVideoControls');
-  if(!panel){
-   panel=document.createElement('section');panel.id='pdkFestivalCalendarVideoControls';panel.className='panel';
-   panel.setAttribute('aria-label','Date-Time video controls');
-   const adjust=document.createElement('button');adjust.type='button';adjust.className='pdk-fc-video-control';adjust.id='pdkFestivalCalendarAdjustVideo';adjust.textContent='⚙ Adjust video';
-   const toggle=document.createElement('button');toggle.type='button';toggle.className='pdk-fc-video-control';toggle.id='pdkFestivalCalendarVideoToggle';
-   panel.append(adjust,toggle);calendar.insertBefore(panel,calendar.firstChild);
-   adjust.addEventListener('click',()=>document.getElementById('pdkVideoAdjustButton')?.click());
-   toggle.addEventListener('click',()=>document.getElementById('pdkOwnerNormalVideoToggle')?.click());
-  }
-  const originalToggle=document.getElementById('pdkOwnerNormalVideoToggle');
-  const originalAdjust=document.getElementById('pdkVideoAdjustButton');
-  const toggle=panel.querySelector('#pdkFestivalCalendarVideoToggle');
-  const adjust=panel.querySelector('#pdkFestivalCalendarAdjustVideo');
-  let off=false;try{off=localStorage.getItem('pdk-owner-normal-day-video-v1')==='off'}catch(_){}
-  toggle.textContent=off?'▶ Video OFF':'⏸ Video ON';
-  toggle.classList.toggle('is-off',off);
-  toggle.setAttribute('aria-pressed',off?'true':'false');
-  toggle.disabled=!originalToggle;
-  adjust.disabled=!originalAdjust;
-  adjust.title=originalAdjust?'Adjust the Date-Time festival video':'No festival video is currently available to adjust';
- }
- function schedule(){if(queued)return;queued=true;requestAnimationFrame(sync)}
- function start(){
-  if(!observer){observer=new MutationObserver(schedule);observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ui-page']});}
-  schedule();
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
- window.addEventListener('storage',schedule);
- window.addEventListener('pdk-owner-normal-video-toggle',schedule);
-})();
-</script>
+
 
 </body></html>';
 
@@ -10179,6 +10128,58 @@ function openThailandFestivalDate(date){
 
 
 
+<style id="pdk-owner-festival-video-controls-relocation-v1">
+/* Keep the original functional controls mounted on the Date-Time card; expose clean calendar-page proxies for Owner only. */
+#pdkDateTimeDock #appDateTime #pdkOwnerNormalVideoToggle,
+#pdkDateTimeDock #appDateTime #pdkVideoAdjustButton{display:none!important}
+#pdkFestivalCalendarVideoControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+#pdkFestivalCalendarVideoControls .pdk-fc-video-control{min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid rgba(226,194,125,.42);background:linear-gradient(135deg,rgba(22,49,73,.96),rgba(10,27,45,.96));color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+#pdkFestivalCalendarVideoControls .pdk-fc-video-control:disabled{opacity:.45;cursor:not-allowed}
+#pdkFestivalCalendarVideoControls .pdk-fc-video-control.is-off{border-color:rgba(100,220,175,.48);color:#9df0cb}
+@media(max-width:520px){#pdkFestivalCalendarVideoControls{gap:7px}#pdkFestivalCalendarVideoControls .pdk-fc-video-control{min-height:42px;padding:8px 9px;font-size:12px}}
+</style>
+<script id="pdk-owner-festival-video-controls-relocation-v1">
+(function(){
+ let observer=null,queued=false;
+ const isOwner=()=>{try{return typeof currentRole!=='undefined'&&String(currentRole).toLowerCase()==='owner'}catch(_){return false}};
+ function sync(){
+  queued=false;
+  const root=document.getElementById('pageContent');
+  if(!root||!isOwner()||root.dataset.uiPage!=='festivals')return;
+  const calendar=root.querySelector('.pdk-festival-calendar');
+  if(!calendar)return;
+  let panel=root.querySelector('#pdkFestivalCalendarVideoControls');
+  if(!panel){
+   panel=document.createElement('section');panel.id='pdkFestivalCalendarVideoControls';panel.className='panel';
+   panel.setAttribute('aria-label','Date-Time video controls');
+   const adjust=document.createElement('button');adjust.type='button';adjust.className='pdk-fc-video-control';adjust.id='pdkFestivalCalendarAdjustVideo';adjust.textContent='⚙ Adjust video';
+   const toggle=document.createElement('button');toggle.type='button';toggle.className='pdk-fc-video-control';toggle.id='pdkFestivalCalendarVideoToggle';
+   panel.append(adjust,toggle);calendar.insertBefore(panel,calendar.firstChild);
+   adjust.addEventListener('click',()=>document.getElementById('pdkVideoAdjustButton')?.click());
+   toggle.addEventListener('click',()=>document.getElementById('pdkOwnerNormalVideoToggle')?.click());
+  }
+  const originalToggle=document.getElementById('pdkOwnerNormalVideoToggle');
+  const originalAdjust=document.getElementById('pdkVideoAdjustButton');
+  const toggle=panel.querySelector('#pdkFestivalCalendarVideoToggle');
+  const adjust=panel.querySelector('#pdkFestivalCalendarAdjustVideo');
+  let off=false;try{off=localStorage.getItem('pdk-owner-normal-day-video-v1')==='off'}catch(_){}
+  toggle.textContent=off?'▶ Video OFF':'⏸ Video ON';
+  toggle.classList.toggle('is-off',off);
+  toggle.setAttribute('aria-pressed',off?'true':'false');
+  toggle.disabled=!originalToggle;
+  adjust.disabled=!originalAdjust;
+  adjust.title=originalAdjust?'Adjust the Date-Time festival video':'No festival video is currently available to adjust';
+ }
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(sync)}
+ function start(){
+  if(!observer){observer=new MutationObserver(schedule);observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ui-page']});}
+  schedule();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('storage',schedule);
+ window.addEventListener('pdk-owner-normal-video-toggle',schedule);
+})();
+</script>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
