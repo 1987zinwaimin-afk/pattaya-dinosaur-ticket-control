@@ -5911,6 +5911,22 @@ function navRender(){
 }
 
 function renderOwnerMobileTabs(){
+ const ownerBottomLabels={
+  en:{sale:'Sale',entry:'Entry',playing:'Playing',visits:'Customer Visits',more:'More'},
+  th:{sale:'ขายตั๋ว',entry:'เข้าชม',playing:'เครื่องเล่น',visits:'บันทึกผู้เข้าชม',more:'เพิ่มเติม'},
+  my:{sale:'လက်မှတ်အရောင်း',entry:'ဝင်ခွင့်',playing:'ကစားစရာ',visits:'ဧည့်သည်မှတ်တမ်း',more:'ပိုမို'}
+ };
+ const bottomCopy=ownerBottomLabels[lang]||ownerBottomLabels.en;
+ const bottomIds={sale:'sale',entry:'entry',playing:'playing',customervisits:'visits'};
+ const bottomTabs=document.getElementById('pdkOwnerMobileTabs');
+ if(bottomTabs)bottomTabs.querySelectorAll('button[data-page]').forEach(button=>{
+  const key=bottomIds[button.dataset.page];const label=key?bottomCopy[key]:null;
+  const span=button.querySelector('span:not(.pdk-tab-icon)');if(span&&label)span.textContent=label;
+  if(label){button.setAttribute('aria-label',label);button.title=label}
+ });
+ const moreTab=bottomTabs?.querySelector('button[data-action="more"]');
+ if(moreTab){const label=bottomCopy.more;const span=moreTab.querySelector('span:not(.pdk-tab-icon)');if(span)span.textContent=label;moreTab.setAttribute('aria-label',label);moreTab.title=label}
+
  const tabs=document.getElementById('pdkOwnerMobileTabs');
  const panel=document.getElementById('pdkOwnerMobileMorePanel');
  const moreNav=document.getElementById('pdkOwnerMobileMoreNav');
