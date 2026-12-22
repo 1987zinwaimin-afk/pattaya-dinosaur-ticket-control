@@ -8384,6 +8384,50 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
  const observer=new MutationObserver(scan);if(document.body)observer.observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>
+
+<script id="pdk-staff-cv-local-reminders-v1">
+(function(){
+ const slots=[{hour:12,minute:0,key:'noon'},{hour:17,minute:0,key:'evening'}];
+ let checking=false;
+ function bangkokParts(){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+  const value={};for(const part of parts)if(part.type!=='literal')value[part.type]=part.value;return value;
+ }
+ async function checkStaffCustomerVisitReminder(){
+  if(checking||document.visibilityState!=='visible'||!currentUser||currentRole!=='staff')return;
+  if(!('Notification'in window)||Notification.permission!=='granted'||!('serviceWorker'in navigator))return;
+  const now=bangkokParts(),hour=Number(now.hour),minute=Number(now.minute),date=now.year+'-'+now.month+'-'+now.day;
+  const slot=slots.find(item=>hour===item.hour&&minute>=item.minute&&minute<=item.minute+4);
+  if(!slot)return;
+  const staffKey=String(currentUser.id||currentStaffId||'staff');
+  const key='pdk_staff_cv_reminder_'+staffKey+'_'+date+'_'+slot.key;
+  try{if(localStorage.getItem(key)==='sent')return}catch(_){}
+  checking=true;
+  try{
+   const {data:rows,error}=await sb.from('customer_visit_logs').select('id,total_visitors').eq('status','pending');
+   if(error)throw error;
+   const groups=Array.isArray(rows)?rows.length:0;
+   const people=(rows||[]).reduce((sum,row)=>sum+Number(row.total_visitors||0),0);
+   const currentLang=typeof lang!=='undefined'?lang:(window.lang||'en');
+   const messages=currentLang==='my'
+    ?{title:'⏳ Customer Visits Pending',body:'ဆိုင်းငံ့အဖွဲ့ '+groups+' ဖွဲ့ · လူဦးရေ '+people+' ဦး'}
+    :currentLang==='th'
+    ?{title:'⏳ Customer Visits ค้างอยู่',body:'กลุ่มที่รอดำเนินการ '+groups+' กลุ่ม · '+people+' คน'}
+    :{title:'⏳ Customer Visits Pending',body:groups+' pending groups · '+people+' people'};
+   const registration=await navigator.serviceWorker.ready;
+   await registration.showNotification(messages.title,{body:messages.body,icon:'/notification-logo.svg',badge:'/notification-badge.svg',tag:'pdk-staff-cv-'+staffKey+'-'+date+'-'+slot.key,renotify:true,requireInteraction:true,timestamp:Date.now(),data:{url:'/staff.html'}});
+   try{localStorage.setItem(key,'sent')}catch(_){}
+  }catch(error){console.warn('Staff Customer Visits reminder failed:',error?.message||error)}
+  finally{checking=false}
+ }
+ window.pdkCheckStaffCustomerVisitReminder=checkStaffCustomerVisitReminder;
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkStaffCustomerVisitReminder()});
+ window.addEventListener('pageshow',checkStaffCustomerVisitReminder);
+ window.setInterval(checkStaffCustomerVisitReminder,30000);
+ window.setTimeout(checkStaffCustomerVisitReminder,2500);
+})();
+</script>
+
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
