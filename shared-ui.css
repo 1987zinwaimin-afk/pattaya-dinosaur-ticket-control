@@ -306,3 +306,240 @@ button[data-pdk-state="success"]{filter:brightness(1.12);box-shadow:0 0 0 2px rg
 .pdk-dialog-accept{border:1px solid rgba(255,226,154,.55);background:linear-gradient(110deg,#e8b94f,#ffe7a5);color:#172b3c}
 .pdk-dialog-cancel[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.pdk-dialog-overlay,.pdk-dialog-card{transition:none!important}}
+
+
+/* PDK UI/UX + mobile performance foundation v2 — shared Owner and Staff.
+   CSS-only: no application data, auth, routing, or business rules are changed. */
+:root {
+  --pdk-ui-control-height-mobile: 44px;
+  --pdk-ui-border: rgba(157, 190, 213, .24);
+  --pdk-ui-surface-soft: rgba(255, 255, 255, .045);
+}
+html {
+  scroll-padding-top: 88px;
+  -webkit-overflow-scrolling: touch;
+}
+body {
+  overflow-wrap: break-word;
+  overscroll-behavior-y: contain;
+}
+button, input, select, textarea {
+  min-width: 0;
+}
+button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+button:disabled, input:disabled, select:disabled, textarea:disabled {
+  cursor: not-allowed;
+  opacity: .62;
+}
+input:not([type="checkbox"]):not([type="radio"]),
+select, textarea {
+  max-width: 100%;
+  border-radius: 10px;
+}
+input[type="checkbox"], input[type="radio"] {
+  accent-color: #55c9bd;
+}
+#pageContent :where(.panel, .card, .stat, .ticket, .settings-card) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#pageContent :where(img, video, canvas, iframe) {
+  max-width: 100%;
+}
+#pageContent :where(table) {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+#pageContent :where(th, td) {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+#pageContent :where(pre, code) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+#pageContent :where(button, [role="button"]) {
+  touch-action: manipulation;
+}
+@media (max-width: 700px) {
+  html { scroll-padding-top: 96px; }
+  #pageContent { width: 100%; max-width: 100%; }
+  #pageContent :where(.panel, .card, .settings-card) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #pageContent :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    min-height: var(--pdk-ui-control-height-mobile);
+    font-size: 16px;
+  }
+  #pageContent :where(button, [role="button"]) {
+    min-height: 40px;
+  }
+  #pageContent :where(table) {
+    max-width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  #pageContent :where(.panel, .card) {
+    border-radius: 12px;
+  }
+  #pageContent :where(th, td) {
+    padding-left: 7px;
+    padding-right: 7px;
+    font-size: 12px;
+  }
+}
+/* Keep touch feedback subtle on desktop and mobile; do not animate layout dimensions. */
+@media (hover: hover) and (pointer: fine) {
+  #pageContent :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"])) {
+    transition: filter .16s ease, box-shadow .16s ease, transform .16s ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  #pageContent :where(*), #pageContent :where(*::before), #pageContent :where(*::after) {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* PDK Owner-matched button palette v1 — shared by Owner and Staff. */
+:root{
+  --pdk-btn-default-bg:#173852;
+  --pdk-btn-default-text:#f4f7fb;
+  --pdk-btn-default-border:#36536b;
+  --pdk-btn-gold-a:#f2d38a;
+  --pdk-btn-gold-b:#c18a2d;
+  --pdk-btn-gold-text:#17283a;
+  --pdk-btn-blue-a:#2879aa;
+  --pdk-btn-blue-b:#155276;
+  --pdk-btn-red-a:#c53a63;
+  --pdk-btn-red-b:#7f1c3a;
+}
+body.theme-dark{
+  --pdk-btn-default-bg:#173852;--pdk-btn-default-text:#f4f7fb;--pdk-btn-default-border:#36536b;
+}
+body.theme-light{
+  --pdk-btn-default-bg:#fff;--pdk-btn-default-text:#173047;--pdk-btn-default-border:#b7c7d5;
+}
+body.theme-emerald{
+  --pdk-btn-default-bg:#174b40;--pdk-btn-default-text:#f0fff8;--pdk-btn-default-border:#397366;
+}
+body.theme-midnight{
+  --pdk-btn-default-bg:#1c3261;--pdk-btn-default-text:#f4f6ff;--pdk-btn-default-border:#3d5590;
+}
+body.theme-luxury{
+  --pdk-btn-default-bg:#4a3825;--pdk-btn-default-text:#fff8ec;--pdk-btn-default-border:#79603d;
+}
+/* Match the Owner's common, gold, blue and destructive button treatments. */
+body #pageContent button:not(.gold):not(.red):not(.blue),
+body #pageContent [role="button"]:not(.gold):not(.red):not(.blue){
+  background:linear-gradient(145deg,var(--pdk-btn-default-bg),color-mix(in srgb,var(--pdk-btn-default-bg) 78%,#000))!important;
+  color:var(--pdk-btn-default-text)!important;
+  border:1px solid var(--pdk-btn-default-border)!important;
+}
+body #pageContent button.gold,
+body #pageContent .gold,
+body #pageContent .nav button.active{
+  background:linear-gradient(135deg,var(--pdk-btn-gold-a),var(--pdk-btn-gold-b))!important;
+  color:var(--pdk-btn-gold-text)!important;
+  border:1px solid var(--pdk-btn-gold-b)!important;
+}
+body #pageContent button.blue,
+body #pageContent .blue{
+  background:linear-gradient(135deg,var(--pdk-btn-blue-a),var(--pdk-btn-blue-b))!important;
+  color:#fff!important;
+  border:1px solid rgba(117,178,215,.55)!important;
+}
+body #pageContent button.red,
+body #pageContent .red{
+  background:linear-gradient(135deg,var(--pdk-btn-red-a),var(--pdk-btn-red-b))!important;
+  color:#fff!important;
+  border:1px solid rgba(255,150,166,.42)!important;
+}
+body #pageContent button.gold *,
+body #pageContent button.blue *,
+body #pageContent button.red *{color:inherit!important}
+body #pageContent button:disabled,
+body #pageContent [role="button"][aria-disabled="true"]{filter:saturate(.55);opacity:.62}
+@media(prefers-reduced-motion:no-preference){
+ body #pageContent button:not(:disabled):hover{filter:brightness(1.08)}
+}
+
+
+/* Staff department navigation: mirror Owner's department identity colors, not the gold active state. */
+@supports selector(body:has(#staffInstallBtn)) {
+  body:has(#staffInstallBtn) #nav button[data-page="sale"].active {
+    background:linear-gradient(145deg,#0d795d,#064638)!important;
+    color:#fff!important;border:1px solid #56b99b!important;
+  }
+  body:has(#staffInstallBtn) #nav button[data-page="entry"].active {
+    background:linear-gradient(145deg,#087eb6,#06456d)!important;
+    color:#fff!important;border:1px solid #55b7e3!important;
+  }
+  body:has(#staffInstallBtn) #nav button[data-page="playing"].active {
+    background:linear-gradient(145deg,#5037b5,#271c68)!important;
+    color:#fff!important;border:1px solid #9a8ae8!important;
+  }
+  body:has(#staffInstallBtn) #nav button[data-page="event"].active {
+    background:linear-gradient(145deg,#a52d78,#59184d)!important;
+    color:#fff!important;border:1px solid #df75b2!important;
+  }
+  body:has(#staffInstallBtn) #nav button[data-page="sale"].active:hover,
+  body:has(#staffInstallBtn) #nav button[data-page="entry"].active:hover,
+  body:has(#staffInstallBtn) #nav button[data-page="playing"].active:hover,
+  body:has(#staffInstallBtn) #nav button[data-page="event"].active:hover {
+    filter:brightness(1.1)!important;
+  }
+}
+
+
+/* Staff phone bottom navigation — apply department colors to the actual fixed tabs.
+   Keep every tab identifiable; highlight the currently selected tab more strongly. */
+@supports selector(body:has(#staffInstallBtn)) {
+ @media(max-width:760px) {
+  body:has(#staffInstallBtn) #pdkStaffMobileTabs button[data-page="sale"] {
+   background:linear-gradient(145deg,#0d795d,#064638)!important;
+   color:#fff!important;border:1px solid #56b99b!important;
+  }
+  body:has(#staffInstallBtn) #pdkStaffMobileTabs button[data-page="entry"] {
+   background:linear-gradient(145deg,#087eb6,#06456d)!important;
+   color:#fff!important;border:1px solid #55b7e3!important;
+  }
+  body:has(#staffInstallBtn) #pdkStaffMobileTabs button[data-page="playing"] {
+   background:linear-gradient(145deg,#5037b5,#271c68)!important;
+   color:#fff!important;border:1px solid #9a8ae8!important;
+  }
+  body:has(#staffInstallBtn) #pdkStaffMobileTabs button[data-page="customer-visits"] {
+   background:linear-gradient(145deg,#176b78,#0b3e50)!important;
+   color:#fff!important;border:1px solid #55b7c2!important;
+  }
+  body:has(#staffInstallBtn) #pdkStaffMobileTabs button[data-action="more"] {
+   background:linear-gradient(145deg,#173852,#0a2037)!important;
+   color:#fff!important;border:1px solid #52728d!important;
+  }
+  body:has(#staffInstallBtn) #pdkStaffMobileTabs button.active {
+   filter:brightness(1.18)!important;
+   box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 2px 8px rgba(0,0,0,.22)!important;
+  }
+ }
+}
+
+
+/* Match Owner ticket title and price colors in Staff ticket cards only. */
+@supports selector(body:has(#staffInstallBtn)) {
+ body:has(#staffInstallBtn) #pageContent #ticketCards>.ticket h3 {
+  color:#ffda83!important;
+  text-shadow:0 1px 8px rgba(232,179,74,.14)!important;
+ }
+ body:has(#staffInstallBtn) #pageContent #ticketCards>.ticket .price {
+  background:linear-gradient(135deg,#ffe7a6,#e4ad3e)!important;
+  color:#102039!important;
+  border:1px solid rgba(255,232,173,.7)!important;
+  box-shadow:0 5px 13px rgba(217,166,75,.16)!important;
+ }
+}

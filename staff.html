@@ -3731,6 +3731,11 @@ th,td{padding:9px 10px}
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
 </style>
+<style id="pdk-staff-owner-ticket-name-price-color-parity">
+/* Match the final Owner ticket-card title and price colors exactly; Staff-only scope. */
+#pageContent .ticket h3{color:#fff!important;text-shadow:none!important}
+#pageContent .ticket .price{color:#182a40!important}
+</style>
 </head>
 <body>
 <header class="top brand-header"><img class="brand-banner" src="/file_000000002a408207ab0d9bef49f92c89.png" alt="Pattaya Dinosaur Kingdom" fetchpriority="high"><span class="green-dino-cover" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="none"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b9d35"/><stop offset=".55" stop-color="#245b28"/><stop offset="1" stop-color="#103b25"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bbd45"/><stop offset=".6" stop-color="#3f792d"/><stop offset="1" stop-color="#174629"/></linearGradient></defs><path d="M0 70 Q10 43 26 49 Q34 20 48 37 Q57 5 72 30 Q90 13 94 42 Q112 28 120 55 L120 70Z" fill="#173f27"/><g fill="url(#leafA)" stroke="#163d24" stroke-width="1.2"><path d="M9 70 Q-2 34 17 7 Q31 34 9 70Z"/><path d="M26 70 Q12 30 38 1 Q47 36 26 70Z"/><path d="M48 70 Q32 29 58 4 Q68 38 48 70Z"/><path d="M69 70 Q55 31 82 7 Q91 42 69 70Z"/><path d="M91 70 Q78 39 105 14 Q111 45 91 70Z"/><path d="M109 70 Q96 47 117 28 Q124 52 109 70Z"/></g><g fill="url(#leafB)" stroke="#1b4b29" stroke-width="1"><path d="M4 66 Q17 37 32 40 Q25 62 4 66Z"/><path d="M30 67 Q42 38 59 39 Q51 62 30 67Z"/><path d="M57 68 Q72 38 89 43 Q78 64 57 68Z"/><path d="M83 69 Q99 45 116 49 Q105 67 83 69Z"/></g><g stroke="#b2c96a" stroke-width="1" opacity=".65" fill="none"><path d="M9 68L17 10M26 68L38 4M48 68L58 7M69 68L82 10M91 68L105 17"/></g></svg></span><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="staffAlarmHeaderButton" class="staff-alarm-header-button" aria-label="Alarm settings are in Menu > Settings" aria-expanded="false" hidden>🚨<span class="staff-alarm-dot"></span></button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
@@ -7856,47 +7861,7 @@ input:focus,select:focus{border-color:#55d6ff!important;box-shadow:0 0 0 3px rgb
 #appDateTime .pdk-auto-festival-canvas{mix-blend-mode:screen;opacity:.72!important}
 </style>
 <script src="/festival-media.js?v=20261219-owner-video-toggle-1"></script>
-<script id="pdk-staff-cv-scheduled-reminders-v1">
-(function(){
- const slots=[{hour:12,minute:0,key:'noon'},{hour:17,minute:0,key:'evening'}];
- let checking=false;
- function bangkokParts(){
-  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
-  const value={};for(const p of parts)if(p.type!=='literal')value[p.type]=p.value;
-  return value;
- }
- async function checkCustomerVisitReminder(){
-  if(checking||document.visibilityState!=='visible'||!currentUser||currentRole!=='staff')return;
-  if(!('Notification'in window)||Notification.permission!=='granted'||!('serviceWorker'in navigator))return;
-  const now=bangkokParts(),hour=Number(now.hour),minute=Number(now.minute),date=now.year+'-'+now.month+'-'+now.day;
-  const slot=slots.find(x=>hour===x.hour&&minute>=x.minute&&minute<=x.minute+4);
-  if(!slot)return;
-  const key='pdk_staff_cv_reminder_'+date+'_'+slot.key;
-  try{if(localStorage.getItem(key)==='sent')return}catch(_){}
-  checking=true;
-  try{
-   const {data:rows,error}=await sb.from('customer_visit_logs').select('id,total_visitors').eq('status','pending');
-   if(error)throw error;
-   const groups=Array.isArray(rows)?rows.length:0;
-   const people=(rows||[]).reduce((sum,row)=>sum+Number(row.total_visitors||0),0);
-   const messages=lang==='my'
-    ?{title:'⏳ Customer Visits Pending',body:'ဆိုင်းငံ့အဖွဲ့ '+groups+' ဖွဲ့ · လူဦးရေ '+people+' ဦး'}
-    :lang==='th'
-    ?{title:'⏳ Customer Visits ค้างอยู่',body:'กลุ่มที่รอดำเนินการ '+groups+' กลุ่ม · '+people+' คน'}
-    :{title:'⏳ Customer Visits Pending',body:groups+' pending groups · '+people+' people'};
-   const reg=await navigator.serviceWorker.ready;
-   await reg.showNotification(messages.title,{body:messages.body,icon:'/notification-logo.svg',badge:'/notification-badge.svg',tag:'pdk-cv-'+date+'-'+slot.key,renotify:true,requireInteraction:true,timestamp:Date.now(),data:{url:'/staff.html'}});
-   try{localStorage.setItem(key,'sent')}catch(_){}
-  }catch(error){console.warn('Customer Visits scheduled reminder failed:',error?.message||error)}
-  finally{checking=false}
- }
- window.pdkCheckStaffCustomerVisitReminder=checkCustomerVisitReminder;
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkCustomerVisitReminder()});
- window.addEventListener('pageshow',checkCustomerVisitReminder);
- window.setInterval(checkCustomerVisitReminder,30000);
- window.setTimeout(checkCustomerVisitReminder,2500);
-})();
-</script>
+
 
 <script id="pdk-staff-mobile-bottom-tabs-20261219">
 (function(){
@@ -8159,7 +8124,7 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
 })();
 </script>
 
-<link rel="stylesheet" href="/shared-ui.css?v=20261221-login-motion-3">
+<link rel="stylesheet" href="/shared-ui.css?v=20261222-owner-ticket-colors-5">
 <script src="/pdk-button-feedback.js?v=20261221-1" defer></script>
 
 <script id="pdk-app-toast-system-v1">
