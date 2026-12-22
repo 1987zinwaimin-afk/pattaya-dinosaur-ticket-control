@@ -10100,6 +10100,7 @@ function openThailandFestivalDate(date){
   cancel.onclick=()=>{if(previousSelection)selected={...previousSelection};render();closeModal()};
   overlay.addEventListener('click',e=>{if(e.target===overlay){if(previousSelection)selected={...previousSelection};render();closeModal()}});
   clear.onclick=()=>{selected={};render()};
+  let pendingGroupId='';try{const savedId=localStorage.getItem(draftKey()+':group-id')||'';if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(savedId))pendingGroupId=savedId}catch(_){}
   let selected={};try{const raw=JSON.parse(localStorage.getItem(draftKey())||'{}');if(raw&&typeof raw==='object')selected=raw}catch(_){}
   function setQty(id,value){const n=Math.max(0,Math.min(1000,Math.floor(Number(value)||0)));if(n)selected[id]=n;else delete selected[id];render()}
   function render(){
@@ -10123,11 +10124,12 @@ function openThailandFestivalDate(date){
    const entryAt=new Date(visitDate+'T'+visitTime+':00+07:00');if(Number.isNaN(entryAt.getTime())||entryAt.getTime()>Date.now()+60000){if(status)status.textContent=tr('Entry time must be valid and cannot be in the future.','เวลาเข้าต้องถูกต้องและไม่เป็นเวลาในอนาคต','ဝင်ချိန်မှန်ကန်ရမည်ဖြစ်ပြီး အနာဂတ်အချိန်မဖြစ်ရပါ။');return}
    save.disabled=true;const oldText=save.textContent;save.textContent=tr('Saving…','กำลังบันทึก…','သိမ်းဆည်းနေသည်…');if(status)status.textContent=tr('Saving group and posting tickets…','กำลังบันทึกกลุ่มและลงรายการตั๋ว…','အဖွဲ့နှင့်လက်မှတ်စာရင်းကို သိမ်းနေသည်…');
    try{
-    const {data,error}=await sb.rpc('create_customer_visit_group_and_post_entry_tickets',{p_group_id:uuid(),p_visit_date:visitDate,p_total_visitors:n,p_thai_visitors:visitorType==='thai'?n:0,p_foreign_visitors:visitorType==='foreign'?n:0,p_review_visitors:visitorType==='review'?n:0,p_visitor_type:visitorType,p_ticket_items:items,p_entry_at:entryAt.toISOString()});if(error)throw error;
+    const groupId=pendingGroupId||uuid();pendingGroupId=groupId;try{localStorage.setItem(draftKey()+':group-id',groupId)}catch(_){}
+    const {data,error}=await sb.rpc('create_customer_visit_group_and_post_entry_tickets',{p_group_id:groupId,p_visit_date:visitDate,p_total_visitors:n,p_thai_visitors:visitorType==='thai'?n:0,p_foreign_visitors:visitorType==='foreign'?n:0,p_review_visitors:visitorType==='review'?n:0,p_visitor_type:visitorType,p_ticket_items:items,p_entry_at:entryAt.toISOString()});if(error)throw error;
     const row=Array.isArray(data)?data[0]:data;if(!row?.id)throw new Error(tr('The group was not saved. Please refresh and try again.','ไม่สามารถบันทึกกลุ่มได้ กรุณารีเฟรชแล้วลองอีกครั้ง','အဖွဲ့စာရင်းမသိမ်းနိုင်ပါ။ Refresh လုပ်ပြီး ပြန်ကြိုးစားပါ။'));
-    try{localStorage.removeItem(draftKey());localStorage.removeItem('pdk-customer-visits-draft-v1:'+userKey())}catch(_){}
-    selected={};render();count.value='';if(status)status.textContent=tr('✓ Saved as Pending. Selected tickets were posted to Entry Ticket Department.','✓ บันทึกเป็น Pending แล้ว และลงรายการตั๋วในแผนกทางเข้าแล้ว','✓ Pending အဖြစ်သိမ်းပြီး ရွေးထားသောလက်မှတ်များကို Entry Ticket Department သို့ စာရင်းတင်ပြီးပါပြီ။');
-    await loadCustomerVisits();try{await showCustomerVisitQr({id:row.id,group_number:row.group_number,total_visitors:row.total_visitors,entry_at:row.entry_at||entryAt.toISOString()})}catch(qe){if(status)status.textContent=tr('Group saved. QR display failed: ','บันทึกกลุ่มแล้ว แต่แสดง QR ไม่สำเร็จ: ','အဖွဲ့သိမ်းပြီးပါပြီ။ QR မပြနိုင်ပါ: ')+(qe.message||qe)}
+    try{localStorage.removeItem(draftKey());localStorage.removeItem('pdk-customer-visits-draft-v1:'+userKey());localStorage.removeItem(draftKey()+':group-id')}catch(_){}pendingGroupId='';
+    selected={};render();count.value='';kind.value='thai';date.value=customerVisitBangkokDate();time.value=customerVisitDateTimeInput().slice(11,16);if(status)status.textContent=tr('✓ Saved as Pending. Selected tickets were posted to Entry Ticket Department.','✓ บันทึกเป็น Pending แล้ว และลงรายการตั๋วในแผนกทางเข้าแล้ว','✓ Pending အဖြစ်သိမ်းပြီး ရွေးထားသောလက်မှတ်များကို Entry Ticket Department သို့ စာရင်းတင်ပြီးပါပြီ။');
+    await loadCustomerVisits();try{await showCustomerVisitQr({id:row.id,group_number:row.group_number,total_visitors:row.total_visitors,entry_at:row.entry_at||entryAt.toISOString()},true)}catch(qe){if(status)status.textContent=tr('Group saved. QR display failed: ','บันทึกกลุ่มแล้ว แต่แสดง QR ไม่สำเร็จ: ','အဖွဲ့သိမ်းပြီးပါပြီ။ QR မပြနိုင်ပါ: ')+(qe.message||qe)}
    }catch(error){if(status)status.textContent=tr('Could not save: ','บันทึกไม่สำเร็จ: ','သိမ်း၍မရပါ: ')+(error.message||String(error))}
    finally{save.disabled=false;save.textContent=oldText;render()}
   };
