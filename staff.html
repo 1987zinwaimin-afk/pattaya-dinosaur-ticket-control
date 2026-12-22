@@ -4945,9 +4945,47 @@ for (const row of UI_LANGUAGE_ROWS) { if (Array.isArray(row) && row[0]) PDK_LANG
 for (const [key, translations] of PDK_LANGUAGE_CANONICAL) { const row = PDK_LANGUAGE_UNIQUE_ROWS.get(key); if (row) { row[1] = translations[0]; row[2] = translations[1]; } }
 PDK_LANGUAGE_UNIQUE_ROWS.delete("Thai အသံရပ်ထားပါပြီ။");
 UI_LANGUAGE_ROWS.splice(0, UI_LANGUAGE_ROWS.length, ...PDK_LANGUAGE_UNIQUE_ROWS.values());
+const PDK_BURMESE_TO_THAI_EXTRA = new Map([
+ ["အရင်ဆုံး Owner Gmail ကို Email အကွက်မှာ ထည့်ပေးပါ။","กรุณากรอกอีเมล Gmail ของ Owner ก่อน"],
+ ["Password reset email ပို့နေပါတယ်…","กำลังส่งอีเมลรีเซ็ตรหัสผ่าน…"],
+ ["Password ပြန်သတ်မှတ်ရန် Link ကို ","ส่งลิงก์รีเซ็ตรหัสผ่านไปที่ "],
+ [" သို့ ပို့ပြီးပါပြီ။ Gmail Inbox / Spam ကိုစစ်ပြီး Link ကိုဖွင့်ပါ။"," แล้ว โปรดตรวจสอบกล่องจดหมายหรือสแปมใน Gmail และเปิดลิงก์"],
+ ["Password reset email မပို့နိုင်ပါ: ","ไม่สามารถส่งอีเมลรีเซ็ตรหัสผ่านได้: "],
+ ["Password အနည်းဆုံး ၈ လုံးရှိရပါမယ်။","รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร"],
+ ["Password နှစ်ခု မတူပါ။ ပြန်စစ်ပါ။","รหัสผ่านทั้งสองช่องไม่ตรงกัน โปรดตรวจสอบอีกครั้ง"],
+ ["Password အသစ် သိမ်းနေပါတယ်…","กำลังบันทึกรหัสผ่านใหม่…"],
+ ["Password အသစ်ပြောင်းပြီးပါပြီ။ Gmail နဲ့ Password အသစ်ကို အသုံးပြုပြီး Sign in ဝင်ပါ။","เปลี่ยนรหัสผ่านใหม่แล้ว โปรดเข้าสู่ระบบด้วย Gmail และรหัสผ่านใหม่"],
+ ["Password အသစ်ပြောင်းမရပါ: ","ไม่สามารถเปลี่ยนรหัสผ่านใหม่ได้: "],
+ ["Gmail မှ Password Reset Link ကို အတည်ပြုပြီးပါပြီ။ Password အသစ်ထည့်ပါ။","ยืนยันลิงก์รีเซ็ตรหัสผ่านจาก Gmail แล้ว โปรดตั้งรหัสผ่านใหม่"],
+ ["Thai Voice မတွေ့ပါ — ဖုန်း TTS ထဲမှာ Thai voice data ထည့်ပါ","ไม่พบเสียงภาษาไทย โปรดติดตั้งข้อมูลเสียงภาษาไทยในการตั้งค่า TTS ของโทรศัพท์"],
+ ["Thai Voice မတွေ့ပါ။ ဖုန်း TTS မှာ Thai voice data ထည့်ပါ။","ไม่พบเสียงภาษาไทย โปรดติดตั้งข้อมูลเสียงภาษาไทยในการตั้งค่า TTS ของโทรศัพท์"],
+ ["Thai Voice စာရင်း ပြန်စစ်ပြီးပါပြီ။","ตรวจสอบรายการเสียงภาษาไทยอีกครั้งแล้ว"],
+ ["Monthly Record Cleanup ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။","เฉพาะบัญชี Owner เท่านั้นที่สามารถดูการล้างข้อมูลรายเดือนได้"],
+ ["Thailand Festival Calendar ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။","เฉพาะบัญชี Owner เท่านั้นที่สามารถดูปฏิทินเทศกาลประเทศไทยได้"],
+ ["Staff Activity ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။","เฉพาะบัญชี Owner เท่านั้นที่สามารถดูกิจกรรมของพนักงานได้"],
+ ["ဤလတွင် ဖျက်ရန်စာရင်း မရှိပါ။","ไม่มีรายการที่ต้องลบในเดือนนี้"],
+ ["ရွေးထားသောလကို အပြီးဖျက်ရန်","ลบข้อมูลของเดือนที่เลือกอย่างถาวร"],
+ ["Customer Visits မှတ်တမ်းကို ဖတ်၍မရပါ: ","ไม่สามารถอ่านบันทึก Customer Visits ได้: "],
+ ["စက်ပစ္စည်းကို စစ်ဆေးနေသည်…","กำลังตรวจสอบอุปกรณ์…"],
+ ["အင်တာနက်ချိတ်ဆက်မှု","การเชื่อมต่ออินเทอร์เน็ต"],
+ ["ချိတ်ဆက်ထားသည်","เชื่อมต่อแล้ว"],
+ ["အင်တာနက်မရှိပါ","ออฟไลน์"],
+ ["ခွင့်ပြုချက်မတောင်းရသေးပါ","ยังไม่ได้ขออนุญาต"],
+ ["ခွင့်ပြုထားသည်","อนุญาตแล้ว"],
+ ["ငြင်းပယ်ထားသည်","ถูกปฏิเสธ"],
+ ["အသင့်ဖြစ်သည်","พร้อมใช้งาน"],
+ ["အသင့်မဖြစ်သေးပါ","ยังไม่พร้อมใช้งาน"],
+ ["နောက်ဆုံးစစ်ဆေးချိန်: ","ตรวจสอบล่าสุด: "]
+]);
 function uiTranslate(value){
  let out=String(value??'');
  if(!out.trim()||lang==='en')return out;
+ if(lang==='th' && /[\\u1000-\\u109F]/.test(out)){
+  const reverse=new Map(PDK_BURMESE_TO_THAI_EXTRA);
+  for(const row of UI_LANGUAGE_ROWS){if(row?.[2]&&row?.[1]&&/[\\u1000-\\u109F]/.test(row[2]))reverse.set(row[2],row[1]);}
+  const pairs=[...reverse.entries()].sort((a,b)=>b[0].length-a[0].length);
+  for(const [from,to] of pairs)if(from&&out.includes(from))out=out.split(from).join(to);
+ }
  const target=lang==='th'?1:2;
  const rows=[...UI_LANGUAGE_ROWS].filter(r=>r[0]&&r[target]).sort((a,b)=>b[0].length-a[0].length);
  for(const row of rows){
