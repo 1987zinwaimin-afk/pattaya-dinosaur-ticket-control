@@ -4943,6 +4943,7 @@ const PDK_LANGUAGE_CANONICAL = new Map([["Ticket Department","แผนกบั
 const PDK_LANGUAGE_UNIQUE_ROWS = new Map();
 for (const row of UI_LANGUAGE_ROWS) { if (Array.isArray(row) && row[0]) PDK_LANGUAGE_UNIQUE_ROWS.set(row[0], row); }
 for (const [key, translations] of PDK_LANGUAGE_CANONICAL) { const row = PDK_LANGUAGE_UNIQUE_ROWS.get(key); if (row) { row[1] = translations[0]; row[2] = translations[1]; } }
+PDK_LANGUAGE_UNIQUE_ROWS.delete("Thai အသံရပ်ထားပါပြီ။");
 UI_LANGUAGE_ROWS.splice(0, UI_LANGUAGE_ROWS.length, ...PDK_LANGUAGE_UNIQUE_ROWS.values());
 function uiTranslate(value){
  let out=String(value??'');
