@@ -528,3 +528,18 @@ body #pageContent [role="button"][aria-disabled="true"]{filter:saturate(.55);opa
   }
  }
 }
+
+
+/* Match Owner ticket title and price colors in Staff ticket cards only. */
+@supports selector(body:has(#staffInstallBtn)) {
+ body:has(#staffInstallBtn) #pageContent #ticketCards>.ticket h3 {
+  color:#ffda83!important;
+  text-shadow:0 1px 8px rgba(232,179,74,.14)!important;
+ }
+ body:has(#staffInstallBtn) #pageContent #ticketCards>.ticket .price {
+  background:linear-gradient(135deg,#ffe7a6,#e4ad3e)!important;
+  color:#102039!important;
+  border:1px solid rgba(255,232,173,.7)!important;
+  box-shadow:0 5px 13px rgba(217,166,75,.16)!important;
+ }
+}
