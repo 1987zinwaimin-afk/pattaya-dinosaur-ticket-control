@@ -469,3 +469,30 @@ body #pageContent [role="button"][aria-disabled="true"]{filter:saturate(.55);opa
 @media(prefers-reduced-motion:no-preference){
  body #pageContent button:not(:disabled):hover{filter:brightness(1.08)}
 }
+
+
+/* Staff department navigation: mirror Owner's department identity colors, not the gold active state. */
+@supports selector(body:has(#staffInstallBtn)) {
+  body:has(#staffInstallBtn) #nav button[data-page="sale"].active {
+    background:linear-gradient(145deg,#0d795d,#064638)!important;
+    color:#fff!important;border:1px solid #56b99b!important;
+  }
+  body:has(#staffInstallBtn) #nav button[data-page="entry"].active {
+    background:linear-gradient(145deg,#087eb6,#06456d)!important;
+    color:#fff!important;border:1px solid #55b7e3!important;
+  }
+  body:has(#staffInstallBtn) #nav button[data-page="playing"].active {
+    background:linear-gradient(145deg,#5037b5,#271c68)!important;
+    color:#fff!important;border:1px solid #9a8ae8!important;
+  }
+  body:has(#staffInstallBtn) #nav button[data-page="event"].active {
+    background:linear-gradient(145deg,#a52d78,#59184d)!important;
+    color:#fff!important;border:1px solid #df75b2!important;
+  }
+  body:has(#staffInstallBtn) #nav button[data-page="sale"].active:hover,
+  body:has(#staffInstallBtn) #nav button[data-page="entry"].active:hover,
+  body:has(#staffInstallBtn) #nav button[data-page="playing"].active:hover,
+  body:has(#staffInstallBtn) #nav button[data-page="event"].active:hover {
+    filter:brightness(1.1)!important;
+  }
+}
