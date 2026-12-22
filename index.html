@@ -4763,6 +4763,33 @@ th,td{padding:9px 10px}
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
 </style>
+
+<style id="pdk-modern-datetime-surface-20261222">
+/* Modern Date-Time visual refresh. Presentation only: keep festival media, sizing, placement and clock logic intact. */
+#appDateTime.app-datetime{
+ border:1px solid rgba(225,238,250,.34)!important;
+ border-radius:18px!important;
+ box-shadow:0 12px 30px rgba(1,10,24,.30),inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(92,174,220,.08)!important;
+ -webkit-font-smoothing:antialiased;
+}
+#appDateTime .app-datetime-caption{
+ font-weight:800!important;letter-spacing:.14em!important;
+ text-shadow:0 1px 5px rgba(0,0,0,.55)!important;
+}
+#appDateTime .app-datetime-date strong,
+#appDateTime .app-datetime-clock strong{
+ font-variant-numeric:tabular-nums!important;
+ letter-spacing:-.025em!important;
+ text-shadow:0 2px 10px rgba(0,0,0,.62),0 0 18px rgba(0,0,0,.22)!important;
+}
+#appDateTime #appWeekdayValue,
+#appDateTime .app-datetime-zone,
+#appDateTime .app-holiday-label{
+ text-shadow:0 1px 6px rgba(0,0,0,.68)!important;
+}
+@media(hover:hover){#appDateTime.app-datetime{transition:border-color .22s ease,box-shadow .22s ease!important}#appDateTime.app-datetime:hover{border-color:rgba(232,244,255,.62)!important;box-shadow:0 15px 34px rgba(1,10,24,.34),inset 0 1px 0 rgba(255,255,255,.22),0 0 20px rgba(72,164,220,.12)!important}}
+@media(prefers-reduced-motion:reduce){#appDateTime.app-datetime{transition:none!important}}
+</style>
 </head>
 <body>
 <header class="top brand-header"><img class="brand-banner" src="/file_000000002a408207ab0d9bef49f92c89.png" alt="Pattaya Dinosaur Kingdom" fetchpriority="high"><span class="green-dino-cover" aria-hidden="true"><svg viewBox="0 0 120 70" preserveAspectRatio="none"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b9d35"/><stop offset=".55" stop-color="#245b28"/><stop offset="1" stop-color="#103b25"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bbd45"/><stop offset=".6" stop-color="#3f792d"/><stop offset="1" stop-color="#174629"/></linearGradient></defs><path d="M0 70 Q10 43 26 49 Q34 20 48 37 Q57 5 72 30 Q90 13 94 42 Q112 28 120 55 L120 70Z" fill="#173f27"/><g fill="url(#leafA)" stroke="#163d24" stroke-width="1.2"><path d="M9 70 Q-2 34 17 7 Q31 34 9 70Z"/><path d="M26 70 Q12 30 38 1 Q47 36 26 70Z"/><path d="M48 70 Q32 29 58 4 Q68 38 48 70Z"/><path d="M69 70 Q55 31 82 7 Q91 42 69 70Z"/><path d="M91 70 Q78 39 105 14 Q111 45 91 70Z"/><path d="M109 70 Q96 47 117 28 Q124 52 109 70Z"/></g><g fill="url(#leafB)" stroke="#1b4b29" stroke-width="1"><path d="M4 66 Q17 37 32 40 Q25 62 4 66Z"/><path d="M30 67 Q42 38 59 39 Q51 62 30 67Z"/><path d="M57 68 Q72 38 89 43 Q78 64 57 68Z"/><path d="M83 69 Q99 45 116 49 Q105 67 83 69Z"/></g><g stroke="#b2c96a" stroke-width="1" opacity=".65" fill="none"><path d="M9 68L17 10M26 68L38 4M48 68L58 7M69 68L82 10M91 68L105 17"/></g></svg></span><button class="hamb header-menu" id="openMenu" aria-label="Open menu">☰</button><button type="button" id="ownerEmergencyAlarmHeader" class="owner-emergency-alarm-header" aria-label="Send Emergency Alarm to all Normal Staff" title="Emergency Alarm" hidden>🚨</button><span id="pageTitle" class="visually-hidden">Dashboard</span></header>
@@ -7983,7 +8010,7 @@ function monthlyReportBuildHtml(data){
  '<h2>Daily ticket details</h2>'+dailySections+
  '<section class="monthly"><h2>Monthly total by ticket type</h2><table><thead><tr><th>Department</th><th>Ticket type</th><th>Unit price (THB)</th><th>Total tickets</th><th>Total sales (THB)</th></tr></thead><tbody>'+monthlyRows+'</tbody><tfoot><tr><th colspan="3">MONTHLY GRAND TOTAL</th><th class="num">'+data.totalQuantity.toLocaleString('en-US')+'</th><th class="num">'+fmtMoney(data.totalAmount)+'</th></tr></tfoot></table><div class="grand"><strong>MONTHLY GRAND TOTAL</strong><strong>'+data.totalQuantity.toLocaleString('en-US')+' tickets · '+fmtMoney(data.totalAmount)+'</strong></div></section>'+
  '<p class="foot">Generated from saved daily ticket sales records. No ticket or staff data was changed.</p>'+
- '<script src="/pdk-button-feedback.js?v=20261221-1" defer><\/script></body></html>';
+ '<script src="/pdk-button-feedback.js?v=20261221-1" defer><\\/script></body></html>';
 
 }
 function monthlyReportExcelContent(data){
@@ -10098,6 +10125,7 @@ function openThailandFestivalDate(date){
 
 
 
+
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
@@ -11509,3 +11537,56 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
 </script>
 
 <link rel="stylesheet" href="/shared-ui.css?v=20261222-uiux-3">
+
+<style id="pdk-owner-festival-video-controls-relocation-v1">
+/* Keep the original functional controls mounted on the Date-Time card; expose clean calendar-page proxies for Owner only. */
+#pdkDateTimeDock #appDateTime #pdkOwnerNormalVideoToggle,
+#pdkDateTimeDock #appDateTime #pdkVideoAdjustButton{display:none!important}
+#pdkFestivalCalendarVideoControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+#pdkFestivalCalendarVideoControls .pdk-fc-video-control{min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid rgba(226,194,125,.42);background:linear-gradient(135deg,rgba(22,49,73,.96),rgba(10,27,45,.96));color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+#pdkFestivalCalendarVideoControls .pdk-fc-video-control:disabled{opacity:.45;cursor:not-allowed}
+#pdkFestivalCalendarVideoControls .pdk-fc-video-control.is-off{border-color:rgba(100,220,175,.48);color:#9df0cb}
+@media(max-width:520px){#pdkFestivalCalendarVideoControls{gap:7px}#pdkFestivalCalendarVideoControls .pdk-fc-video-control{min-height:42px;padding:8px 9px;font-size:12px}}
+</style>
+<script id="pdk-owner-festival-video-controls-relocation-v1">
+(function(){
+ let observer=null,queued=false;
+ const isOwner=()=>{try{return typeof currentRole!=='undefined'&&String(currentRole).toLowerCase()==='owner'}catch(_){return false}};
+ function sync(){
+  queued=false;
+  const root=document.getElementById('pageContent');
+  if(!root||!isOwner()||root.dataset.uiPage!=='festivals')return;
+  const calendar=root.querySelector('.pdk-festival-calendar');
+  if(!calendar)return;
+  let panel=root.querySelector('#pdkFestivalCalendarVideoControls');
+  if(!panel){
+   panel=document.createElement('section');panel.id='pdkFestivalCalendarVideoControls';panel.className='panel';
+   panel.setAttribute('aria-label','Date-Time video controls');
+   const adjust=document.createElement('button');adjust.type='button';adjust.className='pdk-fc-video-control';adjust.id='pdkFestivalCalendarAdjustVideo';adjust.textContent='⚙ Adjust video';
+   const toggle=document.createElement('button');toggle.type='button';toggle.className='pdk-fc-video-control';toggle.id='pdkFestivalCalendarVideoToggle';
+   panel.append(adjust,toggle);calendar.insertBefore(panel,calendar.firstChild);
+   adjust.addEventListener('click',()=>document.getElementById('pdkVideoAdjustButton')?.click());
+   toggle.addEventListener('click',()=>document.getElementById('pdkOwnerNormalVideoToggle')?.click());
+  }
+  const originalToggle=document.getElementById('pdkOwnerNormalVideoToggle');
+  const originalAdjust=document.getElementById('pdkVideoAdjustButton');
+  const toggle=panel.querySelector('#pdkFestivalCalendarVideoToggle');
+  const adjust=panel.querySelector('#pdkFestivalCalendarAdjustVideo');
+  let off=false;try{off=localStorage.getItem('pdk-owner-normal-day-video-v1')==='off'}catch(_){}
+  toggle.textContent=off?'▶ Video OFF':'⏸ Video ON';
+  toggle.classList.toggle('is-off',off);
+  toggle.setAttribute('aria-pressed',off?'true':'false');
+  toggle.disabled=!originalToggle;
+  adjust.disabled=!originalAdjust;
+  adjust.title=originalAdjust?'Adjust the Date-Time festival video':'No festival video is currently available to adjust';
+ }
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(sync)}
+ function start(){
+  if(!observer){observer=new MutationObserver(schedule);observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ui-page']});}
+  schedule();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('storage',schedule);
+ window.addEventListener('pdk-owner-normal-video-toggle',schedule);
+})();
+</script>
