@@ -9977,11 +9977,12 @@ function openThailandFestivalDate(date){
 #appDateTime{cursor:zoom-in!important}
 #appDateTime:focus-visible{outline:3px solid rgba(244,207,131,.9)!important;outline-offset:3px}
 #pdkDateTimeVideoPopup{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:clamp(8px,2.5vw,28px);background:rgba(0,5,15,.96);backdrop-filter:blur(10px)}
-#pdkDateTimeVideoPopup .pdk-dtv-panel{position:relative;width:min(1440px,98vw);height:min(92dvh,900px);display:flex;align-items:center;justify-content:center;background:#000;border:1px solid rgba(245,205,125,.72);border-radius:14px;overflow:hidden;box-shadow:0 24px 90px rgba(0,0,0,.72)}
-#pdkDateTimeVideoPopup video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+#pdkDateTimeVideoPopup .pdk-dtv-panel{position:relative;box-sizing:border-box;width:min(1440px,98vw);height:min(92dvh,900px);padding:12px;display:flex;align-items:center;justify-content:center;background:#000;border:1px solid rgba(245,205,125,.72);border-radius:14px;overflow:visible;box-shadow:0 24px 90px rgba(0,0,0,.72)}
+/* The source card intentionally uses cover/crop. The popup must instead size to the video natural ratio. */
+#pdkDateTimeVideoPopup video{position:relative!important;inset:auto!important;display:block!important;flex:0 1 auto!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;border:0!important;border-radius:0!important;clip-path:none!important;transform:none!important;background:#000}
 #pdkDateTimeVideoPopup .pdk-dtv-close{position:absolute;right:12px;top:12px;z-index:3;width:46px;height:46px;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(0,0,0,.78);color:#fff;font-size:30px;line-height:1;cursor:pointer}
 #pdkDateTimeVideoPopup .pdk-dtv-empty{padding:24px;color:#fff;text-align:center;font:600 15px/1.5 system-ui,sans-serif}
-@media(max-width:600px){#pdkDateTimeVideoPopup{padding:0}#pdkDateTimeVideoPopup .pdk-dtv-panel{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}#pdkDateTimeVideoPopup video{max-height:100dvh}#pdkDateTimeVideoPopup .pdk-dtv-close{right:10px;top:max(10px,env(safe-area-inset-top))}}
+@media(max-width:600px){#pdkDateTimeVideoPopup{padding:0}#pdkDateTimeVideoPopup .pdk-dtv-panel{width:100%;height:100dvh;max-height:100dvh;padding:8px;border:0;border-radius:0}#pdkDateTimeVideoPopup video{max-width:100%!important;max-height:100%!important}#pdkDateTimeVideoPopup .pdk-dtv-close{right:10px;top:max(10px,env(safe-area-inset-top))}}
 </style>
 <script id="pdk-datetime-video-popup-v1-script">
 (function(){
@@ -9999,6 +10000,8 @@ function openThailandFestivalDate(date){
   const sourceUrl=original&&(original.currentSrc||original.querySelector('source')?.src||original.src);
   if(original&&sourceUrl&&!card.classList.contains('pdk-video-no-media')){
    player=original.cloneNode(true);
+   /* Strip the source-card crop geometry from the popup player. */
+   player.style.setProperty('position','relative','important');player.style.setProperty('inset','auto','important');player.style.setProperty('width','auto','important');player.style.setProperty('height','auto','important');player.style.setProperty('max-width','100%','important');player.style.setProperty('max-height','100%','important');player.style.setProperty('object-fit','contain','important');player.style.setProperty('object-position','center','important');player.style.setProperty('border','0','important');player.style.setProperty('border-radius','0','important');
    player.removeAttribute('aria-hidden');player.removeAttribute('poster');player.removeAttribute('muted');player.removeAttribute('autoplay');
    player.querySelectorAll('source').forEach(source=>{source.src=sourceUrl;});
    player.src=sourceUrl;player.controls=true;player.autoplay=true;player.loop=true;player.muted=false;player.defaultMuted=false;player.volume=1;player.playsInline=true;player.preload='auto';
