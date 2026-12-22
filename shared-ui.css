@@ -496,3 +496,35 @@ body #pageContent [role="button"][aria-disabled="true"]{filter:saturate(.55);opa
     filter:brightness(1.1)!important;
   }
 }
+
+
+/* Staff phone bottom navigation — apply department colors to the actual fixed tabs.
+   Keep every tab identifiable; highlight the currently selected tab more strongly. */
+@supports selector(body:has(#staffInstallBtn)) {
+ @media(max-width:760px) {
+  body:has(#staffInstallBtn) #pdkStaffMobileTabs button[data-page="sale"] {
+   background:linear-gradient(145deg,#0d795d,#064638)!important;
+   color:#fff!important;border:1px solid #56b99b!important;
+  }
+  body:has(#staffInstallBtn) #pdkStaffMobileTabs button[data-page="entry"] {
+   background:linear-gradient(145deg,#087eb6,#06456d)!important;
+   color:#fff!important;border:1px solid #55b7e3!important;
+  }
+  body:has(#staffInstallBtn) #pdkStaffMobileTabs button[data-page="playing"] {
+   background:linear-gradient(145deg,#5037b5,#271c68)!important;
+   color:#fff!important;border:1px solid #9a8ae8!important;
+  }
+  body:has(#staffInstallBtn) #pdkStaffMobileTabs button[data-page="customer-visits"] {
+   background:linear-gradient(145deg,#176b78,#0b3e50)!important;
+   color:#fff!important;border:1px solid #55b7c2!important;
+  }
+  body:has(#staffInstallBtn) #pdkStaffMobileTabs button[data-action="more"] {
+   background:linear-gradient(145deg,#173852,#0a2037)!important;
+   color:#fff!important;border:1px solid #52728d!important;
+  }
+  body:has(#staffInstallBtn) #pdkStaffMobileTabs button.active {
+   filter:brightness(1.18)!important;
+   box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 2px 8px rgba(0,0,0,.22)!important;
+  }
+ }
+}
