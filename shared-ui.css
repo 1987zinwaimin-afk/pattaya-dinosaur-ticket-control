@@ -311,9 +311,7 @@ button[data-pdk-state="success"]{filter:brightness(1.12);box-shadow:0 0 0 2px rg
 /* PDK UI/UX + mobile performance foundation v2 — shared Owner and Staff.
    CSS-only: no application data, auth, routing, or business rules are changed. */
 :root {
-  --pdk-ui-control-height: 42px;
   --pdk-ui-control-height-mobile: 44px;
-  --pdk-ui-gap-compact: 8px;
   --pdk-ui-border: rgba(157, 190, 213, .24);
   --pdk-ui-surface-soft: rgba(255, 255, 255, .045);
 }
@@ -338,14 +336,10 @@ button:disabled, input:disabled, select:disabled, textarea:disabled {
 input:not([type="checkbox"]):not([type="radio"]),
 select, textarea {
   max-width: 100%;
-  min-height: var(--pdk-ui-control-height);
   border-radius: 10px;
 }
 input[type="checkbox"], input[type="radio"] {
   accent-color: #55c9bd;
-}
-#pageContent {
-  contain: layout style;
 }
 #pageContent :where(.panel, .card, .stat, .ticket, .settings-card) {
   min-width: 0;
