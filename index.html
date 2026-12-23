@@ -11739,11 +11739,13 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
 /* Keep the original functional controls mounted on the Date-Time card; expose clean calendar-page proxies for Owner only. */
 #pdkDateTimeDock #appDateTime #pdkOwnerNormalVideoToggle,
 #pdkDateTimeDock #appDateTime #pdkVideoAdjustButton{display:none!important}
-#pdkFestivalCalendarVideoControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
-#pdkFestivalCalendarVideoControls .pdk-fc-video-control{min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid rgba(226,194,125,.42);background:linear-gradient(135deg,rgba(22,49,73,.96),rgba(10,27,45,.96));color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+#pdkDateTimeDock .pdk-datetime-controlbar #pdkOwnerDateTimeSoundToggle{display:none!important}
+#pdkFestivalCalendarVideoControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+#pdkFestivalCalendarVideoControls .pdk-fc-video-control{min-width:0;min-height:40px;padding:8px 7px;border-radius:11px;border:1px solid rgba(226,194,125,.42);background:linear-gradient(135deg,rgba(22,49,73,.96),rgba(10,27,45,.96));color:#fff;font-size:11px;line-height:1.2;font-weight:800;white-space:normal;box-shadow:0 4px 12px rgba(0,0,0,.16)}
 #pdkFestivalCalendarVideoControls .pdk-fc-video-control:disabled{opacity:.45;cursor:not-allowed}
 #pdkFestivalCalendarVideoControls .pdk-fc-video-control.is-off{border-color:rgba(100,220,175,.48);color:#9df0cb}
-@media(max-width:520px){#pdkFestivalCalendarVideoControls{gap:7px}#pdkFestivalCalendarVideoControls .pdk-fc-video-control{min-height:42px;padding:8px 9px;font-size:12px}}
+#pdkFestivalCalendarVideoControls .pdk-fc-video-control.is-on{border-color:rgba(100,220,175,.58);color:#9df0cb;background:linear-gradient(135deg,rgba(12,65,55,.96),rgba(8,38,39,.96))}
+@media(max-width:520px){#pdkFestivalCalendarVideoControls{gap:6px}#pdkFestivalCalendarVideoControls .pdk-fc-video-control{min-height:38px;padding:7px 4px;font-size:10px;border-radius:9px}}
 </style>
 <script id="pdk-owner-festival-video-controls-relocation-v1">
 (function(){
@@ -11761,14 +11763,18 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
    panel.setAttribute('aria-label','Date-Time video controls');
    const adjust=document.createElement('button');adjust.type='button';adjust.className='pdk-fc-video-control';adjust.id='pdkFestivalCalendarAdjustVideo';adjust.textContent='⚙ Adjust video';
    const toggle=document.createElement('button');toggle.type='button';toggle.className='pdk-fc-video-control';toggle.id='pdkFestivalCalendarVideoToggle';
-   panel.append(adjust,toggle);calendar.insertBefore(panel,calendar.firstChild);
+   const sound=document.createElement('button');sound.type='button';sound.className='pdk-fc-video-control';sound.id='pdkFestivalCalendarSoundToggle';
+   panel.append(adjust,toggle,sound);calendar.insertBefore(panel,calendar.firstChild);
    adjust.addEventListener('click',()=>document.getElementById('pdkVideoAdjustButton')?.click());
    toggle.addEventListener('click',()=>document.getElementById('pdkOwnerNormalVideoToggle')?.click());
+   sound.addEventListener('click',()=>document.getElementById('pdkOwnerDateTimeSoundToggle')?.click());
   }
   const originalToggle=document.getElementById('pdkOwnerNormalVideoToggle');
   const originalAdjust=document.getElementById('pdkVideoAdjustButton');
+  const originalSound=document.getElementById('pdkOwnerDateTimeSoundToggle');
   const toggle=panel.querySelector('#pdkFestivalCalendarVideoToggle');
   const adjust=panel.querySelector('#pdkFestivalCalendarAdjustVideo');
+  const sound=panel.querySelector('#pdkFestivalCalendarSoundToggle');
   let off=false;try{off=localStorage.getItem('pdk-owner-normal-day-video-v1')==='off'}catch(_){}
   toggle.textContent=off?'▶ Video OFF':'⏸ Video ON';
   toggle.classList.toggle('is-off',off);
@@ -11776,6 +11782,12 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
   toggle.disabled=!originalToggle;
   adjust.disabled=!originalAdjust;
   adjust.title=originalAdjust?'Adjust the Date-Time festival video':'No festival video is currently available to adjust';
+  const soundOn=!!originalSound?.classList.contains('is-on');
+  sound.textContent=originalSound?.textContent||'🔇 Sound OFF';
+  sound.classList.toggle('is-on',soundOn);
+  sound.setAttribute('aria-pressed',soundOn?'true':'false');
+  sound.disabled=!originalSound;
+  sound.title=soundOn?'Turn Date-Time video sound off':'Turn Date-Time video sound on';
  }
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(sync)}
  function start(){
