@@ -2,6 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script id="pdk-boot-splash-v1">/* Returning Owners: show one clean splash from the first paint (no banner flash, no stacked loading layers). */
+(function(){try{if(localStorage.getItem('pdk-owner-layout-v1')==='1'){var h=document.documentElement;h.classList.add('pdk-boot','pdk-owner-hide-brand-header');
+window.pdkBootDone=function(){if(!h.classList.contains('pdk-boot'))return;h.classList.add('pdk-boot-out');setTimeout(function(){h.classList.remove('pdk-boot','pdk-boot-out')},230)};
+setTimeout(function(){window.pdkBootDone()},25000);}}catch(e){}})();
+window.pdkBootDone=window.pdkBootDone||function(){};</script>
+<style id="pdk-boot-splash-css-v1">
+html.pdk-boot::before{content:"";position:fixed;inset:0;z-index:2147483000;background:#06172d;transition:opacity .2s ease}
+html.pdk-boot::after{content:"";position:fixed;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border:3px solid rgba(255,227,161,.22);border-top-color:#ffe3a1;border-radius:50%;z-index:2147483001;animation:pdkBootSpin .8s linear infinite;transition:opacity .2s ease}
+html.pdk-boot.pdk-boot-out::before,html.pdk-boot.pdk-boot-out::after{opacity:0}
+html.pdk-boot #authScreen.owner-dashboard-loading{display:none!important}
+@keyframes pdkBootSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){html.pdk-boot::after{animation-duration:2s}}
+</style>
 <script id="pdk-early-install-capture-v1">/* keep the Android install prompt even if it fires before the page script runs */
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pdkInstallEvt=e;window.dispatchEvent(new Event('pdk-install-ready'));});</script>
 <meta name="theme-color" content="#07172b"><link rel="preconnect" href="https://tlefnqzpilajeuyysujb.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="dns-prefetch" href="https://unpkg.com">
@@ -5626,7 +5639,7 @@ async function startCloudSession(session){
   if(currentRole!=='owner'){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error('This account is not marked as Owner. Please use the existing Owner account; do not create another account.')}
   // Hide the legacy banner immediately after Owner verification, before the Date & Time dock mounts.
   // This prevents a one-frame overlap while Cloud data and the first Dashboard render are loading.
-  document.documentElement.classList.add('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=true;legacyOwnerHeader.style.setProperty('display','none','important');legacyOwnerHeader.setAttribute('aria-hidden','true');}
+  try{localStorage.setItem('pdk-owner-layout-v1','1')}catch(_){}document.documentElement.classList.add('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=true;legacyOwnerHeader.style.setProperty('display','none','important');legacyOwnerHeader.setAttribute('aria-hidden','true');}
    chatPresenceStart().catch(error=>console.warn('Owner Team Chat presence startup failed:',error?.message||error));
   // Refresh the already-authorized push endpoint whenever Owner signs in; never prompt automatically.
   refreshOwnerPushSubscription().catch(e=>console.warn('Owner push subscription refresh failed:',e.message||e));
@@ -5654,6 +5667,7 @@ async function startCloudSession(session){
   // Reveal the authenticated workspace only after the first render (or cached fallback render) is complete.
   ownerAuthScreen.classList.remove('owner-dashboard-loading');
   ownerAuthScreen.style.display='none';
+  window.pdkBootDone();
  })();
  ownerSessionStartPromise=startPromise;
  try{return await startPromise}finally{
@@ -8800,7 +8814,7 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
   if(cloudChannel){await sb.removeChannel(cloudChannel);cloudChannel=null}
   if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}
   if(staffNotifyTimer){clearInterval(staffNotifyTimer);staffNotifyTimer=null}
-  currentUser=null;currentRole='staff';document.documentElement.classList.remove('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=false;legacyOwnerHeader.style.removeProperty('display');legacyOwnerHeader.removeAttribute('aria-hidden');}const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
+  try{localStorage.removeItem('pdk-owner-layout-v1')}catch(_){}currentUser=null;currentRole='staff';document.documentElement.classList.remove('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=false;legacyOwnerHeader.style.removeProperty('display');legacyOwnerHeader.removeAttribute('aria-hidden');}const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
   document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');
   document.getElementById('authError').textContent='You have been logged out safely.';
   const authScreen=document.getElementById('authScreen');authScreen.classList.remove('owner-dashboard-loading');
@@ -10126,6 +10140,14 @@ function openThailandFestivalDate(date){
 
 
 
+<script id="pdk-boot-splash-observer-v1">
+(function(){var a=document.getElementById('authScreen');if(!a)return;
+function check(){if(!document.documentElement.classList.contains('pdk-boot'))return true;
+ if(a.style.display==='grid'&&!a.classList.contains('owner-dashboard-loading')){try{localStorage.removeItem('pdk-owner-layout-v1')}catch(e){}window.pdkBootDone();return true}return false}
+if(check())return;
+if(window.MutationObserver)new MutationObserver(check).observe(a,{attributes:true,attributeFilter:['style','class']});
+var n=0,t=setInterval(function(){if(check()||++n>90)clearInterval(t)},300);})();
+</script>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
