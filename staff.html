@@ -4626,29 +4626,34 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  }
  if(profile.is_archived){await sb.auth.signOut();currentUser=null;document.getElementById('authScreen').style.display='grid';document.getElementById('authError').textContent='This staff account has been removed by Owner. Please contact Owner.';return}
  if(profile.role!=='staff'){await sb.auth.signOut();currentUser=null;document.getElementById('authScreen').style.display='grid';document.getElementById('authError').textContent='This page is for staff only. Please use the Owner website link.';return}
- if(!profile.staff_id||String(profile.staff_id).toUpperCase()!==enteredStaffId.toUpperCase()||(enteredName&&profile.display_name&&enteredName.toLowerCase()!==profile.display_name.trim().toLowerCase())){
+ // A restored Supabase session has no values in the hidden login form. Use the
+ // verified profile as the identity source instead of treating blank inputs as
+ // a different employee and replacing the valid saved session.
+ const effectiveStaffId=(enteredStaffId||profile.staff_id||'').trim();
+ const effectiveName=(enteredName||profile.display_name||session.user.user_metadata?.display_name||'Staff').trim();
+ if(!profile.staff_id||String(profile.staff_id).toUpperCase()!==effectiveStaffId.toUpperCase()||(profile.display_name&&effectiveName.toLowerCase()!==profile.display_name.trim().toLowerCase())){
   // The lookup step may have created/reused a session belonging to the previous employee.
   // Re-bind once to the ID that the server-side claim RPC verifies, without asking for another tap.
   await sb.auth.signOut();
-  const {data:newSession,error:newSessionError}=await sb.auth.signInAnonymously({options:{data:{display_name:enteredName}}});
+  const {data:newSession,error:newSessionError}=await sb.auth.signInAnonymously({options:{data:{display_name:effectiveName}}});
   if(newSessionError)throw newSessionError;
   if(!newSession?.session)throw new Error('Could not switch to this Staff ID. Please try again.');
-  const {data:claimed,error:claimError}=await sb.rpc('claim_staff_identity',{p_staff_id:enteredStaffId,p_display_name:enteredName,p_department:requestedDepartment});
+  const {data:claimed,error:claimError}=await sb.rpc('claim_staff_identity',{p_staff_id:effectiveStaffId,p_display_name:effectiveName,p_department:requestedDepartment});
   if(claimError)throw claimError;
-  if(!claimed||String(claimed).toUpperCase()!==enteredStaffId.toUpperCase())throw new Error('Staff ID could not be verified. Please contact Owner.');
+  if(!claimed||String(claimed).toUpperCase()!==effectiveStaffId.toUpperCase())throw new Error('Staff ID could not be verified. Please contact Owner.');
   session=newSession.session;
   currentUser=session.user;
   const refreshed=await sb.from('profiles').select('role,display_name,avatar_url,is_archived,staff_id').eq('id',currentUser.id).maybeSingle();
   if(refreshed.error||!refreshed.data)throw refreshed.error||new Error('Staff profile is still being prepared. Please try once more.');
   profile=refreshed.data;
-  if(profile.role!=='staff'||!profile.staff_id||String(profile.staff_id).toUpperCase()!==enteredStaffId.toUpperCase())throw new Error('Staff ID verification did not finish. Please contact Owner.');
+  if(profile.role!=='staff'||!profile.staff_id||String(profile.staff_id).toUpperCase()!==effectiveStaffId.toUpperCase())throw new Error('Staff ID verification did not finish. Please contact Owner.');
  }
  // Reclaim the verified Staff identity for this exact auth session.
  // A restored browser session may still match the profile while the activity
  // row belongs to a newer session; without reclaiming it, RLS returns no
  // Customer Visits rows and blocks permitted Staff updates.
- const identityStaffId=enteredStaffId||profile.staff_id;
- const identityDisplayName=enteredName||profile.display_name||'Staff';
+ const identityStaffId=effectiveStaffId||profile.staff_id;
+ const identityDisplayName=effectiveName||profile.display_name||'Staff';
  const {data:claimedIdentity,error:identityClaimError}=await sb.rpc('claim_staff_identity',{
   p_staff_id:identityStaffId,
   p_display_name:identityDisplayName,
@@ -4669,8 +4674,11 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  const selectedDepartment=['all','sale','entry','playing'].includes(requestedDepartment)?requestedDepartment:(['all','sale','entry','playing'].includes(previousDepartment)?previousDepartment:'sale');
  selectedStaffDepartment=selectedDepartment;
  localStorage.setItem('tctl-staff-department',selectedStaffDepartment);
- page=selectedStaffDepartment==='all'?'dashboard':selectedStaffDepartment;
+ // Returning devices land on the Staff Dashboard directly; manual sign-in keeps
+ // the department-specific first screen selected by the employee.
+ page=notificationType==='app_open'?'dashboard':(selectedStaffDepartment==='all'?'dashboard':selectedStaffDepartment);
  document.getElementById('authScreen').style.display='none';
+ document.getElementById('authScreen').setAttribute('aria-hidden','true');
  document.getElementById('authError').textContent='';
  navRender();
  // Paint cached tickets immediately so returning staff do not wait for the full cloud download.
@@ -4691,7 +4699,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
   await loadCloud();
   listenRealtime();
   render();
-  showStaffWelcome(sharedProfile,selectedStaffDepartment);
+  if(notificationType!=='app_open')showStaffWelcome(sharedProfile,selectedStaffDepartment);
  }catch(e){
   // Keep the Staff ticket screen usable when the Cloud read temporarily fails.
   // The local cache was painted above; never clear it or replace it with an empty array here.
@@ -8545,6 +8553,12 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 </script>
+<style id="pdk-staff-menu-layer-order-v1">
+/* Keep the Staff drawer and its shade above the fixed Date-Time dock (z=10001).
+   Dialogs and the Owner-controlled access gate retain their higher overlay layers. */
+#shade.side-shade{z-index:10002!important}
+#side.side{z-index:10003!important}
+</style>
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
