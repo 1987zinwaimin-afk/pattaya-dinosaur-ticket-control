@@ -283,6 +283,17 @@
     if (!currentUser || !sb) return [];
     const cached = activeMediaCache.get(date);
     if (!force && cached && cached.expires > Date.now()) return cached.rows;
+    if (!force && !cached) {
+      // Show the last known video immediately after a page reload; refresh the list in the background.
+      try {
+        const saved = JSON.parse(localStorage.getItem('pdk-active-media-v1:'+date) || 'null');
+        if (saved && Array.isArray(saved.rows) && saved.rows.length && Date.now() - saved.at < 7200000) {
+          activeMediaCache.set(date,{rows:saved.rows,expires:Date.now()+30000});
+          fetchActiveMedia(date,true).catch(() => {});
+          return saved.rows;
+        }
+      } catch (_) {}
+    }
     // Fetch only the selected date and the shared Normal-day video instead of
     // downloading every festival record before the Date & Time video can start.
     let result = await sb.from('festival_media')
@@ -299,15 +310,22 @@
     if (error) throw error;
     const rows = data || [];
     activeMediaCache.set(date,{rows,expires:Date.now()+30000});
+    try { localStorage.setItem('pdk-active-media-v1:'+date,JSON.stringify({at:Date.now(),rows})); } catch (_) {}
     return rows;
   }
 
   async function signedUrl(path) {
     const cached = signedUrlCache.get(path);
     if (cached && cached.expires > Date.now()) return cached.url;
+    try {
+      const saved = JSON.parse(localStorage.getItem('pdk-signed-url-v1:'+path) || 'null');
+      if (saved && saved.url && saved.expires > Date.now()) { signedUrlCache.set(path,saved); return saved.url; }
+    } catch (_) {}
     const {data,error} = await sb.storage.from(BUCKET).createSignedUrl(path,3600);
     if (error) throw error;
-    signedUrlCache.set(path,{url:data.signedUrl,expires:Date.now()+3300000});
+    const entry = {url:data.signedUrl,expires:Date.now()+3000000};
+    signedUrlCache.set(path,entry);
+    try { localStorage.setItem('pdk-signed-url-v1:'+path,JSON.stringify(entry)); } catch (_) {}
     return data.signedUrl;
   }
 
@@ -345,6 +363,30 @@
     hint.fetchPriority = 'high';
     hint.dataset.pdkActiveVideoPreload = '1';
     document.head.appendChild(hint);
+  }
+
+  // First-frame poster cache: shows the last-seen frame of a managed video instantly on later visits.
+  function posterKey(id){return 'pdk-video-poster-v1:'+id;}
+  function cachedPoster(id){try{return localStorage.getItem(posterKey(id))||'';}catch(_){return '';}}
+  function capturePoster(id,url){
+    try{
+      if(!id||!url||cachedPoster(id))return;
+      const probe=document.createElement('video');
+      probe.crossOrigin='anonymous';probe.muted=true;probe.preload='auto';probe.playsInline=true;
+      const done=()=>{try{probe.removeAttribute('src');probe.load();}catch(_){}};
+      probe.addEventListener('error',done,{once:true});
+      probe.addEventListener('loadeddata',()=>{
+        try{
+          const w=Math.min(480,probe.videoWidth||480),h=Math.round(w*(probe.videoHeight||270)/(probe.videoWidth||480));
+          const c=document.createElement('canvas');c.width=w;c.height=h;
+          c.getContext('2d').drawImage(probe,0,0,w,h);
+          const data=c.toDataURL('image/jpeg',0.6);
+          if(data.length<200000)localStorage.setItem(posterKey(id),data);
+        }catch(_){}
+        done();
+      },{once:true});
+      probe.src=url;
+    }catch(_){}
   }
 
   function bindVideoPlayback(card, video) {
@@ -638,6 +680,8 @@
         delete video.dataset.festivalBuiltin;
         video.dataset.festivalManaged = '1';
         video.dataset.festivalMediaId = row.id;
+        { const pc = cachedPoster(row.id); if (pc) video.poster = pc; else video.removeAttribute('poster'); }
+        capturePoster(row.id,url);
         video.setAttribute('preload','auto');
           video.setAttribute('fetchpriority','high');
         video.setAttribute('muted','');
