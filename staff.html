@@ -4626,29 +4626,34 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  }
  if(profile.is_archived){await sb.auth.signOut();currentUser=null;document.getElementById('authScreen').style.display='grid';document.getElementById('authError').textContent='This staff account has been removed by Owner. Please contact Owner.';return}
  if(profile.role!=='staff'){await sb.auth.signOut();currentUser=null;document.getElementById('authScreen').style.display='grid';document.getElementById('authError').textContent='This page is for staff only. Please use the Owner website link.';return}
- if(!profile.staff_id||String(profile.staff_id).toUpperCase()!==enteredStaffId.toUpperCase()||(enteredName&&profile.display_name&&enteredName.toLowerCase()!==profile.display_name.trim().toLowerCase())){
+ // A restored Supabase session has no values in the hidden login form. Use the
+ // verified profile as the identity source instead of treating blank inputs as
+ // a different employee and replacing the valid saved session.
+ const effectiveStaffId=(enteredStaffId||profile.staff_id||'').trim();
+ const effectiveName=(enteredName||profile.display_name||session.user.user_metadata?.display_name||'Staff').trim();
+ if(!profile.staff_id||String(profile.staff_id).toUpperCase()!==effectiveStaffId.toUpperCase()||(profile.display_name&&effectiveName.toLowerCase()!==profile.display_name.trim().toLowerCase())){
   // The lookup step may have created/reused a session belonging to the previous employee.
   // Re-bind once to the ID that the server-side claim RPC verifies, without asking for another tap.
   await sb.auth.signOut();
-  const {data:newSession,error:newSessionError}=await sb.auth.signInAnonymously({options:{data:{display_name:enteredName}}});
+  const {data:newSession,error:newSessionError}=await sb.auth.signInAnonymously({options:{data:{display_name:effectiveName}}});
   if(newSessionError)throw newSessionError;
   if(!newSession?.session)throw new Error('Could not switch to this Staff ID. Please try again.');
-  const {data:claimed,error:claimError}=await sb.rpc('claim_staff_identity',{p_staff_id:enteredStaffId,p_display_name:enteredName,p_department:requestedDepartment});
+  const {data:claimed,error:claimError}=await sb.rpc('claim_staff_identity',{p_staff_id:effectiveStaffId,p_display_name:effectiveName,p_department:requestedDepartment});
   if(claimError)throw claimError;
-  if(!claimed||String(claimed).toUpperCase()!==enteredStaffId.toUpperCase())throw new Error('Staff ID could not be verified. Please contact Owner.');
+  if(!claimed||String(claimed).toUpperCase()!==effectiveStaffId.toUpperCase())throw new Error('Staff ID could not be verified. Please contact Owner.');
   session=newSession.session;
   currentUser=session.user;
   const refreshed=await sb.from('profiles').select('role,display_name,avatar_url,is_archived,staff_id').eq('id',currentUser.id).maybeSingle();
   if(refreshed.error||!refreshed.data)throw refreshed.error||new Error('Staff profile is still being prepared. Please try once more.');
   profile=refreshed.data;
-  if(profile.role!=='staff'||!profile.staff_id||String(profile.staff_id).toUpperCase()!==enteredStaffId.toUpperCase())throw new Error('Staff ID verification did not finish. Please contact Owner.');
+  if(profile.role!=='staff'||!profile.staff_id||String(profile.staff_id).toUpperCase()!==effectiveStaffId.toUpperCase())throw new Error('Staff ID verification did not finish. Please contact Owner.');
  }
  // Reclaim the verified Staff identity for this exact auth session.
  // A restored browser session may still match the profile while the activity
  // row belongs to a newer session; without reclaiming it, RLS returns no
  // Customer Visits rows and blocks permitted Staff updates.
- const identityStaffId=enteredStaffId||profile.staff_id;
- const identityDisplayName=enteredName||profile.display_name||'Staff';
+ const identityStaffId=effectiveStaffId||profile.staff_id;
+ const identityDisplayName=effectiveName||profile.display_name||'Staff';
  const {data:claimedIdentity,error:identityClaimError}=await sb.rpc('claim_staff_identity',{
   p_staff_id:identityStaffId,
   p_display_name:identityDisplayName,
@@ -4669,8 +4674,11 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  const selectedDepartment=['all','sale','entry','playing'].includes(requestedDepartment)?requestedDepartment:(['all','sale','entry','playing'].includes(previousDepartment)?previousDepartment:'sale');
  selectedStaffDepartment=selectedDepartment;
  localStorage.setItem('tctl-staff-department',selectedStaffDepartment);
- page=selectedStaffDepartment==='all'?'dashboard':selectedStaffDepartment;
+ // Returning devices land on the Staff Dashboard directly; manual sign-in keeps
+ // the department-specific first screen selected by the employee.
+ page=notificationType==='app_open'?'dashboard':(selectedStaffDepartment==='all'?'dashboard':selectedStaffDepartment);
  document.getElementById('authScreen').style.display='none';
+ document.getElementById('authScreen').setAttribute('aria-hidden','true');
  document.getElementById('authError').textContent='';
  navRender();
  // Paint cached tickets immediately so returning staff do not wait for the full cloud download.
@@ -4691,7 +4699,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
   await loadCloud();
   listenRealtime();
   render();
-  showStaffWelcome(sharedProfile,selectedStaffDepartment);
+  if(notificationType!=='app_open')showStaffWelcome(sharedProfile,selectedStaffDepartment);
  }catch(e){
   // Keep the Staff ticket screen usable when the Cloud read temporarily fails.
   // The local cache was painted above; never clear it or replace it with an empty array here.
@@ -4887,6 +4895,7 @@ document.getElementById('authForm').onsubmit=async e=>{
    knownProfile=verifiedProfile;
   }
   await startCloudSession(session,true,knownProfile,'login',chosenDepartment);
+  saveRememberedStaffDevice({staff_id:staffId,display_name:name,department:chosenDepartment});
  }catch(e){
   console.error('Staff login failed:',e);
   err.textContent=e.message||'Could not connect. Please check Staff ID and Name.';
@@ -4897,6 +4906,32 @@ document.getElementById('authForm').onsubmit=async e=>{
   submitButton.textContent='Continue to Tickets';
  }
 };
+const STAFF_REMEMBER_DEVICE_KEY='pdk_staff_remember_device_v1';
+function readRememberedStaffDevice(){
+ try{
+  const value=JSON.parse(localStorage.getItem(STAFF_REMEMBER_DEVICE_KEY)||'null');
+  if(!value||typeof value!=='object')return null;
+  const staffId=String(value.staff_id||'').trim();
+  const displayName=String(value.display_name||'').trim();
+  const department=['all','sale','entry','playing'].includes(value.department)?value.department:'sale';
+  if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId)||!displayName)return null;
+  return {staff_id:staffId,display_name:displayName,department};
+ }catch(_){return null}
+}
+function saveRememberedStaffDevice(value){
+ try{
+  const staffId=String(value?.staff_id||'').trim();
+  const displayName=String(value?.display_name||'').trim();
+  if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(staffId)||!displayName)return false;
+  localStorage.setItem(STAFF_REMEMBER_DEVICE_KEY,JSON.stringify({
+   staff_id:staffId,display_name:displayName,
+   department:['all','sale','entry','playing'].includes(value.department)?value.department:'sale',
+   saved_at:new Date().toISOString()
+  }));
+  return true;
+ }catch(error){console.warn('Could not save this Staff device login:',error?.message||error);return false}
+}
+function clearRememberedStaffDevice(){try{localStorage.removeItem(STAFF_REMEMBER_DEVICE_KEY)}catch(_){}}
 let restoringSavedSession=false;
 async function restoreSavedSession(){
  if(restoringSavedSession||currentUser)return;
@@ -4907,16 +4942,35 @@ async function restoreSavedSession(){
   if(!(await checkStaffSiteAccess()))return;
   const {data,error}=await sb.auth.getSession();
   if(error)throw error;
-  if(!data.session){const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}return;}
+  let session=data.session||null;
+  const remembered=readRememberedStaffDevice();
+  // Supabase normally restores its persisted anonymous session. If browser/PWA
+  // storage cleared that token, recreate the approved Staff identity from the
+  // explicit Remember Device record instead of showing Login.
+  if(!session&&remembered){
+   const {data:created,error:createError}=await sb.auth.signInAnonymously({options:{data:{display_name:remembered.display_name}}});
+   if(createError)throw createError;
+   session=created?.session||null;
+   if(!session)throw new Error('Could not reconnect this Staff device. Please check the connection.');
+   const {data:claimed,error:claimError}=await sb.rpc('claim_staff_identity',{
+    p_staff_id:remembered.staff_id,p_display_name:remembered.display_name,p_department:remembered.department
+   });
+   if(claimError)throw claimError;
+   if(!claimed||String(claimed).toUpperCase()!==remembered.staff_id.toUpperCase()){
+    await sb.auth.signOut();
+    throw new Error('This saved Staff ID could not be verified. Please log in again.');
+   }
+  }
+  if(!session){const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}return;}
   let profile=null,lastProfileError=null;
   // A freshly reopened phone may need a moment for the network/profile query to become available.
   for(let attempt=0;attempt<3;attempt++){
-   const result=await sb.from('profiles').select('display_name,role,avatar_url,is_archived,staff_id').eq('id',data.session.user.id).maybeSingle();
+   const result=await sb.from('profiles').select('display_name,role,avatar_url,is_archived,staff_id').eq('id',session.user.id).maybeSingle();
    if(!result.error&&result.data){profile=result.data;break}
    lastProfileError=result.error||new Error('Staff profile is not ready yet.');
    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
   }
-  if(profile?.is_archived){await sb.auth.signOut();document.getElementById('authScreen').style.display='grid';document.getElementById('authError').textContent='This staff account has been removed by Owner. Please contact Owner.';return}
+  if(profile?.is_archived){clearRememberedStaffDevice();await sb.auth.signOut();document.getElementById('authScreen').style.display='grid';document.getElementById('authError').textContent='This staff account has been removed by Owner. Please contact Owner.';return}
   if(profile?.role==='staff'){
    document.getElementById('authName').value=profile.display_name||'';
    document.getElementById('authStaffId').value=profile.staff_id||'';
@@ -4925,10 +4979,15 @@ async function restoreSavedSession(){
     const {data:birthday,error:birthdayError}=await sb.rpc('get_my_staff_birthday');
     if(!birthdayError&&birthday)document.getElementById('authBirthDate').value=String(birthday).slice(0,10);
    }catch(birthdayLoadError){console.warn('Staff birthday could not be loaded:',birthdayLoadError)}
-   if(!staffLoginSubmitting){const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';document.getElementById('staffDepartment').value=['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale';}
-   const savedDepartment=localStorage.getItem('tctl-staff-department')||'sale';
-   await startCloudSession(data.session,true,profile,'app_open',['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale');
+   if(!staffLoginSubmitting){
+    const savedDepartment=remembered?.department||localStorage.getItem('tctl-staff-department')||'sale';
+    document.getElementById('staffDepartment').value=['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale';
+   }
+   const savedDepartment=remembered?.department||localStorage.getItem('tctl-staff-department')||'sale';
+   await startCloudSession(session,true,profile,'app_open',['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale');
+   saveRememberedStaffDevice({staff_id:profile.staff_id,display_name:profile.display_name,department:['sale','entry','playing','all'].includes(savedDepartment)?savedDepartment:'sale'});
   }else if(profile && profile.role!=='staff'){
+   clearRememberedStaffDevice();
    await sb.auth.signOut();
    const authScreen=document.getElementById('authScreen');if(authScreen){authScreen.style.display='grid';authScreen.setAttribute('aria-hidden','false')}
   }else{
@@ -5256,7 +5315,7 @@ function navRender(){
  loadSidebarProfile();
  nav.innerHTML=groups.map(group=>{const items=visiblePages.filter(p=>group.ids.includes(p.id));if(!items.length)return '';return '<section class="pdk-nav-group"><div class="pdk-nav-group-title">'+(group.label[lang]||group.label.en)+'</div>'+items.map(p=>'<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'">'+p.icon+' '+labelFor(p)+'</button>').join('')+'</section>'}).join('')+'<button type="button" id="staffLogout" style="margin-top:12px;border:1px solid #d36b78;color:#ffdce0;background:#54212b">↪ Logout</button>';
  document.querySelectorAll('#nav [data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
- document.getElementById('staffLogout').onclick=async()=>{if(!(await window.PDKDialog.confirm('Log out of Staff Ticket Control?','Log out?')))return;try{await recordStaffActivity(false,false)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await sendStaffOwnerNotification('logout')}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await sb.auth.signOut();if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');return}if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';document.getElementById('authScreen').style.display='grid';document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';staffEventTicketsAllowed=false;page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
+ document.getElementById('staffLogout').onclick=async()=>{if(!(await window.PDKDialog.confirm('Log out of Staff Ticket Control?','Log out?')))return;try{await recordStaffActivity(false,false)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await sendStaffOwnerNotification('logout')}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await sb.auth.signOut();if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');return}clearRememberedStaffDevice();if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';document.getElementById('authScreen').style.display='grid';document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';staffEventTicketsAllowed=false;page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
 }
 function go(p){
  if(p==='event'){
@@ -8545,7 +8604,15 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 </script>
-</body></html>
+<style id="pdk-staff-menu-layer-order-v1">
+/* Keep the Staff drawer and its shade above the fixed Date-Time dock (z=10001).
+   Dialogs and the Owner-controlled access gate retain their higher overlay layers. */
+#shade.side-shade{z-index:10002!important}
+#side.side{z-index:10003!important}
+#authScreen.auth-screen{z-index:10010!important}
+.modal{z-index:10020!important}
+</style>
+
 
 <style id="pdk-staff-access-maintenance-center-v1">
 /* Center the closed-access maintenance notice without changing login or payment behavior. */
@@ -10136,3 +10203,4 @@ html.pdk-staff-hide-brand-header #pageContent[data-ui-page="staff-dashboard"]>.s
   window.addEventListener('orientationchange',queue,{passive:true});
 })();
 </script>
+</body></html>
