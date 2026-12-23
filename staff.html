@@ -4965,7 +4965,7 @@ async function restoreSavedSession(){
   let profile=null,lastProfileError=null;
   // A freshly reopened phone may need a moment for the network/profile query to become available.
   for(let attempt=0;attempt<3;attempt++){
-   const result=await sb.from('profiles').select('display_name,role,avatar_url,is_archived,staff_id').eq('id',data.session.user.id).maybeSingle();
+   const result=await sb.from('profiles').select('display_name,role,avatar_url,is_archived,staff_id').eq('id',session.user.id).maybeSingle();
    if(!result.error&&result.data){profile=result.data;break}
    lastProfileError=result.error||new Error('Staff profile is not ready yet.');
    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
