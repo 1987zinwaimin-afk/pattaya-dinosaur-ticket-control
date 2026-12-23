@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script id="pdk-boot-splash-v1">/* Returning Owners: show one clean splash from the first paint (no banner flash, no stacked loading layers). */
-(function(){try{if(localStorage.getItem('pdk-owner-layout-v1')==='1'){var h=document.documentElement;h.classList.add('pdk-boot','pdk-owner-hide-brand-header');
+(function(){var h=document.documentElement;
 window.pdkBootDone=function(){if(!h.classList.contains('pdk-boot'))return;h.classList.add('pdk-boot-out');setTimeout(function(){h.classList.remove('pdk-boot','pdk-boot-out')},230)};
-setTimeout(function(){window.pdkBootDone()},25000);}}catch(e){}})();
-window.pdkBootDone=window.pdkBootDone||function(){};</script>
+try{if(localStorage.getItem('pdk-owner-layout-v1')==='1'){h.classList.add('pdk-boot','pdk-owner-hide-brand-header');setTimeout(function(){window.pdkBootDone()},25000);}}catch(e){}})();</script>
 <style id="pdk-boot-splash-css-v1">
 html.pdk-boot::before{content:"";position:fixed;inset:0;z-index:2147483000;background:#06172d;transition:opacity .2s ease}
 html.pdk-boot::after{content:"";position:fixed;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border:3px solid rgba(255,227,161,.22);border-top-color:#ffe3a1;border-radius:50%;z-index:2147483001;animation:pdkBootSpin .8s linear infinite;transition:opacity .2s ease}
@@ -5644,12 +5643,11 @@ async function startCloudSession(session){
   // Refresh the already-authorized push endpoint whenever Owner signs in; never prompt automatically.
   refreshOwnerPushSubscription().catch(e=>console.warn('Owner push subscription refresh failed:',e.message||e));
   const ownerAuthScreen=document.getElementById('authScreen');
-  ownerAuthScreen.style.display='grid';
-  ownerAuthScreen.classList.add('owner-dashboard-loading');
-  document.getElementById('authIntro').textContent='Preparing your Owner dashboard…';
-  document.getElementById('authForm').style.display='none';
-  document.getElementById('forgotPasswordBtn').style.display='none';
-  document.getElementById('authError').textContent='Please wait while your dashboard and ticket data load.';
+  // No "Welcome Back / Loading" card: a plain splash covers the page, and cached data is shown at once when available.
+  document.documentElement.classList.add('pdk-boot');
+  setTimeout(()=>window.pdkBootDone(),25000);
+  ownerAuthScreen.style.display='none';
+  if(tickets&&tickets.length){try{render(true)}catch(renderError){console.warn('Early cached render skipped:',renderError)}window.pdkBootDone()}
   // Start activity polling before the slower ticket download so Staff logins during startup are not missed.
   startStaffLoginNotifications();
   try{
