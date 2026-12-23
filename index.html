@@ -10203,6 +10203,8 @@ var n=0,t=setInterval(function(){if(check()||++n>90)clearInterval(t)},300);})();
   renderControls();
  }
  function unlockFromGesture(){
+  // Owner's shared switch is authoritative: a Staff gesture must never bypass Sound OFF.
+  if(!soundEnabled){applyAudio();return false}
   rememberUnlock(true);
   const videos=getVideos();
   videos.forEach(video=>{
@@ -10210,6 +10212,7 @@ var n=0,t=setInterval(function(){if(check()||++n>90)clearInterval(t)},300);})();
    const p=video.play();
    if(p&&p.catch)p.catch(()=>{rememberUnlock(false);renderControls();});
   });
+  return true;
  }
  function renderControls(){
   const card=getCard();if(!card)return;
