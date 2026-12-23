@@ -8393,7 +8393,7 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
  if(window.__pdkDateTimeAudioSyncV1)return;
  window.__pdkDateTimeAudioSyncV1=true;
  const KEY='pdk-datetime-audio-unlocked-v1';
- let soundEnabled=false,channel=null,activeUserId=null,authPoll=null,domObserver=null;
+ let soundEnabled=false,channel=null,activeUserId=null,authPoll=null,domObserver=null,cardObserver=null;
  let locallyUnlocked=false;
  try{locallyUnlocked=localStorage.getItem(KEY)==='yes'}catch(_){}
  const isOwner=()=>{try{return typeof currentRole!=='undefined'&&String(currentRole).toLowerCase()==='owner'}catch(_){return false}};
@@ -8442,7 +8442,7 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
     bar.appendChild(button);
     button.addEventListener('click',toggleOwnerSound);
    }
-   button.textContent=soundEnabled?text('on'):text('off');
+   const ownerLabel=soundEnabled?text('on'):text('off');if(button.textContent!==ownerLabel)button.textContent=ownerLabel;
    button.classList.toggle('is-on',soundEnabled);
    button.setAttribute('aria-pressed',soundEnabled?'true':'false');
    button.title=soundEnabled?'Turn Date-Time video sound off':'Turn Date-Time video sound on';
@@ -8454,7 +8454,7 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
     button.addEventListener('click',()=>{unlockFromGesture();button.hidden=true;});
     card.appendChild(button);
    }
-   button.textContent=text('enable');
+   if(button.textContent!==text('enable'))button.textContent=text('enable');
    button.hidden=!soundEnabled||locallyUnlocked;
   }
  }
@@ -8525,7 +8525,8 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
     if(card&&card.dataset.pdkAudioEvents!=='yes'){
      card.dataset.pdkAudioEvents='yes';
      ['loadeddata','canplay','playing','pageshow'].forEach(name=>card.addEventListener(name,()=>setTimeout(applyAudio,40),true));
-     card.addEventListener('classchange',()=>setTimeout(applyAudio,40));
+     cardObserver=new MutationObserver(()=>setTimeout(applyAudio,60));
+     cardObserver.observe(card,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
     }
    });
    domObserver.observe(document.documentElement,{childList:true,subtree:true});
