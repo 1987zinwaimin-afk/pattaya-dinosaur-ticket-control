@@ -16,7 +16,7 @@ This file is the durable project reference for future maintenance. Read it befor
 
 - Owner: https://pattaya-dinosaur-ticket-control-eight.vercel.app/
 - Staff: https://pattaya-dinosaur-ticket-control.vercel.app/staff.html
-- Event Staff: https://pattaya-dinosaur-ticket-control-eight.vercel.app/event-staff.html
+- Event Staff website: removed (2026-12-23). Event Tickets access is now managed only from the Owner account (Staff Database > Event Tickets Access).
 
 These URLs are established production endpoints. Do not rename projects, change domains, recreate projects, or replace URLs as part of routine maintenance.
 
