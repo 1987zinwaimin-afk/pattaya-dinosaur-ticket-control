@@ -10258,11 +10258,10 @@ var n=0,t=setInterval(function(){if(check()||++n>90)clearInterval(t)},300);})();
     .eq('layout_key','global').select('sound_enabled').single();
    if(error)throw error;
    soundEnabled=!!data.sound_enabled;
-   if(!soundEnabled)rememberUnlock(false);
+   
    applyAudio();
   }catch(error){
    soundEnabled=previous;
-   if(!previous)rememberUnlock(false);
    applyAudio();
    alert('Could not save the shared Date-Time sound setting: '+(error?.message||'Unknown error'));
   }finally{
@@ -10290,7 +10289,7 @@ var n=0,t=setInterval(function(){if(check()||++n>90)clearInterval(t)},300);})();
    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'pdk_datetime_layout',filter:'layout_key=eq.global'},payload=>{
     if(payload?.new&&typeof payload.new.sound_enabled==='boolean'){
      soundEnabled=payload.new.sound_enabled;
-     if(!soundEnabled)rememberUnlock(false);
+     
      applyAudio();
     }
    }).subscribe(status=>{
