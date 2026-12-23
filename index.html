@@ -10146,6 +10146,183 @@ if(check())return;
 if(window.MutationObserver)new MutationObserver(check).observe(a,{attributes:true,attributeFilter:['style','class']});
 var n=0,t=setInterval(function(){if(check()||++n>90)clearInterval(t)},300);})();
 </script>
+<style id="pdk-datetime-video-audio-sync-v1">
+#pdkDateTimeDock .pdk-datetime-controlbar #pdkOwnerDateTimeSoundToggle{
+  flex:0 0 38px!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;
+  padding:0!important;border-radius:11px!important;border:1px solid rgba(244,202,112,.55)!important;
+  background:rgba(10,35,58,.88)!important;color:#ffe2a0!important;font-size:17px!important;font-weight:800!important;
+  box-shadow:0 3px 9px rgba(0,0,0,.24)!important;
+}
+#pdkDateTimeDock .pdk-datetime-controlbar #pdkOwnerDateTimeSoundToggle.is-on{
+  color:#9df0cb!important;border-color:rgba(100,220,175,.65)!important;background:rgba(12,65,55,.88)!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-audio-enable{
+  position:absolute!important;top:7px!important;right:86px!important;z-index:55!important;
+  min-width:76px!important;width:auto!important;height:27px!important;min-height:27px!important;
+  padding:0 7px!important;border-radius:7px!important;border:1px solid rgba(100,220,175,.65)!important;
+  background:rgba(8,54,48,.92)!important;color:#baffdf!important;font-size:9px!important;font-weight:800!important;
+  line-height:1!important;white-space:nowrap!important;box-shadow:0 1px 5px rgba(0,0,0,.24)!important;
+}
+#pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-audio-enable[hidden]{display:none!important}
+@media(max-width:700px){
+ #pdkDateTimeDock .pdk-datetime-controlbar #pdkOwnerDateTimeSoundToggle{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
+ #pdkStaffDateTimeDock #appDateTime .pdk-staff-datetime-audio-enable{right:84px!important;top:6px!important}
+}
+</style>
+<script id="pdk-datetime-video-audio-sync-v1">
+(function(){
+ if(window.__pdkDateTimeAudioSyncV1)return;
+ window.__pdkDateTimeAudioSyncV1=true;
+ const KEY='pdk-datetime-audio-unlocked-v1';
+ let soundEnabled=false,channel=null,activeUserId=null,authPoll=null,domObserver=null;
+ let locallyUnlocked=false;
+ try{locallyUnlocked=localStorage.getItem(KEY)==='yes'}catch(_){}
+ const isOwner=()=>{try{return typeof currentRole!=='undefined'&&String(currentRole).toLowerCase()==='owner'}catch(_){return false}};
+ const isStaff=()=>{try{return typeof currentRole!=='undefined'&&String(currentRole).toLowerCase()==='staff'}catch(_){return false}};
+ const getCard=()=>document.getElementById('appDateTime');
+ const getVideos=()=>{const card=getCard();return card?[...card.querySelectorAll('video')]:[]};
+ const lang=()=>{const v=(document.documentElement.lang||localStorage.getItem('pdk-language')||localStorage.getItem('app-language')||'en').toLowerCase();return v.startsWith('my')||v.includes('myanmar')?'my':v.startsWith('th')||v.includes('thai')?'th':'en'};
+ const labels={
+  en:{on:'🔊 Sound ON',off:'🔇 Sound OFF',enable:'🔊 Enable sound',preview:'Audio setting is read-only in Preview. Test the visual control here; enable sound on the approved Production version.',failed:'Your browser blocked automatic audio. Tap “Enable sound” once on this device.'},
+  th:{on:'🔊 เปิดเสียง',off:'🔇 ปิดเสียง',enable:'🔊 เปิดเสียง',preview:'การตั้งค่าเสียงแก้ไขไม่ได้ใน Preview',failed:'เบราว์เซอร์บล็อกเสียงอัตโนมัติ กรุณากด “เปิดเสียง” บนอุปกรณ์นี้หนึ่งครั้ง'},
+  my:{on:'🔊 အသံဖွင့်',off:'🔇 အသံပိတ်',enable:'🔊 အသံဖွင့်ရန်',preview:'Preview တွင် အသံ Setting ပြောင်းလဲ၍မရပါ။ Production တွင် စမ်းသပ်နိုင်ပါမည်။',failed:'Browser က အလိုအလျောက်အသံဖွင့်ခြင်းကို ပိတ်ထားသည်။ ဤစက်တွင် “အသံဖွင့်ရန်” ကို တစ်ကြိမ်နှိပ်ပါ။'}
+ };
+ const text=(key)=>labels[lang()][key]||labels.en[key];
+ function rememberUnlock(value){locallyUnlocked=!!value;try{localStorage.setItem(KEY,locallyUnlocked?'yes':'no')}catch(_){}}
+ function setMuted(video,muted){
+  try{video.defaultMuted=muted;video.muted=muted;if(muted)video.setAttribute('muted','');else video.removeAttribute('muted');video.volume=muted?0:1}catch(_){}
+ }
+ function applyAudio(){
+  const videos=getVideos();
+  videos.forEach(video=>{
+   if(!soundEnabled){setMuted(video,true);return}
+   if(!locallyUnlocked){setMuted(video,true);return}
+   setMuted(video,false);
+   if(video.paused){const p=video.play();if(p&&p.catch)p.catch(()=>{rememberUnlock(false);renderControls()})}
+  });
+  renderControls();
+ }
+ function unlockFromGesture(){
+  rememberUnlock(true);
+  const videos=getVideos();
+  videos.forEach(video=>{
+   setMuted(video,false);
+   const p=video.play();
+   if(p&&p.catch)p.catch(()=>{rememberUnlock(false);renderControls();});
+  });
+ }
+ function renderControls(){
+  const card=getCard();if(!card)return;
+  if(isOwner()){
+   const bar=document.querySelector('#pdkDateTimeDock .pdk-datetime-controlbar');
+   if(!bar)return;
+   let button=bar.querySelector('#pdkOwnerDateTimeSoundToggle');
+   if(!button){
+    button=document.createElement('button');button.type='button';button.id='pdkOwnerDateTimeSoundToggle';
+    button.setAttribute('aria-label','Turn Date-Time video sound on or off');button.setAttribute('data-ui-feedback-control','');
+    bar.appendChild(button);
+    button.addEventListener('click',toggleOwnerSound);
+   }
+   button.textContent=soundEnabled?text('on'):text('off');
+   button.classList.toggle('is-on',soundEnabled);
+   button.setAttribute('aria-pressed',soundEnabled?'true':'false');
+   button.title=soundEnabled?'Turn Date-Time video sound off':'Turn Date-Time video sound on';
+  }else if(isStaff()){
+   let button=card.querySelector('#pdkStaffDateTimeAudioEnable');
+   if(!button){
+    button=document.createElement('button');button.type='button';button.id='pdkStaffDateTimeAudioEnable';
+    button.className='pdk-staff-datetime-audio-enable';button.setAttribute('data-ui-feedback-control','');
+    button.addEventListener('click',()=>{unlockFromGesture();button.hidden=true;});
+    card.appendChild(button);
+   }
+   button.textContent=text('enable');
+   button.hidden=!soundEnabled||locallyUnlocked;
+  }
+ }
+ async function toggleOwnerSound(){
+  if(!isOwner()||!currentUser?.id)return;
+  const button=document.getElementById('pdkOwnerDateTimeSoundToggle');
+  if(button)button.disabled=true;
+  const previous=soundEnabled,next=!previous;
+  soundEnabled=next;
+  if(next)unlockFromGesture();else applyAudio();
+  renderControls();
+  if(!window.PDK_IS_PRODUCTION && window.__PDK_DATABASE_ENV__!=='production'){
+   soundEnabled=previous;applyAudio();renderControls();
+   if(button)button.disabled=false;
+   alert(text('preview'));return;
+  }
+  try{
+   const {data,error}=await sb.from('pdk_datetime_layout')
+    .update({sound_enabled:next,updated_by:currentUser.id,updated_at:new Date().toISOString()})
+    .eq('layout_key','global').select('sound_enabled').single();
+   if(error)throw error;
+   soundEnabled=!!data.sound_enabled;
+   if(!soundEnabled)rememberUnlock(false);
+   applyAudio();
+  }catch(error){
+   soundEnabled=previous;
+   if(!previous)rememberUnlock(false);
+   applyAudio();
+   alert('Could not save the shared Date-Time sound setting: '+(error?.message||'Unknown error'));
+  }finally{
+   renderControls();
+   const current=document.getElementById('pdkOwnerDateTimeSoundToggle');if(current)current.disabled=false;
+  }
+ }
+ async function loadState(){
+  const {data,error}=await sb.from('pdk_datetime_layout').select('sound_enabled').eq('layout_key','global').maybeSingle();
+  if(error){console.warn('Date-Time audio setting could not be loaded:',error.message);return}
+  soundEnabled=!!data?.sound_enabled;applyAudio();
+ }
+ function disconnect(){
+  if(channel){try{sb.removeChannel(channel)}catch(_){}channel=null}
+  activeUserId=null;
+ }
+ function connect(){
+  let userId='',role='';
+  try{userId=currentUser?.id||'';role=String(currentRole||'').toLowerCase()}catch(_){}
+  if(!userId||!['owner','staff'].includes(role)){disconnect();return false}
+  if(activeUserId===userId&&channel){renderControls();return true}
+  disconnect();activeUserId=userId;
+  loadState().catch(error=>console.warn('Date-Time audio state load failed:',error));
+  channel=sb.channel('pdk-datetime-audio-sync')
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'pdk_datetime_layout',filter:'layout_key=eq.global'},payload=>{
+    if(payload?.new&&typeof payload.new.sound_enabled==='boolean'){
+     soundEnabled=payload.new.sound_enabled;
+     if(!soundEnabled)rememberUnlock(false);
+     applyAudio();
+    }
+   }).subscribe(status=>{
+    if(status==='SUBSCRIBED')loadState().catch(()=>{});
+   });
+  renderControls();return true;
+ }
+ function mount(){
+  renderControls();
+  if(!domObserver&&document.documentElement){
+   domObserver=new MutationObserver(()=>{
+    renderControls();
+    const card=getCard();
+    if(card&&card.dataset.pdkAudioEvents!=='yes'){
+     card.dataset.pdkAudioEvents='yes';
+     ['loadeddata','canplay','playing','pageshow'].forEach(name=>card.addEventListener(name,()=>setTimeout(applyAudio,40),true));
+     card.addEventListener('classchange',()=>setTimeout(applyAudio,40));
+    }
+   });
+   domObserver.observe(document.documentElement,{childList:true,subtree:true});
+  }
+ }
+ function boot(){
+  mount();connect();
+  if(!authPoll&&!activeUserId)authPoll=setInterval(()=>{mount();if(connect()&&authPoll){clearInterval(authPoll);authPoll=null}},900);
+  try{sb.auth.onAuthStateChange(()=>setTimeout(()=>{connect();mount()},180))}catch(_){}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyAudio()});
+  window.addEventListener('pageshow',()=>{connect();mount();applyAudio()});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+})();
+</script>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
