@@ -5891,18 +5891,34 @@ function canViewOwnerStaffActivity(){return !!(currentUser&&currentRole==='owner
 
 let sidebarProfileCacheUserId='',sidebarProfileCache=null,sidebarProfileLoadPromise=null;
 async function retryProfilePhotoWithSignedUrl(img,sourceUrl){
- if(!img||!sourceUrl||img.dataset.signedRetry==='1')return;
- img.dataset.signedRetry='1';
+ if(!img||!sourceUrl||!img.isConnected)return;
+ const marker='/storage/v1/object/public/profile-photos/';
+ const at=String(sourceUrl).indexOf(marker);
+ if(at<0){console.warn('Unsupported profile photo URL:',sourceUrl);return}
+ const path=decodeURIComponent(String(sourceUrl).slice(at+marker.length).split('?')[0]);
+ if(!path)return;
+ if(img.dataset.photoRetrying==='1')return;
+ img.dataset.photoRetrying='1';
  try{
-  const marker='/storage/v1/object/public/profile-photos/';
-  const at=String(sourceUrl).indexOf(marker);
-  if(at<0)return;
-  const path=decodeURIComponent(String(sourceUrl).slice(at+marker.length).split('?')[0]);
-  if(!path)return;
-  const {data,error}=await sb.storage.from('profile-photos').createSignedUrl(path,3600);
-  if(!error&&data?.signedUrl&&img.isConnected)img.src=data.signedUrl;
- }catch(error){console.warn('Profile photo signed-URL fallback failed:',error)}
+  let lastError=null;
+  for(let attempt=1;attempt<=3;attempt++){
+   if(!img.isConnected)return;
+   const {data,error}=await sb.storage.from('profile-photos').createSignedUrl(path,3600);
+   if(!error&&data?.signedUrl){
+    const signed=data.signedUrl+(data.signedUrl.includes('?')?'&':'?')+'pdk_retry='+Date.now();
+    const loaded=await new Promise(resolve=>{
+     const probe=new Image();probe.onload=()=>resolve(true);probe.onerror=()=>resolve(false);probe.src=signed;
+    });
+    if(loaded&&img.isConnected){img.src=signed;img.dataset.photoLoaded='1';return}
+    lastError=new Error('Signed profile photo URL did not return a loadable image.');
+   }else lastError=error||new Error('Could not create a signed profile photo URL.');
+   if(attempt<3)await new Promise(resolve=>setTimeout(resolve,500*attempt));
+  }
+  console.error('Profile photo could not be restored after retries:',lastError);
+ }catch(error){console.error('Profile photo signed-URL fallback failed:',error)}
+ finally{delete img.dataset.photoRetrying}
 }
+
 function updateSidebarProfileCard(profile){
  const cards=[document.getElementById('sidebarProfileCard'),document.getElementById('pdkMoreProfileCard')].filter(Boolean);
  if(!cards.length)return;
