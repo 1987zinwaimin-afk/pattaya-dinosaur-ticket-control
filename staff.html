@@ -5429,7 +5429,26 @@ function applyStaffCvElapsedStyle(el){
   :'display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#f5d48b;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap';
  el.textContent=staffCvElapsedDisplay(el.dataset.staffCvElapsedEntry);el.setAttribute('style',css.split(';').map(x=>x+' !important').join(';'));
 }
-function startStaffCvElapsedTicker(){if(window.__pdkStaffCvElapsedTicker)return;window.__pdkStaffCvElapsedTicker=setInterval(()=>document.querySelectorAll('[data-staff-cv-elapsed-entry]').forEach(applyStaffCvElapsedStyle),5000)}
+function checkStaffCvHourAlerts(rows){
+ if(!document.getElementById('staffCvHistory'))return;
+ const key='pdk-cv-hour-alerts-v1:'+String(currentUser?.id||'staff');
+ let seen=[];try{seen=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+ const overdue=(rows||[]).filter(r=>r.status==='pending'&&r.entry_at&&Date.now()-Date.parse(r.entry_at)>=3600000&&!seen.includes(String(r.id)));
+ if(!overdue.length||window.__pdkCvHourAlertOpen)return;
+ window.__pdkCvHourAlertOpen=true;
+ const fmt=v=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(v));
+ const modal=document.createElement('div');modal.id='pdkCvHourAlertModal';modal.style.cssText='position:fixed;inset:0;z-index:2147483200;background:rgba(2,10,22,.78);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:14px';
+ const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
+ modal.innerHTML='<section role="alertdialog" aria-modal="true" aria-labelledby="pdkCvHourAlertTitle" style="width:min(100%,460px);max-height:82vh;overflow:auto;padding:18px;border-radius:20px;border:1px solid #e8b94f;background:linear-gradient(155deg,#173b59,#071a30);box-shadow:0 22px 70px #000b;color:#fff"><div style="font-size:30px;text-align:center">⏰</div><h2 id="pdkCvHourAlertTitle" style="text-align:center;color:#ffd778;margin:4px 0 6px;font-size:20px">'+t('Customer Visit · 1 Hour Alert','แจ้งเตือนผู้เข้าชมครบ 1 ชั่วโมง','Customer Visit · ၁ နာရီပြည့် သတိပေးချက်')+'</h2><p style="text-align:center;color:#d8e5f1;margin:0 0 12px">'+t('The following group has been here for 1 hour or longer.','กลุ่มต่อไปนี้เข้าชมครบ 1 ชั่วโมงแล้ว','အောက်ပါအဖွဲ့များ လာရောက်နေသည်မှာ ၁ နာရီပြည့်ပါပြီ။')+'</p><div style="display:grid;gap:8px">'+overdue.map(r=>'<article style="padding:11px;border:1px solid #f5c65b66;border-radius:13px;background:#ffffff0d"><b style="color:#ffd778;font-size:17px">'+t('Group #','กลุ่ม #','အဖွဲ့ #')+Number(r.group_number||0)+'</b><div style="margin-top:5px;font-size:13px">👥 '+Number(r.total_visitors||0)+' '+t('people','คน','ဦး')+' · '+String(r.visitor_type||'').toUpperCase()+'</div><div style="margin-top:4px;font-size:13px">'+t('Entry: ','เวลาเข้า: ','ဝင်ချိန်: ')+fmt(r.entry_at)+' · '+t('1 hour reached: ','ครบ 1 ชั่วโมง: ','၁ နာရီပြည့်ချိန်: ')+fmt(new Date(Date.parse(r.entry_at)+3600000))+'</div></article>').join('')+'</div><button type="button" id="pdkCvHourAlertClose" style="width:100%;margin-top:14px;padding:12px;border:0;border-radius:12px;background:linear-gradient(90deg,#f6d36f,#e7a92e);color:#17263a;font-weight:900;font-size:15px">'+t('OK · Acknowledge','ตกลง · รับทราบ','OK · သိရှိပါပြီ')+'</button></section>';
+ document.body.appendChild(modal);
+ const close=()=>{try{localStorage.setItem(key,JSON.stringify([...new Set([...seen,...overdue.map(r=>String(r.id))])].slice(-500)))}catch(e){}modal.remove();window.__pdkCvHourAlertOpen=false};
+ document.getElementById('pdkCvHourAlertClose').onclick=close;
+}
+async function pollStaffCvHourAlerts(){
+ if(!document.getElementById('staffCvHistory')||document.hidden)return;
+ try{const {data,error}=await sb.from('customer_visit_logs').select('id,group_number,total_visitors,visitor_type,entry_at,status').eq('status','pending');if(error)throw error;checkStaffCvHourAlerts(data||[])}catch(e){console.warn('Staff Customer Visit one-hour alert check failed:',e?.message||e)}
+}
+function startStaffCvElapsedTicker(){if(window.__pdkStaffCvElapsedTicker)return;window.__pdkStaffCvElapsedTicker=setInterval(()=>{document.querySelectorAll('[data-staff-cv-elapsed-entry]').forEach(applyStaffCvElapsedStyle);if(Date.now()-(window.__pdkCvHourAlertLastPoll||0)>=60000){window.__pdkCvHourAlertLastPoll=Date.now();pollStaffCvHourAlerts()}},5000)}
 async function loadStaffCustomerVisits(){
  const host=document.getElementById('staffCvHistory');if(!host)return;
  const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
@@ -5438,10 +5457,10 @@ async function loadStaffCustomerVisits(){
   const date=document.getElementById('staffCvFilter')?.value||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
   const [{data:rows,error},{data:pending,error:pendingError}]=await Promise.all([
    sb.from('customer_visit_logs').select('id,visit_date,group_number,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status').eq('visit_date',date).order('group_number',{ascending:true}),
-   sb.from('customer_visit_logs').select('id,total_visitors').eq('status','pending')
+   sb.from('customer_visit_logs').select('id,total_visitors,group_number,visitor_type,entry_at,status').eq('status','pending')
   ]);
   if(error)throw error;if(pendingError)throw pendingError;
-  staffCustomerVisitRows=rows||[];
+  staffCustomerVisitRows=rows||[];checkStaffCvHourAlerts(pending||[]);
   const sum=k=>staffCustomerVisitRows.reduce((n,r)=>n+Number(r[k]||0),0),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v)};
   set('staffCvTotal',sum('total_visitors'));set('staffCvThai',sum('thai_visitors'));set('staffCvForeign',sum('foreign_visitors'));set('staffCvReview',sum('review_visitors'));
   const pendingForDate=staffCustomerVisitRows.filter(r=>r.status==='pending'),completedForDate=staffCustomerVisitRows.filter(r=>r.status==='completed');
