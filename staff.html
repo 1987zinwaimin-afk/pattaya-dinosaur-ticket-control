@@ -10203,4 +10203,108 @@ html.pdk-staff-hide-brand-header #pageContent[data-ui-page="staff-dashboard"]>.s
   window.addEventListener('orientationchange',queue,{passive:true});
 })();
 </script>
+
+<style id="pdk-premium-motion-system-20261224">
+/* Premium motion system — visual-only. Keeps all existing app behavior and layouts. */
+@keyframes pdkPremiumRiseIn{
+  0%{opacity:0;transform:translate3d(0,12px,0) scale(.992)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes pdkPremiumModalIn{
+  0%{opacity:0;transform:translate3d(0,16px,0) scale(.975);filter:blur(2px)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+@keyframes pdkPremiumImageIn{
+  0%{opacity:0;transform:scale(.985)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes pdkPremiumSoftGlow{
+  0%,100%{box-shadow:0 0 0 rgba(244,202,112,0)}
+  50%{box-shadow:0 0 0 3px rgba(244,202,112,.10),0 8px 22px rgba(0,0,0,.18)}
+}
+@media (prefers-reduced-motion:no-preference){
+  /* Restore responsive button motion even where legacy rules disabled transitions. */
+  button:not([data-no-motion]),
+  input[type="button"]:not([data-no-motion]),
+  input[type="submit"]:not([data-no-motion]){
+    transition:transform .19s cubic-bezier(.2,.8,.2,1),filter .19s ease,box-shadow .22s ease,border-color .2s ease,background-color .2s ease!important;
+    -webkit-tap-highlight-color:transparent;
+  }
+  @media (hover:hover) and (pointer:fine){
+    button:not([data-no-motion]):hover,
+    input[type="button"]:not([data-no-motion]):hover,
+    input[type="submit"]:not([data-no-motion]):hover{
+      transform:translateY(-2px);
+      filter:brightness(1.075) saturate(1.045);
+      box-shadow:0 7px 18px rgba(0,0,0,.22),0 0 0 1px rgba(244,202,112,.13);
+    }
+  }
+  button:not([data-no-motion]):active,
+  input[type="button"]:not([data-no-motion]):active,
+  input[type="submit"]:not([data-no-motion]):active{
+    transform:translateY(1px) scale(.975);
+    filter:brightness(.96);
+    transition-duration:.08s!important;
+  }
+  button:focus-visible,
+  input[type="button"]:focus-visible,
+  input[type="submit"]:focus-visible{
+    outline:2px solid rgba(255,218,135,.92);
+    outline-offset:3px;
+  }
+
+  /* Freshly rendered workspaces enter gently; compact layout remains unchanged. */
+  #pageContent>section,
+  #pageContent>article,
+  #pageContent>.panel,
+  #pageContent>.report-page,
+  #pageContent>.pdk-festival-calendar,
+  #stats>.stat{
+    animation:pdkPremiumRiseIn .38s cubic-bezier(.2,.75,.25,1) both;
+  }
+  #pageContent>.panel:nth-child(2),#pageContent>section:nth-child(2),#stats>.stat:nth-child(2){animation-delay:.035s}
+  #pageContent>.panel:nth-child(3),#pageContent>section:nth-child(3),#stats>.stat:nth-child(3){animation-delay:.07s}
+  #pageContent>.panel:nth-child(4),#pageContent>section:nth-child(4),#stats>.stat:nth-child(4){animation-delay:.105s}
+  #pageContent .ticket{
+    animation:pdkPremiumRiseIn .34s cubic-bezier(.2,.75,.25,1) both;
+  }
+  #pageContent .ticket:nth-child(2){animation-delay:.025s}
+  #pageContent .ticket:nth-child(3){animation-delay:.05s}
+  #pageContent .ticket:nth-child(4){animation-delay:.075s}
+  #pageContent .ticket:nth-child(5){animation-delay:.1s}
+  #pageContent .ticket:nth-child(6){animation-delay:.125s}
+
+  /* Photo motion stays inside image containers and never changes their dimensions. */
+  #pageContent .ticket img,
+  #pageContent .panel img,
+  #pageContent .report-page img,
+  #pageContent .my-profile-photo-area img{
+    transition:transform .42s cubic-bezier(.2,.75,.25,1),filter .35s ease!important;
+    backface-visibility:hidden;
+  }
+  @media (hover:hover) and (pointer:fine){
+    #pageContent .ticket:hover img,
+    #pageContent .panel:has(img):hover img,
+    #pageContent .report-page:has(img):hover img{
+      transform:scale(1.035);
+      filter:saturate(1.06) brightness(1.035);
+    }
+  }
+  .modalbox{
+    animation:pdkPremiumModalIn .28s cubic-bezier(.2,.8,.25,1) both;
+  }
+  #appDateTime.app-datetime{
+    transition:box-shadow .35s ease,border-color .35s ease,filter .35s ease!important;
+  }
+}
+/* Honor the device's reduced-motion accessibility preference. */
+@media (prefers-reduced-motion:reduce){
+  #pageContent>section,#pageContent>article,#pageContent>.panel,
+  #pageContent>.report-page,#pageContent>.pdk-festival-calendar,
+  #pageContent>.ticket,#stats>.stat,.modalbox{
+    animation:none!important;
+  }
+}
+</style>
+
 </body></html>
