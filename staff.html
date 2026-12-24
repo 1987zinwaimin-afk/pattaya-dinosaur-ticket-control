@@ -5460,7 +5460,7 @@ async function loadStaffCustomerVisits(){
    sb.from('customer_visit_logs').select('id,total_visitors,group_number,visitor_type,entry_at,status').eq('status','pending')
   ]);
   if(error)throw error;if(pendingError)throw pendingError;
-  staffCustomerVisitRows=rows||[];
+  staffCustomerVisitRows=rows||[];checkStaffCvHourAlerts(pending||[]);
   const sum=k=>staffCustomerVisitRows.reduce((n,r)=>n+Number(r[k]||0),0),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v)};
   set('staffCvTotal',sum('total_visitors'));set('staffCvThai',sum('thai_visitors'));set('staffCvForeign',sum('foreign_visitors'));set('staffCvReview',sum('review_visitors'));
   const pendingForDate=staffCustomerVisitRows.filter(r=>r.status==='pending'),completedForDate=staffCustomerVisitRows.filter(r=>r.status==='completed');
