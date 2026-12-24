@@ -3849,7 +3849,7 @@ th,td{padding:9px 10px}
 
 <div id="staffSiteAccessOverlay" hidden role="alert" aria-live="assertive"><div class="staff-site-access-card"><p id="staffSiteAccessMessage">We apologize. The Staff Account is currently unavailable while maintenance is in progress. Please wait a little longer. Once access is restored, everyone will receive a notification on their phones.</p><h1 id="staffSiteAccessTitle" hidden></h1><p id="staffSiteAccessDetail" hidden></p><button type="button" id="staffSiteAccessRetry" hidden>Check again</button><div id="staffSubscriptionPaymentPanel" hidden></div></div></div><div class="auth-screen" id="authScreen" style="display:none" aria-hidden="true"><div class="auth-card">
 <h2>Welcome Back</h2><p id="authIntro">Staff Login · Owner login is not available on this link.</p>
-<form id="authForm"><label for="authStaffId">Staff ID</label><input id="authStaffId" maxlength="32" required autocomplete="username" placeholder="Enter your Staff ID"><label for="authName">Name</label><input id="authName" maxlength="80" required autocomplete="name" placeholder="Enter your name"><label for="authBirthDate">Date of Birth</label><input id="authBirthDate" type="date" autocomplete="bday" aria-describedby="authBirthDateHint"><small id="authBirthDateHint" style="display:block;margin:-5px 0 12px;color:#aebed0;font-size:12px">Enter your birthday to receive your annual Birthday Postcard. You can leave this blank and add it later.</small><label for="staffDepartment">Department</label><select id="staffDepartment" required><option value="all">All Departments</option><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option></select><div class="auth-actions"><button class="gold" type="submit" id="authSubmit">Continue to Tickets</button></div></form>
+<form id="authForm"><label for="authStaffId">Staff ID</label><input id="authStaffId" maxlength="32" required autocomplete="username" placeholder="Enter your Staff ID"><label for="authName">Name</label><input id="authName" maxlength="80" required autocomplete="name" placeholder="Enter your name"><label for="authBirthDate">Date of Birth</label><input id="authBirthDate" type="date" autocomplete="bday" aria-describedby="authBirthDateHint"><small id="authBirthDateHint" style="display:block;margin:4px 0 12px;color:#aebed0;font-size:12px">Enter your birthday to receive your annual Birthday Postcard. You can leave this blank and add it later.</small><label for="staffDepartment">Department</label><select id="staffDepartment" required><option value="all">All Departments</option><option value="sale">Sale Department</option><option value="entry">Entry Department</option><option value="playing">Playing Department</option></select><div class="auth-actions"><button class="gold" type="submit" id="authSubmit">Continue to Tickets</button></div></form>
 <div id="authError" class="auth-error"></div><div class="auth-meta">STAFF WEBSITE · Owner login is not available on this link.</div>
 </div></div>
 
@@ -8890,6 +8890,12 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 }
 </style>
 
+<style id="pdk-sync-banner-v1">
+/* The cloud error notice sits above the bottom tabs and can be tapped away. */
+#cloudSyncStatus{bottom:calc(76px + env(safe-area-inset-bottom))!important;max-height:28vh;overflow:auto;padding-right:40px!important;cursor:pointer}
+#cloudSyncStatus::after{content:"×";position:absolute;top:6px;right:12px;font:700 22px/1 system-ui}
+</style>
+<script id="pdk-sync-banner-dismiss-v1">document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#cloudSyncStatus');if(b)b.style.display='none'});</script>
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
