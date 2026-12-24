@@ -12047,11 +12047,11 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
  window.addEventListener('pdk-owner-normal-video-toggle',schedule);
 })();
 </script>
-
-
-<style id="pdk-hide-header-image-on-login-v1">
-/* Login is a clean standalone screen: prevent the dinosaur banner behind the auth overlay from showing through its transparent glow. */
-.auth-screen{
- background:linear-gradient(160deg,#06172b 0%,#041326 58%,#03101f 100%)!important;
+ 
+<style id="pdk-hide-brand-header-during-login-v2">
+/* Hide only the top dinosaur banner while the login overlay is active.
+   Keep the original scenic login wallpaper and all post-login header behavior. */
+body:has(#authScreen:not([style*="display:none"]):not([style*="display: none"])) .brand-header{
+ display:none!important;
 }
 </style>
