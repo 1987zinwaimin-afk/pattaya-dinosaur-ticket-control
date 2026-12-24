@@ -5890,6 +5890,19 @@ function departmentTickets(){return tickets.filter(t=>!t.isArchived&&t.departmen
 function canViewOwnerStaffActivity(){return !!(currentUser&&currentRole==='owner')}
 
 let sidebarProfileCacheUserId='',sidebarProfileCache=null,sidebarProfileLoadPromise=null;
+async function retryProfilePhotoWithSignedUrl(img,sourceUrl){
+ if(!img||!sourceUrl||img.dataset.signedRetry==='1')return;
+ img.dataset.signedRetry='1';
+ try{
+  const marker='/storage/v1/object/public/profile-photos/';
+  const at=String(sourceUrl).indexOf(marker);
+  if(at<0)return;
+  const path=decodeURIComponent(String(sourceUrl).slice(at+marker.length).split('?')[0]);
+  if(!path)return;
+  const {data,error}=await sb.storage.from('profile-photos').createSignedUrl(path,3600);
+  if(!error&&data?.signedUrl&&img.isConnected)img.src=data.signedUrl;
+ }catch(error){console.warn('Profile photo signed-URL fallback failed:',error)}
+}
 function updateSidebarProfileCard(profile){
  const cards=[document.getElementById('sidebarProfileCard'),document.getElementById('pdkMoreProfileCard')].filter(Boolean);
  if(!cards.length)return;
@@ -5900,7 +5913,7 @@ function updateSidebarProfileCard(profile){
   const avatar=card.querySelector('.side-profile-avatar'),nameNode=card.querySelector('.side-profile-name'),dobNode=card.querySelector('.side-profile-dob');
   if(!avatar||!nameNode||!dobNode)return;
   avatar.replaceChildren();
-  if(url){const img=document.createElement('img');img.alt='Profile photo';img.src=url;avatar.appendChild(img)}
+  if(url){const img=document.createElement('img');img.alt='Profile photo';img.onerror=()=>retryProfilePhotoWithSignedUrl(img,url);img.src=url;avatar.appendChild(img)}
   else avatar.textContent=name.slice(0,1).toUpperCase()||'?';
   nameNode.textContent=name;
   if(dob){const d=new Date(dob+'T00:00:00');dobNode.textContent=(lang==='my'?'မွေးနေ့ · ':lang==='th'?'วันเกิด · ':'Date of Birth · ')+(Number.isNaN(d.getTime())?dob:d.toLocaleDateString(lang==='my'?'my-MM':lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric'}));dobNode.hidden=false}
@@ -6071,7 +6084,7 @@ async function renderMyProfile(){
   if(url){
    const img=document.createElement('img');img.alt='Profile photo';
    img.onload=()=>{if(msg.textContent==='Loading photo preview…')msg.textContent=''};
-   img.onerror=()=>{msg.textContent='The selected image cannot be previewed by this browser. Please choose a JPG or PNG photo.'};
+   img.onerror=()=>{if(profile?.avatar_url===url){retryProfilePhotoWithSignedUrl(img,url);msg.textContent='Reconnecting to your saved profile photo…'}else msg.textContent='The selected image cannot be previewed by this browser. Please choose a JPG or PNG photo.'};
    img.src=url;avatar.appendChild(img);
   }else avatar.textContent=String(name||'?').trim().slice(0,1).toUpperCase()||'?';
  };
