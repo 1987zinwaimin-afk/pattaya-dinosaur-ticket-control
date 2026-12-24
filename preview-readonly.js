@@ -34,6 +34,8 @@
           var promiseMethod = Reflect.get(target, prop, target);
           return typeof promiseMethod === 'function' ? promiseMethod.bind(target) : promiseMethod;
         }
+        // A blocked write keeps any chain (.select().single()) alive so the read-only message is shown.
+        if (state.blocked) return function () { return proxy; };
         var value = Reflect.get(target, prop, target);
         if (typeof value !== 'function') return value;
         if (queryMutations.has(String(prop))) {
