@@ -8503,7 +8503,7 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
  const isStaff=()=>{try{return typeof currentRole!=='undefined'&&String(currentRole).toLowerCase()==='staff'}catch(_){return false}};
  const getCard=()=>document.getElementById('appDateTime');
  const getVideos=()=>{const card=getCard();return card?[...card.querySelectorAll('video')]:[]};
- const lang=()=>{const v=(document.documentElement.lang||localStorage.getItem('pdk-language')||localStorage.getItem('app-language')||'en').toLowerCase();return v.startsWith('my')||v.includes('myanmar')?'my':v.startsWith('th')||v.includes('thai')?'th':'en'};
+ const lang=()=>{const v=(localStorage.getItem('tctl-lang')||document.documentElement.lang||localStorage.getItem('pdk-language')||localStorage.getItem('app-language')||'en').toLowerCase();return v.startsWith('my')||v.includes('myanmar')?'my':v.startsWith('th')||v.includes('thai')?'th':'en'};
  const labels={
   en:{on:'🔊 Sound ON',off:'🔇 Sound OFF',enable:'🔊 Enable sound',preview:'Audio setting is read-only in Preview. Test the visual control here; enable sound on the approved Production version.',failed:'Your browser blocked automatic audio. Tap “Enable sound” once on this device.'},
   th:{on:'🔊 เปิดเสียง',off:'🔇 ปิดเสียง',enable:'🔊 เปิดเสียง',preview:'การตั้งค่าเสียงแก้ไขไม่ได้ใน Preview',failed:'เบราว์เซอร์บล็อกเสียงอัตโนมัติ กรุณากด “เปิดเสียง” บนอุปกรณ์นี้หนึ่งครั้ง'},
@@ -8543,7 +8543,7 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
    if(!bar)return;
    let button=bar.querySelector('#pdkOwnerDateTimeSoundToggle');
    if(!button){
-    button=document.createElement('button');button.type='button';button.id='pdkOwnerDateTimeSoundToggle';
+    button=document.createElement('button');button.type='button';button.id='pdkOwnerDateTimeSoundToggle';button.setAttribute('data-no-translate','');
     button.setAttribute('aria-label','Turn Date-Time video sound on or off');button.setAttribute('data-ui-feedback-control','');
     bar.appendChild(button);
     button.addEventListener('click',toggleOwnerSound);
@@ -8555,7 +8555,7 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
   }else if(isStaff()){
    let button=card.querySelector('#pdkStaffDateTimeAudioEnable');
    if(!button){
-    button=document.createElement('button');button.type='button';button.id='pdkStaffDateTimeAudioEnable';
+    button=document.createElement('button');button.type='button';button.id='pdkStaffDateTimeAudioEnable';button.setAttribute('data-no-translate','');
     button.className='pdk-staff-datetime-audio-enable';button.setAttribute('data-ui-feedback-control','');
     button.addEventListener('click',()=>{unlockFromGesture();button.hidden=true;});
     card.appendChild(button);
@@ -8896,6 +8896,7 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 #cloudSyncStatus::after{content:"×";position:absolute;top:6px;right:12px;font:700 22px/1 system-ui}
 </style>
 <script id="pdk-sync-banner-dismiss-v1">document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#cloudSyncStatus');if(b)b.style.display='none'});</script>
+<style id="pdk-staff-long-label-v1">@media (max-width:600px){html body #pageContent .actions.actions>#addBtn{white-space:normal!important;line-height:1.2!important;font-size:10px!important;flex-grow:1.5!important;padding-left:4px!important;padding-right:4px!important}}</style>
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">

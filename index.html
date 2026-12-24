@@ -10198,7 +10198,7 @@ var n=0,t=setInterval(function(){if(check()||++n>90)clearInterval(t)},300);})();
  const isStaff=()=>{try{return typeof currentRole!=='undefined'&&String(currentRole).toLowerCase()==='staff'}catch(_){return false}};
  const getCard=()=>document.getElementById('appDateTime');
  const getVideos=()=>{const card=getCard();return card?[...card.querySelectorAll('video')]:[]};
- const lang=()=>{const v=(document.documentElement.lang||localStorage.getItem('pdk-language')||localStorage.getItem('app-language')||'en').toLowerCase();return v.startsWith('my')||v.includes('myanmar')?'my':v.startsWith('th')||v.includes('thai')?'th':'en'};
+ const lang=()=>{const v=(localStorage.getItem('tctl-lang')||document.documentElement.lang||localStorage.getItem('pdk-language')||localStorage.getItem('app-language')||'en').toLowerCase();return v.startsWith('my')||v.includes('myanmar')?'my':v.startsWith('th')||v.includes('thai')?'th':'en'};
  const labels={
   en:{on:'🔊 Sound ON',off:'🔇 Sound OFF',enable:'🔊 Enable sound',preview:'Audio setting is read-only in Preview. Test the visual control here; enable sound on the approved Production version.',failed:'Your browser blocked automatic audio. Tap “Enable sound” once on this device.'},
   th:{on:'🔊 เปิดเสียง',off:'🔇 ปิดเสียง',enable:'🔊 เปิดเสียง',preview:'การตั้งค่าเสียงแก้ไขไม่ได้ใน Preview',failed:'เบราว์เซอร์บล็อกเสียงอัตโนมัติ กรุณากด “เปิดเสียง” บนอุปกรณ์นี้หนึ่งครั้ง'},
@@ -10238,7 +10238,7 @@ var n=0,t=setInterval(function(){if(check()||++n>90)clearInterval(t)},300);})();
    if(!bar)return;
    let button=bar.querySelector('#pdkOwnerDateTimeSoundToggle');
    if(!button){
-    button=document.createElement('button');button.type='button';button.id='pdkOwnerDateTimeSoundToggle';
+    button=document.createElement('button');button.type='button';button.id='pdkOwnerDateTimeSoundToggle';button.setAttribute('data-no-translate','');
     button.setAttribute('aria-label','Turn Date-Time video sound on or off');button.setAttribute('data-ui-feedback-control','');
     bar.appendChild(button);
     button.addEventListener('click',toggleOwnerSound);
@@ -10250,7 +10250,7 @@ var n=0,t=setInterval(function(){if(check()||++n>90)clearInterval(t)},300);})();
   }else if(isStaff()){
    let button=card.querySelector('#pdkStaffDateTimeAudioEnable');
    if(!button){
-    button=document.createElement('button');button.type='button';button.id='pdkStaffDateTimeAudioEnable';
+    button=document.createElement('button');button.type='button';button.id='pdkStaffDateTimeAudioEnable';button.setAttribute('data-no-translate','');
     button.className='pdk-staff-datetime-audio-enable';button.setAttribute('data-ui-feedback-control','');
     button.addEventListener('click',()=>{unlockFromGesture();button.hidden=true;});
     card.appendChild(button);
@@ -10580,8 +10580,10 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
  html body #pageContent div.actions.ticket-toolbar.ticket-toolbar.ticket-toolbar::before{flex:0 0 100%!important;width:100%!important;max-width:none!important;border-right:0!important;white-space:normal!important}
  html body #pageContent div.actions.ticket-toolbar.ticket-toolbar.ticket-toolbar>button{flex:1 1 0!important;width:auto!important;min-width:0!important;padding-left:4px!important;padding-right:4px!important;white-space:nowrap!important}
  html body #pageContent div.actions.ticket-toolbar.ticket-toolbar.ticket-toolbar>#ticketArchiveOpen{flex-grow:1.9!important}
+ html body #pageContent div.actions.ticket-toolbar.ticket-toolbar.ticket-toolbar>#addBtn{flex-grow:1.7!important;white-space:normal!important;line-height:1.25!important;font-size:11px!important}
 }
 #pdkOwnerMobileTabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#pdkOwnerMobileTabs button span:last-child{font-size:9px!important;white-space:normal!important;line-height:1.2!important;text-align:center;overflow-wrap:anywhere}
 #pdkOwnerMobileTabs [data-page="customervisits"] span:last-child{font-size:9px!important;white-space:normal!important;line-height:1.05!important;text-align:center}
 </style>
 <style id="pdk-sync-banner-v1">
@@ -12031,7 +12033,7 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
    const adjust=document.createElement('button');adjust.type='button';adjust.className='pdk-fc-video-control';adjust.id='pdkFestivalCalendarAdjustVideo';adjust.textContent='⚙ Adjust video';
    const toggle=document.createElement('button');toggle.type='button';toggle.className='pdk-fc-video-control';toggle.id='pdkFestivalCalendarVideoToggle';
    const sound=document.createElement('button');sound.type='button';sound.className='pdk-fc-video-control';sound.id='pdkFestivalCalendarSoundToggle';
-   panel.append(adjust,toggle,sound);calendar.insertBefore(panel,calendar.firstChild);
+   panel.setAttribute('data-no-translate','');panel.append(adjust,toggle,sound);calendar.insertBefore(panel,calendar.firstChild);
    adjust.addEventListener('click',()=>document.getElementById('pdkVideoAdjustButton')?.click());
    toggle.addEventListener('click',()=>document.getElementById('pdkOwnerNormalVideoToggle')?.click());
    sound.addEventListener('click',()=>document.getElementById('pdkOwnerDateTimeSoundToggle')?.click());
@@ -12043,14 +12045,14 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
   const adjust=panel.querySelector('#pdkFestivalCalendarAdjustVideo');
   const sound=panel.querySelector('#pdkFestivalCalendarSoundToggle');
   let off=false;try{off=localStorage.getItem('pdk-owner-normal-day-video-v1')==='off'}catch(_){}
-  toggle.textContent=off?'▶ Video OFF':'⏸ Video ON';
+  const toggleLabel=off?'▶ Video OFF':'⏸ Video ON';if(toggle.textContent!==toggleLabel)toggle.textContent=toggleLabel;
   toggle.classList.toggle('is-off',off);
   toggle.setAttribute('aria-pressed',off?'true':'false');
   toggle.disabled=!originalToggle;
   adjust.disabled=!originalAdjust;
   adjust.title=originalAdjust?'Adjust the Date-Time festival video':'No festival video is currently available to adjust';
   const soundOn=!!originalSound?.classList.contains('is-on');
-  sound.textContent=originalSound?.textContent||'🔇 Sound OFF';
+  const soundLabel=originalSound?.textContent||'🔇 Sound OFF';if(sound.textContent!==soundLabel)sound.textContent=soundLabel;
   sound.classList.toggle('is-on',soundOn);
   sound.setAttribute('aria-pressed',soundOn?'true':'false');
   sound.disabled=!originalSound;
