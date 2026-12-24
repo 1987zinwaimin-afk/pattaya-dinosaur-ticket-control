@@ -6153,6 +6153,7 @@ async function renderMyProfile(){
    if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
    uploadedPhotoPath=null;paint(profile.avatar_url,personalName);
    syncSidebarProfile(profile);
+   delete document.getElementById('myProfileForm').dataset.dirty;
    msg.textContent=tx('Profile saved successfully.','บันทึกโปรไฟล์เรียบร้อยแล้ว','Profile ကို အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။');
   }catch(err){
    if(uploadedPhotoPath){try{await sb.storage.from('profile-photos').remove([uploadedPhotoPath])}catch(cleanupError){console.warn('Could not clean up unsaved profile photo:',cleanupError)}}
