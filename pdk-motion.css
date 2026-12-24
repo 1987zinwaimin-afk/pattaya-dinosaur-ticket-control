@@ -54,3 +54,21 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   body button:not(:disabled):hover, body [role="button"]:not([aria-disabled="true"]):hover { translate: 0 -2px; }
 }
+
+/* v4 — newer popups, image preview, toasts, menu and card entrances */
+@media (prefers-reduced-motion: no-preference) {
+  body #pdkCvHourAlertModal { animation: pdk-backdrop .22s ease-out both; }
+  body #pdkCvHourAlertModal > section { animation: pdk-rise .46s cubic-bezier(.22,1.25,.36,1) backwards; }
+  body .ticket-image-lightbox.open { animation: pdk-backdrop .22s ease-out both; }
+  body .ticket-image-lightbox.open > img { animation: pdk-zoom .4s cubic-bezier(.22,1,.36,1) backwards; }
+  body .pdk-app-toast { animation: pdk-toast .36s cubic-bezier(.22,1.25,.36,1) backwards !important; }
+  body [data-page]:active { scale: .9; }
+  /* Cards on a newly opened page arrive one after another */
+  body #pageContent.pdk-page-in > * { animation: pdk-item .34s ease-out backwards; }
+  body #pageContent.pdk-page-in > :nth-child(2) { animation-delay: .06s; }
+  body #pageContent.pdk-page-in > :nth-child(3) { animation-delay: .12s; }
+  body #pageContent.pdk-page-in > :nth-child(4) { animation-delay: .18s; }
+  body #pageContent.pdk-page-in > :nth-child(n+5) { animation-delay: .24s; }
+  @keyframes pdk-zoom { from{opacity:0;scale:.84} to{opacity:1;scale:1} }
+  @keyframes pdk-toast { from{opacity:0;translate:0 22px;scale:.94} to{opacity:1;translate:0 0;scale:1} }
+}

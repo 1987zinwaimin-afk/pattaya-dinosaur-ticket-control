@@ -44,7 +44,7 @@
     const page=document.getElementById('pageContent');if(!page)return;
     setTimeout(()=>{
       page.classList.remove('pdk-page-in');void page.offsetWidth;page.classList.add('pdk-page-in');
-      setTimeout(()=>page.classList.remove('pdk-page-in'),360);
+      setTimeout(()=>page.classList.remove('pdk-page-in'),650);
     },0);
   },true);
 })();
