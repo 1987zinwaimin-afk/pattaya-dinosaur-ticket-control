@@ -1,0 +1,56 @@
+/* PDK Motion v3 — identical on Owner and Staff. Presentation only.
+   Uses the `scale` and `translate` properties so existing `transform` positioning is untouched. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Press: the button sinks, then springs back */
+  body button:not(:disabled), body [role="button"]:not([aria-disabled="true"]) {
+    transition: scale .16s cubic-bezier(.3,.7,.4,1.6), translate .2s cubic-bezier(.2,.8,.2,1),
+      transform .18s ease, filter .18s ease, box-shadow .2s ease !important;
+  }
+  body button.pdk-pressed:not(:disabled), body [role="button"].pdk-pressed { scale: .93; }
+  body .pdk-pop { animation: pdk-pop .42s cubic-bezier(.25,.9,.3,1); }
+  @keyframes pdk-pop { 0%{scale:.93} 45%{scale:1.06} 72%{scale:.985} 100%{scale:1} }
+
+  /* Ripple from the exact touch point, kept inside the button */
+  body button::after, body [role="button"]::after { animation: none !important; }
+  body .pdk-ripple {
+    position: fixed; z-index: 2147483640; pointer-events: none; overflow: hidden;
+  }
+  body .pdk-ripple i {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.55), rgba(111,239,220,.28) 55%, transparent 72%);
+    animation: pdk-wave .55s ease-out forwards;
+  }
+  @keyframes pdk-wave { from{scale:0;opacity:1} to{scale:1;opacity:0} }
+
+  /* Popups: backdrop fades, card rises with a soft bounce */
+  body .modal.open, body .pdk-fc-modal.open, body .ticket-more-overlay, body .chat-modal-backdrop,
+  html.pdk-chat-opening body .team-chat-overlay, body .event-location-modal-backdrop, body .staff-subscription-modal,
+  body .pdk-install-help.open {
+    animation: pdk-backdrop .22s ease-out both;
+  }
+  body .modal.open .modalbox, body .pdk-fc-modal.open .pdk-fc-dialog, body .ticket-more-dialog,
+  body .chat-create-modal, html.pdk-chat-opening body .team-chat-shell, body .event-location-modal,
+  body .staff-subscription-modal-card, body .pdk-install-help-card {
+    animation: pdk-rise .46s cubic-bezier(.22,1.25,.36,1) backwards !important;
+  }
+  body .pdk-dialog-card { animation: pdk-rise .46s cubic-bezier(.22,1.25,.36,1) backwards; }
+  @keyframes pdk-backdrop { from{opacity:0} to{opacity:1} }
+  @keyframes pdk-rise { from{opacity:0;translate:0 34px;scale:.9} to{opacity:1;translate:0 0;scale:1} }
+
+  /* Items inside a popup arrive one after another */
+  body .modal.open .modal-actions button, body .ticket-more-dialog button,
+  body .chat-modal-actions button, body .pdk-dialog-actions button {
+    animation: pdk-item .34s ease-out .12s backwards;
+  }
+  body .modal-actions button:nth-child(2), body .chat-modal-actions button:nth-child(2),
+  body .pdk-dialog-actions button:nth-child(2), body .ticket-more-dialog button:nth-child(2) { animation-delay: .17s; }
+  body .modal-actions button:nth-child(n+3), body .ticket-more-dialog button:nth-child(n+3) { animation-delay: .22s; }
+  @keyframes pdk-item { from{opacity:0;translate:0 10px} to{opacity:1;translate:0 0} }
+
+  /* Page change from the navigation */
+  body #pageContent.pdk-page-in { animation: pdk-item .32s ease-out; }
+}
+/* Desktop: buttons lift a little under the pointer */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body button:not(:disabled):hover, body [role="button"]:not([aria-disabled="true"]):hover { translate: 0 -2px; }
+}
