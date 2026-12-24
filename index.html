@@ -5370,11 +5370,12 @@ function listenRealtime(){
    }
   })
   .on('postgres_changes',{event:'*',schema:'public',table:'event_staff_login_activity'},()=>{if(currentRole==='owner')pollEventStaffLoginNotifications()})
+  .on('postgres_changes',{event:'*',schema:'public',table:'profiles',filter:'id=eq.'+(currentUser?.id||'')},()=>{if(currentRole==='owner'){loadSidebarProfile(true);const form=document.getElementById('myProfileForm');if(page==='myprofile'&&form&&!form.dataset.dirty)renderMyProfile()}})
   .subscribe(status=>{console.log('Ticket / Staff activity realtime status:',status)});
  if(cloudPollTimer)clearInterval(cloudPollTimer);
  cloudPollTimer=setInterval(async()=>{await refreshCloudTickets(false);if(currentRole==='owner')await refreshEventLocations(false)},15000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshCloudTickets(true);refreshEventLocations(true);if(currentRole==='owner')pollStaffLoginNotifications()}});
- window.addEventListener('focus',()=>{refreshCloudTickets(true);refreshEventLocations(true);if(currentRole==='owner')pollStaffLoginNotifications()});
+ window.addEventListener('focus',()=>{refreshCloudTickets(true);refreshEventLocations(true);if(currentRole==='owner'){pollStaffLoginNotifications();loadSidebarProfile(true);const form=document.getElementById('myProfileForm');if(page==='myprofile'&&form&&!form.dataset.dirty)renderMyProfile()}});
 }
 let staffNotifyTimer=null,staffNotifyBaseline=false,staffNotifySeen={},staffNotifyStartedAt=0,staffNotifyAudioContext=null;
 let staffNotifyPollPromise=null;
@@ -5906,14 +5907,14 @@ function updateSidebarProfileCard(profile){
   else{dobNode.textContent='';dobNode.hidden=true}
  });
 }
-function loadSidebarProfile(){
+function loadSidebarProfile(force=false){
  if(!currentUser?.id)return;
  const uid=String(currentUser.id);
  if(window.__PDK_PREVIEW_READ_ONLY__){
   try{const p=JSON.parse(localStorage.getItem('pdk-preview-profile:'+uid)||'null')||{display_name:currentUser.display_name||currentUser.name||''};sidebarProfileCacheUserId=uid;sidebarProfileCache=p;updateSidebarProfileCard(p)}catch(e){console.warn('Preview sidebar profile unavailable:',e)}
   return;
  }
- if(sidebarProfileCacheUserId===uid&&sidebarProfileCache){updateSidebarProfileCard(sidebarProfileCache);return}
+ if(!force&&sidebarProfileCacheUserId===uid&&sidebarProfileCache){updateSidebarProfileCard(sidebarProfileCache);return}
  if(sidebarProfileCacheUserId===uid&&sidebarProfileLoadPromise)return;
  sidebarProfileCacheUserId=uid;sidebarProfileCache=null;
  sidebarProfileLoadPromise=(async()=>{try{
@@ -6038,6 +6039,26 @@ async function profileCompressImage(file){
   return blob;
  }finally{if(bitmap&&typeof bitmap.close==='function')bitmap.close();if(previewUrl)URL.revokeObjectURL(previewUrl)}
 }
+async function fetchAuthenticatedMyProfile(){
+ const expectedId=String(currentUser?.id||'');
+ if(!expectedId)throw new Error('Your Owner login session is not ready. Please sign in again.');
+ const {data:authData,error:authError}=await sb.auth.getUser();
+ if(authError)throw new Error('Could not verify the signed-in account: '+authError.message);
+ const authId=String(authData?.user?.id||'');
+ if(!authId)throw new Error('Your login session has expired. Please sign in again.');
+ if(authId!==expectedId)throw new Error('The active login ID does not match this page. Please sign out and sign in again.');
+ let lastError=null;
+ for(let attempt=1;attempt<=3;attempt++){
+  try{
+   const {data,error}=await sb.from('profiles').select('id,display_name,personal_name,birth_date,avatar_url,role,is_archived').eq('id',authId).maybeSingle();
+   if(error)throw error;
+   if(!data)throw new Error('No profile row was returned for the signed-in Owner account.');
+   if(data.role!=='owner'||data.is_archived)throw new Error('The signed-in account is not an active Owner profile.');
+   return data;
+  }catch(error){lastError=error;if(attempt<3)await new Promise(resolve=>setTimeout(resolve,350*attempt))}
+ }
+ throw new Error('Could not load your cloud profile after 3 attempts: '+(lastError?.message||'Unknown database error'));
+}
 async function renderMyProfile(){
  const root=document.getElementById('pageContent');if(!root)return;
  root.dataset.uiPage='my-profile';
@@ -6064,16 +6085,16 @@ async function renderMyProfile(){
   }catch(e){msg.textContent='Could not load local Preview profile: '+(e.message||e);return}
  }else{
   try{
-   const {data,error}=await sb.from('profiles').select('display_name,personal_name,birth_date,avatar_url,role,is_archived').eq('id',currentUser.id).maybeSingle();
-   if(error)throw error;if(!data||data.is_archived)throw new Error('Your active profile could not be found.');
+   const data=await fetchAuthenticatedMyProfile();
    profile=data;
    document.getElementById('myProfileName').value=data.personal_name||data.display_name||'';
    document.getElementById('myProfileBirthDate').value=data.birth_date||'';
    paint(data.avatar_url,data.personal_name||data.display_name);
    syncSidebarProfile(data);
-  }catch(e){msg.textContent=(e.message||'Could not load your profile.');return}
+  }catch(e){msg.textContent='Profile load error: '+(e.message||'Could not load your profile.')+' · Please refresh this page.';document.getElementById('myProfileSave').disabled=true;console.error('Owner My Profile load failed:',e);return}
  }
  let selectedPreviewUrl=null;
+ document.getElementById('myProfileForm').addEventListener('input',()=>{document.getElementById('myProfileForm').dataset.dirty='1'});
  photoInput.addEventListener('change',()=>{
   selectedPhoto=photoInput.files&&photoInput.files.length?photoInput.files[0]:null;removePhoto=false;
   if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
