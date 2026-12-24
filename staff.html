@@ -10403,4 +10403,30 @@ html.pdk-staff-hide-brand-header #pageContent[data-ui-page="staff-dashboard"]>.s
 }
 </style>
 
+
+<style id="pdk-ticket-modal-above-datetime-20261224">
+/* Keep Add Ticket modal above the fixed Date-Time dock and sticky header. */
+#ticketModal.modal.open{
+  position:fixed!important;
+  inset:0!important;
+  z-index:2147483100!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  isolation:isolate!important;
+  background:rgba(0,5,14,.78)!important;
+  -webkit-backdrop-filter:blur(5px);
+  backdrop-filter:blur(5px);
+}
+#ticketModal.modal.open .modalbox{
+  position:relative!important;
+  z-index:1!important;
+  flex:0 1 auto!important;
+  margin:auto!important;
+}
+</style>
+
 </body></html>
