@@ -12047,3 +12047,11 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
  window.addEventListener('pdk-owner-normal-video-toggle',schedule);
 })();
 </script>
+ 
+<style id="pdk-hide-brand-header-during-login-v2">
+/* Hide only the top dinosaur banner while the login overlay is active.
+   Keep the original scenic login wallpaper and all post-login header behavior. */
+body:has(#authScreen:not([style*="display:none"]):not([style*="display: none"])) .brand-header{
+ display:none!important;
+}
+</style>

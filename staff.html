@@ -10481,3 +10481,11 @@ html.pdk-staff-hide-brand-header #pageContent[data-ui-page="staff-dashboard"]>.s
   window.addEventListener('orientationchange',queue,{passive:true});
 })();
 </script>
+ 
+<style id="pdk-hide-brand-header-during-login-v2">
+/* Hide only the top dinosaur banner while the login overlay is active.
+   Keep the original scenic login wallpaper and all post-login header behavior. */
+body:has(#authScreen:not([style*="display:none"]):not([style*="display: none"])) .brand-header{
+ display:none!important;
+}
+</style>
