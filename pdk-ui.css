@@ -1,0 +1,51 @@
+/* PDK UI refresh: compact date card, quantity stepper, toolbar labels, shared shapes. */
+
+/* 1. Compact Date/Time card */
+.pdk-dt-toggle{flex:0 0 auto!important;width:auto!important;min-width:40px!important;height:34px!important;min-height:34px!important;padding:0 10px!important;border-radius:10px!important;border:1px solid rgba(244,202,112,.5)!important;background:rgba(10,35,58,.9)!important;color:#ffe2a0!important;font-size:13px!important;font-weight:800!important}
+html.pdk-dt-compact :is(#pdkDateTimeDock,#pdkStaffDateTimeDock) #appDateTime#appDateTime{position:relative!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;width:100%!important;max-width:none!important;height:44px!important;min-height:44px!important;max-height:44px!important;aspect-ratio:auto!important;margin:0!important;padding:0 12px!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:linear-gradient(90deg,#0b2239,#102d49 52%,#0b2239)!important}
+html.pdk-dt-compact #appDateTime#appDateTime :is(.pdk-festival-art,.pdk-festival-scene,.pdk-festival-video,.pdk-datetime-resize-handle,.app-datetime-caption,#appWeekdayValue,.app-datetime-zone,#appHolidayValue,.pdk-owner-normal-video-toggle,.pdk-staff-normal-video-toggle,.pdk-staff-datetime-audio-enable){display:none!important}
+html.pdk-dt-compact #appDateTime#appDateTime :is(.app-datetime-date,.app-datetime-clock){position:static!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;white-space:nowrap!important;transform:none!important}
+html.pdk-dt-compact #appDateTime#appDateTime .app-datetime-clock{margin-left:auto!important;text-align:right!important}
+html.pdk-dt-compact #appDateTime#appDateTime :is(.app-datetime-date,.app-datetime-clock) strong{margin:0!important;font-size:14px!important;line-height:1.1!important;color:#f7fbff!important;text-shadow:none!important;font-variant-numeric:tabular-nums!important}
+
+/* 2. Quantity stepper */
+.pdk-step{display:flex;gap:4px;align-items:stretch;width:100%;margin:6px 0}
+.pdk-step input.qty{flex:1 1 0!important;width:0!important;min-width:0!important;margin:0!important;text-align:center!important;font-size:16px!important}
+.pdk-step button{flex:0 0 32px!important;width:32px!important;min-width:0!important;padding:0!important;font-size:20px!important;font-weight:800!important;min-height:42px!important}
+.pdk-add{width:100%;min-height:40px;font-weight:800!important;display:none;background:linear-gradient(135deg,#f4ca70,#d99a2b)!important;color:#10233a!important;border:0!important}
+html body #pageContent #ticketCards button.pdk-add.pdk-add{display:none;background:linear-gradient(135deg,#f4ca70,#d99a2b)!important;color:#10233a!important;border:0!important}
+html body #pageContent #ticketCards button.pdk-add.pdk-add.is-on{display:block}
+.pdk-ui-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:100000;max-width:86vw;padding:10px 16px;border-radius:999px;background:#0f7a55;color:#fff;font:700 14px/1.35 system-ui,sans-serif;box-shadow:0 6px 18px #0006;pointer-events:none}
+
+/* 3. Labels under toolbar icons */
+@media (max-width:600px){
+ html body #pageContent .actions:is(.ticket-toolbar,.staff-dept-toolbar)>button[data-pdk-label][data-pdk-label]{display:flex;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;height:56px!important;min-height:56px!important;max-height:56px!important}
+ html body #pageContent .actions:is(.ticket-toolbar,.staff-dept-toolbar)>button[data-pdk-label][data-pdk-label]::after{content:attr(data-pdk-label);font-size:9px!important;font-weight:700;flex:0 0 auto!important;height:14px!important;line-height:14px!important;color:#e8f1fb!important;opacity:1!important;visibility:visible!important;position:static!important;inset:auto!important;transform:none!important;width:auto!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;animation:none!important;transition:none!important;border:0!important;border-radius:0!important;filter:none!important;clip-path:none!important;white-space:nowrap;letter-spacing:0;max-width:100%;overflow:hidden}
+ html body #pageContent .actions:is(.ticket-toolbar,.staff-dept-toolbar)>button[data-pdk-label][data-pdk-label]::before{font-size:19px!important}
+ html body #pageContent .actions:is(.ticket-toolbar,.staff-dept-toolbar)>button[data-pdk-label][data-pdk-label] svg{width:20px!important;height:20px!important}
+ html body #pageContent .actions>#entryCounterOpen[data-pdk-label]{font-size:19px!important}
+}
+
+/* 4. Toolbar titles in the selected language */
+html[data-pdk-lang="th"] body #pageContent .actions.ticket-toolbar.sale-toolbar::before{content:"🎟  แผนกจำหน่ายตั๋ว"!important}
+html[data-pdk-lang="th"] body #pageContent .actions.ticket-toolbar.entry-toolbar::before{content:"🚪  แผนกเข้าชม"!important}
+html[data-pdk-lang="th"] body #pageContent .actions.ticket-toolbar.playing-toolbar::before{content:"🦖  แผนกเครื่องเล่น"!important}
+html[data-pdk-lang="th"] body #pageContent .actions.ticket-toolbar.event-toolbar::before{content:"🎪  แผนกอีเวนต์"!important}
+html[data-pdk-lang="my"] body #pageContent .actions.ticket-toolbar.sale-toolbar::before{content:"🎟  လက်မှတ်အရောင်း"!important}
+html[data-pdk-lang="my"] body #pageContent .actions.ticket-toolbar.entry-toolbar::before{content:"🚪  ဝင်ခွင့်"!important}
+html[data-pdk-lang="my"] body #pageContent .actions.ticket-toolbar.playing-toolbar::before{content:"🦖  ကစားစရာ"!important}
+html[data-pdk-lang="my"] body #pageContent .actions.ticket-toolbar.event-toolbar::before{content:"🎪  ပွဲ လက်မှတ်"!important}
+
+/* 5. One shape for buttons, fields and cards */
+#pageContent button{border-radius:12px}
+#pageContent .panel{border-radius:16px}
+#pageContent :is(input,select,textarea){border-radius:12px;font-size:16px}
+#pageContent :is(button,input,select,textarea):focus-visible{outline:2px solid #f4ca70;outline-offset:2px}
+
+#appDateTime>.pdk-dt-toggle{position:absolute!important;z-index:60!important;left:8px!important;top:8px!important}
+html.pdk-dt-compact #appDateTime#appDateTime>.pdk-dt-toggle{left:50%!important;top:5px!important;transform:translateX(-50%)!important}
+@media (max-width:600px){
+ html body #pageContent .actions.ticket-toolbar.ticket-toolbar.ticket-toolbar>button[data-pdk-label]{padding-left:1px!important;padding-right:1px!important;flex:1 1 0!important}
+}
+html body #pageContent #ticketCards .ticket-quantity-highlight.ticket-quantity-highlight{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;height:auto!important}
+html body #pageContent #ticketCards .ticket-quantity-highlight.ticket-quantity-highlight :is(span,small){position:static!important;color:#a9bdd4!important;font-size:11px!important;opacity:1!important;margin:0!important;transform:none!important}
