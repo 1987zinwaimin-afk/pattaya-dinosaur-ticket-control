@@ -81,6 +81,13 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
+        fun reportError(message: String) {
+            runOnUiThread {
+                Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+            }
+        }
+
+        @JavascriptInterface
         fun shareReport(base64: String, filename: String, mimeType: String, title: String) {
             runOnUiThread {
                 try {
@@ -369,6 +376,35 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun enqueueDownload(url: String, userAgent: String, disposition: String, mimeType: String) {
+        // Android DownloadManager cannot download blob: URLs. Resolve the blob inside
+        // the WebView and pass its bytes through the native bridge instead.
+        if (url.startsWith("blob:")) {
+            val safeUrl = org.json.JSONObject.quote(url)
+            val fallbackName = URLUtil.guessFileName(url, disposition, mimeType)
+                .takeIf { it.isNotBlank() && it != "downloadfile" } ?: "ticket-report.png"
+            val safeName = org.json.JSONObject.quote(fallbackName)
+            val safeMime = org.json.JSONObject.quote(mimeType.ifBlank { "image/png" })
+            val script = """
+                (function() {
+                  fetch($safeUrl).then(function(r) {
+                    if (!r.ok) throw new Error('Could not read report image');
+                    return r.blob();
+                  }).then(function(blob) {
+                    return blob.arrayBuffer().then(function(buffer) {
+                      var bytes = new Uint8Array(buffer), binary = '', chunk = 0x8000;
+                      for (var i = 0; i < bytes.length; i += chunk) {
+                        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+                      }
+                      window.PDKAndroid.saveReport(btoa(binary), $safeName, blob.type || $safeMime);
+                    });
+                  }).catch(function(error) {
+                    window.PDKAndroid.reportError('Unable to save report: ' + error.message);
+                  });
+                })();
+            """.trimIndent()
+            runOnUiThread { webView.evaluateJavascript(script, null) }
+            return
+        }
         try {
             val request = DownloadManager.Request(Uri.parse(url))
                 .setMimeType(mimeType)
@@ -381,8 +417,8 @@ class MainActivity : ComponentActivity() {
             CookieManager.getInstance().getCookie(url)?.let { request.addRequestHeader("Cookie", it) }
             (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
             Toast.makeText(this, "Download started.", Toast.LENGTH_SHORT).show()
-        } catch (_: Exception) {
-            Toast.makeText(this, "Unable to download this file.", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Unable to download this file: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
