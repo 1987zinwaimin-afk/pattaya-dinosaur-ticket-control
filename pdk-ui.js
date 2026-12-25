@@ -6,9 +6,9 @@
   const isStaff=/staff/i.test(location.pathname);
   const lang=()=>{try{const v=localStorage.getItem('tctl-lang');return v==='th'||v==='my'?v:'en'}catch(_){return 'en'}};
   const T={
-    en:{archive:'Archive',back:'Date',calc:'Calc',counter:'Count',save:'Save',share:'Share',add:'Add',expand:'Show full date card',collapse:'Make date card smaller',added:'added',confirm:'✓ Add'},
-    th:{archive:'คลังเก็บ',back:'ย้อน',calc:'คิด',counter:'นับ',save:'รูป',share:'แชร์',add:'เพิ่ม',expand:'ขยายการ์ดวันที่',collapse:'ย่อการ์ดวันที่',added:'เพิ่มแล้ว',confirm:'✓ เพิ่ม',tickets:'ใบ',more:'⋮ เพิ่มเติม',departments:'แผนก'},
-    my:{archive:'သိမ်းဆည်း',back:'အရင်',calc:'တွက်',counter:'ရေတွက်',save:'သိမ်း',share:'မျှဝေ',add:'ထည့်',expand:'ရက်စွဲကတ် ချဲ့ရန်',collapse:'ရက်စွဲကတ် ချုံ့ရန်',added:'ထည့်ပြီး',confirm:'✓ ထည့်မည်',tickets:'စောင်',more:'⋮ နောက်ထပ်',departments:'ဌာန'}
+    en:{archive:'Archive',back:'Date',calc:'Calc',counter:'Count',save:'Save',share:'Share',add:'Add',expand:'Show full date card',collapse:'Make date card smaller',added:'added'},
+    th:{archive:'คลังเก็บ',back:'ย้อน',calc:'คิด',counter:'นับ',save:'รูป',share:'แชร์',add:'เพิ่ม',expand:'ขยายการ์ดวันที่',collapse:'ย่อการ์ดวันที่',added:'เพิ่มแล้ว',tickets:'ใบ',more:'⋮ เพิ่มเติม',departments:'แผนก'},
+    my:{archive:'သိမ်းဆည်း',back:'အရင်',calc:'တွက်',counter:'ရေတွက်',save:'သိမ်း',share:'မျှဝေ',add:'ထည့်',expand:'ရက်စွဲကတ် ချဲ့ရန်',collapse:'ရက်စွဲကတ် ချုံ့ရန်',added:'ထည့်ပြီး',tickets:'စောင်',more:'⋮ နောက်ထပ်',departments:'ဌာန'}
   };
   const t=k=>(T[lang()]&&T[lang()][k])||T.en[k]||'';
   /* Every write is conditional: an unconditional write inside an observer can loop with the translator. */
@@ -70,31 +70,55 @@
     if(isStaff)return;
     document.querySelectorAll('#ticketCards input.qty[data-qty]').forEach(input=>{
       if(input.parentElement.classList.contains('pdk-step'))return;
-      const row=document.createElement('div'),add=document.createElement('button');
+      const row=document.createElement('div');
       row.className='pdk-step';row.setAttribute('data-no-translate','');
-      add.type='button';add.className='pdk-add';add.setAttribute('data-no-translate','');
       const value=()=>Math.max(0,Math.floor(Number(input.value))||0);
-      const paint=()=>{const n=value();add.classList.toggle('is-on',n>0);add.textContent=t('confirm')+' +'+n};
+      let timer=0;
+      const cancel=()=>{clearTimeout(timer);timer=0;pending.delete(commit)};
+      /* Saving is done by the app's own blur handler, so just move focus through the field. */
+      const commit=()=>{
+        cancel();
+        if(!input.isConnected||!value())return;
+        if(document.activeElement===input){input.blur();return}
+        input.readOnly=true;input.focus({preventScroll:true});input.blur();input.readOnly=false;
+      };
       const button=(label,delta)=>{
         const b=document.createElement('button');b.type='button';b.textContent=label;
         b.setAttribute('aria-label',(delta>0?'+1':'-1'));
-        /* Keep the field focused so tapping a step does not save early. */
         b.addEventListener('pointerdown',e=>e.preventDefault());
-        b.addEventListener('click',()=>{const n=Math.max(0,value()+delta);input.value=n?String(n):'';paint()});
+        b.addEventListener('click',()=>{
+          const n=Math.max(0,value()+delta);input.value=n?String(n):'';cancel();
+          /* Short pause so several taps count as one entry and a wrong tap can be taken back. */
+          if(n){timer=setTimeout(commit,2000);pending.add(commit)}
+        });
         return b;
       };
       attr(input,'placeholder','0');
       const card=input.closest('.ticket');
       card?.querySelector('[data-clear]')?.setAttribute('aria-label',lang()==='th'?'ล้างจำนวน':lang()==='my'?'အရေအတွက်ရှင်းရန်':'Clear quantity');
       card?.querySelector('[data-more]')?.setAttribute('aria-label',lang()==='th'?'เพิ่มเติม':lang()==='my'?'နောက်ထပ်':'More options');
-      input.before(row);row.append(button('−',-1),input,button('+',1));row.after(add);
-      input.addEventListener('input',paint);
+      input.before(row);row.append(button('−',-1),input,button('+',1));
+      input.addEventListener('input',cancel);
       input.addEventListener('blur',()=>{
-        const n=value();add.classList.remove('is-on');
-        if(n>0){const name=input.closest('.ticket')?.querySelector('h3')?.textContent||'';toast('✓ +'+n+' '+t('added')+(name?' · '+name:''))}
+        cancel();const n=value();
+        if(n>0){const name=card?.querySelector('h3')?.textContent||'';toast('✓ +'+n+' '+t('added')+(name?' · '+name:''))}
       },true);
-      add.addEventListener('pointerdown',e=>e.preventDefault());
-      add.addEventListener('click',()=>{input.focus({preventScroll:true});input.blur()});
+    });
+  }
+
+  /* A tap elsewhere saves a waiting quantity before the page can change. */
+  const pending=new Set();
+  document.addEventListener('click',e=>{
+    if(!pending.size||e.target.closest?.('.pdk-step'))return;
+    [...pending].forEach(commit=>commit());
+  },true);
+  /* Android can hide the keyboard without leaving the field: treat that as done. */
+  if(window.visualViewport){
+    let last=visualViewport.height;
+    visualViewport.addEventListener('resize',()=>{
+      const h=visualViewport.height,el=document.activeElement;
+      if(h-last>150&&el?.matches?.('#ticketCards input[data-qty]')&&Number(el.value)>0)el.blur();
+      last=h;
     });
   }
 
