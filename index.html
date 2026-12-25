@@ -5379,11 +5379,12 @@ function listenRealtime(){
    }
   })
   .on('postgres_changes',{event:'*',schema:'public',table:'event_staff_login_activity'},()=>{if(currentRole==='owner')pollEventStaffLoginNotifications()})
+  .on('postgres_changes',{event:'*',schema:'public',table:'profiles',filter:'id=eq.'+(currentUser?.id||'')},()=>{if(currentRole==='owner'){loadSidebarProfile(true);const form=document.getElementById('myProfileForm');if(page==='myprofile'&&form&&!form.dataset.dirty)renderMyProfile()}})
   .subscribe(status=>{console.log('Ticket / Staff activity realtime status:',status)});
  if(cloudPollTimer)clearInterval(cloudPollTimer);
  cloudPollTimer=setInterval(async()=>{await refreshCloudTickets(false);if(currentRole==='owner')await refreshEventLocations(false)},15000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshCloudTickets(true);refreshEventLocations(true);if(currentRole==='owner')pollStaffLoginNotifications()}});
- window.addEventListener('focus',()=>{refreshCloudTickets(true);refreshEventLocations(true);if(currentRole==='owner')pollStaffLoginNotifications()});
+ window.addEventListener('focus',()=>{refreshCloudTickets(true);refreshEventLocations(true);if(currentRole==='owner'){pollStaffLoginNotifications();loadSidebarProfile(true);const form=document.getElementById('myProfileForm');if(page==='myprofile'&&form&&!form.dataset.dirty)renderMyProfile()}});
 }
 let staffNotifyTimer=null,staffNotifyBaseline=false,staffNotifySeen={},staffNotifyStartedAt=0,staffNotifyAudioContext=null;
 let staffNotifyPollPromise=null;
@@ -5898,6 +5899,35 @@ function departmentTickets(){return tickets.filter(t=>!t.isArchived&&t.departmen
 function canViewOwnerStaffActivity(){return !!(currentUser&&currentRole==='owner')}
 
 let sidebarProfileCacheUserId='',sidebarProfileCache=null,sidebarProfileLoadPromise=null;
+async function retryProfilePhotoWithSignedUrl(img,sourceUrl){
+ if(!img||!sourceUrl||!img.isConnected)return;
+ const marker='/storage/v1/object/public/profile-photos/';
+ const at=String(sourceUrl).indexOf(marker);
+ if(at<0){console.warn('Unsupported profile photo URL:',sourceUrl);return}
+ const path=decodeURIComponent(String(sourceUrl).slice(at+marker.length).split('?')[0]);
+ if(!path)return;
+ if(img.dataset.photoRetrying==='1')return;
+ img.dataset.photoRetrying='1';
+ try{
+  let lastError=null;
+  for(let attempt=1;attempt<=3;attempt++){
+   if(!img.isConnected)return;
+   const {data,error}=await sb.storage.from('profile-photos').createSignedUrl(path,3600);
+   if(!error&&data?.signedUrl){
+    const signed=data.signedUrl+(data.signedUrl.includes('?')?'&':'?')+'pdk_retry='+Date.now();
+    const loaded=await new Promise(resolve=>{
+     const probe=new Image();probe.onload=()=>resolve(true);probe.onerror=()=>resolve(false);probe.src=signed;
+    });
+    if(loaded&&img.isConnected){img.src=signed;img.dataset.photoLoaded='1';return}
+    lastError=new Error('Signed profile photo URL did not return a loadable image.');
+   }else lastError=error||new Error('Could not create a signed profile photo URL.');
+   if(attempt<3)await new Promise(resolve=>setTimeout(resolve,500*attempt));
+  }
+  console.error('Profile photo could not be restored after retries:',lastError);
+ }catch(error){console.error('Profile photo signed-URL fallback failed:',error)}
+ finally{delete img.dataset.photoRetrying}
+}
+
 function updateSidebarProfileCard(profile){
  const cards=[document.getElementById('sidebarProfileCard'),document.getElementById('pdkMoreProfileCard')].filter(Boolean);
  if(!cards.length)return;
@@ -5908,21 +5938,21 @@ function updateSidebarProfileCard(profile){
   const avatar=card.querySelector('.side-profile-avatar'),nameNode=card.querySelector('.side-profile-name'),dobNode=card.querySelector('.side-profile-dob');
   if(!avatar||!nameNode||!dobNode)return;
   avatar.replaceChildren();
-  if(url){const img=document.createElement('img');img.alt='Profile photo';img.src=url;avatar.appendChild(img)}
+  if(url){const img=document.createElement('img');img.alt='Profile photo';img.onerror=()=>retryProfilePhotoWithSignedUrl(img,url);img.src=url;avatar.appendChild(img)}
   else avatar.textContent=name.slice(0,1).toUpperCase()||'?';
   nameNode.textContent=name;
   if(dob){const d=new Date(dob+'T00:00:00');dobNode.textContent=(lang==='my'?'မွေးနေ့ · ':lang==='th'?'วันเกิด · ':'Date of Birth · ')+(Number.isNaN(d.getTime())?dob:d.toLocaleDateString(lang==='my'?'my-MM':lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric'}));dobNode.hidden=false}
   else{dobNode.textContent='';dobNode.hidden=true}
  });
 }
-function loadSidebarProfile(){
+function loadSidebarProfile(force=false){
  if(!currentUser?.id)return;
  const uid=String(currentUser.id);
  if(window.__PDK_PREVIEW_READ_ONLY__){
   try{const p=JSON.parse(localStorage.getItem('pdk-preview-profile:'+uid)||'null')||{display_name:currentUser.display_name||currentUser.name||''};sidebarProfileCacheUserId=uid;sidebarProfileCache=p;updateSidebarProfileCard(p)}catch(e){console.warn('Preview sidebar profile unavailable:',e)}
   return;
  }
- if(sidebarProfileCacheUserId===uid&&sidebarProfileCache){updateSidebarProfileCard(sidebarProfileCache);return}
+ if(!force&&sidebarProfileCacheUserId===uid&&sidebarProfileCache){updateSidebarProfileCard(sidebarProfileCache);return}
  if(sidebarProfileCacheUserId===uid&&sidebarProfileLoadPromise)return;
  sidebarProfileCacheUserId=uid;sidebarProfileCache=null;
  sidebarProfileLoadPromise=(async()=>{try{
@@ -6047,6 +6077,26 @@ async function profileCompressImage(file){
   return blob;
  }finally{if(bitmap&&typeof bitmap.close==='function')bitmap.close();if(previewUrl)URL.revokeObjectURL(previewUrl)}
 }
+async function fetchAuthenticatedMyProfile(){
+ const expectedId=String(currentUser?.id||'');
+ if(!expectedId)throw new Error('Your Owner login session is not ready. Please sign in again.');
+ const {data:authData,error:authError}=await sb.auth.getUser();
+ if(authError)throw new Error('Could not verify the signed-in account: '+authError.message);
+ const authId=String(authData?.user?.id||'');
+ if(!authId)throw new Error('Your login session has expired. Please sign in again.');
+ if(authId!==expectedId)throw new Error('The active login ID does not match this page. Please sign out and sign in again.');
+ let lastError=null;
+ for(let attempt=1;attempt<=3;attempt++){
+  try{
+   const {data,error}=await sb.from('profiles').select('id,display_name,personal_name,birth_date,avatar_url,role,is_archived').eq('id',authId).maybeSingle();
+   if(error)throw error;
+   if(!data)throw new Error('No profile row was returned for the signed-in Owner account.');
+   if(data.role!=='owner'||data.is_archived)throw new Error('The signed-in account is not an active Owner profile.');
+   return data;
+  }catch(error){lastError=error;if(attempt<3)await new Promise(resolve=>setTimeout(resolve,350*attempt))}
+ }
+ throw new Error('Could not load your cloud profile after 3 attempts: '+(lastError?.message||'Unknown database error'));
+}
 async function renderMyProfile(){
  const root=document.getElementById('pageContent');if(!root)return;
  root.dataset.uiPage='my-profile';
@@ -6059,7 +6109,7 @@ async function renderMyProfile(){
   if(url){
    const img=document.createElement('img');img.alt='Profile photo';
    img.onload=()=>{if(msg.textContent==='Loading photo preview…')msg.textContent=''};
-   img.onerror=()=>{msg.textContent='The selected image cannot be previewed by this browser. Please choose a JPG or PNG photo.'};
+   img.onerror=()=>{if(profile?.avatar_url===url){retryProfilePhotoWithSignedUrl(img,url);msg.textContent='Reconnecting to your saved profile photo…'}else msg.textContent='The selected image cannot be previewed by this browser. Please choose a JPG or PNG photo.'};
    img.src=url;avatar.appendChild(img);
   }else avatar.textContent=String(name||'?').trim().slice(0,1).toUpperCase()||'?';
  };
@@ -6073,16 +6123,16 @@ async function renderMyProfile(){
   }catch(e){msg.textContent='Could not load local Preview profile: '+(e.message||e);return}
  }else{
   try{
-   const {data,error}=await sb.from('profiles').select('display_name,personal_name,birth_date,avatar_url,role,is_archived').eq('id',currentUser.id).maybeSingle();
-   if(error)throw error;if(!data||data.is_archived)throw new Error('Your active profile could not be found.');
+   const data=await fetchAuthenticatedMyProfile();
    profile=data;
    document.getElementById('myProfileName').value=data.personal_name||data.display_name||'';
    document.getElementById('myProfileBirthDate').value=data.birth_date||'';
    paint(data.avatar_url,data.personal_name||data.display_name);
    syncSidebarProfile(data);
-  }catch(e){msg.textContent=(e.message||'Could not load your profile.');return}
+  }catch(e){msg.textContent='Profile load error: '+(e.message||'Could not load your profile.')+' · Please refresh this page.';document.getElementById('myProfileSave').disabled=true;console.error('Owner My Profile load failed:',e);return}
  }
  let selectedPreviewUrl=null;
+ document.getElementById('myProfileForm').addEventListener('input',()=>{document.getElementById('myProfileForm').dataset.dirty='1'});
  photoInput.addEventListener('change',()=>{
   selectedPhoto=photoInput.files&&photoInput.files.length?photoInput.files[0]:null;removePhoto=false;
   if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
@@ -6141,6 +6191,7 @@ async function renderMyProfile(){
    if(selectedPreviewUrl){URL.revokeObjectURL(selectedPreviewUrl);selectedPreviewUrl=null}
    uploadedPhotoPath=null;paint(profile.avatar_url,personalName);
    syncSidebarProfile(profile);
+   delete document.getElementById('myProfileForm').dataset.dirty;
    msg.textContent=tx('Profile saved successfully.','บันทึกโปรไฟล์เรียบร้อยแล้ว','Profile ကို အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။');
   }catch(err){
    if(uploadedPhotoPath){try{await sb.storage.from('profile-photos').remove([uploadedPhotoPath])}catch(cleanupError){console.warn('Could not clean up unsaved profile photo:',cleanupError)}}
