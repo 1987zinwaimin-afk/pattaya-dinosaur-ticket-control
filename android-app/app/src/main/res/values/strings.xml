@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pattaya Dinosaur Kingdom</string>
+    <string name="loading">Loading Pattaya Dinosaur Kingdom…</string>
+    <string name="offline_title">No internet connection</string>
+    <string name="offline_message">Please check your connection and try again.</string>
+    <string name="retry">Try again</string>
+</resources>
