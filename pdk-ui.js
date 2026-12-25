@@ -6,9 +6,9 @@
   const isStaff=/staff/i.test(location.pathname);
   const lang=()=>{try{const v=localStorage.getItem('tctl-lang');return v==='th'||v==='my'?v:'en'}catch(_){return 'en'}};
   const T={
-    en:{archive:'Archive',back:'Date',calc:'Calc',counter:'Count',save:'Save',share:'Share',add:'Add',expand:'Show full date card',collapse:'Make date card smaller',added:'added'},
-    th:{archive:'คลังเก็บ',back:'ย้อน',calc:'คิด',counter:'นับ',save:'รูป',share:'แชร์',add:'เพิ่ม',expand:'ขยายการ์ดวันที่',collapse:'ย่อการ์ดวันที่',added:'เพิ่มแล้ว',tickets:'ใบ',more:'⋮ เพิ่มเติม',departments:'แผนก'},
-    my:{archive:'သိမ်းဆည်း',back:'အရင်',calc:'တွက်',counter:'ရေတွက်',save:'သိမ်း',share:'မျှဝေ',add:'ထည့်',expand:'ရက်စွဲကတ် ချဲ့ရန်',collapse:'ရက်စွဲကတ် ချုံ့ရန်',added:'ထည့်ပြီး',tickets:'စောင်',more:'⋮ နောက်ထပ်',departments:'ဌာန'}
+    en:{archive:'Archive',back:'Date',calc:'Calc',counter:'Count',save:'Save',share:'Share',add:'Add',expand:'Show full date card',collapse:'Make date card smaller',added:'added',removed:'removed'},
+    th:{archive:'คลังเก็บ',back:'ย้อน',calc:'คิด',counter:'นับ',save:'รูป',share:'แชร์',add:'เพิ่ม',expand:'ขยายการ์ดวันที่',collapse:'ย่อการ์ดวันที่',added:'เพิ่มแล้ว',removed:'ลดแล้ว',tickets:'ใบ',more:'⋮ เพิ่มเติม',departments:'แผนก'},
+    my:{archive:'သိမ်းဆည်း',back:'အရင်',calc:'တွက်',counter:'ရေတွက်',save:'သိမ်း',share:'မျှဝေ',add:'ထည့်',expand:'ရက်စွဲကတ် ချဲ့ရန်',collapse:'ရက်စွဲကတ် ချုံ့ရန်',added:'ထည့်ပြီး',removed:'လျှော့ပြီး',tickets:'စောင်',more:'⋮ နောက်ထပ်',departments:'ဌာန'}
   };
   const t=k=>(T[lang()]&&T[lang()][k])||T.en[k]||'';
   /* Every write is conditional: an unconditional write inside an observer can loop with the translator. */
@@ -72,7 +72,10 @@
       if(input.parentElement.classList.contains('pdk-step'))return;
       const row=document.createElement('div');
       row.className='pdk-step';row.setAttribute('data-no-translate','');
-      const value=()=>Math.max(0,Math.floor(Number(input.value))||0);
+      const value=()=>Math.trunc(Number(input.value))||0;
+      /* Minus may take back what is already saved, never below zero. Past dates only allow adding. */
+      const lowest=()=>{let past=false;try{past=!!backdateEntryDate}catch(_){}
+        return past?0:-(Number(input.closest('.ticket')?.querySelector('.soldrow strong')?.textContent.replace(/\D/g,''))||0)};
       let timer=0;
       const cancel=()=>{clearTimeout(timer);timer=0;pending.delete(commit)};
       /* Saving is done by the app's own blur handler, so just move focus through the field. */
@@ -87,7 +90,7 @@
         b.setAttribute('aria-label',(delta>0?'+1':'-1'));
         b.addEventListener('pointerdown',e=>e.preventDefault());
         b.addEventListener('click',()=>{
-          const n=Math.max(0,value()+delta);input.value=n?String(n):'';cancel();
+          const n=Math.max(lowest(),value()+delta);input.value=n?String(n):'';cancel();
           /* Short pause so several taps count as one entry and a wrong tap can be taken back. */
           if(n){timer=setTimeout(commit,2000);pending.add(commit)}
         });
@@ -101,7 +104,7 @@
       input.addEventListener('input',cancel);
       input.addEventListener('blur',()=>{
         cancel();const n=value();
-        if(n>0){const name=card?.querySelector('h3')?.textContent||'';toast('✓ +'+n+' '+t('added')+(name?' · '+name:''))}
+        if(n>0||(n<0&&lowest()<0)){const name=card?.querySelector('h3')?.textContent||'';toast('✓ '+(n>0?'+':'−')+Math.abs(n)+' '+t(n>0?'added':'removed')+(name?' · '+name:''))}
       },true);
     });
   }
@@ -117,7 +120,7 @@
     let last=visualViewport.height;
     visualViewport.addEventListener('resize',()=>{
       const h=visualViewport.height,el=document.activeElement;
-      if(h-last>150&&el?.matches?.('#ticketCards input[data-qty]')&&Number(el.value)>0)el.blur();
+      if(h-last>150&&el?.matches?.('#ticketCards input[data-qty]')&&Number(el.value))el.blur();
       last=h;
     });
   }
