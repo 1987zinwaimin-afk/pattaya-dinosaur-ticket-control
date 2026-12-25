@@ -5,6 +5,12 @@ import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.ContentValues
+import android.provider.MediaStore
+import android.util.Base64
+import android.webkit.JavascriptInterface
+import androidx.core.content.FileProvider
+import java.io.File
 import android.graphics.Color
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -52,6 +58,50 @@ class MainActivity : ComponentActivity() {
     private lateinit var offlinePanel: LinearLayout
     private var filePathCallback: android.webkit.ValueCallback<Array<Uri>>? = null
 
+    inner class ReportBridge {
+        @JavascriptInterface
+        fun saveReport(base64: String, filename: String, mimeType: String) {
+            runOnUiThread {
+                try {
+                    val bytes = Base64.decode(base64, Base64.DEFAULT)
+                    val values = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, filename)
+                        put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    }
+                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                        ?: throw IllegalStateException("Could not create Downloads file")
+                    contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                        ?: throw IllegalStateException("Could not write report")
+                    Toast.makeText(this@MainActivity, "Report saved to Downloads.", Toast.LENGTH_LONG).show()
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "Could not save report: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun shareReport(base64: String, filename: String, mimeType: String, title: String) {
+            runOnUiThread {
+                try {
+                    val bytes = Base64.decode(base64, Base64.DEFAULT)
+                    val file = File(cacheDir, filename)
+                    file.writeBytes(bytes)
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "${packageName}.fileprovider", file)
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = mimeType
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        putExtra(Intent.EXTRA_TITLE, title)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(intent, title))
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "Could not share report: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     private val filePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val callback = filePathCallback
         filePathCallback = null
@@ -76,6 +126,7 @@ class MainActivity : ComponentActivity() {
             insets
         }
         webView = WebView(this)
+        webView.addJavascriptInterface(ReportBridge(), "PDKAndroid")
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             progressTintList = android.content.res.ColorStateList.valueOf(GOLD)
             indeterminateTintList = android.content.res.ColorStateList.valueOf(GOLD)
@@ -165,6 +216,7 @@ class MainActivity : ComponentActivity() {
             override fun onPageFinished(view: WebView, url: String) {
                 progress.visibility = View.GONE
                 offlinePanel.visibility = View.GONE
+                installReportBridge()
             }
 
             override fun onReceivedError(
@@ -213,6 +265,49 @@ class MainActivity : ComponentActivity() {
         webView.setDownloadListener(DownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
             enqueueDownload(url, userAgent, contentDisposition, mimeType)
         })
+    }
+
+
+    private fun installReportBridge() {
+        val script = """
+            (function() {
+              if (window.__pdkReportBridgeInstalled) return;
+              window.__pdkReportBridgeInstalled = true;
+              function toBase64(blob) {
+                return blob.arrayBuffer().then(function(buffer) {
+                  var bytes = new Uint8Array(buffer), binary = '', chunk = 0x8000;
+                  for (var i = 0; i < bytes.length; i += chunk) {
+                    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+                  }
+                  return btoa(binary);
+                });
+              }
+              document.addEventListener('click', function(event) {
+                var a = event.target && event.target.closest ? event.target.closest('a[download]') : null;
+                if (!a || !a.href || a.href.indexOf('blob:') !== 0 || !window.PDKAndroid) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                fetch(a.href).then(function(response) { return response.blob(); })
+                  .then(function(blob) { return toBase64(blob).then(function(data) {
+                    window.PDKAndroid.saveReport(data, a.download || 'ticket-report.png', blob.type || 'image/png');
+                  }); })
+                  .catch(function(error) { alert('Could not save report: ' + error.message); });
+              }, true);
+              try {
+                Object.defineProperty(navigator, 'canShare', { configurable: true, value: function(data) {
+                  return !!(data && data.files && data.files.length === 1);
+                }});
+                Object.defineProperty(navigator, 'share', { configurable: true, value: function(data) {
+                  if (!data || !data.files || data.files.length !== 1) return Promise.reject(new Error('Only one report image can be shared at a time.'));
+                  var file = data.files[0];
+                  return toBase64(file).then(function(encoded) {
+                    window.PDKAndroid.shareReport(encoded, file.name || 'ticket-report.png', file.type || 'image/png', data.title || 'Ticket Report');
+                  });
+                }});
+              } catch (e) { console.warn('Native report sharing setup failed', e); }
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(script, null)
     }
 
     private fun createOfflinePanel(): LinearLayout {
