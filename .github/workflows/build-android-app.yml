@@ -72,8 +72,9 @@ jobs:
           test -n "$PDK_ANDROID_KEY_ALIAS" || (echo "Missing PDK_ANDROID_KEY_ALIAS secret" && exit 1)
           test -n "$PDK_ANDROID_KEY_PASSWORD" || (echo "Missing PDK_ANDROID_KEY_PASSWORD secret" && exit 1)
           mkdir -p "$RUNNER_TEMP/pdk-signing"
-          echo "$PDK_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pdk-signing/pdk-upload-key.jks"
-          echo "PDK_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/pdk-signing/pdk-upload-key.jks" >> "$GITHUB_ENV"
+          printf '%s' "$PDK_ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/pdk-signing/pdk-upload-key.p12"
+          test -s "$RUNNER_TEMP/pdk-signing/pdk-upload-key.p12" || (echo "Decoded signing keystore is empty" && exit 1)
+          echo "PDK_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/pdk-signing/pdk-upload-key.p12" >> "$GITHUB_ENV"
           echo "PDK_ANDROID_KEYSTORE_PASSWORD=$PDK_ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "PDK_ANDROID_KEY_ALIAS=$PDK_ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
           echo "PDK_ANDROID_KEY_PASSWORD=$PDK_ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
