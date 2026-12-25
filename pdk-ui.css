@@ -74,3 +74,4 @@ html body #pageContent #ticketCards .ticket-quantity-highlight.ticket-quantity-h
  html body #pageContent #ticketCards#ticketCards>.ticket.ticket:has(.pdk-step) [data-more]::before{content:"⋮";font-size:22px}
  html body #pageContent #ticketCards#ticketCards>.ticket.ticket:has(.pdk-step) .morebox:not(.open){display:none!important}
 }
+html body #pageContent #ticketCards .soldrow strong.pdk-pending{color:#6ee7b7!important}

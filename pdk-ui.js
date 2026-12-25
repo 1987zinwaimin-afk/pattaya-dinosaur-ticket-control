@@ -75,8 +75,12 @@
       const value=()=>Math.trunc(Number(input.value))||0;
       /* Minus may take back what is already saved, never below zero. Past dates only allow adding. */
       const lowest=()=>{let past=false;try{past=!!backdateEntryDate}catch(_){}
-        return past?0:-(Number(input.closest('.ticket')?.querySelector('.soldrow strong')?.textContent.replace(/\D/g,''))||0)};
+        return past?0:-saved};
       let timer=0;
+      const total=input.closest('.ticket')?.querySelector('.soldrow strong');
+      const saved=Number(total?.textContent.replace(/\D/g,''))||0;
+      /* Show the new total at once; it is stored a moment later. */
+      const show=()=>{if(!total)return;const n=value(),v=Math.max(0,saved+n).toLocaleString();if(total.textContent!==v)total.textContent=v;total.classList.toggle('pdk-pending',n!==0)};
       const cancel=()=>{clearTimeout(timer);timer=0;pending.delete(commit)};
       /* Saving is done by the app's own blur handler, so just move focus through the field. */
       const commit=()=>{
@@ -90,9 +94,9 @@
         b.setAttribute('aria-label',(delta>0?'+1':'-1'));
         b.addEventListener('pointerdown',e=>e.preventDefault());
         b.addEventListener('click',()=>{
-          const n=Math.max(lowest(),value()+delta);input.value=n?String(n):'';cancel();
-          /* Short pause so several taps count as one entry and a wrong tap can be taken back. */
-          if(n){timer=setTimeout(commit,2000);pending.add(commit)}
+          const n=Math.max(lowest(),value()+delta);input.value=n?String(n):'';cancel();show();
+          /* Short pause so several quick taps are saved as one entry. */
+          if(n){timer=setTimeout(commit,600);pending.add(commit)}
         });
         return b;
       };
@@ -101,7 +105,7 @@
       card?.querySelector('[data-clear]')?.setAttribute('aria-label',lang()==='th'?'ล้างจำนวน':lang()==='my'?'အရေအတွက်ရှင်းရန်':'Clear quantity');
       card?.querySelector('[data-more]')?.setAttribute('aria-label',lang()==='th'?'เพิ่มเติม':lang()==='my'?'နောက်ထပ်':'More options');
       input.before(row);row.append(button('−',-1),input,button('+',1));
-      input.addEventListener('input',cancel);
+      input.addEventListener('input',()=>{cancel();show()});
       input.addEventListener('blur',()=>{
         cancel();const n=value();
         if(n>0||(n<0&&lowest()<0)){const name=card?.querySelector('h3')?.textContent||'';toast('✓ '+(n>0?'+':'−')+Math.abs(n)+' '+t(n>0?'added':'removed')+(name?' · '+name:''))}
