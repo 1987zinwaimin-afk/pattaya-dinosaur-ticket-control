@@ -47,7 +47,7 @@ html.pdk-dt-compact #appDateTime#appDateTime>.pdk-dt-toggle{left:50%!important;t
 html body #pageContent #ticketCards .ticket-quantity-highlight.ticket-quantity-highlight{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;height:auto!important}
 html body #pageContent #ticketCards .ticket-quantity-highlight.ticket-quantity-highlight :is(span,small){position:static!important;color:#a9bdd4!important;font-size:11px!important;opacity:1!important;margin:0!important;transform:none!important}
 
-/* 6. Owner ticket cards as compact rows (phones). Staff sale cards are untouched: they have no .pdk-step. */
+/* 6. Ticket cards as compact rows (phones), Owner and Staff. */
 @media (max-width:600px){
  html body #pageContent #ticketCards#ticketCards:has(.pdk-step){grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
  html body #pageContent #ticketCards#ticketCards>.ticket.ticket:has(.pdk-step){display:grid!important;grid-template-columns:104px minmax(0,1fr) 40px 40px!important;grid-auto-rows:min-content!important;column-gap:6px!important;row-gap:4px!important;align-items:center!important;padding:8px!important;height:auto!important;min-height:0!important;border-radius:14px!important}
@@ -148,4 +148,44 @@ html body #pageContent #ticketCards .soldrow strong.pdk-pending{color:#6ee7b7!im
   html body #pageContent #ticketCards#ticketCards > .ticket [data-clear]::before{content:"↻";font-size:20px}
   html body #pageContent #ticketCards#ticketCards > .ticket [data-more]::before{content:"⋮";font-size:22px}
   html body #pageContent #ticketCards#ticketCards > .ticket .morebox:not(.open){display:none!important}
+
+/* 8. Staff uses the Owner colours, shapes and order. */
+@media (max-width:760px){
+ html.pdk-staff body #pdkStaffMobileTabs#pdkStaffMobileTabs button,
+ html.pdk-staff body #pdkStaffMobileTabs#pdkStaffMobileTabs button.active{background:linear-gradient(135deg,#17618a,#103453 78%)!important;color:#f6f9fd!important;border:1px solid rgba(91,190,235,.52)!important;border-radius:13px!important}
+}
+@media (max-width:600px){
+ html.pdk-staff body #pageContent#pageContent .staff-dept-toolbar{border-radius:18px!important}
+ html.pdk-staff body #pageContent#pageContent .staff-dept-toolbar>#addBtn{order:1;height:46px!important;min-height:46px!important;font-size:11px!important;border-radius:11px!important;border:1px solid #ffdf91!important;background:linear-gradient(135deg,#ffe8a8,#dca642)!important;color:#17283b!important;align-self:center}
+ html.pdk-staff body #pageContent#pageContent .staff-dept-toolbar>#ticketArchiveOpen{order:2}
+ html.pdk-staff body #pageContent#pageContent .staff-dept-toolbar>#ticketRangeCalcBtn{order:3}
+ html.pdk-staff body #pageContent#pageContent .staff-dept-toolbar>#saveBtn{order:4}
+ html.pdk-staff body #pageContent#pageContent .staff-dept-toolbar>#shareBtn{order:5}
+ html.pdk-staff body #pageContent#pageContent .staff-dept-toolbar>:is(#ticketArchiveOpen,#ticketRangeCalcBtn,#saveBtn,#shareBtn){height:56px!important;border-radius:11px!important;border:1px solid rgba(117,178,215,.55)!important;background:linear-gradient(135deg,#174a70,#0b2a47)!important;color:#f4f8fc!important}
+}
+html.pdk-staff body #pageContent#pageContent #ticketCards#ticketCards>.ticket.ticket input.qty{background:rgba(3,17,31,.92)!important;border-color:rgba(247,213,138,.48)!important}
+html.pdk-staff body #pageContent#pageContent #ticketCards#ticketCards>.ticket.ticket [data-clear]{background:linear-gradient(135deg,#214f70,#123451)!important;border-color:rgba(151,190,220,.24)!important}
+@media (max-width:600px){
+ html.pdk-staff body #pageContent#pageContent .stat :is(span,small){font-size:10px!important}
+ html.pdk-staff body #pageContent#pageContent .stat :is(strong,b){font-size:18px!important}
+ html.pdk-staff body #pageContent#pageContent .staff-dept-toolbar-sale::before{content:"🎟 SALE TICKET / POINT OF SALE";grid-column:1/-1;flex:0 0 100%;width:100%;text-align:left;font-size:10px;font-weight:800;color:#f4ca70;line-height:1.3}
+ html.pdk-staff[data-pdk-lang="th"] body #pageContent#pageContent .staff-dept-toolbar-sale::before{content:"🎟 ฝ่ายขายตั๋ว"}
+ html.pdk-staff[data-pdk-lang="my"] body #pageContent#pageContent .staff-dept-toolbar-sale::before{content:"🎟 လက်မှတ်ရောင်းဌာန"}
+}
+@media (max-width:600px){
+ html.pdk-staff body #pageContent#pageContent .actions.staff-dept-toolbar.staff-dept-toolbar-sale{flex-wrap:wrap!important}
+}
+@media (max-width:600px){
+ html.pdk-staff body #pageContent#pageContent .actions.staff-dept-toolbar.staff-dept-toolbar-sale{padding:6px!important}
+ html.pdk-staff body #pageContent#pageContent .actions.staff-dept-toolbar.staff-dept-toolbar-sale>button{font-weight:800!important}
+}
+@media (max-width:600px){
+ html.pdk-staff body #pdkStaffDateTimeDock #appDateTime .app-datetime-date{padding:4px 9px!important}
+ html.pdk-staff body #pdkStaffDateTimeDock #appDateTime .app-datetime-date strong,
+ html.pdk-staff body #pdkStaffDateTimeDock #appDateTime #appTimeValue{font-size:17px!important}
+ html.pdk-staff body #pageContent#pageContent .stat{padding:9px 10px!important}
+/* 9. The number box inside the minus/plus row keeps sharing the row with its buttons. */
+@media (max-width:600px){
+ html body #pageContent#pageContent #ticketCards#ticketCards>.ticket .pdk-step input.qty[data-qty]{flex:1 1 0!important;width:0!important;margin:0!important}
+}
 }
