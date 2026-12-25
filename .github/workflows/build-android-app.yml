@@ -43,6 +43,12 @@ jobs:
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
           yes | sdkmanager --licenses >/dev/null
 
+      - name: Install supplied launcher logo
+        run: |
+          mkdir -p android-app/app/src/main/res/drawable-nodpi
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/1987zinwaimin-afk/pattaya-dinosaur-ticket-control/2d26aaa0e1bae277d192dec965deca6ca03c77b6/file_000000006da082119bbf212e4f6fad52.png" -o android-app/app/src/main/res/drawable-nodpi/ic_launcher_logo.png
+          test "$(od -An -tx1 -N8 android-app/app/src/main/res/drawable-nodpi/ic_launcher_logo.png | tr -d ' \n')" = "89504e470d0a1a0a"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
