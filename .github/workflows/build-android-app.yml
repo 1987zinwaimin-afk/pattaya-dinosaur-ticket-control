@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       build_type:
-        description: "Choose debug APK testing or release-signed APK/AAB"
+        description: "Build a test APK or signed Play Store release"
         required: true
         default: debug
         type: choice
@@ -23,11 +23,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -37,55 +32,44 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android 16 SDK tools
-        run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
-          yes | sdkmanager --licenses >/dev/null
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
 
-      - name: Configure Bubblewrap
-        run: |
-          npx --yes @bubblewrap/cli@1.28.1 updateConfig --jdkPath="$JAVA_HOME" --androidSdkPath="$ANDROID_HOME"
+      - name: Build debug APK
+        if: ${{ inputs.build_type == 'debug' }}
+        run: gradle :app:assembleDebug
 
-      - name: Generate Android project from the checked-in TWA config
-        working-directory: android-app
-        run: npx --yes @bubblewrap/cli@1.28.1 update --skipVersionUpgrade
-
-      - name: Validate production PWA manifest and icon
-        run: |
-          curl --fail --silent --show-error https://pattaya-dinosaur-ticket-control.vercel.app/manifest.json -o /tmp/pdk-manifest.json
-          node -e "const m=require('/tmp/pdk-manifest.json'); if(m.name!=='Pattaya Dinosaur Kingdom Ticket Control' || !m.icons?.some(i=>i.sizes==='512x512')) process.exit(1); console.log('Production PWA manifest OK')"
-          curl --fail --silent --show-error --output /dev/null https://pattaya-dinosaur-ticket-control.vercel.app/file_000000006da082119bbf212e4f6fad52.png
-
-      - name: Build release APK and AAB
+      - name: Prepare release signing key
         if: ${{ inputs.build_type == 'release' }}
-        working-directory: android-app
         env:
           PDK_ANDROID_KEYSTORE_BASE64: ${{ secrets.PDK_ANDROID_KEYSTORE_BASE64 }}
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.PDK_ANDROID_KEYSTORE_PASSWORD }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.PDK_ANDROID_KEY_PASSWORD }}
+          PDK_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.PDK_ANDROID_KEYSTORE_PASSWORD }}
+          PDK_ANDROID_KEY_ALIAS: ${{ secrets.PDK_ANDROID_KEY_ALIAS }}
+          PDK_ANDROID_KEY_PASSWORD: ${{ secrets.PDK_ANDROID_KEY_PASSWORD }}
         run: |
-          test -n "$PDK_ANDROID_KEYSTORE_BASE64" || (echo "Missing PDK_ANDROID_KEYSTORE_BASE64 repository secret" && exit 1)
-          test -n "$BUBBLEWRAP_KEYSTORE_PASSWORD" || (echo "Missing PDK_ANDROID_KEYSTORE_PASSWORD repository secret" && exit 1)
-          test -n "$BUBBLEWRAP_KEY_PASSWORD" || (echo "Missing PDK_ANDROID_KEY_PASSWORD repository secret" && exit 1)
-          mkdir -p android-keystore
-          echo "$PDK_ANDROID_KEYSTORE_BASE64" | base64 --decode > android-keystore/pdk-upload-key.keystore
-          npx --yes @bubblewrap/cli@1.28.1 build --signingKeyPath=./android-keystore/pdk-upload-key.keystore --signingKeyAlias=pdk-upload
+          test -n "$PDK_ANDROID_KEYSTORE_BASE64" || (echo "Missing PDK_ANDROID_KEYSTORE_BASE64 secret" && exit 1)
+          test -n "$PDK_ANDROID_KEYSTORE_PASSWORD" || (echo "Missing PDK_ANDROID_KEYSTORE_PASSWORD secret" && exit 1)
+          test -n "$PDK_ANDROID_KEY_ALIAS" || (echo "Missing PDK_ANDROID_KEY_ALIAS secret" && exit 1)
+          test -n "$PDK_ANDROID_KEY_PASSWORD" || (echo "Missing PDK_ANDROID_KEY_PASSWORD secret" && exit 1)
+          mkdir -p "$RUNNER_TEMP/pdk-signing"
+          echo "$PDK_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pdk-signing/pdk-upload-key.jks"
+          echo "PDK_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/pdk-signing/pdk-upload-key.jks" >> "$GITHUB_ENV"
+          echo "PDK_ANDROID_KEYSTORE_PASSWORD=$PDK_ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "PDK_ANDROID_KEY_ALIAS=$PDK_ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "PDK_ANDROID_KEY_PASSWORD=$PDK_ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
 
-      - name: Build debug APK and unsigned AAB
-        if: ${{ inputs.build_type == 'debug' }}
-        working-directory: android-app
-        run: |
-          npx --yes @bubblewrap/cli@1.28.1 build --skipSigning
-          mkdir -p "$HOME/.android"
-          keytool -genkeypair -v -keystore "$HOME/.android/pdk-debug.keystore" -storepass android -keypass android -alias pdkdebug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=PDK Debug,O=Pattaya Dinosaur Kingdom,C=TH"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$HOME/.android/pdk-debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias pdkdebug --out app-release-debug-signed.apk app-release-unsigned.apk
+      - name: Build signed APK and Play Store AAB
+        if: ${{ inputs.build_type == 'release' }}
+        run: gradle :app:assembleRelease :app:bundleRelease
 
-      - name: Upload Android build artifacts
+      - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
           name: pdk-android-${{ inputs.build_type }}
           if-no-files-found: error
-          path: |
-            android-app/*.apk
-            android-app/*.aab
           retention-days: 14
+          path: |
+            android-app/app/build/outputs/apk/**/*.apk
+            android-app/app/build/outputs/bundle/**/*.aab
