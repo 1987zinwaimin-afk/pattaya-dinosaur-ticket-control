@@ -5238,18 +5238,27 @@ function save(){
  }
  if(changed.length)syncTickets(changed);
 }
-let syncBusy=false,syncPending=null;
+let syncBusy=false,syncPending=null,syncRetryTimer=null;
 async function syncTickets(snapshot){
  syncPending=snapshot;
  if(syncBusy)return;
- syncBusy=true;
+ syncBusy=true;clearTimeout(syncRetryTimer);
+ let failed=false,next=snapshot;
  try{
   while(syncPending){
-   const next=syncPending;syncPending=null;
+   next=syncPending;syncPending=null;
    if(next.length){const {error}=await sb.from('tickets').upsert(next,{onConflict:'id'});if(error)throw error;for(const row of next)lastCloudRows.set(String(row.id),row);await captureDailyTicketSales();lastCloudFingerprint='';const banner=document.getElementById('cloudSyncStatus');if(banner)banner.style.display='none';}
   }
- }catch(e){console.error('Cloud sync failed',e);showCloudError('Cloud sync failed: '+(e.message||e));syncPending=syncPending||snapshot;setTimeout(()=>{if(!syncBusy&&syncPending)syncTickets(syncPending)},3000);}
- finally{syncBusy=false;if(syncPending)syncTickets(syncPending);}
+ }catch(e){
+  console.error('Cloud sync failed',e);showCloudError('Cloud sync failed: '+(e.message||e));
+  failed=true;
+  // Preview is read-only: retrying can never succeed.
+  syncPending=e&&e.code==='PDK_PREVIEW_READ_ONLY'?null:(syncPending||next);
+ }finally{
+  syncBusy=false;
+  // Never retry in the same tick: an instantly rejected write would freeze the page.
+  if(syncPending){if(failed)syncRetryTimer=setTimeout(()=>{if(!syncBusy&&syncPending)syncTickets(syncPending)},3000);else syncTickets(syncPending);}
+ }
 }
 function showCloudError(msg){
  console.error(msg);
@@ -5323,7 +5332,7 @@ let cloudPollTimer=null,cloudLoadBusy=false,lastCloudFingerprint='';
 async function refreshCloudTickets(force=false){
  if(!currentUser||!cloudReady)return;
  // Do not let an empty/stale read replace local edits while their Cloud upsert is still running.
- if(syncBusy)return;
+ if(syncBusy||syncPending)return;
  // Continue polling even when this tab is in the background; mobile split-screen and tab switching must not stall sync.
  const modal=document.getElementById('ticketModal');
  if(modal&&modal.classList.contains('open')&&!force)return;
@@ -5350,7 +5359,7 @@ async function refreshCloudTickets(force=false){
    );
    // Ticket polling/realtime must not rebuild the Customer Visits form and history.
    // Re-render only pages whose visible content actually depends on ticket rows.
-   if(!keepProfileEditorOpen&&page!=='customervisits'&&page!=='myprofile')render();
+   if(!keepProfileEditorOpen&&page!=='customervisits'&&page!=='myprofile'&&!document.activeElement?.matches?.('input[data-qty]'))render();
   }
  }catch(e){console.error('Auto-refresh cloud tickets failed',e)}
  finally{cloudLoadBusy=false}
@@ -7626,7 +7635,7 @@ async function deleteTicket(id){
 }
 function cards(list){let root=document.getElementById('ticketCards');if(!root)return;if(!list.length){root.innerHTML='<div class="empty" style="grid-column:1/-1">'+tr('none')+'<p>'+tr('noHint')+'</p></div>';return}root.innerHTML=list.map(t=>'<article class="panel ticket"><div class="'+(t.image?'':'placeholder')+'">'+(t.image?'<img class="ticket-preview-image" src="'+t.image+'" alt="'+esc(t.name)+'" role="button" tabindex="0" aria-label="View larger image: '+esc(t.name)+'">':DEPTS.find(d=>d.id===t.department).icon)+'</div><div class="ticket-body"><h3>'+esc(t.name)+'</h3>'+(t.price!==null&&t.price!==undefined&&t.price!==''?'<div class="price">'+money(t.price)+'</div>':'<div class="price price-placeholder" aria-hidden="true">&nbsp;</div>')+(t.location&&t.department!=='event'&&!String(t.location).startsWith('event:')?'<div class="subtle">📍 '+esc(t.location)+'</div>':'')+'<div class="soldrow"><b class="ticket-quantity-highlight"><span>'+tr('total')+'</span><strong>'+(backdateEntryDate?(backdateSalesByTicket[t.id]||0):t.quantity).toLocaleString()+'</strong><small>tickets</small></b></div><input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="'+tr('addQty').replace('＋ ','')+'" data-qty="'+t.id+'" aria-label="'+tr('addQty')+'"><div class="ticket-actions"><button class="blue clear-main" data-clear="'+t.id+'" '+''+'>↻ '+tr('clear')+'</button><button data-more="'+t.id+'">'+tr('more')+'</button></div><div class="morebox" id="more-'+t.id+'"><button class="blue edit" data-edit="'+t.id+'">✎ '+tr('edit')+'</button><button class="red delete" data-archive="'+t.id+'">🗂 Archive</button></div></div></article>').join('');
 root.querySelectorAll('.ticket-preview-image').forEach(img=>{const open=()=>openTicketImagePreview(img.src,img.alt);img.addEventListener('click',open);img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
-root.querySelectorAll('[data-qty]').forEach(inp=>{inp.value='';inp.addEventListener('focus',()=>{lastInput[inp.dataset.qty]=inp.value});inp.addEventListener('blur',async()=>{let n=Math.floor(Number(inp.value));if(inp.value.trim()!==''&&Number.isFinite(n)&&n>0){let t=tickets.find(x=>x.id===inp.dataset.qty);if(!t)return;if(backdateEntryDate){inp.disabled=true;try{const {error}=await sb.from('ticket_manual_sales').insert({business_date:backdateEntryDate,ticket_id:t.id,department:t.department,ticket_name:t.name,unit_price:Number(t.price)||0,quantity:n,created_by:currentUser.id});if(error)throw error;backdateSalesByTicket[t.id]=(backdateSalesByTicket[t.id]||0)+n;render(); }catch(err){alert('Auto-save failed: '+(err.message||err));inp.disabled=false;return}}else{t.quantity+=n;t.updatedAt=new Date().toISOString();save();render()}}});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}})});
+root.querySelectorAll('[data-qty]').forEach(inp=>{inp.value='';inp.addEventListener('focus',()=>{lastInput[inp.dataset.qty]=inp.value});inp.addEventListener('blur',async(ev)=>{const nextQty=ev.relatedTarget?.dataset?.qty;const refocus=()=>{if(nextQty)document.querySelector('input[data-qty="'+nextQty+'"]')?.focus({preventScroll:true})};let n=Math.floor(Number(inp.value));if(inp.value.trim()!==''&&Number.isFinite(n)&&n>0){let t=tickets.find(x=>x.id===inp.dataset.qty);if(!t)return;if(backdateEntryDate){inp.disabled=true;try{const {error}=await sb.from('ticket_manual_sales').insert({business_date:backdateEntryDate,ticket_id:t.id,department:t.department,ticket_name:t.name,unit_price:Number(t.price)||0,quantity:n,created_by:currentUser.id});if(error)throw error;backdateSalesByTicket[t.id]=(backdateSalesByTicket[t.id]||0)+n;render();refocus(); }catch(err){alert('Auto-save failed: '+(err.message||err));inp.disabled=false;return}}else{t.quantity+=n;t.updatedAt=new Date().toISOString();save();render();refocus()}}});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}})});
 root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openTicket(b.dataset.edit));root.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>openTicketMoreMenu(b.dataset.more));root.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>backdateEntryDate?clearBackdateTicketSales(b.dataset.clear):openTicketActionConfirm('clear',b.dataset.clear));root.querySelectorAll('[data-archive]').forEach(b=>b.onclick=()=>openTicketActionConfirm('archive',b.dataset.archive))}
 let pendingTicketAction=null;
 function openTicketActionConfirm(action,id){
