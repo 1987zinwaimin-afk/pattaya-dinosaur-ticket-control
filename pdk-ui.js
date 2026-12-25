@@ -65,9 +65,9 @@
     el.textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.remove(),2200);
   }
 
-  /* Owner ticket cards only: Staff has its own sale-draft controls. */
+  /* Taps not yet stored, kept by ticket so a list redraw cannot drop them. */
+  const carry=new Map();
   function steppers(){
-    if(isStaff)return;
     document.querySelectorAll('#ticketCards input.qty[data-qty]').forEach(input=>{
       if(input.parentElement.classList.contains('pdk-step'))return;
       const row=document.createElement('div');
@@ -83,6 +83,7 @@
       const show=()=>{if(!total)return;const n=value(),v=Math.max(0,saved+n).toLocaleString();if(total.textContent!==v)total.textContent=v;total.classList.toggle('pdk-pending',n!==0)};
       const cancel=()=>{clearTimeout(timer);timer=0;pending.delete(commit)};
       /* Saving is done by the app's own blur handler, so just move focus through the field. */
+      const id=input.dataset.qty;
       const commit=()=>{
         cancel();
         if(!input.isConnected||!value())return;
@@ -95,6 +96,7 @@
         b.addEventListener('pointerdown',e=>e.preventDefault());
         b.addEventListener('click',()=>{
           const n=Math.max(lowest(),value()+delta);input.value=n?String(n):'';cancel();show();
+          if(n)carry.set(id,n);else carry.delete(id);
           /* Short pause so several quick taps are saved as one entry. */
           if(n){timer=setTimeout(commit,600);pending.add(commit)}
         });
@@ -105,11 +107,14 @@
       card?.querySelector('[data-clear]')?.setAttribute('aria-label',lang()==='th'?'ล้างจำนวน':lang()==='my'?'အရေအတွက်ရှင်းရန်':'Clear quantity');
       card?.querySelector('[data-more]')?.setAttribute('aria-label',lang()==='th'?'เพิ่มเติม':lang()==='my'?'နောက်ထပ်':'More options');
       input.before(row);row.append(button('−',-1),input,button('+',1));
-      input.addEventListener('input',()=>{cancel();show()});
+      input.addEventListener('input',()=>{cancel();carry.delete(id);show()});
       input.addEventListener('blur',()=>{
         cancel();const n=value();
+        if(input.isConnected)carry.delete(id);
         if(n>0||(n<0&&lowest()<0)){const name=card?.querySelector('h3')?.textContent||'';toast('✓ '+(n>0?'+':'−')+Math.abs(n)+' '+t(n>0?'added':'removed')+(name?' · '+name:''))}
       },true);
+      const waiting=carry.get(id);
+      if(waiting){input.value=String(waiting);show();timer=setTimeout(commit,600);pending.add(commit)}
     });
   }
 
@@ -131,6 +136,7 @@
 
   function apply(){
     attr(root,'data-pdk-lang',lang());
+    if(isStaff&&!root.classList.contains('pdk-staff'))root.classList.add('pdk-staff');
     dateCard();toolbar();steppers();wording();
   }
   let queued=false;
