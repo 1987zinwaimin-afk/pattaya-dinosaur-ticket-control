@@ -1,0 +1,32 @@
+{
+  "packageId": "com.pattayadinosaurkingdom.ticketcontrol",
+  "host": "pattaya-dinosaur-ticket-control.vercel.app",
+  "name": "Pattaya Dinosaur Kingdom",
+  "launcherName": "PDK Tickets",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#07172b",
+  "themeColorDark": "#07172b",
+  "navigationColor": "#07172b",
+  "navigationColorDark": "#07172b",
+  "navigationDividerColor": "#07172b",
+  "navigationDividerColorDark": "#07172b",
+  "backgroundColor": "#041326",
+  "startUrl": "/",
+  "iconUrl": "https://pattaya-dinosaur-ticket-control.vercel.app/file_000000006da082119bbf212e4f6fad52.png",
+  "maskableIconUrl": "https://pattaya-dinosaur-ticket-control.vercel.app/file_000000006da082119bbf212e4f6fad52.png",
+  "webManifestUrl": "https://pattaya-dinosaur-ticket-control.vercel.app/manifest.json",
+  "enableNotifications": true,
+  "enableSiteSettingsShortcut": false,
+  "fallbackType": "customtabs",
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "minSdkVersion": 24,
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android-keystore/pdk-upload-key.keystore",
+    "alias": "pdk-upload"
+  },
+  "fingerprints": [],
+  "generatorApp": "bubblewrap-cli"
+}
