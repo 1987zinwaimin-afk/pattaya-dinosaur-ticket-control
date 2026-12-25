@@ -1,6 +1,10 @@
 name: Build Android App
 
 on:
+  pull_request:
+    paths:
+      - "android-app/**"
+      - ".github/workflows/build-android-app.yml"
   workflow_dispatch:
     inputs:
       build_type:
@@ -32,17 +36,23 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Install Android 16 SDK
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          yes | sdkmanager --licenses >/dev/null
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.11.1"
+          gradle-version: "8.13"
 
       - name: Build debug APK
-        if: ${{ inputs.build_type == 'debug' }}
+        if: ${{ github.event_name == 'pull_request' || inputs.build_type == 'debug' }}
+        working-directory: android-app
         run: gradle :app:assembleDebug
 
       - name: Prepare release signing key
-        if: ${{ inputs.build_type == 'release' }}
+        if: ${{ inputs.build_type == 'release' && github.event_name == 'workflow_dispatch' }}
         env:
           PDK_ANDROID_KEYSTORE_BASE64: ${{ secrets.PDK_ANDROID_KEYSTORE_BASE64 }}
           PDK_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.PDK_ANDROID_KEYSTORE_PASSWORD }}
@@ -61,13 +71,14 @@ jobs:
           echo "PDK_ANDROID_KEY_PASSWORD=$PDK_ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Build signed APK and Play Store AAB
-        if: ${{ inputs.build_type == 'release' }}
+        if: ${{ inputs.build_type == 'release' && github.event_name == 'workflow_dispatch' }}
+        working-directory: android-app
         run: gradle :app:assembleRelease :app:bundleRelease
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: pdk-android-${{ inputs.build_type }}
+          name: pdk-android-${{ github.event_name == 'pull_request' && 'debug-test' || inputs.build_type }}
           if-no-files-found: error
           retention-days: 14
           path: |
