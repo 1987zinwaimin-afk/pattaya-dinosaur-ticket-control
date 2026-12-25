@@ -84,6 +84,9 @@
         return b;
       };
       attr(input,'placeholder','0');
+      const card=input.closest('.ticket');
+      card?.querySelector('[data-clear]')?.setAttribute('aria-label',lang()==='th'?'ล้างจำนวน':lang()==='my'?'အရေအတွက်ရှင်းရန်':'Clear quantity');
+      card?.querySelector('[data-more]')?.setAttribute('aria-label',lang()==='th'?'เพิ่มเติม':lang()==='my'?'နောက်ထပ်':'More options');
       input.before(row);row.append(button('−',-1),input,button('+',1));row.after(add);
       input.addEventListener('input',paint);
       input.addEventListener('blur',()=>{
