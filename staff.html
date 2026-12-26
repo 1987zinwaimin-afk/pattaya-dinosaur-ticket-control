@@ -876,7 +876,7 @@ input:focus,select:focus,textarea:focus{
  background:
   linear-gradient(180deg,rgba(2,12,25,.08),rgba(2,13,27,.22) 48%,rgba(2,12,24,.34)),
   radial-gradient(ellipse at 50% 48%,rgba(3,20,38,.04),rgba(2,12,24,.22)),
-  url('/file_00000000b1708207b28e3a63fc7b128d.png') center center/cover no-repeat,
+  url('/login-bg-v1.webp') center center/cover no-repeat,
   #041326!important;
 }
 .auth-screen:before{display:none!important}
@@ -4986,6 +4986,19 @@ document.getElementById('authForm').onsubmit=async e=>{
  }
 };
 let restoringSavedSession=false,staffRestoreRetries=0;
+function pdkRetryBar(){
+ if(!document.documentElement.classList.contains('pdk-syncing')||document.getElementById('pdkRetryBar'))return;
+ let lang='en';try{lang=localStorage.getItem('tctl-lang')||'en'}catch(_){}
+ const words={en:['Could not connect. Showing saved data.','Try again'],th:['เชื่อมต่อไม่ได้ กำลังแสดงข้อมูลที่บันทึกไว้','ลองอีกครั้ง'],my:['ချိတ်ဆက်မရသေးပါ။ သိမ်းထားသော data ကို ပြထားပါသည်။','ပြန်ကြိုးစားရန်']}[lang]||[];
+ const bar=document.createElement('div');bar.id='pdkRetryBar';bar.setAttribute('data-no-translate','');bar.setAttribute('role','alert');
+ bar.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:#10243f;color:#fff;font:600 14px/1.5 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+ const text=document.createElement('span');text.textContent=words[0];
+ const button=document.createElement('button');button.type='button';button.textContent=words[1];
+ button.style.cssText='flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#ffe3a1;color:#10243f;font:700 14px system-ui,sans-serif';
+ button.onclick=()=>location.reload();
+ bar.append(text,button);document.body.appendChild(bar);
+ new MutationObserver((_,o)=>{if(!document.documentElement.classList.contains('pdk-syncing')){bar.remove();o.disconnect()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+}
 /* Signed-in devices show the saved screen at once; the server checks run behind it.
    Taps stay off until fresh data arrives, so nothing typed early can be overwritten. */
 function pdkQuickOpen(){
@@ -4997,6 +5010,7 @@ function pdkQuickOpen(){
   if(!Array.isArray(cached)||!cached.length)return;
   const screen=document.getElementById('authScreen');
   document.documentElement.classList.add('pdk-syncing');
+  setTimeout(pdkRetryBar,navigator.onLine===false?1500:15000);
   new MutationObserver(function(){if(screen.style.display==='grid')document.documentElement.classList.remove('pdk-syncing')}).observe(screen,{attributes:true,attributeFilter:['style']});
   const saved=localStorage.getItem('tctl-staff-department')||'sale';
   currentRole='staff';selectedStaffDepartment=['all','sale','entry','playing'].includes(saved)?saved:'sale';
@@ -8948,7 +8962,7 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 @keyframes pdkShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @keyframes pdkSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#authScreen .auth-card,#authScreen .auth-card:before{animation:none!important}}
-#authScreen{background:linear-gradient(180deg,rgba(3,14,30,.20),rgba(3,14,30,.65)),url('/file_00000000b1708207b28e3a63fc7b128d.png') center/cover no-repeat,#081a30!important}
+#authScreen{background:linear-gradient(180deg,rgba(3,14,30,.20),rgba(3,14,30,.65)),url('/login-bg-v1.webp') center/cover no-repeat,#081a30!important}
 #authScreen .auth-card{background:rgba(8,24,45,.66)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;border-color:rgba(233,185,73,.45)!important;box-shadow:0 20px 50px rgba(0,0,0,.45)!important}
 #authScreen .auth-card h2{color:#f3c95f!important}
 #authScreen #authForm>*,#authScreen #forgotPasswordBtn{animation:pdkUp .5s ease backwards}

@@ -930,7 +930,7 @@ input:focus,select:focus,textarea:focus{
  background:
   linear-gradient(180deg,rgba(2,12,25,.08),rgba(2,13,27,.22) 48%,rgba(2,12,24,.34)),
   radial-gradient(ellipse at 50% 48%,rgba(3,20,38,.04),rgba(2,12,24,.22)),
-  url('/file_00000000b1708207b28e3a63fc7b128d.png') center center/cover no-repeat,
+  url('/login-bg-v1.webp') center center/cover no-repeat,
   #041326!important;
 }
 .auth-screen:before{display:none!important}
@@ -5688,29 +5688,30 @@ async function startCloudSession(session){
 document.addEventListener('pointerdown',()=>{if(currentRole==='owner')unlockStaffNotifyAudio()},{passive:true});
 function setAuthMode(mode){authMode=mode;const card=document.querySelector('.auth-card');card?.classList.toggle('is-signup',mode==='signup');document.getElementById('authSubmit').textContent=mode==='signin'?'Sign in':'Create account';document.getElementById('authToggle').textContent=mode==='signin'?'Create account':'Back to sign in';document.getElementById('authNameLabel').style.display=mode==='signup'?'block':'none';document.getElementById('authName').style.display=mode==='signup'?'block':'none';document.getElementById('forgotPasswordBtn').style.display=mode==='signin'?'block':'none';document.getElementById('authIntro').textContent=mode==='signup'?'Owner account setup. Staff must use the separate Staff website.':'Owner / Staff Cloud Login';document.getElementById('authError').textContent=''}
 document.getElementById('authName').style.display='none';
+function pdkSay(en,th,my){let l='en';try{l=localStorage.getItem('tctl-lang')||'en'}catch(_){}return l==='th'?th:l==='my'?my:en}
 document.getElementById('forgotPasswordBtn').onclick=async()=>{
  const email=document.getElementById('authEmail').value.trim(),err=document.getElementById('authError'),btn=document.getElementById('forgotPasswordBtn');
- if(!email){err.textContent='Please enter your Owner Gmail in the Email field first.';document.getElementById('authEmail').focus();return}
- btn.disabled=true;err.textContent='Sending password reset email…';
+ if(!email){err.textContent=pdkSay('Please enter your Owner Gmail in the Email field first.','กรุณากรอก Gmail ของ Owner ในช่องอีเมลก่อน','Email အကွက်မှာ Owner Gmail ကို အရင်ထည့်ပါ။');document.getElementById('authEmail').focus();return}
+ btn.disabled=true;err.textContent=pdkSay('Sending password reset email…','กำลังส่งอีเมลรีเซ็ตรหัสผ่าน…','Password reset email ပို့နေပါသည်…');
  try{
   const {error}=await withAuthTimeout(sb.auth.resetPasswordForEmail(email,{redirectTo:'https://pattaya-dinosaur-ticket-control.vercel.app/'}),'Password reset email',20000);
   if(error)throw error;
-  err.textContent='Password reset link sent to '+email+'. Check your Inbox or Spam folder and open the link.';
- }catch(e){console.error('Password reset request failed:',e);err.textContent='Could not send the password reset email: '+(e.message||'Please try again.')}
+  err.textContent=pdkSay('Password reset link sent to '+email+'. Check your Inbox or Spam folder and open the link.','ส่งลิงก์รีเซ็ตรหัสผ่านไปที่ '+email+' แล้ว ตรวจสอบกล่องจดหมายหรือ Spam แล้วเปิดลิงก์','Password reset link ကို '+email+' သို့ ပို့ပြီးပါပြီ။ Inbox သို့မဟုတ် Spam ထဲမှာ ရှာပြီး link ကို ဖွင့်ပါ။');
+ }catch(e){console.error('Password reset request failed:',e);err.textContent=pdkSay('Could not send the password reset email: ','ส่งอีเมลรีเซ็ตรหัสผ่านไม่ได้: ','Password reset email ပို့မရပါ: ')+(e.message||'')}
  finally{btn.disabled=false}
 };
 document.getElementById('recoveryForm').onsubmit=async e=>{
  e.preventDefault();const p=document.getElementById('recoveryPassword').value,p2=document.getElementById('recoveryPasswordConfirm').value,err=document.getElementById('authError');
- if(p.length<8){err.textContent='Password must be at least 8 characters.';return}
- if(p!==p2){err.textContent='The two passwords do not match. Please check again.';return}
- const btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;err.textContent='Saving your new password…';
+ if(p.length<8){err.textContent=pdkSay('Password must be at least 8 characters.','รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร','Password အနည်းဆုံး ၈ လုံး ရှိရပါမယ်။');return}
+ if(p!==p2){err.textContent=pdkSay('The two passwords do not match. Please check again.','รหัสผ่านทั้งสองไม่ตรงกัน','Password နှစ်ခု မတူပါ။ ပြန်စစ်ပါ။');return}
+ const btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;err.textContent=pdkSay('Saving your new password…','กำลังบันทึกรหัสผ่านใหม่…','Password အသစ် သိမ်းနေပါသည်…');
  try{
   const {error}=await withAuthTimeout(sb.auth.updateUser({password:p}),'Update password',20000);
   if(error)throw error;
   await sb.auth.signOut({scope:'local'});
   document.getElementById('recoveryForm').style.display='none';document.getElementById('authForm').style.display='block';document.getElementById('forgotPasswordBtn').style.display='block';document.getElementById('authPassword').value='';document.getElementById('recoveryPassword').value='';document.getElementById('recoveryPasswordConfirm').value='';
-  err.textContent='Password updated successfully. Sign in with your Gmail and new password.';
- }catch(e){console.error('Password update failed:',e);err.textContent='Could not update the password: '+(e.message||'Please try again.')}
+  err.textContent=pdkSay('Password updated successfully. Sign in with your Gmail and new password.','เปลี่ยนรหัสผ่านแล้ว เข้าสู่ระบบด้วย Gmail และรหัสผ่านใหม่','Password ပြောင်းပြီးပါပြီ။ Gmail နှင့် password အသစ်ဖြင့် ဝင်ပါ။');
+ }catch(e){console.error('Password update failed:',e);err.textContent=pdkSay('Could not update the password: ','เปลี่ยนรหัสผ่านไม่ได้: ','Password ပြောင်းမရပါ: ')+(e.message||'')}
  finally{btn.disabled=false}
 };
 document.getElementById('authToggle').addEventListener('click',()=>setAuthMode(authMode==='signin'?'signup':'signin'));
@@ -5749,6 +5750,19 @@ document.getElementById('authForm').onsubmit=async e=>{
  finally{submitButton.disabled=false;submitButton.textContent=originalText}
 };
 let restoringSavedSession=false;
+function pdkRetryBar(){
+ if(!document.documentElement.classList.contains('pdk-syncing')||document.getElementById('pdkRetryBar'))return;
+ let lang='en';try{lang=localStorage.getItem('tctl-lang')||'en'}catch(_){}
+ const words={en:['Could not connect. Showing saved data.','Try again'],th:['เชื่อมต่อไม่ได้ กำลังแสดงข้อมูลที่บันทึกไว้','ลองอีกครั้ง'],my:['ချိတ်ဆက်မရသေးပါ။ သိမ်းထားသော data ကို ပြထားပါသည်။','ပြန်ကြိုးစားရန်']}[lang]||[];
+ const bar=document.createElement('div');bar.id='pdkRetryBar';bar.setAttribute('data-no-translate','');bar.setAttribute('role','alert');
+ bar.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:#10243f;color:#fff;font:600 14px/1.5 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+ const text=document.createElement('span');text.textContent=words[0];
+ const button=document.createElement('button');button.type='button';button.textContent=words[1];
+ button.style.cssText='flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#ffe3a1;color:#10243f;font:700 14px system-ui,sans-serif';
+ button.onclick=()=>location.reload();
+ bar.append(text,button);document.body.appendChild(bar);
+ new MutationObserver((_,o)=>{if(!document.documentElement.classList.contains('pdk-syncing')){bar.remove();o.disconnect()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+}
 /* Signed-in devices show the saved screen at once; the server checks run behind it.
    Taps stay off until fresh data arrives, so nothing typed early can be overwritten. */
 function pdkQuickOpen(){
@@ -5760,6 +5774,7 @@ function pdkQuickOpen(){
   if(!Array.isArray(cached)||!cached.length)return;
   const screen=document.getElementById('authScreen');
   document.documentElement.classList.add('pdk-syncing');
+  setTimeout(pdkRetryBar,navigator.onLine===false?1500:15000);
   new MutationObserver(function(){if(screen.style.display==='grid')document.documentElement.classList.remove('pdk-syncing')}).observe(screen,{attributes:true,attributeFilter:['style']});
   currentRole='owner';tickets=cached;
   render(true);
@@ -10652,7 +10667,7 @@ html body #pageContent div.actions.ticket-toolbar #ticketRangeCalcBtn#ticketRang
 @keyframes pdkShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @keyframes pdkSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#authScreen .auth-card,#authScreen .auth-card:before{animation:none!important}}
-#authScreen{background:linear-gradient(180deg,rgba(3,14,30,.20),rgba(3,14,30,.65)),url('/file_00000000b1708207b28e3a63fc7b128d.png') center/cover no-repeat,#081a30!important}
+#authScreen{background:linear-gradient(180deg,rgba(3,14,30,.20),rgba(3,14,30,.65)),url('/login-bg-v1.webp') center/cover no-repeat,#081a30!important}
 #authScreen .auth-card{background:rgba(8,24,45,.66)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;border-color:rgba(233,185,73,.45)!important;box-shadow:0 20px 50px rgba(0,0,0,.45)!important}
 #authScreen .auth-card h2{color:#f3c95f!important}
 #authScreen #authForm>*,#authScreen #forgotPasswordBtn{animation:pdkUp .5s ease backwards}
