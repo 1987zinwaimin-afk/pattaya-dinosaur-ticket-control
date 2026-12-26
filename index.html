@@ -8923,14 +8923,15 @@ document.getElementById('language').onchange=e=>{lang=e.target.value;localStorag
   if(staffNotifyTimer){clearInterval(staffNotifyTimer);staffNotifyTimer=null}
   try{localStorage.removeItem('pdk-owner-layout-v1')}catch(_){}currentUser=null;currentRole='staff';document.documentElement.classList.remove('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=false;legacyOwnerHeader.style.removeProperty('display');legacyOwnerHeader.removeAttribute('aria-hidden');}const ownerAlarmHeader=document.getElementById('ownerEmergencyAlarmHeader');if(ownerAlarmHeader)ownerAlarmHeader.hidden=true;cloudReady=false;lastCloudRows=new Map();lastCloudFingerprint='';
   document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');
-  document.getElementById('authError').textContent='You have been logged out safely.';
+  page='dashboard';document.getElementById('pageContent').innerHTML='';const statsBox=document.getElementById('stats');if(statsBox)statsBox.innerHTML='';
+   document.getElementById('authError').textContent='You have been logged out safely.';
   const authScreen=document.getElementById('authScreen');authScreen.classList.remove('owner-dashboard-loading');
   document.getElementById('authForm').style.display='';document.getElementById('forgotPasswordBtn').style.display='block';
   document.getElementById('authIntro').textContent='Owner / Staff Cloud Login';
   authScreen.style.display='grid';
  }catch(e){
   console.error('Owner logout failed:',e);
-  const err=document.getElementById('authError');if(err)err.textContent='Logout failed: '+(e.message||'Please try again.');
+  const err=document.getElementById('authError');if(err)err.textContent='';alert('Logout failed. You are still signed in. Please check your internet and try again.');
  }finally{button.disabled=false;button.textContent='↪ Logout'}
 };
 document.getElementById('shade').onclick=()=>{document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open')};document.getElementById('closeAction').onclick=()=>document.getElementById('actionModal').classList.remove('open');applyTheme();render();
