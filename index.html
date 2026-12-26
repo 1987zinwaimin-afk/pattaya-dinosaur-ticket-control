@@ -11,6 +11,9 @@ html.pdk-boot::before{content:"";position:fixed;inset:0;z-index:2147483000;backg
 html.pdk-boot::after{content:"";position:fixed;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border:3px solid rgba(255,227,161,.22);border-top-color:#ffe3a1;border-radius:50%;z-index:2147483001;animation:pdkBootSpin .8s linear infinite;transition:opacity .2s ease}
 html.pdk-boot.pdk-boot-out::before,html.pdk-boot.pdk-boot-out::after{opacity:0}
 html.pdk-boot #authScreen.owner-dashboard-loading{display:none!important}
+html.pdk-syncing #pageContent,html.pdk-syncing #pdkOwnerMobileTabs,html.pdk-syncing #pdkStaffMobileTabs,html.pdk-syncing nav{pointer-events:none!important}
+html.pdk-syncing:not(.pdk-boot)::before{content:"";position:fixed;left:0;top:0;height:3px;width:40%;z-index:2147483000;background:#ffe3a1;animation:pdkSyncBar 1s ease-in-out infinite alternate}
+@keyframes pdkSyncBar{from{transform:translateX(0)}to{transform:translateX(150%)}}
 @keyframes pdkBootSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){html.pdk-boot::after{animation-duration:2s}}
 </style>
@@ -5643,11 +5646,11 @@ async function startCloudSession(session){
   // Customer Visits is independent of ticket loading. Reveal its Owner page as soon as
   // the authenticated profile role is confirmed, rather than waiting for loadCloud().
   if(currentRole==='owner'&&page==='customervisits')renderCustomerVisits();
-  try{const {data:themeRow,error:themeError}=await sb.from('theme_preferences').select('theme').eq('preference_key','owner:'+requestedUserId).maybeSingle();if(themeError)throw themeError;if(themeRow?.theme){theme=themeRow.theme;localStorage.setItem('tctl-theme-owner',theme);applyTheme()}}catch(themeLoadError){console.warn('Owner theme could not be loaded:',themeLoadError)}
+  (async()=>{try{const {data:themeRow,error:themeError}=await sb.from('theme_preferences').select('theme').eq('preference_key','owner:'+requestedUserId).maybeSingle();if(themeError)throw themeError;if(themeRow?.theme){theme=themeRow.theme;localStorage.setItem('tctl-theme-owner',theme);applyTheme()}}catch(themeLoadError){console.warn('Owner theme could not be loaded:',themeLoadError)}})();
   if(currentRole!=='owner'){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error('This account is not marked as Owner. Please use the existing Owner account; do not create another account.')}
   // Hide the legacy banner immediately after Owner verification, before the Date & Time dock mounts.
   // This prevents a one-frame overlap while Cloud data and the first Dashboard render are loading.
-  try{localStorage.setItem('pdk-owner-layout-v1','1')}catch(_){}document.documentElement.classList.add('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=true;legacyOwnerHeader.style.setProperty('display','none','important');legacyOwnerHeader.setAttribute('aria-hidden','true');}
+  try{localStorage.setItem('pdk-owner-layout-v1','1');localStorage.setItem('pdk-boot-id-owner',requestedUserId)}catch(_){}document.documentElement.classList.add('pdk-owner-hide-brand-header');const legacyOwnerHeader=document.querySelector('body > header.brand-header');if(legacyOwnerHeader){legacyOwnerHeader.hidden=true;legacyOwnerHeader.style.setProperty('display','none','important');legacyOwnerHeader.setAttribute('aria-hidden','true');}
    chatPresenceStart().catch(error=>console.warn('Owner Team Chat presence startup failed:',error?.message||error));
   // Refresh the already-authorized push endpoint whenever Owner signs in; never prompt automatically.
   refreshOwnerPushSubscription().catch(e=>console.warn('Owner push subscription refresh failed:',e.message||e));
@@ -5674,6 +5677,7 @@ async function startCloudSession(session){
   // Reveal the authenticated workspace only after the first render (or cached fallback render) is complete.
   ownerAuthScreen.classList.remove('owner-dashboard-loading');
   ownerAuthScreen.style.display='none';
+  document.documentElement.classList.remove('pdk-syncing');
   window.pdkBootDone();
  })();
  ownerSessionStartPromise=startPromise;
@@ -5745,9 +5749,28 @@ document.getElementById('authForm').onsubmit=async e=>{
  finally{submitButton.disabled=false;submitButton.textContent=originalText}
 };
 let restoringSavedSession=false;
+/* Signed-in devices show the saved screen at once; the server checks run behind it.
+   Taps stay off until fresh data arrives, so nothing typed early can be overwritten. */
+function pdkQuickOpen(){
+ try{
+  const stored=JSON.parse(localStorage.getItem('ticket-control-owner-auth-v1')||'null');
+  const uid=stored?.user?.id||stored?.currentSession?.user?.id;
+  if(!uid||uid!==localStorage.getItem('pdk-boot-id-owner'))return;
+  const cached=JSON.parse(localStorage.getItem('tctl-new-tickets')||'[]');
+  if(!Array.isArray(cached)||!cached.length)return;
+  const screen=document.getElementById('authScreen');
+  document.documentElement.classList.add('pdk-syncing');
+  new MutationObserver(function(){if(screen.style.display==='grid')document.documentElement.classList.remove('pdk-syncing')}).observe(screen,{attributes:true,attributeFilter:['style']});
+  currentRole='owner';tickets=cached;
+  render(true);
+  screen.style.display='none';
+  window.pdkBootDone&&window.pdkBootDone();
+ }catch(e){console.warn('Quick open skipped:',e)}
+}
 async function restoreSavedSession(){
  if(restoringSavedSession||currentUser)return;
  restoringSavedSession=true;
+ pdkQuickOpen();
  const authScreen=document.getElementById('authScreen');
  try{
   const {data,error}=await sb.auth.getSession();

@@ -11,6 +11,9 @@ html.pdk-boot::before{content:"";position:fixed;inset:0;z-index:2147483000;backg
 html.pdk-boot::after{content:"";position:fixed;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border:3px solid rgba(255,227,161,.22);border-top-color:#ffe3a1;border-radius:50%;z-index:2147483001;animation:pdkBootSpin .8s linear infinite;transition:opacity .2s ease}
 html.pdk-boot.pdk-boot-out::before,html.pdk-boot.pdk-boot-out::after{opacity:0}
 @keyframes pdkBootSpin{to{transform:rotate(360deg)}}
+html.pdk-syncing #pageContent,html.pdk-syncing #pdkOwnerMobileTabs,html.pdk-syncing #pdkStaffMobileTabs,html.pdk-syncing nav{pointer-events:none!important}
+html.pdk-syncing:not(.pdk-boot)::before{content:"";position:fixed;left:0;top:0;height:3px;width:40%;z-index:2147483000;background:#ffe3a1;animation:pdkSyncBar 1s ease-in-out infinite alternate}
+@keyframes pdkSyncBar{from{transform:translateX(0)}to{transform:translateX(150%)}}
 @media (prefers-reduced-motion:reduce){html.pdk-boot::after{animation-duration:2s}}
 </style>
 <meta name="theme-color" content="#07172b">
@@ -4752,7 +4755,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
  localStorage.setItem('tctl-staff-department',selectedStaffDepartment);
  page=selectedStaffDepartment==='all'?'dashboard':selectedStaffDepartment;
  document.getElementById('authScreen').style.display='none';
- try{localStorage.setItem('pdk-staff-layout-v1','1')}catch(_){}
+ try{localStorage.setItem('pdk-staff-layout-v1','1');localStorage.setItem('pdk-boot-id-staff',currentUser.id)}catch(_){}
  document.getElementById('authError').textContent='';
  navRender();
  // Paint cached tickets immediately so returning staff do not wait for the full cloud download.
@@ -4782,6 +4785,7 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
   try{render()}catch(renderError){console.error('Staff fallback render failed:',renderError)}
   showCloudError('Could not load cloud tickets: '+(e?.message||String(e)));
  }
+ document.documentElement.classList.remove('pdk-syncing');
  try{window.pdkBootDone&&window.pdkBootDone()}catch(_){}
  Promise.allSettled(backgroundTasks);
 }
@@ -4982,11 +4986,32 @@ document.getElementById('authForm').onsubmit=async e=>{
  }
 };
 let restoringSavedSession=false,staffRestoreRetries=0;
+/* Signed-in devices show the saved screen at once; the server checks run behind it.
+   Taps stay off until fresh data arrives, so nothing typed early can be overwritten. */
+function pdkQuickOpen(){
+ try{
+  const stored=JSON.parse(localStorage.getItem('ticket-control-staff-auth-v1')||'null');
+  const uid=stored?.user?.id||stored?.currentSession?.user?.id;
+  if(!uid||uid!==localStorage.getItem('pdk-boot-id-staff'))return;
+  const cached=JSON.parse(localStorage.getItem('tctl-new-tickets')||'[]');
+  if(!Array.isArray(cached)||!cached.length)return;
+  const screen=document.getElementById('authScreen');
+  document.documentElement.classList.add('pdk-syncing');
+  new MutationObserver(function(){if(screen.style.display==='grid')document.documentElement.classList.remove('pdk-syncing')}).observe(screen,{attributes:true,attributeFilter:['style']});
+  const saved=localStorage.getItem('tctl-staff-department')||'sale';
+  currentRole='staff';selectedStaffDepartment=['all','sale','entry','playing'].includes(saved)?saved:'sale';
+  page=selectedStaffDepartment==='all'?'dashboard':selectedStaffDepartment;
+  tickets=cached;navRender();render();
+  screen.style.display='none';
+  window.pdkBootDone&&window.pdkBootDone();
+ }catch(e){console.warn('Quick open skipped:',e)}
+}
 async function restoreSavedSession(){
  if(restoringSavedSession||currentUser)return;
  // Acquire the restore lock before any asynchronous access check. INITIAL_SESSION,
  // the explicit startup call, and foreground events can otherwise race here.
  restoringSavedSession=true;
+ pdkQuickOpen();
  try{
   if(!(await checkStaffSiteAccess()))return;
   const {data,error}=await sb.auth.getSession();
