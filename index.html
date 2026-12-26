@@ -5686,27 +5686,27 @@ function setAuthMode(mode){authMode=mode;const card=document.querySelector('.aut
 document.getElementById('authName').style.display='none';
 document.getElementById('forgotPasswordBtn').onclick=async()=>{
  const email=document.getElementById('authEmail').value.trim(),err=document.getElementById('authError'),btn=document.getElementById('forgotPasswordBtn');
- if(!email){err.textContent='အရင်ဆုံး Owner Gmail ကို Email အကွက်မှာ ထည့်ပေးပါ။';document.getElementById('authEmail').focus();return}
- btn.disabled=true;err.textContent='Password reset email ပို့နေပါတယ်…';
+ if(!email){err.textContent='Please enter your Owner Gmail in the Email field first.';document.getElementById('authEmail').focus();return}
+ btn.disabled=true;err.textContent='Sending password reset email…';
  try{
   const {error}=await withAuthTimeout(sb.auth.resetPasswordForEmail(email,{redirectTo:'https://pattaya-dinosaur-ticket-control.vercel.app/'}),'Password reset email',20000);
   if(error)throw error;
-  err.textContent='Password ပြန်သတ်မှတ်ရန် Link ကို '+email+' သို့ ပို့ပြီးပါပြီ။ Gmail Inbox / Spam ကိုစစ်ပြီး Link ကိုဖွင့်ပါ။';
- }catch(e){console.error('Password reset request failed:',e);err.textContent='Password reset email မပို့နိုင်ပါ: '+(e.message||'Please try again.')}
+  err.textContent='Password reset link sent to '+email+'. Check your Inbox or Spam folder and open the link.';
+ }catch(e){console.error('Password reset request failed:',e);err.textContent='Could not send the password reset email: '+(e.message||'Please try again.')}
  finally{btn.disabled=false}
 };
 document.getElementById('recoveryForm').onsubmit=async e=>{
  e.preventDefault();const p=document.getElementById('recoveryPassword').value,p2=document.getElementById('recoveryPasswordConfirm').value,err=document.getElementById('authError');
- if(p.length<8){err.textContent='Password အနည်းဆုံး ၈ လုံးရှိရပါမယ်။';return}
- if(p!==p2){err.textContent='Password နှစ်ခု မတူပါ။ ပြန်စစ်ပါ။';return}
- const btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;err.textContent='Password အသစ် သိမ်းနေပါတယ်…';
+ if(p.length<8){err.textContent='Password must be at least 8 characters.';return}
+ if(p!==p2){err.textContent='The two passwords do not match. Please check again.';return}
+ const btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;err.textContent='Saving your new password…';
  try{
   const {error}=await withAuthTimeout(sb.auth.updateUser({password:p}),'Update password',20000);
   if(error)throw error;
   await sb.auth.signOut({scope:'local'});
   document.getElementById('recoveryForm').style.display='none';document.getElementById('authForm').style.display='block';document.getElementById('forgotPasswordBtn').style.display='block';document.getElementById('authPassword').value='';document.getElementById('recoveryPassword').value='';document.getElementById('recoveryPasswordConfirm').value='';
-  err.textContent='Password အသစ်ပြောင်းပြီးပါပြီ။ Gmail နဲ့ Password အသစ်ကို အသုံးပြုပြီး Sign in ဝင်ပါ။';
- }catch(e){console.error('Password update failed:',e);err.textContent='Password အသစ်ပြောင်းမရပါ: '+(e.message||'Please try again.')}
+  err.textContent='Password updated successfully. Sign in with your Gmail and new password.';
+ }catch(e){console.error('Password update failed:',e);err.textContent='Could not update the password: '+(e.message||'Please try again.')}
  finally{btn.disabled=false}
 };
 document.getElementById('authToggle').addEventListener('click',()=>setAuthMode(authMode==='signin'?'signup':'signin'));
@@ -5791,15 +5791,15 @@ for (const row of UI_LANGUAGE_ROWS) { if (Array.isArray(row) && row[0]) PDK_LANG
 for (const [key, translations] of PDK_LANGUAGE_CANONICAL) { const row = PDK_LANGUAGE_UNIQUE_ROWS.get(key); if (row) { row[1] = translations[0]; row[2] = translations[1]; } }
 UI_LANGUAGE_ROWS.splice(0, UI_LANGUAGE_ROWS.length, ...PDK_LANGUAGE_UNIQUE_ROWS.values());
 const PDK_BURMESE_TO_THAI_EXTRA = new Map([
- ["အရင်ဆုံး Owner Gmail ကို Email အကွက်မှာ ထည့်ပေးပါ။","กรุณากรอกอีเมล Gmail ของ Owner ก่อน"],
+ ["Please enter your Owner Gmail in the Email field first.","กรุณากรอกอีเมล Gmail ของ Owner ก่อน"],
  ["Password reset email ပို့နေပါတယ်…","กำลังส่งอีเมลรีเซ็ตรหัสผ่าน…"],
  ["Password ပြန်သတ်မှတ်ရန် Link ကို ","ส่งลิงก์รีเซ็ตรหัสผ่านไปที่ "],
  [" သို့ ပို့ပြီးပါပြီ။ Gmail Inbox / Spam ကိုစစ်ပြီး Link ကိုဖွင့်ပါ။"," แล้ว โปรดตรวจสอบกล่องจดหมายหรือสแปมใน Gmail และเปิดลิงก์"],
  ["Password reset email မပို့နိုင်ပါ: ","ไม่สามารถส่งอีเมลรีเซ็ตรหัสผ่านได้: "],
- ["Password အနည်းဆုံး ၈ လုံးရှိရပါမယ်။","รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร"],
- ["Password နှစ်ခု မတူပါ။ ပြန်စစ်ပါ။","รหัสผ่านทั้งสองช่องไม่ตรงกัน โปรดตรวจสอบอีกครั้ง"],
+ ["Password must be at least 8 characters.","รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร"],
+ ["The two passwords do not match. Please check again.","รหัสผ่านทั้งสองช่องไม่ตรงกัน โปรดตรวจสอบอีกครั้ง"],
  ["Password အသစ် သိမ်းနေပါတယ်…","กำลังบันทึกรหัสผ่านใหม่…"],
- ["Password အသစ်ပြောင်းပြီးပါပြီ။ Gmail နဲ့ Password အသစ်ကို အသုံးပြုပြီး Sign in ဝင်ပါ။","เปลี่ยนรหัสผ่านใหม่แล้ว โปรดเข้าสู่ระบบด้วย Gmail และรหัสผ่านใหม่"],
+ ["Password updated successfully. Sign in with your Gmail and new password.","เปลี่ยนรหัสผ่านใหม่แล้ว โปรดเข้าสู่ระบบด้วย Gmail และรหัสผ่านใหม่"],
  ["Password အသစ်ပြောင်းမရပါ: ","ไม่สามารถเปลี่ยนรหัสผ่านใหม่ได้: "],
  ["Gmail မှ Password Reset Link ကို အတည်ပြုပြီးပါပြီ။ Password အသစ်ထည့်ပါ။","ยืนยันลิงก์รีเซ็ตรหัสผ่านจาก Gmail แล้ว โปรดตั้งรหัสผ่านใหม่"],
  ["Thai Voice မတွေ့ပါ — ဖုန်း TTS ထဲမှာ Thai voice data ထည့်ပါ","ไม่พบเสียงภาษาไทย โปรดติดตั้งข้อมูลเสียงภาษาไทยในการตั้งค่า TTS ของโทรศัพท์"],
@@ -10605,6 +10605,66 @@ html body #pageContent div.actions.ticket-toolbar #ticketRangeCalcBtn#ticketRang
 #cloudSyncStatus::after{content:"×";position:absolute;top:6px;right:12px;font:700 22px/1 system-ui}
 </style>
 <script id="pdk-sync-banner-dismiss-v1">document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#cloudSyncStatus');if(b)b.style.display='none'});</script>
+<style id="pdk-login-redesign">
+#authScreen{background:#081a30!important;padding:24px 16px!important;place-items:center!important;align-content:safe center!important}
+#authScreen:before{display:none!important}
+#authScreen .auth-card{width:min(400px,100%)!important;margin:auto!important;max-height:none!important;padding:26px 20px!important;background:#0b203a!important;border:1px solid #315573!important;border-radius:18px!important;color:#f4f1e8!important;backdrop-filter:none!important;animation:pdkUp .6s ease both}
+#authScreen .auth-card:before{content:""!important;display:block!important;width:88px;height:88px;margin:0 auto 12px;border:0;border-radius:22px;background:url('/file_000000006da082119bbf212e4f6fad52.png') center/cover;box-shadow:none;animation:pdkBob 3s ease-in-out infinite}
+#authScreen .auth-card h2{font-size:20px!important;color:#f4f1e8!important;text-align:center!important;text-shadow:none!important}
+#authScreen .auth-card p{color:#b8cadd!important;margin:6px 0 10px!important;text-shadow:none!important}
+#authScreen .auth-card label{color:#f4f1e8!important;font-size:13px!important;margin:12px 0 6px!important;text-shadow:none!important}
+#authScreen input{height:48px!important;min-height:48px!important;background:#081a30!important;color:#f4f1e8!important;border:1px solid #41688c!important;border-radius:10px!important;font-size:16px!important;transition:border-color .25s,box-shadow .25s}
+#authScreen input:focus{border-color:#e9b949!important;box-shadow:0 0 0 3px rgba(233,185,73,.25)!important}
+#authScreen .auth-card button.gold{min-height:50px!important;background:#e9b949!important;border:0!important;border-radius:10px!important;color:#081a30!important;box-shadow:none!important;transition:transform .12s}
+#authScreen .auth-card button.gold:active{transform:scale(.97)}
+#authScreen button.gold:disabled:before{content:"";display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:middle;border:2px solid #081a30;border-top-color:transparent;border-radius:50%;animation:pdkSpin .8s linear infinite}
+#authScreen #authToggle{display:none!important}
+#authScreen #forgotPasswordBtn{background:transparent!important;border:0!important;box-shadow:none!important;color:#e9b949!important}
+#authScreen .auth-card .auth-actions{margin-top:18px!important}
+#authScreen .auth-error{color:#ff9b8f!important}
+#authScreen .auth-error.pdk-info{color:#e9b949!important}
+#authScreen .auth-card.pdk-shake{animation:pdkShake .4s}
+@keyframes pdkUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pdkBob{50%{transform:translateY(-6px)}}
+@keyframes pdkShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes pdkSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#authScreen .auth-card,#authScreen .auth-card:before{animation:none!important}}
+#authScreen{background:linear-gradient(180deg,rgba(3,14,30,.20),rgba(3,14,30,.65)),url('/file_00000000b1708207b28e3a63fc7b128d.png') center/cover no-repeat,#081a30!important}
+#authScreen .auth-card{background:rgba(8,24,45,.66)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;border-color:rgba(233,185,73,.45)!important;box-shadow:0 20px 50px rgba(0,0,0,.45)!important}
+#authScreen .auth-card h2{color:#f3c95f!important}
+#authScreen #authForm>*,#authScreen #forgotPasswordBtn{animation:pdkUp .5s ease backwards}
+#authScreen #authForm>:nth-child(n+4){animation-delay:.12s}
+#authScreen #authForm>:nth-child(n+6){animation-delay:.24s}
+#authScreen #authForm>.auth-actions,#authScreen #forgotPasswordBtn{animation-delay:.34s}
+#authScreen .auth-card button.gold{position:relative;overflow:hidden}
+#authScreen .auth-card button.gold:after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:rgba(255,255,255,.45);transform:skewX(-20deg);animation:pdkShine 3.5s ease-in-out infinite}
+@keyframes pdkShine{0%,60%{left:-40%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){#authScreen #authForm>*,#authScreen #forgotPasswordBtn,#authScreen .auth-card button.gold:after{animation:none!important}}
+#authScreen .auth-card input~button,#authScreen .auth-card :has(>input[type=password])>button,#authScreen .auth-card :has(>#authPassword) button{background:transparent!important;border:0!important;box-shadow:none!important;color:#e9b949!important}
+#authScreen input{background:rgba(3,15,31,.7)!important}
+</style>
+<script id="pdk-login-redesign-script">
+(function(){
+ var screen=document.getElementById('authScreen');if(!screen)return;
+ var card=screen.querySelector('.auth-card'),form=document.getElementById('authForm'),err=document.getElementById('authError');
+ var email=document.getElementById('authEmail'),pw=document.getElementById('authPassword');
+ card.querySelector('h2').textContent='Pattaya Dinosaur Kingdom';
+ form.noValidate=true;pw.placeholder='Enter your password';
+ form.addEventListener('input',function(){err.textContent=''});
+ window.addEventListener('submit',function(e){
+  if(e.target!==form)return;
+  var msg=!/^\S+@\S+\.\S+$/.test(email.value.trim())?'Please enter a valid email address.':!pw.value?'Please enter your password.':'';
+  if(msg){e.preventDefault();e.stopImmediatePropagation();err.textContent=msg}
+ },true);
+ new MutationObserver(function(){
+  var t=err.textContent,info=/…|success|logged out|link sent|Account created/i.test(t);
+  err.classList.toggle('pdk-info',info);
+  card.classList.remove('pdk-shake');
+  if(t&&!info){void card.offsetWidth;card.classList.add('pdk-shake')}
+ }).observe(err,{childList:true,characterData:true,subtree:true});
+ card.addEventListener('animationend',function(e){if(e.animationName==='pdkShake')card.classList.remove('pdk-shake')});
+})();
+</script>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
