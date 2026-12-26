@@ -8668,8 +8668,8 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 </style>
 <link rel="stylesheet" href="/pdk-motion.css?v=20261224-2">
 <script src="/pdk-motion.js?v=20261224-2" defer></script>
-<link rel="stylesheet" href="/pdk-ui.css?v=20261225-7">
-<script src="/pdk-ui.js?v=20261225-7" defer></script>
+<link rel="stylesheet" href="/pdk-ui.css?v=20261226-1">
+<script src="/pdk-ui.js?v=20261226-1" defer></script>
 <style id="pdk-premium-motion-system-20261224">
 /* Premium motion system — visual-only. Keeps all existing app behavior and layouts. */
 @keyframes pdkPremiumRiseIn{
@@ -8955,7 +8955,7 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 </style>
 <style id="pdk-login-redesign-staff">
 #authScreen #authForm select{height:40px!important;min-height:40px!important;background:rgba(3,15,31,.7)!important;color:#f4f1e8!important;border:1px solid #41688c!important;border-radius:10px!important;font-size:16px!important}
-#authScreen #authForm select:focus{border-color:#e9b949!important;box-shadow:0 0 0 3px rgba(233,185,73,.25)!important}
+#authScreen #authForm select:focus{outline:none!important;transform:none!important;border-color:#e9b949!important;box-shadow:0 0 0 3px rgba(233,185,73,.25)!important}
 #authScreen #authBirthDateHint{font-size:11px!important;line-height:1.35!important;color:#b8cadd!important}
 #authScreen .auth-card .auth-meta{margin-top:6px!important;font-size:10px!important}
 #authScreen.pdk-typing{padding-bottom:50vh!important}
@@ -8966,7 +8966,7 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
  var card=screen.querySelector('.auth-card'),err=document.getElementById('authError');
  card.querySelector('h2').textContent='Pattaya Dinosaur Kingdom';
  /* Staff has more fields than Owner, so the focused one is scrolled above the keyboard. */
- screen.addEventListener('focusin',function(e){var t=e.target;if(!/^(INPUT|SELECT)$/.test(t.tagName))return;screen.classList.add('pdk-typing');setTimeout(function(){t.scrollIntoView({block:'center'})},250)});
+ screen.addEventListener('focusin',function(e){var t=e.target;if(t.tagName!=='INPUT'||t.type==='date')return;screen.classList.add('pdk-typing');setTimeout(function(){t.scrollIntoView({block:'center'})},250)});
  screen.addEventListener('focusout',function(){setTimeout(function(){if(!card.contains(document.activeElement))screen.classList.remove('pdk-typing')},250)});
  new MutationObserver(function(){
   var t=err.textContent,info=/…|\.\.\.|success|logged out|Account created/i.test(t);

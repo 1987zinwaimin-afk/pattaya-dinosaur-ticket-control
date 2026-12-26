@@ -65,6 +65,23 @@
     el.textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.remove(),2200);
   }
 
+  /* Android keeps the field focused after the keyboard is closed, which would leave the login card
+     parked at the top. Leaving the field lets the card drop back down. */
+  (function loginKeyboard(){
+    const view=window.visualViewport,screen=document.getElementById('authScreen');
+    if(!view||!screen)return;
+    let full=view.height,width=view.width,open=false;
+    view.addEventListener('resize',()=>{
+      if(view.width!==width){width=view.width;full=view.height;open=false;return}
+      full=Math.max(full,view.height);
+      if(view.height<full-150){open=true;return}
+      if(!open)return;
+      open=false;
+      const field=document.activeElement;
+      if(field&&screen.contains(field)&&/^(INPUT|SELECT|TEXTAREA)$/.test(field.tagName))field.blur();
+      screen.classList.remove('pdk-typing');screen.scrollTop=0;
+    });
+  })();
   /* Taps not yet stored, kept by ticket so a list redraw cannot drop them. */
   const carry=new Map();
   function steppers(){
