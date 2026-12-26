@@ -8138,6 +8138,39 @@ async function monthlyReportShareExcel(data){
  return true;
 }
 
+async function monthlyReportPngBlobs(data){
+ const W=1080,P=40,IN=W-P*2,BH=Math.round(IN*224/1024),TOP=P+BH+210,MAX=3200,n=v=>Number(v||0).toLocaleString('en-US'),m=monthlyReportMoney;
+ const title=data.periodType==='daily'?'Daily Ticket Sales Report':'Monthly Ticket Sales Report';
+ const rows=[{h:70,head:'Total by ticket type'}];
+ data.monthlyList.forEach(x=>rows.push({h:92,name:x.name,sub:x.departmentLabel+' · '+(x.priceVaries?'Price varies':m(x.price)),qty:x.quantity,amt:x.amount}));
+ if(data.periodType!=='daily')data.days.forEach(d=>{rows.push({h:70,head:formatReportDate(d.date)+'  ·  '+n(d.quantity)+' tickets  ·  '+m(d.amount)});d.items.forEach(x=>rows.push({h:92,name:x.name,sub:x.departmentLabel+' · '+m(x.price),qty:x.quantity,amt:x.amount}))});
+ const pages=[[]];let used=0;
+ rows.forEach((r,i)=>{const need=r.h+(r.head&&rows[i+1]?rows[i+1].h:0);if(used+need>MAX&&used){pages.push([]);used=0}pages[pages.length-1].push(r);used+=r.h});
+ const banner=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);setTimeout(()=>res(null),4000);im.src='/file_000000002a408207ab0d9bef49f92c89.png'});
+ const blobs=[];
+ for(let p=0;p<pages.length;p++){
+  const H=TOP+pages[p].reduce((a,r)=>a+r.h,0)+80,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const box=(x,y,w,h,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,18);g.fill()};
+  const text=(v,x,y,size,color,align,max)=>{g.font='700 '+size+'px system-ui,"Noto Sans Thai","Noto Sans Myanmar",Arial,sans-serif';g.fillStyle=color;g.textAlign=align||'left';let t=String(v);if(max&&g.measureText(t).width>max){while(t.length>1&&g.measureText(t+'…').width>max)t=t.slice(0,-1);t+='…'}g.fillText(t,x,y)};
+  g.fillStyle='#0a2240';g.fillRect(0,0,W,H);
+  if(banner){g.save();g.beginPath();g.roundRect(P,P,IN,BH,26);g.clip();g.drawImage(banner,P,P,IN,BH);g.restore()}else text('Pattaya Dinosaur Kingdom',W/2,P+BH/2,44,'#ffe3a1','center');
+  text(title,P,P+BH+56,38,'#fff');text(formatReportDate(data.from)+' – '+formatReportDate(data.to),P,P+BH+94,23,'#a9c1da');
+  box(P,P+BH+116,IN,72,'#ffd97a');text('TOTAL  '+n(data.totalQuantity)+' tickets',P+24,P+BH+163,30,'#10213b');text(m(data.totalAmount),W-P-24,P+BH+163,32,'#10213b','right');
+  let y=TOP;
+  pages[p].forEach(r=>{if(r.head)text(r.head,P,y+46,26,'#ffe3a1','left',IN);else{box(P,y,IN,82,'#fff');text(r.name,P+22,y+36,27,'#10213b','left',600);text(r.sub,P+22,y+66,19,'#6a7c93','left',600);text('× '+n(r.qty),P+760,y+52,28,'#10213b','right');text(m(r.amt),W-P-22,y+52,28,'#10213b','right',200)}y+=r.h});
+  text('PAGE '+(p+1)+' OF '+pages.length,W/2,H-30,19,'#a9c1da','center');
+  const blob=await new Promise(res=>c.toBlob(res,'image/png'));if(!blob)throw new Error('Could not create report image');blobs.push(blob);
+ }
+ return blobs;
+}
+async function monthlyReportPng(data,share){
+ try{
+  const blobs=await monthlyReportPngBlobs(data),files=blobs.map((b,i)=>new File([b],'ticket-report-'+data.selected+'-'+(i+1)+'.png',{type:'image/png'}));
+  if(share&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Pattaya Dinosaur Kingdom Ticket Report'});return}catch(e){if(e&&e.name==='AbortError')return}}
+  for(const f of files){const url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);await new Promise(r=>setTimeout(r,400))}
+ }catch(e){alert(e.message||e)}
+}
+
 function renderMonthly(){
  const root=document.getElementById('pageContent');
  root.dataset.uiPage='monthly';
@@ -8146,7 +8179,7 @@ function renderMonthly(){
   '<section class="panel report-hero"><div class="report-heading"><div><span class="report-eyebrow">'+reportText('TICKET CONTROL · REPORTS','ระบบจัดการตั๋ว · รายงาน')+'</span><h2 id="monthlyReportTitle">'+reportText('Monthly Ticket Report','รายงานตั๋วประจำเดือน')+'</h2><p class="subtle" id="monthlyReportSubtitle">'+reportText('Monthly ticket sales summary','สรุปยอดขายตั๋วประจำเดือน')+'</p></div><span class="report-icon">▤</span></div>'+
   '<div class="report-filters"><label for="reportPeriodType">'+reportText('Report type','รูปแบบรายงาน')+'<select id="reportPeriodType"><option value="monthly">'+reportText('Monthly','รายเดือน')+'</option><option value="daily">'+reportText('Daily','รายวัน')+'</option></select></label><label id="reportMonthWrap">'+reportText('Select month','เลือกเดือน')+'<input type="month" id="reportMonth" value="'+selectedMonth+'"></label><label id="reportDateWrap" hidden>'+reportText('Select date','เลือกวันที่')+'<input type="date" id="reportDate" value="'+selectedDate+'"></label></div>'+
   '<div class="report-department-filter"><label for="reportDepartment">'+reportText('Department','แผนก')+'</label><select id="reportDepartment"><option value="all">'+reportText('All Departments','ทุกแผนก')+'</option>'+DEPTS.map(d=>'<option value="'+esc(d.id)+'">'+esc(d[lang]||d.en)+'</option>').join('')+'</select></div>'+
-  '<div class="report-actions"><button class="gold" id="makeMonthly">▤ '+reportText('Generate report','สร้างรายงาน')+'</button><button id="downloadMonthly" class="report-secondary">⇩ '+reportText('Save Report · PDF','บันทึกรายงาน · PDF')+'</button><button class="blue" id="shareMonthly">↗ '+reportText('Share Report · Excel CSV','แชร์รายงาน · Excel CSV')+'</button></div>'+
+  '<div class="report-actions"><button class="gold" id="makeMonthly">▤ '+reportText('Generate report','สร้างรายงาน')+'</button><button id="downloadMonthly" class="report-secondary">⇩ '+reportText('Save Report · PNG','บันทึกรายงาน · PNG')+'</button><button class="blue" id="shareMonthly">↗ '+reportText('Share Report · PNG','แชร์รายงาน · PNG')+'</button></div>'+
   '<p id="monthlyError" class="report-error" role="alert" aria-live="polite"></p></section>'+
   '<section id="monthlyResults" class="report-results" aria-live="polite"></section>'+
   '<p class="report-footnote" id="monthlyReportFootnote">'+reportText('Daily sales are saved automatically. The current month includes records through today; completed months include every calendar day.','บันทึกยอดขายรายวันโดยอัตโนมัติ เดือนปัจจุบันจะแสดงข้อมูลถึงวันนี้ ส่วนเดือนที่สิ้นสุดแล้วจะแสดงครบทุกวัน')+'</p>'+
@@ -8246,8 +8279,8 @@ function renderMonthly(){
  syncPeriodControls();
  document.getElementById('reportDepartment').onchange=report;
  document.getElementById('makeMonthly').onclick=report;
- document.getElementById('downloadMonthly').onclick=async()=>{const win=monthlyReportOpenPrintWindow();if(!win)return;const data=await getFreshReport();if(data)monthlyReportPrint(data,win);else win.close()};
- document.getElementById('shareMonthly').onclick=async()=>{const data=await getFreshReport();if(data)await monthlyReportShareExcel(data)};
+ document.getElementById('downloadMonthly').onclick=async()=>{const data=await getFreshReport();if(data)await monthlyReportPng(data,false)};
+ document.getElementById('shareMonthly').onclick=async()=>{const data=await getFreshReport();if(data)await monthlyReportPng(data,true)};
  report();
 }
 let ownerEventHistoryStaffFilter='';
