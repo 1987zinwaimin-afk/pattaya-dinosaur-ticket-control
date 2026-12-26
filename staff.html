@@ -8899,6 +8899,89 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 </style>
 <script id="pdk-sync-banner-dismiss-v1">document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#cloudSyncStatus');if(b)b.style.display='none'});</script>
 <style id="pdk-staff-long-label-v1">@media (max-width:600px){html body #pageContent .actions.actions>#addBtn{white-space:normal!important;line-height:1.2!important;font-size:10px!important;flex-grow:1.5!important;padding-left:4px!important;padding-right:4px!important}}</style>
+<style id="pdk-login-redesign">
+#authScreen{background:#081a30!important;padding:24px 16px!important;place-items:center!important;align-content:safe center!important}
+#authScreen:before{display:none!important}
+#authScreen .auth-card{width:min(400px,100%)!important;margin:auto!important;max-height:none!important;padding:26px 20px!important;background:#0b203a!important;border:1px solid #315573!important;border-radius:18px!important;color:#f4f1e8!important;backdrop-filter:none!important;animation:pdkUp .6s ease both}
+#authScreen .auth-card:before{content:""!important;display:block!important;width:88px;height:88px;margin:0 auto 12px;border:0;border-radius:22px;background:url('/file_000000006da082119bbf212e4f6fad52.png') center/cover;box-shadow:none;animation:pdkBob 3s ease-in-out infinite}
+#authScreen .auth-card h2{font-size:20px!important;color:#f4f1e8!important;text-align:center!important;text-shadow:none!important}
+#authScreen .auth-card p{color:#b8cadd!important;margin:6px 0 10px!important;text-shadow:none!important}
+#authScreen .auth-card label{color:#f4f1e8!important;font-size:13px!important;margin:12px 0 6px!important;text-shadow:none!important}
+#authScreen input{height:48px!important;min-height:48px!important;background:#081a30!important;color:#f4f1e8!important;border:1px solid #41688c!important;border-radius:10px!important;font-size:16px!important;transition:border-color .25s,box-shadow .25s}
+#authScreen input:focus{border-color:#e9b949!important;box-shadow:0 0 0 3px rgba(233,185,73,.25)!important}
+#authScreen .auth-card button.gold{min-height:50px!important;background:#e9b949!important;border:0!important;border-radius:10px!important;color:#081a30!important;box-shadow:none!important;transition:transform .12s}
+#authScreen .auth-card button.gold:active{transform:scale(.97)}
+#authScreen button.gold:disabled:before{content:"";display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:middle;border:2px solid #081a30;border-top-color:transparent;border-radius:50%;animation:pdkSpin .8s linear infinite}
+#authScreen #authToggle{display:none!important}
+#authScreen #forgotPasswordBtn{background:transparent!important;border:0!important;box-shadow:none!important;color:#e9b949!important}
+#authScreen .auth-card .auth-actions{margin-top:18px!important}
+#authScreen .auth-error{color:#ff9b8f!important}
+#authScreen .auth-error.pdk-info{color:#e9b949!important}
+#authScreen .auth-card.pdk-shake{animation:pdkShake .4s}
+@keyframes pdkUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pdkBob{50%{transform:translateY(-6px)}}
+@keyframes pdkShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes pdkSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#authScreen .auth-card,#authScreen .auth-card:before{animation:none!important}}
+#authScreen{background:linear-gradient(180deg,rgba(3,14,30,.20),rgba(3,14,30,.65)),url('/file_00000000b1708207b28e3a63fc7b128d.png') center/cover no-repeat,#081a30!important}
+#authScreen .auth-card{background:rgba(8,24,45,.66)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;border-color:rgba(233,185,73,.45)!important;box-shadow:0 20px 50px rgba(0,0,0,.45)!important}
+#authScreen .auth-card h2{color:#f3c95f!important}
+#authScreen #authForm>*,#authScreen #forgotPasswordBtn{animation:pdkUp .5s ease backwards}
+#authScreen #authForm>:nth-child(n+4){animation-delay:.12s}
+#authScreen #authForm>:nth-child(n+6){animation-delay:.24s}
+#authScreen #authForm>.auth-actions,#authScreen #forgotPasswordBtn{animation-delay:.34s}
+#authScreen .auth-card button.gold{position:relative;overflow:hidden}
+#authScreen .auth-card button.gold:after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:rgba(255,255,255,.45);transform:skewX(-20deg);animation:pdkShine 3.5s ease-in-out infinite}
+@keyframes pdkShine{0%,60%{left:-40%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){#authScreen #authForm>*,#authScreen #forgotPasswordBtn,#authScreen .auth-card button.gold:after{animation:none!important}}
+#authScreen .auth-card input~button,#authScreen .auth-card :has(>input[type=password])>button,#authScreen .auth-card :has(>#authPassword) button{background:transparent!important;border:0!important;box-shadow:none!important;color:#e9b949!important}
+#authScreen input{background:rgba(3,15,31,.7)!important}
+#authScreen{place-items:end center!important;align-content:safe end!important;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px))!important;background-position:center top!important}
+#authScreen .auth-card{width:min(330px,100%)!important;margin:auto auto 0!important;padding:12px 14px!important}
+#authScreen .auth-card:before{width:52px;height:52px;margin:0 auto 6px;border-radius:14px}
+#authScreen .auth-card h2{font-size:17px!important;margin:0!important;line-height:1.3!important}
+#authScreen .auth-card p{margin:1px 0 0!important;font-size:12px!important}
+#authScreen .auth-card label{margin:6px 0 3px!important;font-size:12px!important}
+#authScreen input{height:40px!important;min-height:40px!important;font-size:16px!important}
+#authScreen .auth-card .auth-actions{margin-top:10px!important}
+#authScreen .auth-card button.gold{min-height:42px!important}
+#authScreen .auth-card #forgotPasswordBtn{min-height:28px!important;margin-top:4px!important;padding:2px!important}
+#authScreen .auth-error{margin-top:2px!important}
+#authScreen .auth-error:empty{display:none}
+#authScreen.pdk-typing{place-items:start center!important;align-content:start!important;padding-top:8px!important;padding-bottom:50vh!important}
+#authScreen.pdk-typing .auth-card{margin:0 auto!important;animation:none!important}
+#authScreen.pdk-typing .auth-card:before{display:none!important}
+#authScreen input:focus-visible{outline:none!important}
+</style>
+<style id="pdk-login-redesign-staff">
+#authScreen #authForm select{height:40px!important;min-height:40px!important;background:rgba(3,15,31,.7)!important;color:#f4f1e8!important;border:1px solid #41688c!important;border-radius:10px!important;font-size:16px!important}
+#authScreen #authForm select:focus{border-color:#e9b949!important;box-shadow:0 0 0 3px rgba(233,185,73,.25)!important}
+#authScreen #authBirthDateHint{font-size:11px!important;line-height:1.35!important;color:#b8cadd!important}
+#authScreen .auth-card .auth-meta{margin-top:6px!important;font-size:10px!important}
+#authScreen.pdk-typing{padding-bottom:50vh!important}
+</style>
+<script id="pdk-login-redesign-staff-script">
+(function(){
+ var screen=document.getElementById('authScreen');if(!screen)return;
+ var card=screen.querySelector('.auth-card'),err=document.getElementById('authError');
+ card.querySelector('h2').textContent='Pattaya Dinosaur Kingdom';
+ /* Staff has more fields than Owner, so the focused one is scrolled above the keyboard. */
+ screen.addEventListener('focusin',function(e){var t=e.target;if(!/^(INPUT|SELECT)$/.test(t.tagName))return;screen.classList.add('pdk-typing');setTimeout(function(){t.scrollIntoView({block:'center'})},250)});
+ screen.addEventListener('focusout',function(){setTimeout(function(){if(!card.contains(document.activeElement))screen.classList.remove('pdk-typing')},250)});
+ new MutationObserver(function(){
+  var t=err.textContent,info=/…|\.\.\.|success|logged out|Account created/i.test(t);
+  err.classList.toggle('pdk-info',info);
+  card.classList.remove('pdk-shake');
+  if(t&&!info){void card.offsetWidth;card.classList.add('pdk-shake')}
+ }).observe(err,{childList:true,characterData:true,subtree:true});
+ card.addEventListener('animationend',function(e){if(e.animationName==='pdkShake')card.classList.remove('pdk-shake')});
+})();
+</script>
+<style id="pdk-dt-arrow-small">
+html:root body #appDateTime#appDateTime>button.pdk-dt-toggle.pdk-dt-toggle{width:28px!important;min-width:28px!important;max-width:28px!important;height:18px!important;min-height:18px!important;max-height:18px!important;padding:0!important;font-size:9px!important;line-height:16px!important;border-radius:9px!important;box-shadow:none!important;background:rgba(10,35,58,.65)!important;left:50%!important;transform:translateX(-50%)!important;top:auto!important;bottom:3px!important}
+html:root body #appDateTime#appDateTime>button.pdk-dt-toggle.pdk-dt-toggle::after{content:"";position:absolute;inset:-9px -10px}
+html.pdk-dt-compact body #appDateTime#appDateTime>button.pdk-dt-toggle.pdk-dt-toggle{top:3px!important;bottom:auto!important}
+</style>
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
