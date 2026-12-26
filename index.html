@@ -7560,18 +7560,17 @@ async function deleteEventLocation(id){
  if(currentRole!=='owner'){alert('Only the Owner can delete Event Locations.');return}
  const row=eventLocationRows.find(x=>String(x.id)===String(id));if(!row)return;
  const ticketCount=tickets.filter(t=>t.department==='event'&&eventTicketMatchesLocation(t,id)).reduce((n,t)=>n+Number(t.quantity||0),0);
- const message='Delete Event Location "'+row.location+'"?'+(ticketCount?'\n\nExisting ticket records ('+ticketCount+' tickets) will be kept and will not be deleted.':'\n\nExisting ticket records, if any, will be kept.');
+ const message='Delete Event Location "'+row.location+'"?'+(row.legacy?'':'\n\nThis permanently removes the location and its ticket records'+(ticketCount?' ('+ticketCount+' tickets)':'')+'. It cannot be undone. Saved daily sales history remains.');
  if(!(await window.PDKDialog.confirm(message,'Confirm action')))return;
  try{
-  // Archive/hide the location instead of deleting its row, so historical tickets remain intact.
-  const table=row.legacy?'event_locations':'event_location_sessions';
-  let query=sb.from(table).update(row.legacy?{location:''}:{is_archived:true});
-  query=row.legacy?query.eq('event_no',Number(id)):query.eq('id',id);
-  if(!row.legacy)query=query.eq('is_archived',false);
-  const {error}=await query;if(error)throw error;
+  const {error}=row.legacy
+   ?await sb.from('event_locations').update({location:''}).eq('event_no',Number(id))
+   :await sb.rpc('owner_delete_event_history',{p_event_id:id});
+  if(error)throw error;
+  if(!row.legacy){tickets=tickets.filter(t=>!(t.department==='event'&&eventTicketMatchesLocation(t,id)));lastCloudFingerprint='';try{localStorage.setItem('tctl-new-tickets',JSON.stringify(tickets))}catch(_){}}
   if(String(activeEventLocationNo)===String(id))activeEventLocationNo='';
   await refreshEventLocations(true);
-  const status=document.getElementById('eventLocationStatus');if(status)status.textContent='Location deleted. Existing ticket records were kept.';
+  const status=document.getElementById('eventLocationStatus');if(status)status.textContent='Location deleted.';
  }catch(error){console.error('Delete Event Location failed:',error);alert('Could not delete Event Location: '+(error.message||error))}
 }
 async function bindEventLocationManager(){
@@ -8267,7 +8266,7 @@ async function renderOwnerEventHistory(){
    target.innerHTML='<button type="button" class="blue" id="ownerEventHistoryBack">← All Event History</button><h3 style="margin:14px 0;color:var(--gold)">'+(ownerCreatedView?'🎪 Owner Created Events':'Event Staff ID: '+esc(ownerEventHistoryStaffFilter))+'</h3>'+ (selected.length?selected.map(x=>{const done=!!x.is_archived||!!x.event_completed_at||(x.event_end_date&&x.event_end_date<new Date().toISOString().slice(0,10));const status=done?'Completed':'Active';return '<article class="panel" style="margin:7px 0;padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap"><b style="font-size:.96rem">📍 '+esc(x.location_name||'Unnamed Event')+'</b><strong style="font-size:.82rem;color:'+(done?'#8fe0ae':'var(--gold)')+'">'+status+'</strong></div><div class="subtle" style="margin-top:4px;font-size:.82rem">'+(x.staff_id?'Event Staff: '+esc(names.get(String(x.created_by))||'Event Staff')+' · ID '+esc(x.staff_id):'Created by Owner · Not assigned')+'</div><div style="margin-top:4px;font-size:.86rem">Start: '+esc(x.event_start_date||'—')+' · Last: '+esc(x.event_end_date||'—')+' · '+Number(x.event_days||0)+' days</div><div class="actions" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="blue" data-owner-edit-event="'+esc(x.id)+'" style="padding:7px 10px;font-size:.82rem">✎ Edit</button><button type="button" class="danger" data-owner-delete-event="'+esc(x.id)+'" style="padding:7px 10px;font-size:.82rem">🗑 Delete</button></div></article>'}).join(''):'<p class="subtle">No Event History found for this Staff ID.</p>');
    document.getElementById('ownerEventHistoryBack').onclick=()=>{ownerEventHistoryStaffFilter='';renderOwnerEventHistory()};
    target.querySelectorAll('[data-owner-edit-event]').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;try{await editEventLocation(btn.dataset.ownerEditEvent);await renderOwnerEventHistory()}finally{btn.disabled=false}});
-   target.querySelectorAll('[data-owner-delete-event]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.ownerDeleteEvent,record=rows.find(x=>String(x.id)===String(id));if(!record)return;if(!(await window.PDKDialog.confirm('Delete Event “'+(record.location_name||'Unnamed Event')+'”? It will be removed from active Event Location lists. Existing ticket sales and reports will be kept.','Delete Event?')))return;btn.disabled=true;btn.textContent='Deleting…';try{const {data:archived,error:archiveError}=await sb.from('event_location_sessions').update({is_archived:true}).eq('id',id).eq('is_archived',false).select('id');if(archiveError)throw archiveError;if(!archived?.length&&!record.is_archived)throw new Error('Event could not be archived. Please refresh and try again.');const {data,error}=await sb.rpc('owner_delete_event_history',{p_event_id:id});if(error)throw error;if(data!==true)throw new Error('Event was removed from active locations, but its History entry could not be hidden. Please retry.');await refreshEventLocations(true);await renderOwnerEventHistory()}catch(err){alert('Could not fully delete Event: '+(err.message||err));btn.disabled=false;btn.textContent='🗑 Delete Event'}});
+   target.querySelectorAll('[data-owner-delete-event]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.ownerDeleteEvent,record=rows.find(x=>String(x.id)===String(id));if(!record)return;if(!(await window.PDKDialog.confirm('Delete Event “'+(record.location_name||'Unnamed Event')+'”? This permanently removes the event and its ticket records. It cannot be undone. Saved daily sales history remains.','Delete Event?')))return;btn.disabled=true;btn.textContent='Deleting…';try{const {data,error}=await sb.rpc('owner_delete_event_history',{p_event_id:id});if(error)throw error;if(data!==true)throw new Error('Event could not be deleted. Please refresh and try again.');await refreshEventLocations(true);await renderOwnerEventHistory()}catch(err){alert('Could not fully delete Event: '+(err.message||err));btn.disabled=false;btn.textContent='🗑 Delete Event'}});
    return;
   }
   const groups=new Map();rows.forEach(x=>{const key=String(x.staff_id||'');if(!groups.has(key))groups.set(key,{staff_id:key,name:key?(names.get(String(x.created_by))||'Event Staff'):'Owner Created / Unassigned',events:0,active:0,completed:0,latest:x.created_at});const g=groups.get(key);g.events++;const done=!!x.is_archived||!!x.event_completed_at||(x.event_end_date&&x.event_end_date<new Date().toISOString().slice(0,10));if(done)g.completed++;else g.active++;if(String(x.created_at)>String(g.latest||''))g.latest=x.created_at});
