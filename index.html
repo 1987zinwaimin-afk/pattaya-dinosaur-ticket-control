@@ -8139,26 +8139,33 @@ async function monthlyReportShareExcel(data){
 }
 
 async function monthlyReportPngBlobs(data){
- const W=1080,P=40,IN=W-P*2,BH=Math.round(IN*224/1024),TOP=P+BH+210,MAX=3200,n=v=>Number(v||0).toLocaleString('en-US'),m=monthlyReportMoney;
- const title=data.periodType==='daily'?'Daily Ticket Sales Report':'Monthly Ticket Sales Report';
- const rows=[{h:70,head:'Total by ticket type'}];
- data.monthlyList.forEach(x=>rows.push({h:92,name:x.name,sub:x.departmentLabel+' · '+(x.priceVaries?'Price varies':m(x.price)),qty:x.quantity,amt:x.amount}));
- if(data.periodType!=='daily')data.days.forEach(d=>{rows.push({h:70,head:formatReportDate(d.date)+'  ·  '+n(d.quantity)+' tickets  ·  '+m(d.amount)});d.items.forEach(x=>rows.push({h:92,name:x.name,sub:x.departmentLabel+' · '+m(x.price),qty:x.quantity,amt:x.amount}))});
- const pages=[[]];let used=0;
- rows.forEach((r,i)=>{const need=r.h+(r.head&&rows[i+1]?rows[i+1].h:0);if(used+need>MAX&&used){pages.push([]);used=0}pages[pages.length-1].push(r);used+=r.h});
+ const W=1080,P=40,IN=W-P*2,BH=Math.round(IN*224/1024),MAXH=2400,n=v=>Number(v||0).toLocaleString('en-US'),m=monthlyReportMoney;
+ const daily=data.periodType==='daily',title=daily?'Daily Ticket Sales Report':'Monthly Ticket Sales Report';
+ const sold=data.days.filter(d=>Number(d.quantity)||Number(d.amount)),best=sold.slice().sort((a,b)=>b.amount-a.amount)[0];
+ const depts={};data.monthlyList.forEach(x=>{const d=depts[x.departmentLabel]||(depts[x.departmentLabel]={q:0,a:0});d.q+=Number(x.quantity)||0;d.a+=Number(x.amount)||0});
+ const table=(name,cols,rows)=>({name,cols,rows});
+ const groups=[[table('By department',['Department','Tickets','Sales'],Object.entries(depts).sort((a,b)=>b[1].a-a[1].a).map(([k,v])=>[k,n(v.q),m(v.a)])),
+  table('By ticket type (highest sales first)',['Ticket type','Tickets','Sales'],data.monthlyList.slice().sort((a,b)=>b.amount-a.amount).map(x=>[x.name+' · '+x.departmentLabel,n(x.quantity),m(x.amount)]))]];
+ if(!daily)groups.push([table('Daily sales',['Date','Tickets','Sales'],sold.map(d=>[formatReportDate(d.date),n(d.quantity),m(d.amount)]))]);
+ const pages=[];
+ groups.forEach(group=>{let page=[],used=0;group.forEach(t=>{let i=0;do{let room=Math.floor((MAXH-used-130)/56);if(room<3&&used){pages.push(page);page=[];used=0;room=Math.floor((MAXH-130)/56)}const part=t.rows.slice(i,i+room);page.push({name:t.name,cols:t.cols,rows:part});used+=130+Math.max(1,part.length)*56;i+=part.length}while(i<t.rows.length)});pages.push(page)});
  const banner=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);setTimeout(()=>res(null),4000);im.src='/file_000000002a408207ab0d9bef49f92c89.png'});
- const blobs=[];
+ const made=formatReportDate(new Date().toLocaleDateString('en-CA')),blobs=[];
  for(let p=0;p<pages.length;p++){
-  const H=TOP+pages[p].reduce((a,r)=>a+r.h,0)+80,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-  const box=(x,y,w,h,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,18);g.fill()};
-  const text=(v,x,y,size,color,align,max)=>{g.font='700 '+size+'px system-ui,"Noto Sans Thai","Noto Sans Myanmar",Arial,sans-serif';g.fillStyle=color;g.textAlign=align||'left';let t=String(v);if(max&&g.measureText(t).width>max){while(t.length>1&&g.measureText(t+'…').width>max)t=t.slice(0,-1);t+='…'}g.fillText(t,x,y)};
+  const kpi=p===0?150:0,H=P+BH+130+kpi+pages[p].reduce((a,t)=>a+130+Math.max(1,t.rows.length)*56,0)+70,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const box=(x,y,w,h,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,14);g.fill()};
+  const text=(v,x,y,size,color,align,max)=>{const set=s=>g.font='700 '+s+'px system-ui,"Noto Sans Thai","Noto Sans Myanmar",Arial,sans-serif';set(size);g.fillStyle=color;g.textAlign=align||'left';let t=String(v);while(max&&size>18&&g.measureText(t).width>max)set(--size);if(max&&g.measureText(t).width>max){while(t.length>1&&g.measureText(t+'…').width>max)t=t.slice(0,-1);t+='…'}g.fillText(t,x,y)};
   g.fillStyle='#0a2240';g.fillRect(0,0,W,H);
   if(banner){g.save();g.beginPath();g.roundRect(P,P,IN,BH,26);g.clip();g.drawImage(banner,P,P,IN,BH);g.restore()}else text('Pattaya Dinosaur Kingdom',W/2,P+BH/2,44,'#ffe3a1','center');
-  text(title,P,P+BH+56,38,'#fff');text(formatReportDate(data.from)+' – '+formatReportDate(data.to),P,P+BH+94,23,'#a9c1da');
-  box(P,P+BH+116,IN,72,'#ffd97a');text('TOTAL  '+n(data.totalQuantity)+' tickets',P+24,P+BH+163,30,'#10213b');text(m(data.totalAmount),W-P-24,P+BH+163,32,'#10213b','right');
-  let y=TOP;
-  pages[p].forEach(r=>{if(r.head)text(r.head,P,y+46,26,'#ffe3a1','left',IN);else{box(P,y,IN,82,'#fff');text(r.name,P+22,y+36,27,'#10213b','left',600);text(r.sub,P+22,y+66,19,'#6a7c93','left',600);text('× '+n(r.qty),P+760,y+52,28,'#10213b','right');text(m(r.amt),W-P-22,y+52,28,'#10213b','right',200)}y+=r.h});
-  text('PAGE '+(p+1)+' OF '+pages.length,W/2,H-30,19,'#a9c1da','center');
+  text(title,P,P+BH+56,38,'#fff');text(daily?formatReportDate(data.from):formatReportDate(data.from)+' – '+formatReportDate(data.to),P,P+BH+94,23,'#a9c1da');
+  let y=P+BH+130;
+  if(kpi){const w=(IN-28)/3;[['TOTAL SALES',m(data.totalAmount)],['TOTAL TICKETS',n(data.totalQuantity)],['BEST DAY',best?formatReportDate(best.date):'—']].forEach((k,i)=>{const x=P+i*(w+14);box(x,y,w,118,'#ffd97a');text(k[0],x+w/2,y+40,19,'#5b4a1f','center');text(k[1],x+w/2,y+90,36,'#10213b','center',w-24)});y+=kpi}
+  pages[p].forEach(t=>{
+   text(t.name,P,y+38,27,'#ffe3a1');box(P,y+56,IN,50,'#1d3d63');text(t.cols[0],P+20,y+89,20,'#fff');text(t.cols[1],P+730,y+89,20,'#fff','right');text(t.cols[2],W-P-20,y+89,20,'#fff','right');y+=110;
+   if(!t.rows.length){box(P,y,IN,56,'#fff');text('No sales recorded',W/2,y+36,22,'#6a7c93','center');y+=56}
+   t.rows.forEach((r,i)=>{g.fillStyle=i%2?'#eaf0f7':'#fff';g.fillRect(P,y,IN,56);text(r[0],P+20,y+36,22,'#10213b','left',540);text(r[1],P+730,y+36,23,'#10213b','right',140);text(r[2],W-P-20,y+36,23,'#10213b','right',210);y+=56});
+   y+=20});
+  text('Generated '+made+'  ·  Page '+(p+1)+' of '+pages.length,W/2,H-28,19,'#a9c1da','center');
   const blob=await new Promise(res=>c.toBlob(res,'image/png'));if(!blob)throw new Error('Could not create report image');blobs.push(blob);
  }
  return blobs;
