@@ -9007,6 +9007,65 @@ html:root body #appDateTime#appDateTime>button.pdk-dt-toggle.pdk-dt-toggle{width
 html:root body #appDateTime#appDateTime>button.pdk-dt-toggle.pdk-dt-toggle::after{content:"";position:absolute;inset:-9px -10px}
 html.pdk-dt-compact body #appDateTime#appDateTime>button.pdk-dt-toggle.pdk-dt-toggle{top:3px!important;bottom:auto!important}
 </style>
+<style id="pdk-smooth-nav-style">
+#pageContent.pdk-page-in{animation:pdkPageIn .18s ease-out}
+@keyframes pdkPageIn{from{opacity:0}to{opacity:1}}
+button,[role="button"]{touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){#pageContent.pdk-page-in{animation:none}}
+</style>
+<script id="pdk-smooth-nav">
+(function(){
+ if(typeof go!=='function')return;
+ var stack=[],armed=0,skipping=false,restoring=false,scrolls={},queued=false;
+ var LAYERS='#pdkOwnerMobileMorePanel.open,#pdkStaffMobileMorePanel.open,#side.open,[class*="modal"].open,[id$="Modal"].open';
+ function signedOut(){var a=document.getElementById('authScreen');return !!a&&getComputedStyle(a).display!=='none'}
+ function closer(el){
+  if(el.id==='side')return function(){el.classList.remove('open');var s=document.getElementById('shade');if(s)s.classList.remove('open')};
+  var list=el.querySelectorAll('button,[data-close]');
+  for(var i=0;i<list.length;i++){var b=list[i];
+   if(/close|cancel/i.test(b.id+' '+b.className)||b.hasAttribute('data-close')||/^\s*(×|✕|close|cancel)\s*$/i.test(b.textContent))return (function(x){return function(){x.click()}})(b)}
+  return null;
+ }
+ function layers(){return [].filter.call(document.querySelectorAll(LAYERS),function(el){return closer(el)})}
+ function sync(){
+  queued=false;
+  if(signedOut()){stack.length=0;return}
+  var want=stack.length+layers().length;
+  while(armed<want){history.pushState({pdk:++armed},'')}
+ }
+ function later(){if(!queued){queued=true;setTimeout(sync,0)}}
+ function fade(){var c=document.getElementById('pageContent');if(!c)return;c.classList.remove('pdk-page-in');void c.offsetWidth;c.classList.add('pdk-page-in')}
+ var original=go;
+ window.go=function(p){
+  var from=page,y=window.scrollY;
+  var result=original.apply(this,arguments);
+  if(page!==from){
+   scrolls[from]=y;
+   if(!restoring){
+    if(stack[stack.length-1]===page)stack.pop();else{stack.push(from);if(stack.length>8)stack.shift()}
+    window.scrollTo(0,0);
+   }
+   fade();
+  }
+  later();return result;
+ };
+ window.addEventListener('popstate',function(){
+  if(skipping){skipping=false;}
+  if(armed>0)armed--;
+  if(signedOut())return;
+  var open=layers();
+  if(open.length){closer(open[open.length-1])();later();return}
+  if(stack.length){
+   var to=stack.pop();restoring=true;
+   try{window.go(to)}finally{restoring=false}
+   var y=scrolls[to]||0;requestAnimationFrame(function(){window.scrollTo(0,y)});
+   return;
+  }
+  skipping=true;history.back();
+ });
+ new MutationObserver(later).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
