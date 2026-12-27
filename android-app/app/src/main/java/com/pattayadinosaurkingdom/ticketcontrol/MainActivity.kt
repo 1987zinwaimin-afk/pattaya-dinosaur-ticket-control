@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.ContentValues
+import android.content.ClipData
 import android.provider.MediaStore
 import android.util.Base64
 import android.webkit.JavascriptInterface
@@ -92,13 +93,33 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 try {
                     val bytes = Base64.decode(base64, Base64.DEFAULT)
-                    val file = File(cacheDir, filename)
-                    file.writeBytes(bytes)
-                    val uri = FileProvider.getUriForFile(this@MainActivity, "${packageName}.fileprovider", file)
+                    val safeName = File(filename).name.ifBlank { "ticket-report.png" }
+                    val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        // Share through MediaStore on Android 10+; this avoids relying on
+                        // FileProvider metadata in installed APK variants.
+                        val values = ContentValues().apply {
+                            put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                            put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                            put(MediaStore.MediaColumns.IS_PENDING, 1)
+                        }
+                        val mediaUri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                            ?: throw IllegalStateException("Could not prepare report for sharing")
+                        contentResolver.openOutputStream(mediaUri)?.use { it.write(bytes) }
+                            ?: throw IllegalStateException("Could not write report for sharing")
+                        val completed = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+                        contentResolver.update(mediaUri, completed, null, null)
+                        mediaUri
+                    } else {
+                        val file = File(cacheDir, safeName)
+                        file.writeBytes(bytes)
+                        FileProvider.getUriForFile(this@MainActivity, "${packageName}.fileprovider", file)
+                    }
                     val intent = Intent(Intent.ACTION_SEND).apply {
                         type = mimeType
                         putExtra(Intent.EXTRA_STREAM, uri)
                         putExtra(Intent.EXTRA_TITLE, title)
+                        clipData = ClipData.newUri(contentResolver, title, uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
                     startActivity(Intent.createChooser(intent, title))
