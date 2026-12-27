@@ -7337,20 +7337,12 @@ function renderSettings(){
      '<div class="owner-settings-fields"><div class="owner-settings-field"><label for="ownerSettingsLanguage">Language / ภาษา / ဘာသာစကား</label><select id="ownerSettingsLanguage" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option><option value="my">မြန်မာ</option></select></div>'+
      '<div class="owner-settings-field"><label for="ownerSettingsTheme">Display theme</label><select id="ownerSettingsTheme" aria-label="Display theme">'+themeOptions.map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select></div></div></section>'+
     (owner?'<section class="panel owner-settings-card owner-settings-password"><div class="owner-settings-card-heading"><span class="owner-settings-icon">🔐</span><div><h3>Change Owner Login Password</h3><p>Update the password used for this Owner account</p></div></div><form id="ownerChangePasswordForm" class="owner-settings-inner" autocomplete="off"><label for="ownerCurrentPassword">Current password</label><input id="ownerCurrentPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Enter current password"><label for="ownerNewPassword">New password</label><input id="ownerNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"><label for="ownerConfirmNewPassword">Confirm new password</label><input id="ownerConfirmNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter new password again"><button type="submit" class="gold owner-settings-save" id="ownerChangePasswordSubmit">Change login password</button><p id="ownerChangePasswordStatus" class="subtle owner-settings-status" role="status" aria-live="polite"></p><p class="owner-settings-note">For security, your current password will be verified before the new password is saved. Your Owner account will remain signed in.</p></form></section>':'')+
-    (owner?'<section class="panel owner-settings-card owner-settings-notifications"><div class="owner-settings-card-heading"><span class="owner-settings-icon">🔔</span><div><h3>Notification Centre</h3><p>Manage Owner device alerts, sound and Thai voice in one place</p></div></div>'+
-     '<div class="owner-settings-inner"><label for="ownerNotifySound">Notification sound</label><select id="ownerNotifySound"><option value="bell">🔔 Bell — Classic</option><option value="ding">🔔 Ding — Short</option><option value="alert">🚨 Alert — Double tone</option></select>'+
-     '<div class="owner-settings-action-row"><button type="button" id="ownerTestNotifySound">▶ Test notification sound</button></div>'+
-     '<div class="owner-settings-voice"><label class="owner-settings-check"><input id="ownerThaiVoiceEnabled" type="checkbox"> <span><b>Enable Thai voice announcement</b><small>Play the Thai announcement for supported notifications</small></span></label>'+
-     '<div class="owner-settings-thai-phrase">เฮียเข้าไปในสวนแล้ว</div><label for="ownerThaiVoiceSelect">Thai voice selection</label><select id="ownerThaiVoiceSelect"></select>'+
-     '<div class="owner-settings-action-row"><button type="button" id="ownerTestThaiVoice">▶ Test Thai voice</button><button type="button" id="ownerRefreshThaiVoices">↻ Refresh voices</button></div></div>'+
-     '<button type="button" class="gold owner-settings-save" id="ownerSaveNotifyPrefs">Save notification settings</button><p id="ownerNotifySaved" class="subtle owner-settings-status" role="status" style="display:none"></p>'+
-     '<p class="owner-settings-note">Custom sound and Thai speech work while the Owner website is open. When the app is closed, Android/iOS uses the system notification sound configured in phone settings.</p></div></section>':'')+
-    (owner?'<section class="owner-settings-section owner-settings-access">'+renderStaffSiteAccessCardHtml()+'</section>':'')+
+        (owner?'<section class="owner-settings-section owner-settings-access">'+renderStaffSiteAccessCardHtml()+'</section>':'')+
     (owner?'<section class="owner-settings-section owner-settings-subscription">'+renderStaffSubscriptionCardHtml()+'</section>':'')+
     (owner?'<section class="owner-settings-section owner-settings-event">'+renderEventLocationsSettingsHtml()+'</section>':'')+
     '<section class="panel owner-settings-card owner-settings-backup"><div class="owner-settings-card-heading"><span class="owner-settings-icon">🗃️</span><div><h3>Data Backup</h3><p>Export a copy of the current ticket records</p></div></div><button type="button" class="gold" id="ownerExportBackup">Export ticket backup (JSON)</button></section>'+
    '</div>';
-  if(owner){bindEventLocationManager();bindOwnerNotificationSettings();bindOwnerStaffSiteAccessControl();bindOwnerStaffSubscription();}
+  if(owner){bindEventLocationManager();bindOwnerStaffSiteAccessControl();bindOwnerStaffSubscription();}
   const language=root.querySelector('#ownerSettingsLanguage');
   const themeSelect=root.querySelector('#ownerSettingsTheme');
   if(language){language.value=lang;language.addEventListener('change',()=>{lang=language.value;localStorage.setItem('tctl-lang',lang);render(true);applyUILanguage()});}
@@ -10847,7 +10839,7 @@ button,[role="button"]{touch-action:manipulation}
  new MutationObserver(later).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 })();
 </script>
-<script src="/alarm-center.js?v=20261227-1" defer></script>
+<script src="/alarm-center.js?v=20261227-2" defer></script>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
