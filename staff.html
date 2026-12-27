@@ -4248,14 +4248,9 @@ async function buildTrainReportZip(files){
  return new Blob(parts,{type:'application/zip'});
 }
 async function saveTrainReportPageToPhone(blob,filename){
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;a.download=filename;a.style.display='none';
- document.body.appendChild(a);
- a.click();
- a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),120000);
- return 'download';
+ if(typeof window.__pdkNativeReportSave==='function'){await window.__pdkNativeReportSave(blob,filename);return 'native'}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();
+ setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);return 'download';
 }
 async function openTrainReportSaveModal(){
  let pages;
@@ -6593,12 +6588,39 @@ async function createReportBlob(list,titleText,periodLabel){
  try{const dataUrl=canvas.toDataURL('image/png');const response=await fetch(dataUrl);const fallback=await response.blob();if(fallback&&fallback.size)return fallback}catch(e){}
  throw new Error('Could not export the report image on this phone. Please reduce the number of visible ticket records or update Chrome.');
 }
-async function saveReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ticket-report-'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){alert('Could not save report image: '+(e.message||e))}}
-async function shareReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const file=new File([blob], 'ticket-report-'+new Date().toISOString().slice(0,10)+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:titleText||(lang==='th'?'รายงานตั๋ว':'Ticket Report')});return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.')}catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e))}}
-function downloadReportBlob(blob,filename){return new Promise((resolve,reject)=>{try{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);resolve(true)},60000);setTimeout(()=>{if(a.isConnected)a.remove()},1000)}catch(e){reject(e)}})}
+async function saveReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);const filename='ticket-report-'+new Date().toISOString().slice(0,10)+'.png';await pdkSaveReportBlob(blob,filename);return true}catch(e){alert('Could not save report image: '+(e.message||e));return false}}
+async function shareReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);const filename='ticket-report-'+new Date().toISOString().slice(0,10)+'.png';await pdkShareReportBlob(blob,filename,periodLabel?titleText+' · '+periodLabel:titleText);return true}catch(e){if(e.name==='AbortError')return false;alert('Could not share report image: '+(e.message||e));return false}}
+function downloadReportBlob(blob,filename){return pdkSaveReportBlob(blob,filename)}
 async function runReportButtonAction(button,task,loadingLabel,successLabel){if(window.PDKButtonFeedback&&typeof window.PDKButtonFeedback.run==='function')return window.PDKButtonFeedback.run(button,task,{loading:loadingLabel,success:successLabel});if(!button||button.dataset.reportBusy==='1')return false;const original=button.innerHTML;button.dataset.reportBusy='1';button.disabled=true;button.textContent=loadingLabel||'Preparing…';try{const result=await task();if(result===false){button.innerHTML=original;return false;}button.textContent=successLabel||'✓ Done';button.dataset.reportBusy='';setTimeout(()=>{button.innerHTML=original;button.disabled=false;delete button.dataset.reportBusy},1300);return true}catch(error){button.innerHTML=original;throw error}finally{if(button.dataset.reportBusy==='1'){button.disabled=false;delete button.dataset.reportBusy}}}
-async function saveReport(){try{const list=dep()?departmentTickets():tickets;const blob=await createReportBlob(list,dep()?dep().en:'All Ticket Departments');if(!blob||!blob.size)throw new Error('The report image is empty. Please try again.');const filename=(dep()?page:'all')+'-ticket-report-'+new Date().toISOString().slice(0,10)+'.png';await downloadReportBlob(blob,filename);alert('Report image prepared. Check your Downloads folder.');return true}catch(e){alert('Could not save report image: '+(e.message||e));return false}}
-async function shareReport(){try{const list=dep()?departmentTickets():tickets;const blob=await createReportBlob(list,dep()?dep().en:'All Ticket Departments');if(!blob||!blob.size)throw new Error('The report image is empty. Please try again.');const filename=(dep()?page:'all')+'-ticket-report-'+new Date().toISOString().slice(0,10)+'.png';const file=new File([blob],filename,{type:'image/png'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Ticket Report'});return}catch(shareError){if(shareError.name==='AbortError')return false;console.warn('Native share was unavailable; downloading report instead.',shareError)}}await downloadReportBlob(blob,filename);alert('This phone could not open the share sheet, so the report image was downloaded. Open it from Downloads to share it.');return true}catch(e){if(e.name==='AbortError')return false;alert('Could not share report image: '+(e.message||e));return false}}
+async function pdkSaveReportBlob(blob,filename){
+ if(!blob||!blob.size)throw new Error('The report image is empty. Please try again.');
+ if(typeof window.__pdkNativeReportSave==='function'){await window.__pdkNativeReportSave(blob,filename);return true}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();
+ setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);return true
+}
+async function pdkShareReportBlob(blob,filename,title){
+ if(!blob||!blob.size)throw new Error('The report image is empty. Please try again.');
+ const file=new File([blob],filename,{type:blob.type||'image/png'});
+ if(typeof window.__pdkNativeReportShare==='function'){await window.__pdkNativeReportShare(file,title);return true}
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:title||'Ticket Report'});return true}
+ await pdkSaveReportBlob(blob,filename);alert('Report image downloaded. Open it from Downloads to share it.');return true
+}
+async function saveReport(){
+ try{
+  const list=dep()?departmentTickets():tickets;
+  const blob=await createReportBlob(list,dep()?dep().en:'All Ticket Departments');
+  const filename=(dep()?page:'all')+'-ticket-report-'+new Date().toISOString().slice(0,10)+'.png';
+  await pdkSaveReportBlob(blob,filename);alert('Report image saved. Check Downloads.');return true;
+ }catch(e){alert('Could not save report image: '+(e.message||e));return false}
+}
+async function shareReport(){
+ try{
+  const list=dep()?departmentTickets():tickets;
+  const blob=await createReportBlob(list,dep()?dep().en:'All Ticket Departments');
+  const filename=(dep()?page:'all')+'-ticket-report-'+new Date().toISOString().slice(0,10)+'.png';
+  await pdkShareReportBlob(blob,filename,'Ticket Report');return true;
+ }catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e));return false}
+}
 
 async function renderPayroll(){
  const root=document.getElementById('pageContent');

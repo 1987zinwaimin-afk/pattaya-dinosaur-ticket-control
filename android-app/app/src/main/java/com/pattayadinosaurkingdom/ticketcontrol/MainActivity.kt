@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.ContentValues
+import android.content.ClipData
 import android.provider.MediaStore
 import android.util.Base64
 import android.webkit.JavascriptInterface
@@ -64,15 +65,7 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 try {
                     val bytes = Base64.decode(base64, Base64.DEFAULT)
-                    val values = ContentValues().apply {
-                        put(MediaStore.Downloads.DISPLAY_NAME, filename)
-                        put(MediaStore.Downloads.MIME_TYPE, mimeType)
-                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-                    }
-                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                        ?: throw IllegalStateException("Could not create Downloads file")
-                    contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                        ?: throw IllegalStateException("Could not write report")
+                    writeReportToDownloads(bytes, filename, mimeType)
                     Toast.makeText(this@MainActivity, "Report saved to Downloads.", Toast.LENGTH_LONG).show()
                 } catch (e: Exception) {
                     Toast.makeText(this@MainActivity, "Could not save report: ${e.message}", Toast.LENGTH_LONG).show()
@@ -92,13 +85,13 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 try {
                     val bytes = Base64.decode(base64, Base64.DEFAULT)
-                    val file = File(cacheDir, filename)
-                    file.writeBytes(bytes)
-                    val uri = FileProvider.getUriForFile(this@MainActivity, "${packageName}.fileprovider", file)
+                    val uri = writeReportToDownloads(bytes, filename, mimeType)
+                    val safeMime = mimeType.takeIf { it.contains("/") } ?: "image/png"
                     val intent = Intent(Intent.ACTION_SEND).apply {
-                        type = mimeType
+                        type = safeMime
                         putExtra(Intent.EXTRA_STREAM, uri)
                         putExtra(Intent.EXTRA_TITLE, title)
+                        clipData = ClipData.newUri(contentResolver, title, uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
                     startActivity(Intent.createChooser(intent, title))
@@ -107,6 +100,47 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun writeReportToDownloads(bytes: ByteArray, filename: String, mimeType: String): Uri {
+        val safeName = filename.substringAfterLast('/').substringAfterLast('\\')
+            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .ifBlank { "ticket-report.png" }
+        val safeMime = mimeType.takeIf { it.contains("/") } ?: "image/png"
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                put(MediaStore.Downloads.MIME_TYPE, safeMime)
+                put(
+                    MediaStore.Downloads.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS + "/Pattaya Dinosaur Kingdom"
+                )
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: throw IllegalStateException("Could not create the report in Downloads")
+            try {
+                contentResolver.openOutputStream(uri, "w")?.use { it.write(bytes) }
+                    ?: throw IllegalStateException("Could not write the report image")
+                val ready = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+                contentResolver.update(uri, ready, null, null)
+                return uri
+            } catch (error: Exception) {
+                contentResolver.delete(uri, null, null)
+                throw error
+            }
+        }
+
+        // Older Android versions share through the app's private cache directory.
+        val reportDir = File(cacheDir, "reports").apply { mkdirs() }
+        val reportFile = File(reportDir, safeName)
+        reportFile.writeBytes(bytes)
+        return FileProvider.getUriForFile(
+            this,
+            "${packageName}.fileprovider",
+            reportFile
+        )
     }
 
     private val filePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -289,6 +323,20 @@ class MainActivity : ComponentActivity() {
                   return btoa(binary);
                 });
               }
+              window.__pdkNativeReportSave = function(blob, filename) {
+                if (!window.PDKAndroid || !blob) return Promise.reject(new Error('Android report bridge is unavailable.'));
+                return toBase64(blob).then(function(data) {
+                  window.PDKAndroid.saveReport(data, filename || 'ticket-report.png', blob.type || 'image/png');
+                  return true;
+                });
+              };
+              window.__pdkNativeReportShare = function(file, title) {
+                if (!window.PDKAndroid || !file) return Promise.reject(new Error('Android report bridge is unavailable.'));
+                return toBase64(file).then(function(data) {
+                  window.PDKAndroid.shareReport(data, file.name || 'ticket-report.png', file.type || 'image/png', title || 'Ticket Report');
+                  return true;
+                });
+              };
               document.addEventListener('click', function(event) {
                 var a = event.target && event.target.closest ? event.target.closest('a[download]') : null;
                 if (!a || !a.href || a.href.indexOf('blob:') !== 0 || !window.PDKAndroid) return;
@@ -306,10 +354,7 @@ class MainActivity : ComponentActivity() {
                 }});
                 Object.defineProperty(navigator, 'share', { configurable: true, value: function(data) {
                   if (!data || !data.files || data.files.length !== 1) return Promise.reject(new Error('Only one report image can be shared at a time.'));
-                  var file = data.files[0];
-                  return toBase64(file).then(function(encoded) {
-                    window.PDKAndroid.shareReport(encoded, file.name || 'ticket-report.png', file.type || 'image/png', data.title || 'Ticket Report');
-                  });
+                  return window.__pdkNativeReportShare(data.files[0], data.title || 'Ticket Report');
                 }});
               } catch (e) { console.warn('Native report sharing setup failed', e); }
             })();
