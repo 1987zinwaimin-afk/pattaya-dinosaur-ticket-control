@@ -1,4 +1,4 @@
-const CACHE_NAME='dino-staff-shell-v37';
+const CACHE_NAME='dino-staff-shell-v38';
 const APP_SHELL=['/staff-manifest.json','/notification-logo.svg','/staff-offline.html'];
 // v34: activates the latest production app shell and clears older shell caches.
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).catch(()=>{}));self.skipWaiting()});
@@ -72,7 +72,7 @@ self.addEventListener('push',event=>{
      const path=new URL(appClient.url).pathname;
      const isOwnerApp=path==='/'||path.endsWith('/index.html');
      const isNormalStaffApp=path.endsWith('/staff.html');
-     if(isOwnerApp||isNormalStaffApp)appClient.postMessage({type:'STAFF_EMERGENCY_VOICE',event_type:'emergency_alarm',body:options.body});
+     if(isOwnerApp||isNormalStaffApp){appClient.postMessage({type:'STAFF_EMERGENCY_VOICE',event_type:'emergency_alarm',body:options.body});appClient.postMessage({type:'PDK_ALARM_OPEN',event_type:data.event_type,alarm_id:data.alarm_id||null,body:data.body||''});}
     }
    }catch(voiceError){console.warn('Could not relay emergency voice alert to Owner/Normal Staff pages:',voiceError)}
   }
@@ -89,7 +89,7 @@ self.addEventListener('notificationclick',event=>{
  const isChat=data.event_type==='chat_message';
  const isStaffRestored=data.event_type==='staff_site_reopened';
  const baseTarget=(data.url||self.location.origin+'/');
- const target=isAck?(baseTarget+(baseTarget.includes('?')?'&':'?')+'pdk_alarm_ack='+encodeURIComponent(data.alarm_id)):(isEmergency||isChat||isStaffRestored?self.location.origin+'/staff.html':baseTarget);
+ const target=isAck?(baseTarget+(baseTarget.includes('?')?'&':'?')+'pdk_alarm_ack='+encodeURIComponent(data.alarm_id)):(isChat||isStaffRestored?self.location.origin+'/staff.html':baseTarget);
  event.waitUntil((async()=>{
   const clientsList=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   for(const client of clientsList){
