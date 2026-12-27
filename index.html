@@ -7042,10 +7042,10 @@ async function sendOwnerEmergencyAlarm(button){
  const btn=button||document.getElementById('ownerEmergencyAlarmHeader');
  if(btn){btn.disabled=true;btn.textContent='…';}
  try{
-  const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'emergency_alarm',message:'The boss has entered the park.\nเฮียเข้าไปในสวนแล้ว'}});
+  const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'emergency_alarm',message:'The boss has entered the park.\nเฮียเข้าไปในสวนแล้ว',language:document.getElementById('language')?.value||'en'}});
   if(error)throw error;
   if(!data||!data.ok)throw new Error(data?.message||'No Normal Staff web-push device accepted the alarm.');
-  await window.showEmergencyAlarmDialog({mode:'success',title:'Alarm sent successfully',message:'Your emergency alarm has been sent.',details:'Web notifications: '+data.sent+' / '+data.subscriptions+'\nFailed: '+Number(data.failed||0)+'\nOwner will not receive their own alarm.'});
+  await window.showEmergencyAlarmDialog({mode:'success',title:'Alarm sent successfully',message:'Your emergency alarm has been sent.',details:'Delivered: '+data.delivered+' / '+data.registered+'\nFailed: '+Number(data.failed||0)+'\nOwner will not receive their own alarm.'});
  }catch(e){await window.showEmergencyAlarmDialog({mode:'error',title:'Alarm could not be sent',message:e.message||String(e)})}
  finally{if(btn){btn.disabled=false;btn.textContent='🚨';}}
 }
@@ -7332,25 +7332,17 @@ function renderSettings(){
   const owner=currentRole==='owner';
   root.innerHTML=
    '<div class="owner-settings-page">'+
-    '<header class="owner-settings-heading"><div class="owner-settings-heading-icon">⚙️</div><div><h2>Settings</h2><p>Manage your account, notifications and Staff access</p></div></header>'+
+    '<header class="owner-settings-heading"><div class="owner-settings-heading-icon">⚙️</div><div><h2>Settings</h2><p>Manage your account and Staff access</p></div></header>'+
     '<section class="panel owner-settings-card owner-settings-preferences"><div class="owner-settings-card-heading"><span class="owner-settings-icon">🎨</span><div><h3>General Preferences</h3><p>Language and display appearance</p></div></div>'+
      '<div class="owner-settings-fields"><div class="owner-settings-field"><label for="ownerSettingsLanguage">Language / ภาษา / ဘာသာစကား</label><select id="ownerSettingsLanguage" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option><option value="my">မြန်မာ</option></select></div>'+
      '<div class="owner-settings-field"><label for="ownerSettingsTheme">Display theme</label><select id="ownerSettingsTheme" aria-label="Display theme">'+themeOptions.map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select></div></div></section>'+
     (owner?'<section class="panel owner-settings-card owner-settings-password"><div class="owner-settings-card-heading"><span class="owner-settings-icon">🔐</span><div><h3>Change Owner Login Password</h3><p>Update the password used for this Owner account</p></div></div><form id="ownerChangePasswordForm" class="owner-settings-inner" autocomplete="off"><label for="ownerCurrentPassword">Current password</label><input id="ownerCurrentPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Enter current password"><label for="ownerNewPassword">New password</label><input id="ownerNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"><label for="ownerConfirmNewPassword">Confirm new password</label><input id="ownerConfirmNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter new password again"><button type="submit" class="gold owner-settings-save" id="ownerChangePasswordSubmit">Change login password</button><p id="ownerChangePasswordStatus" class="subtle owner-settings-status" role="status" aria-live="polite"></p><p class="owner-settings-note">For security, your current password will be verified before the new password is saved. Your Owner account will remain signed in.</p></form></section>':'')+
-    (owner?'<section class="panel owner-settings-card owner-settings-notifications"><div class="owner-settings-card-heading"><span class="owner-settings-icon">🔔</span><div><h3>Notification Centre</h3><p>Manage Owner device alerts, sound and Thai voice in one place</p></div></div>'+
-     '<div class="owner-settings-inner"><label for="ownerNotifySound">Notification sound</label><select id="ownerNotifySound"><option value="bell">🔔 Bell — Classic</option><option value="ding">🔔 Ding — Short</option><option value="alert">🚨 Alert — Double tone</option></select>'+
-     '<div class="owner-settings-action-row"><button type="button" id="ownerTestNotifySound">▶ Test notification sound</button></div>'+
-     '<div class="owner-settings-voice"><label class="owner-settings-check"><input id="ownerThaiVoiceEnabled" type="checkbox"> <span><b>Enable Thai voice announcement</b><small>Play the Thai announcement for supported notifications</small></span></label>'+
-     '<div class="owner-settings-thai-phrase">เฮียเข้าไปในสวนแล้ว</div><label for="ownerThaiVoiceSelect">Thai voice selection</label><select id="ownerThaiVoiceSelect"></select>'+
-     '<div class="owner-settings-action-row"><button type="button" id="ownerTestThaiVoice">▶ Test Thai voice</button><button type="button" id="ownerRefreshThaiVoices">↻ Refresh voices</button></div></div>'+
-     '<button type="button" class="gold owner-settings-save" id="ownerSaveNotifyPrefs">Save notification settings</button><p id="ownerNotifySaved" class="subtle owner-settings-status" role="status" style="display:none"></p>'+
-     '<p class="owner-settings-note">Custom sound and Thai speech work while the Owner website is open. When the app is closed, Android/iOS uses the system notification sound configured in phone settings.</p></div></section>':'')+
-    (owner?'<section class="owner-settings-section owner-settings-access">'+renderStaffSiteAccessCardHtml()+'</section>':'')+
+        (owner?'<section class="owner-settings-section owner-settings-access">'+renderStaffSiteAccessCardHtml()+'</section>':'')+
     (owner?'<section class="owner-settings-section owner-settings-subscription">'+renderStaffSubscriptionCardHtml()+'</section>':'')+
     (owner?'<section class="owner-settings-section owner-settings-event">'+renderEventLocationsSettingsHtml()+'</section>':'')+
     '<section class="panel owner-settings-card owner-settings-backup"><div class="owner-settings-card-heading"><span class="owner-settings-icon">🗃️</span><div><h3>Data Backup</h3><p>Export a copy of the current ticket records</p></div></div><button type="button" class="gold" id="ownerExportBackup">Export ticket backup (JSON)</button></section>'+
    '</div>';
-  if(owner){bindEventLocationManager();bindOwnerNotificationSettings();bindOwnerStaffSiteAccessControl();bindOwnerStaffSubscription();}
+  if(owner){bindEventLocationManager();bindOwnerStaffSiteAccessControl();bindOwnerStaffSubscription();}
   const language=root.querySelector('#ownerSettingsLanguage');
   const themeSelect=root.querySelector('#ownerSettingsTheme');
   if(language){language.value=lang;language.addEventListener('change',()=>{lang=language.value;localStorage.setItem('tctl-lang',lang);render(true);applyUILanguage()});}
@@ -10847,6 +10839,7 @@ button,[role="button"]{touch-action:manipulation}
  new MutationObserver(later).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 })();
 </script>
+<script src="/alarm-center.js?v=20261227-3" defer></script>
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
@@ -12214,7 +12207,7 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
  },true);
  function inject(){
   const root=document.getElementById('pageContent');
-  if(!root||root.dataset.uiPage!=='settings'||root.querySelector('#pdkButtonFeedbackSettings'))return;
+  const host=document.getElementById('acButtonFeedbackHost');if(!host||document.getElementById('pdkButtonFeedbackSettings'))return;
   const lang=(localStorage.getItem('tctl-lang')||'en').toLowerCase();
   const copy={
    en:{title:'Button Feedback',desc:'Choose whether buttons give a short sound and vibration when tapped.',sound:'Button sound',soundDesc:'Play a soft click sound when you tap buttons.',vibration:'Button vibration',vibrationDesc:'Give a short vibration when you tap buttons (supported devices only).',test:'Test feedback',note:'Saved on this device for this account. Vibration depends on your phone and browser support.'},
@@ -12245,14 +12238,10 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
   const test=document.createElement('button');test.type='button';test.textContent='▶ '+t.test;test.style.cssText='min-height:42px;padding:9px 13px;border:1px solid #e9c36f;border-radius:10px;background:linear-gradient(135deg,#fff0b5,#ffd05c);color:#17283d;font-weight:800';
   const note=document.createElement('p');note.textContent=t.note;note.style.cssText='margin:9px 0 0;font-size:11px;line-height:1.5;color:#afc4d9';
   section.append(heading,makeToggle('pdkButtonSound',t.sound,t.soundDesc,prefs.sound),makeToggle('pdkButtonVibration',t.vibration,t.vibrationDesc,prefs.vibration),test,note);
-  const first=root.firstElementChild;
-  if(first)first.insertAdjacentElement('afterend',section);else root.appendChild(section);
+  host.appendChild(section);
  }
- const root=document.getElementById('pageContent');
- if(root){
-  new MutationObserver(inject).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ui-page']});
-  inject();
- }
+ const observerRoot=document.documentElement;
+ if(observerRoot){new MutationObserver(inject).observe(observerRoot,{childList:true,subtree:true});inject();}
  document.addEventListener('DOMContentLoaded',inject,{once:true});
 })();
 </script>
@@ -12264,7 +12253,7 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
 #pdkDateTimeDock #appDateTime #pdkOwnerNormalVideoToggle,
 #pdkDateTimeDock #appDateTime #pdkVideoAdjustButton{display:none!important}
 #pdkDateTimeDock .pdk-datetime-controlbar #pdkOwnerDateTimeSoundToggle{display:none!important}
-#pdkFestivalCalendarVideoControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+#pdkFestivalCalendarVideoControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
 #pdkFestivalCalendarVideoControls .pdk-fc-video-control{min-width:0;min-height:40px;padding:8px 7px;border-radius:11px;border:1px solid rgba(226,194,125,.42);background:linear-gradient(135deg,rgba(22,49,73,.96),rgba(10,27,45,.96));color:#fff;font-size:11px;line-height:1.2;font-weight:800;white-space:normal;box-shadow:0 4px 12px rgba(0,0,0,.16)}
 #pdkFestivalCalendarVideoControls .pdk-fc-video-control:disabled{opacity:.45;cursor:not-allowed}
 #pdkFestivalCalendarVideoControls .pdk-fc-video-control.is-off{border-color:rgba(100,220,175,.48);color:#9df0cb}
@@ -12287,18 +12276,14 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
    panel.setAttribute('aria-label','Date-Time video controls');
    const adjust=document.createElement('button');adjust.type='button';adjust.className='pdk-fc-video-control';adjust.id='pdkFestivalCalendarAdjustVideo';adjust.textContent='⚙ Adjust video';
    const toggle=document.createElement('button');toggle.type='button';toggle.className='pdk-fc-video-control';toggle.id='pdkFestivalCalendarVideoToggle';
-   const sound=document.createElement('button');sound.type='button';sound.className='pdk-fc-video-control';sound.id='pdkFestivalCalendarSoundToggle';
-   panel.setAttribute('data-no-translate','');panel.append(adjust,toggle,sound);calendar.insertBefore(panel,calendar.firstChild);
+   panel.setAttribute('data-no-translate','');panel.append(adjust,toggle);calendar.insertBefore(panel,calendar.firstChild);
    adjust.addEventListener('click',()=>document.getElementById('pdkVideoAdjustButton')?.click());
    toggle.addEventListener('click',()=>document.getElementById('pdkOwnerNormalVideoToggle')?.click());
-   sound.addEventListener('click',()=>document.getElementById('pdkOwnerDateTimeSoundToggle')?.click());
   }
   const originalToggle=document.getElementById('pdkOwnerNormalVideoToggle');
   const originalAdjust=document.getElementById('pdkVideoAdjustButton');
-  const originalSound=document.getElementById('pdkOwnerDateTimeSoundToggle');
   const toggle=panel.querySelector('#pdkFestivalCalendarVideoToggle');
   const adjust=panel.querySelector('#pdkFestivalCalendarAdjustVideo');
-  const sound=panel.querySelector('#pdkFestivalCalendarSoundToggle');
   let off=false;try{off=localStorage.getItem('pdk-owner-normal-day-video-v1')==='off'}catch(_){}
   const toggleLabel=off?'▶ Video OFF':'⏸ Video ON';if(toggle.textContent!==toggleLabel)toggle.textContent=toggleLabel;
   toggle.classList.toggle('is-off',off);
@@ -12306,12 +12291,7 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
   toggle.disabled=!originalToggle;
   adjust.disabled=!originalAdjust;
   adjust.title=originalAdjust?'Adjust the Date-Time festival video':'No festival video is currently available to adjust';
-  const soundOn=!!originalSound?.classList.contains('is-on');
-  const soundLabel=originalSound?.textContent||'🔇 Sound OFF';if(sound.textContent!==soundLabel)sound.textContent=soundLabel;
-  sound.classList.toggle('is-on',soundOn);
-  sound.setAttribute('aria-pressed',soundOn?'true':'false');
-  sound.disabled=!originalSound;
-  sound.title=soundOn?'Turn Date-Time video sound off':'Turn Date-Time video sound on';
+
  }
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(sync)}
  function start(){

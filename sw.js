@@ -1,4 +1,4 @@
-const CACHE_NAME='dino-staff-shell-v37';
+const CACHE_NAME='dino-staff-shell-v39';
 const APP_SHELL=['/staff-manifest.json','/notification-logo.svg','/staff-offline.html'];
 // v34: activates the latest production app shell and clears older shell caches.
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).catch(()=>{}));self.skipWaiting()});
@@ -35,46 +35,19 @@ self.addEventListener('push',event=>{
     }
    }catch(voiceError){console.warn('Could not relay Team Chat notification to open app:',voiceError)}
   }
-  if(data.event_type==='emergency_alarm'){
-   // Keep the sender's name, but never expose role, department, or Staff ID.
-   const rawTitle=String(data.title||title||'').trim();
-   const clean=value=>String(value||'').replace(/\s*[·|—-]\s*(?:(?:Owner|Staff|Teen)\b.*|ID\s*[:#-]?.*)$/i,'').trim();
-   const parts=rawTitle.split(/\s*[·|—]\s*/).map(part=>part.trim()).filter(Boolean);
-   const prefix=(parts[0]||'').replace(/^🚨\s*/,'').trim();
-   const suppliedName=String(data.sender_name||data.display_name||'').trim();
-   let senderName='';
-   if(/^Alarm$/i.test(prefix)) senderName=clean(parts[1]||suppliedName);
-   else if(parts.length>1) senderName=clean(parts[1]);
-   else senderName=clean(suppliedName);
-   title=senderName?'🚨 Alarm · '+senderName:'🚨 Alarm';
-  }
-  const isChat=data.event_type==='chat_message';
-  const chatSender=String(data.sender_name||'Team member').trim().slice(0,80);
-  const chatMessage=String(data.body||data.message||'New message').trim().slice(0,220);
-  const options={
-   body:isChat?'💬 TEAM CHAT\n'+chatSender+': '+chatMessage:(data.body||'A staff member activity was recorded.'),
-   icon:data.icon||'/notification-logo.svg',
-   badge:data.badge||'/notification-badge.svg',
-   tag:data.tag||(data.event_type==='emergency_alarm'?'pdk-emergency-alarm-'+Date.now():isChat?'pdk-chat-'+String(data.message_id||Date.now()):'staff-activity-'+Date.now()),
-   renotify:true,
-   timestamp:Number(data.timestamp)||Date.now(),
-   data:{url:data.url||'https://pattaya-dinosaur-ticket-control-eight.vercel.app/',event_type:data.event_type||'login',message_id:data.message_id||null},
-   vibrate:data.event_type==='emergency_alarm'?[1200,300,1200,300,1600,300,1600]:data.event_type==='staff_site_reopened'?[400,150,400,150,800]:isChat?[300,120,300]:[250,100,250],
-   silent:false, // Allow the OS/browser notification channel to play its configured sound.
-   renotify:true,
-   actions:(data.event_type==='emergency_alarm'||isChat||data.event_type==='login')?[{action:'open',title:'Open App'}]:[],
-   requireInteraction:['emergency_alarm','chat_message','login','app_open','staff_site_reopened'].includes(data.event_type)
-  };
-  if(data.event_type==='emergency_alarm'){
+  if(data.event_type==='emergency_alarm'||data.event_type==='pdk_alarm'){
    try{
     const openClients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     for(const appClient of openClients){
      const path=new URL(appClient.url).pathname;
      const isOwnerApp=path==='/'||path.endsWith('/index.html');
      const isNormalStaffApp=path.endsWith('/staff.html');
-     if(isOwnerApp||isNormalStaffApp)appClient.postMessage({type:'STAFF_EMERGENCY_VOICE',event_type:'emergency_alarm',body:options.body});
+     if(isOwnerApp||isNormalStaffApp){
+      if(data.event_type==='emergency_alarm')appClient.postMessage({type:'STAFF_EMERGENCY_VOICE',event_type:'emergency_alarm',body:options.body});
+      appClient.postMessage({type:'PDK_ALARM_OPEN',event_type:data.event_type,alarm_id:data.alarm_id||null,body:data.body||''});
+     }
     }
-   }catch(voiceError){console.warn('Could not relay emergency voice alert to Owner/Normal Staff pages:',voiceError)}
+   }catch(voiceError){console.warn('Could not relay Alarm Centre notification to Owner/Normal Staff pages:',voiceError)}
   }
   try{await self.registration.showNotification(title,options)}
   catch(error){console.error('Could not display staff activity push notification:',error)}
@@ -83,13 +56,13 @@ self.addEventListener('push',event=>{
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
  const data=event.notification.data||{};
- const isEmergency=data.event_type==='emergency_alarm';
+ const isEmergency=data.event_type==='emergency_alarm'||data.event_type==='pdk_alarm';
+ const isAck=event.action==='ack'&&data.alarm_id;
  const isStaffOrigin=self.location.hostname==='pattaya-dinosaur-ticket-control.vercel.app';
  const isChat=data.event_type==='chat_message';
  const isStaffRestored=data.event_type==='staff_site_reopened';
- const target=(isEmergency||isChat||isStaffRestored)
-  ? self.location.origin+'/staff.html'
-  : (data.url||self.location.origin+'/');
+ const baseTarget=(data.url||self.location.origin+'/');
+ const target=isAck?(baseTarget+(baseTarget.includes('?')?'&':'?')+'pdk_alarm_ack='+encodeURIComponent(data.alarm_id)):(isChat||isStaffRestored?self.location.origin+'/staff.html':baseTarget);
  event.waitUntil((async()=>{
   const clientsList=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   for(const client of clientsList){
