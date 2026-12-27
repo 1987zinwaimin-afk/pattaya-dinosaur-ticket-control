@@ -7042,10 +7042,10 @@ async function sendOwnerEmergencyAlarm(button){
  const btn=button||document.getElementById('ownerEmergencyAlarmHeader');
  if(btn){btn.disabled=true;btn.textContent='…';}
  try{
-  const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'emergency_alarm',message:'The boss has entered the park.\nเฮียเข้าไปในสวนแล้ว'}});
+  const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'send_alarm',alarm_type:'emergency',message:'The boss has entered the park.\nเฮียเข้าไปในสวนแล้ว',language:document.getElementById('language')?.value||'en'}});
   if(error)throw error;
   if(!data||!data.ok)throw new Error(data?.message||'No Normal Staff web-push device accepted the alarm.');
-  await window.showEmergencyAlarmDialog({mode:'success',title:'Alarm sent successfully',message:'Your emergency alarm has been sent.',details:'Web notifications: '+data.sent+' / '+data.subscriptions+'\nFailed: '+Number(data.failed||0)+'\nOwner will not receive their own alarm.'});
+  await window.showEmergencyAlarmDialog({mode:'success',title:'Alarm sent successfully',message:'Your emergency alarm has been sent.',details:'Delivered: '+data.delivered+' / '+data.registered+'\nFailed: '+Number(data.failed||0)+'\nOwner will not receive their own alarm.'});
  }catch(e){await window.showEmergencyAlarmDialog({mode:'error',title:'Alarm could not be sent',message:e.message||String(e)})}
  finally{if(btn){btn.disabled=false;btn.textContent='🚨';}}
 }
