@@ -101,13 +101,13 @@ class MainActivity : ComponentActivity() {
                             put(MediaStore.Downloads.DISPLAY_NAME, safeName)
                             put(MediaStore.Downloads.MIME_TYPE, mimeType)
                             put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-                            put(MediaStore.Downloads.IS_PENDING, 1)
+                            put(MediaStore.MediaColumns.IS_PENDING, 1)
                         }
                         val mediaUri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                             ?: throw IllegalStateException("Could not prepare report for sharing")
                         contentResolver.openOutputStream(mediaUri)?.use { it.write(bytes) }
                             ?: throw IllegalStateException("Could not write report for sharing")
-                        val completed = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
+                        val completed = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
                         contentResolver.update(mediaUri, completed, null, null)
                         mediaUri
                     } else {
