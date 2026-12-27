@@ -31,10 +31,19 @@
   const day=d=>{const s=read(DAY_KEY+d);return {slots:(s&&s.slots)||{},off:(s&&s.off)||[]}};
   const shownDate=d=>d.split('-').reverse().join('/');
 
-  /* Chat apps use proportional fonts, so the layout uses blocks and bullets, not padded columns. */
+  function measurer(){
+    try{const c=document.createElement('canvas').getContext('2d');c.font='16px sans-serif';if(c.measureText(' ').width>0)return t=>c.measureText(t).width}catch(e){}
+    return t=>Array.from(t).filter(ch=>!/\p{Mn}/u.test(ch)).reduce((n,ch)=>n+(ch===' '?1:ch==='\u200A'?.3:2),0);
+  }
+
+  /* Chat apps use proportional fonts, so columns are padded by measured width. */
   function text(d){
     const l=layout(),v=day(d),line='━━━━━━━━━━━━';
-    const rows=list=>list.map(r=>'▪️ '+r.name+'\n      '+((v.slots[r.id]||[]).join(', ')||'-'));
+    const width=measurer(),all=[...l.posts,...l.breaks],widest=Math.max(0,...all.map(r=>width(r.name)));
+    /* Pad each label with spaces, then hair spaces, so the colons line up in the phone's chat font. */
+    const pad=name=>{let out=name;const space=width(' '),hair=width('\u200A');let gap=widest-width(name);
+      const n=Math.floor(gap/space);out+=' '.repeat(n);gap-=n*space;if(hair>0)out+='\u200A'.repeat(Math.round(gap/hair));return out};
+    const rows=list=>list.map(r=>'▪️ '+pad(r.name)+'  :  '+((v.slots[r.id]||[]).join(', ')||'-'));
     const off=v.off.length?v.off.map((n,i)=>'   '+(i+1)+') '+n):['   -'];
     return ['📋 สรุปตำแหน่งประจำวัน','ฝ่าย : '+l.department,'วันที่ : '+shownDate(d),line,'👥 ตำแหน่ง',...rows(l.posts),line,'☕ รายงานเวลาพัก',...rows(l.breaks),line,'🏠 พนักงานหยุด ('+v.off.length+')',...off].join('\n');
   }
