@@ -4591,8 +4591,8 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
  }
  #pdkOwnerMobileMoreShade.open{display:block}
  #pdkOwnerMobileMorePanel{
-  position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:77;
-  max-height:min(68dvh,560px);overflow:auto;padding:14px 14px 18px;
+  position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:77;
+  max-height:min(76dvh,640px);overflow:auto;padding:14px 14px 18px;
   background:#0a2037;border:1px solid #294764;border-bottom:0;
   border-radius:18px 18px 0 0;box-shadow:0 -12px 32px #0007
  }
@@ -4600,8 +4600,10 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
  #pdkOwnerMobileMorePanel .pdk-more-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px;color:#f4ca70;font-weight:800}
  #pdkOwnerMobileMorePanel .pdk-more-close{min-height:36px;padding:6px 12px;font-size:12px}
  #pdkOwnerMobileMoreNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #pdkOwnerMobileMoreNav .pdk-more-group{grid-column:1/-1;margin:6px 2px 0;color:#f4ca70;font-size:12px;font-weight:800}
  #pdkOwnerMoreUtilityActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}
  #pdkOwnerMoreUtilityActions button{min-width:0;min-height:54px;padding:9px 10px;display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;column-gap:8px;text-align:left;font-size:12px;font-weight:700;line-height:1.3;white-space:normal;overflow-wrap:break-word;word-break:normal;border-radius:11px;box-shadow:none}
+ #pdkOwnerMoreUtilityActions>button{margin:0!important;height:100%;width:100%}
  #pdkOwnerMoreUtilityActions .pdk-more-item-icon{width:22px;display:inline-grid;place-items:center;font-size:17px;line-height:1}
  #pdkOwnerMoreUtilityActions .pdk-more-item-label{min-width:0;display:block;text-align:left;line-height:1.3}
  #pdkOwnerMobileMoreNav button{
@@ -4883,6 +4885,23 @@ th,td{padding:9px 10px}
 <section id="pageContent"></section>
 </main>
 
+<style id="pdkTicketEntryStyle">
+.pdk-te-dept{margin-top:14px;border:1px solid rgba(244,202,112,.3);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.025)}
+.pdk-te-dept header{padding:11px 12px;background:rgba(244,202,112,.12)}
+.pdk-te-dept header h3{margin:0;font-size:15px;color:#f4ca70;line-height:1.35}
+.pdk-te-dept header p{margin:3px 0 0;font-size:12px;color:#c6d4e2}
+.pdk-te-dept ul{list-style:none;margin:0;padding:0}
+.pdk-te-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:1px solid rgba(255,255,255,.08)}
+.pdk-te-info{flex:1;min-width:0;overflow-wrap:anywhere}
+.pdk-te-name{font-weight:800;font-size:14px}
+.pdk-te-who{margin-top:4px;font-size:13px}
+.pdk-te-who span{color:#9fb3c8;font-size:11px}
+.pdk-te-time{margin-top:2px;font-size:11px;color:#9fb3c8;line-height:1.5}
+.pdk-te-qty{flex:0 0 auto;min-width:64px;padding:8px 6px;border-radius:11px;background:#123a5c;text-align:center}
+.pdk-te-qty b{display:block;font-size:19px;color:#ffe29a;line-height:1.2}
+.pdk-te-qty small{font-size:10px;color:#b7c7d8}
+.pdk-te-missed{padding:8px 12px;border-top:1px solid rgba(255,255,255,.08);background:rgba(90,170,255,.1);font-size:12px;font-weight:700}
+</style>
 <div id="pdkOwnerMobileMoreShade" aria-hidden="true"></div>
 <section id="pdkOwnerMobileMorePanel" aria-label="More navigation" aria-hidden="true">
  <div class="pdk-more-heading"><span>More</span><button type="button" class="pdk-more-close" id="pdkOwnerMobileMoreClose">Close</button></div>
@@ -4945,7 +4964,7 @@ window.__PDK_DATABASE_ENV__ = PDK_IS_PRODUCTION ? 'production' : 'production-rea
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'ticket-control-owner-auth-v1'}});
 let authMode="signin",currentUser=null,currentRole="staff",cloudReady=false,cloudChannel=null;
 const DEPTS=[{id:'sale',en:'Sale Ticket Department',th:'แผนกจำหน่ายตั๋ว',my:'လက်မှတ်အရောင်းဌာန',icon:'🎟️'},{id:'entry',en:'Entry Ticket Department',th:'แผนกบัตรเข้าชม',my:'ဝင်ခွင့်လက်မှတ်ဌာန',icon:'🎫'},{id:'playing',en:'Playing Ticket Department',th:'แผนกบัตรเครื่องเล่น',my:'ကစားစရာလက်မှတ်ဌာန',icon:'🎮'},{id:'event',en:'Event Ticket Department',th:'แผนกบัตรกิจกรรม',my:'ပွဲလက်မှတ်ဌာန',icon:'🎪'}];
-const PAGES=[{id:'myprofile',en:'My Profile',th:'โปรไฟล์ของฉัน',my:'ကျွန်ုပ်၏ Profile',icon:'👤'},{id:'chat',en:'Team Chat',th:'แชททีม',my:'အဖွဲ့လိုက် စကားပြော',icon:'💬'},{id:'dashboard',en:'Dashboard',th:'แดชบอร์ด',my:'ဒက်ရှ်ဘုတ်',icon:'◈'},...DEPTS,{id:'train',en:'Garden Train',th:'Garden Train',my:'Garden Train',icon:'🚆'},{id:'monthly',en:'Monthly Summary',th:'สรุปรายเดือน',my:'လစဉ်အနှစ်ချုပ်',icon:'▥'},{id:'payroll',en:'Staff Payroll',th:'เงินเดือนพนักงาน',my:'ဝန်ထမ်းလစာ',icon:'฿'},{id:'owner',en:'Owner Database',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်',icon:'♙'},{id:'staff',en:'Staff Database',th:'ฐานข้อมูลพนักงาน',my:'ဝန်ထမ်းဒေတာဘေ့စ်',icon:'♧'},{id:'archive',en:'Archived Tickets',th:'ตั๋วที่เก็บถาวร',my:'သိမ်းဆည်းထားသော လက်မှတ်များ',icon:'🗂️'},{id:'eventhistory',en:'Event History',th:'ประวัติงานอีเวนต์',my:'ပွဲမှတ်တမ်း',icon:'🗂️'},{id:'festivals',en:'Thailand Festival Calendar',th:'ปฏิทินเทศกาลไทย',my:'ထိုင်းပွဲတော် ပြက္ခဒိန်',icon:'🎉'},{id:'customervisits',en:'Customer Visits',th:'บันทึกผู้เข้าชม',my:'ဧည့်သည်မှတ်တမ်း',icon:'👥'},{id:'recordcleanup',en:'Monthly Record Cleanup',th:'ลบข้อมูลรายเดือน',my:'လစဉ်စာရင်းဖျက်ရန်',icon:'🧹'},{id:'settings',en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်များ',icon:'⚙'}];
+const PAGES=[{id:'myprofile',en:'My Profile',th:'โปรไฟล์ของฉัน',my:'ကျွန်ုပ်၏ Profile',icon:'👤'},{id:'chat',en:'Team Chat',th:'แชททีม',my:'အဖွဲ့လိုက် စကားပြော',icon:'💬'},{id:'dashboard',en:'Dashboard',th:'แดชบอร์ด',my:'ဒက်ရှ်ဘုတ်',icon:'◈'},...DEPTS,{id:'roster',en:'Daily Duty Roster',th:'ตำแหน่งประจำวัน',my:'နေ့စဉ် တာဝန်ဇယား',icon:'📋'},{id:'train',en:'Garden Train',th:'Garden Train',my:'Garden Train',icon:'🚆'},{id:'monthly',en:'Monthly Summary',th:'สรุปรายเดือน',my:'လစဉ်အနှစ်ချုပ်',icon:'▥'},{id:'payroll',en:'Staff Payroll',th:'เงินเดือนพนักงาน',my:'ဝန်ထမ်းလစာ',icon:'฿'},{id:'owner',en:'Owner Database',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်',icon:'♙'},{id:'staff',en:'Staff Database',th:'ฐานข้อมูลพนักงาน',my:'ဝန်ထမ်းဒေတာဘေ့စ်',icon:'♧'},{id:'archive',en:'Archived Tickets',th:'ตั๋วที่เก็บถาวร',my:'သိမ်းဆည်းထားသော လက်မှတ်များ',icon:'🗂️'},{id:'eventhistory',en:'Event History',th:'ประวัติงานอีเวนต์',my:'ပွဲမှတ်တမ်း',icon:'🗂️'},{id:'festivals',en:'Thailand Festival Calendar',th:'ปฏิทินเทศกาลไทย',my:'ထိုင်းပွဲတော် ပြက္ခဒိန်',icon:'🎉'},{id:'customervisits',en:'Customer Visits',th:'บันทึกผู้เข้าชม',my:'ဧည့်သည်မှတ်တမ်း',icon:'👥'},{id:'reportlog',en:'Activity History',th:'ประวัติการทำงาน',my:'မှတ်တမ်း',icon:'🧾'},{id:'recordcleanup',en:'Monthly Record Cleanup',th:'ลบข้อมูลรายเดือน',my:'လစဉ်စာရင်းဖျက်ရန်',icon:'🧹'},{id:'settings',en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်များ',icon:'⚙'}];
 const T={en:{types:'Ticket types',qty:'Total quantity',value:'Inventory value',add:'＋ Add Ticket',save:'▤ Save Report',share:'↗ Share Report',search:'⌕ Search tickets...',none:'No tickets saved yet.',noHint:'Use Add Ticket to create your first real ticket.',sold:'Tickets sold',total:'Total',edit:'✎ Edit',more:'⋮ More',addQty:'＋ Add quantity',clear:'Clear quantity',del:'Delete ticket',name:'Ticket name',price:'Price (THB)',initial:'Initial quantity',image:'Ticket image',saveTicket:'Save ticket',cancel:'Cancel',location:'Event location',records:'Ticket records',today:'Today',month:'Month',custom:'Custom range',from:'From date',to:'To date',report:'Generate report',staffName:'Staff name',department:'Department',loginHistory:'Staff login activity is not connected yet.',cloud:'Cloud status',cloudMsg:'Connected to Ticket Control Live cloud database. Ticket changes sync in real time.',light:'Light theme',dark:'Dark theme',noReport:'No report data for this range.',addSuccess:'Ticket saved in this browser.',quantityPrompt:'Enter quantity to add',editTitle:'Edit ticket',newTitle:'Add ticket',reportSaved:'Report downloaded.',staffNotice:'Manage staff profiles, login activity and active status.'},th:{types:'ประเภทตั๋ว',qty:'จำนวนตั๋วทั้งหมด',value:'มูลค่าสต็อก',add:'＋ เพิ่มตั๋ว',save:'▤ บันทึกรายงาน',share:'↗ แชร์รายงาน',search:'⌕ ค้นหาตั๋ว...',none:'ยังไม่มีตั๋วที่บันทึก',noHint:'กดเพิ่มตั๋วเพื่อสร้างรายการแรก',sold:'จำนวนที่ขาย',total:'รวม',edit:'✎ แก้ไข',more:'⋮ เพิ่มเติม',addQty:'＋ เพิ่มจำนวน',clear:'ล้างจำนวน',del:'ลบตั๋ว',name:'ชื่อตั๋ว',price:'ราคา (THB)',initial:'จำนวนเริ่มต้น',image:'รูปภาพตั๋ว',saveTicket:'บันทึกตั๋ว',cancel:'ยกเลิก',location:'สถานที่จัดงาน',records:'รายการตั๋ว',today:'รายวัน',month:'รายเดือน',custom:'ช่วงวันที่กำหนด',from:'ตั้งแต่วันที่',to:'ถึงวันที่',report:'สร้างรายงาน',staffName:'ชื่อพนักงาน',department:'แผนก',loginHistory:'ยังไม่ได้เชื่อมต่อประวัติการเข้าสู่ระบบ',cloud:'สถานะคลาวด์',cloudMsg:'เชื่อมต่อฐานข้อมูล Ticket Control Live แล้ว รายการตั๋วจะซิงก์แบบเรียลไทม์',light:'ธีมสว่าง',dark:'ธีมมืด',noReport:'ไม่มีข้อมูลรายงานในช่วงนี้',addSuccess:'บันทึกตั๋วในเบราว์เซอร์แล้ว',quantityPrompt:'ใส่จำนวนที่ต้องการเพิ่ม',editTitle:'แก้ไขตั๋ว',newTitle:'เพิ่มตั๋ว',reportSaved:'ดาวน์โหลดรายงานแล้ว',staffNotice:'ยังไม่ได้ตั้งค่าบัญชีพนักงานและการเข้าสู่ระบบที่ปลอดภัย'}};
 let lang=localStorage.getItem('tctl-lang')||'en',page='dashboard',tickets=readTickets(),lastInput={},theme=localStorage.getItem('tctl-theme-owner')||'dark';if(theme==='emerald'||theme==='midnight'||theme==='luxury'){theme='dark';localStorage.setItem('tctl-theme-owner',theme);}
 function readTickets(){
@@ -5172,6 +5191,7 @@ async function openTrainReportSaveModal(){
    button.disabled=true;button.textContent='Starting download…';
    try{
     const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
+    pdkLogReport('save','Garden Train Report · page '+(i+1)+'/'+pages.length,selection.period);
     button.textContent='✓ Download requested';status.textContent='Check Chrome Downloads / Files for '+filename;
     setTimeout(()=>{button.disabled=false;button.textContent='⬇ Download Page '+(i+1)+' PNG'},1800);
    }catch(e){button.disabled=false;button.textContent='Try download again';status.textContent='Download could not start: '+(e.message||e)}
@@ -5185,7 +5205,7 @@ async function openTrainReportSaveModal(){
  closeButton.onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close()});
 }
 async function exportTrainCsv(){await openTrainReportSaveModal()}
-async function shareTrainReport(){try{const pages=await createTrainReportBlobs(),selection=getTrainReportSelection(),files=pages.map((blob,i)=>new File([blob],'garden-train-'+selection.mode+'-'+selection.period+'-page-'+(i+1)+'-of-'+pages.length+'.png',{type:'image/png'}));if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:'Garden Train Monthly Report'});return}await openTrainReportSaveModal()}catch(e){if(e.name!=='AbortError')alert('Could not save/share train report: '+(e.message||e))}}
+async function shareTrainReport(){try{const pages=await createTrainReportBlobs(),selection=getTrainReportSelection(),files=pages.map((blob,i)=>new File([blob],'garden-train-'+selection.mode+'-'+selection.period+'-page-'+(i+1)+'-of-'+pages.length+'.png',{type:'image/png'}));if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:'Garden Train Monthly Report'});pdkLogReport('share','Garden Train Monthly Report',selection.period);return}await openTrainReportSaveModal()}catch(e){if(e.name!=='AbortError')alert('Could not save/share train report: '+(e.message||e))}}
 function exportTrainCsvData(){const rows=getTrainReportSelection().rows,data=[[reportText('No','ลำดับ'),reportText('Date','วันที่'),reportText('Depart Time','เวลาออกรถ'),reportText('Return Time','เวลากลับรถ'),reportText('Riders','ผู้โดยสาร'),reportText('Driver Name','ชื่อคนขับ'),reportText('Duration minutes','ระยะเวลา (นาที)')],...rows.map((r,i)=>[i+1,r.trip_date,fmtTime(r.depart_time),fmtTime(r.return_time),r.riders,r.driver_name,durationMins(r.depart_time,r.return_time)??''])];const csv=data.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='garden-train-report-'+getTrainReportSelection().period+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 // Garden Train date sync: keep declarations separated by real source newlines.
 function syncGardenTrainDateControls(source){const trip=document.getElementById('trainDepartDate'),history=document.getElementById('trainFilterDate'),report=document.getElementById('trainReportDate'),month=document.getElementById('trainReportMonth');let value='';if(source==='month'){const m=month?.value||localToday().slice(0,7);value=m+'-01'}else value=(source==='trip'?trip?.value:source==='history'?history?.value:report?.value)||localToday();if(value.length!==10||value[4]!=='-'||value[7]!=='-')value=localToday();const ym=value.slice(0,7);[history,report].forEach(el=>{if(el)el.value=value});if(month)month.value=ym;drawTrainHistory()};
@@ -5981,8 +6001,8 @@ function navRender(){
  const allowedPages=PAGES.filter(p=>(p.id!=='staff'||canViewOwnerStaffActivity())&&(p.id!=='festivals'||canViewOwnerStaffActivity())&&(p.id!=='recordcleanup'||canViewOwnerStaffActivity()));
  const groups=[
   {id:'my-account',label:{en:'MY ACCOUNT',th:'บัญชีของฉัน',my:'ကျွန်ုပ်၏အကောင့်'},ids:['myprofile']},
-  {id:'workspace',label:{en:'WORKSPACE',th:'พื้นที่ทำงาน',my:'အလုပ်နေရာ'},ids:['chat','dashboard',...DEPTS.map(d=>d.id),'train']},
-  {id:'owner-database',label:{en:'OWNER DATABASE',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်'},ids:['owner','festivals','eventhistory','archive','recordcleanup','settings']},
+  {id:'workspace',label:{en:'WORKSPACE',th:'พื้นที่ทำงาน',my:'အလုပ်နေရာ'},ids:['chat','dashboard',...DEPTS.map(d=>d.id),'roster','train']},
+  {id:'owner-database',label:{en:'OWNER DATABASE',th:'ฐานข้อมูลเจ้าของ',my:'ပိုင်ရှင်ဒေတာဘေ့စ်'},ids:['owner','reportlog','festivals','eventhistory','archive','recordcleanup','settings']},
   {id:'staff-database',label:{en:'STAFF DATABASE',th:'ฐานข้อมูลพนักงาน',my:'ဝန်ထမ်းဒေတာဘေ့စ်'},ids:['staff','payroll','monthly','customervisits']}
  ];
  nav.innerHTML=groups.map(group=>{
@@ -6026,7 +6046,15 @@ function renderOwnerMobileTabs(){
  tabs.querySelector('[data-action="more"]')?.classList.toggle('active',!primary.includes(page));
  const allowed=PAGES.filter(p=>!primary.includes(p.id))
   .filter(p=>(p.id!=='staff'||canViewOwnerStaffActivity())&&(p.id!=='festivals'||canViewOwnerStaffActivity())&&(p.id!=='recordcleanup'||canViewOwnerStaffActivity()));
- moreNav.innerHTML=allowed.map(p=>{const label=p[lang]||p.en||p.id;return '<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+p.icon+'</span><span class="pdk-more-item-label">'+label+'</span></button>'}).join('');
+ const moreGroups=[
+  [{en:'Daily work',th:'งานประจำวัน',my:'နေ့စဉ်အလုပ်'},['dashboard','roster','event','train','chat']],
+  [{en:'Reports & history',th:'รายงานและประวัติ',my:'Report နှင့် မှတ်တမ်း'},['monthly','reportlog','eventhistory','archive']],
+  [{en:'Staff',th:'พนักงาน',my:'ဝန်ထမ်း'},['staff','payroll','owner']],
+  [{en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်'},['myprofile','settings','festivals','recordcleanup']]
+ ];
+ const moreButton=p=>{const label=p[lang]||p.en||p.id;return '<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+p.icon+'</span><span class="pdk-more-item-label">'+label+'</span></button>'};
+ const grouped=new Set(moreGroups.flatMap(g=>g[1])),rest=allowed.filter(p=>!grouped.has(p.id));
+ moreNav.innerHTML=moreGroups.map(([title,ids],i)=>{const items=ids.map(id=>allowed.find(p=>p.id===id)).filter(Boolean);if(i===moreGroups.length-1)items.push(...rest);return items.length?'<div class="pdk-more-group" data-no-translate>'+(title[lang]||title.en)+'</div>'+items.map(moreButton).join(''):''}).join('');
  const alarmLabel=({en:'Emergency Alarm',th:'สัญญาณฉุกเฉิน',my:'အရေးပေါ် Alarm'})[lang]||'Emergency Alarm';
  const alarmButton=document.getElementById('pdkOwnerEmergencyAlarmButton');if(alarmButton){alarmButton.setAttribute('aria-label',alarmLabel);alarmButton.title=alarmLabel;alarmButton.querySelector('.pdk-more-item-label').textContent=alarmLabel}
 }
@@ -6987,7 +7015,7 @@ let visible=dep()?departmentTickets():tickets.filter(t=>!t.isArchived);
 let total=backdateEntryDate?visible.reduce((a,t)=>a+(Number(backdateSalesByTicket[t.id])||0),0):visible.reduce((a,t)=>a+t.quantity,0),value=backdateEntryDate?visible.reduce((a,t)=>a+(Number(backdateSalesByTicket[t.id])||0)*(Number(t.price)||0),0):visible.reduce((a,t)=>a+t.quantity*(t.price||0),0);
 document.getElementById('stats').innerHTML='<div class="stat"><span>'+tr('types')+'</span><strong>'+visible.length+'</strong></div><div class="stat"><span>'+tr('qty')+'</span><strong>'+total.toLocaleString()+'</strong></div><div class="stat"><span>'+tr('value')+'</span><strong>'+money(value)+'</strong></div>';
 document.getElementById('stats').style.display=dep()?'':'none';
-if(page==='chat')renderTeamChat();else if(page==='train')renderTrain();else if(dep())renderDept(visible);else if(page==='archive')renderArchivedTickets();else if(page==='dashboard')renderDashboard();else if(page==='monthly')renderMonthly();else if(page==='payroll')renderPayroll();else if(page==='myprofile')renderMyProfile();else if(page==='settings')renderSettings();else if(page==='eventhistory')renderOwnerEventHistory();else if(page==='festivals')renderThailandFestivalCalendar();else if(page==='customervisits')renderCustomerVisits();else if(page==='recordcleanup')renderOwnerMonthlyRecordCleanup();else if(page==='owner'||page==='staff')renderDatabase();else renderDashboard();
+if(page==='chat')renderTeamChat();else if(page==='train')renderTrain();else if(dep())renderDept(visible);else if(page==='archive')renderArchivedTickets();else if(page==='dashboard')renderDashboard();else if(page==='monthly')renderMonthly();else if(page==='payroll')renderPayroll();else if(page==='myprofile')renderMyProfile();else if(page==='settings')renderSettings();else if(page==='eventhistory')renderOwnerEventHistory();else if(page==='festivals')renderThailandFestivalCalendar();else if(page==='customervisits')renderCustomerVisits();else if(page==='reportlog')renderReportLog();else if(page==='roster')renderRosterPage();else if(page==='recordcleanup')renderOwnerMonthlyRecordCleanup();else if(page==='owner'||page==='staff')renderDatabase();else renderDashboard();
  }catch(error){
   console.error('Owner page render failed:',error);
   const root=document.getElementById('pageContent');
@@ -7409,7 +7437,7 @@ function renderDashboard(){
  '<div class="mk-kpi"><div class="mk-kpi-label">฿ '+dt('kVal')+'</div><strong class="mk-kpi-value">'+money(val)+'</strong></div>'+
  '</div>'+
  '<div class="mk-dashboard-grid"><section class="mk-section"><div class="mk-section-title"><h3>'+dt('dept')+'</h3><span class="subtle">'+dt('live')+'</span></div><div class="mk-department-grid">'+deptRows.map(d=>'<button type="button" class="mk-dept-card" data-page="'+d.id+'"><span class="mk-dept-icon">'+d.icon+'</span><span class="mk-dept-copy"><b>'+(d[lang]||d.en)+'</b><small>'+fmt(d.count)+' '+dt('types')+'</small><strong>'+fmt(d.qty)+' · '+money(d.value)+'</strong></span></button>').join('')+'</div></section>'+
- '<section class="mk-section"><div class="mk-section-title"><h3>'+dt('qa')+'</h3></div><div class="mk-quick-actions"><button type="button" class="mk-quick-primary" id="dashAdd">'+dt('add')+'</button><button type="button" data-page="train">'+dt('train')+'</button><button type="button" data-page="monthly">'+dt('monthly')+'</button><button type="button" data-page="customervisits">'+dt('visits')+'</button><button type="button" id="dashReport">'+dt('report')+'</button></div></section></div>'+
+ '<section class="mk-section"><div class="mk-section-title"><h3>'+dt('qa')+'</h3></div><div class="mk-quick-actions"><button type="button" class="mk-quick-primary" id="dashAdd">'+dt('add')+'</button><button type="button" data-page="train">'+dt('train')+'</button><button type="button" data-page="monthly">'+dt('monthly')+'</button><button type="button" data-page="customervisits">'+dt('visits')+'</button><button type="button" id="dashReport">'+dt('report')+'</button><button type="button" data-page="roster">📋 '+(lang==='th'?'ตารางประจำวัน':lang==='my'?'တာဝန်ဇယား':'Roster')+'</button><button type="button" data-page="reportlog">🧾 '+(lang==='th'?'ประวัติ':lang==='my'?'မှတ်တမ်း':'History')+'</button></div></section></div>'+
  '<section class="mk-section"><div class="mk-section-title"><h3>'+dt('dval')+'</h3><span class="subtle">'+dt('thb')+'</span></div><div class="mk-progress-list">'+deptRows.map(d=>'<div class="mk-progress-row"><span>'+d.icon+' '+(d[lang]||d.en)+'</span><b>'+money(d.value)+'</b><div class="mk-progress-track"><div class="mk-progress-fill" style="width:'+Math.max(0,Math.min(100,d.value/maxValue*100))+'%"></div></div></div>').join('')+'</div></section>'+
  '<div class="mk-dashboard-footer"><span>☁ '+tr('cloudMsg')+'</span><span>'+dt('cur')+'</span></div></div>';
  document.querySelectorAll('#pageContent [data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
@@ -7759,11 +7787,16 @@ async function createReportBlob(list,titleText,periodLabel){
  return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
  return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
 }
-async function saveReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ticket-report-'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){alert('Could not save report image: '+(e.message||e))}}
-async function shareReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const file=new File([blob], 'ticket-report-'+new Date().toISOString().slice(0,10)+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:titleText||(lang==='th'?'รายงานตั๋ว':'Ticket Report')});return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.');return true}catch(e){if(e.name==='AbortError')return false;alert('Could not share report image: '+(e.message||e));return false}}
+function pdkLogReport(action,title,period){try{if(!currentUser)return;sb.from('report_activity').insert({action,report_title:String(title||'Report').slice(0,200),period_label:period?String(period).slice(0,120):null}).then(r=>{if(r&&r.error)console.warn('Report log not saved:',r.error.message)},()=>{})}catch(e){console.warn('Report log not saved:',e)}}
+function renderRosterPage(){
+ const root=document.getElementById('pageContent');if(!root||typeof window.renderDutyRoster!=='function')return;
+ window.renderDutyRoster({root,sb,lang:()=>lang,confirm:m=>window.PDKDialog?window.PDKDialog.confirm(m):Promise.resolve(confirm(m)),prompt:(m,v)=>window.PDKDialog&&window.PDKDialog.prompt?window.PDKDialog.prompt(m,v):Promise.resolve(prompt(m,v)),log:(action,d)=>pdkLogReport(action,'Daily duty roster',d)});
+}
+async function saveReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ticket-report-'+new Date().toISOString().slice(0,10)+'.png';a.click();pdkLogReport('save',titleText||'Ticket Report',periodLabel);setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){alert('Could not save report image: '+(e.message||e))}}
+async function shareReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const file=new File([blob], 'ticket-report-'+new Date().toISOString().slice(0,10)+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:titleText||(lang==='th'?'รายงานตั๋ว':'Ticket Report')});pdkLogReport('share',titleText||'Ticket Report',periodLabel);return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();pdkLogReport('share',titleText||'Ticket Report',periodLabel);setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.');return true}catch(e){if(e.name==='AbortError')return false;alert('Could not share report image: '+(e.message||e));return false}}
 async function runReportButtonAction(button,task,loadingLabel,successLabel){if(window.PDKButtonFeedback&&typeof window.PDKButtonFeedback.run==='function')return window.PDKButtonFeedback.run(button,task,{loading:loadingLabel,success:successLabel});if(!button||button.dataset.reportBusy==='1')return false;const original=button.innerHTML;button.dataset.reportBusy='1';button.disabled=true;button.textContent=loadingLabel||'Preparing…';try{const result=await task();if(result===false){button.innerHTML=original;return false;}button.textContent=successLabel||'✓ Done';button.dataset.reportBusy='';setTimeout(()=>{button.innerHTML=original;button.disabled=false;delete button.dataset.reportBusy},1300);return true}catch(error){button.innerHTML=original;throw error}finally{if(button.dataset.reportBusy==='1'){button.disabled=false;delete button.dataset.reportBusy}}}
-async function saveReport(){try{const source=dep()?departmentTickets():tickets;const list=backdateEntryDate?source.map(t=>({...t,quantity:Number(backdateSalesByTicket[t.id]||0)})):source;const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');const periodLabel=backdateEntryDate?reportText('Missed Ticket Sales · ','လွတ်သွားသော လက်မှတ်အရောင်း · ')+formatReportDate(backdateEntryDate):undefined;const blob=await createReportBlob(list,reportTitle,periodLabel);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;const datePart=backdateEntryDate||new Date().toISOString().slice(0,10);a.download=(dep()?page:'all')+'-ticket-report-'+datePart+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return true}catch(e){alert('Could not save report image: '+(e.message||e));return false}}
-async function shareReport(){try{const source=dep()?departmentTickets():tickets;const list=backdateEntryDate?source.map(t=>({...t,quantity:Number(backdateSalesByTicket[t.id]||0)})):source;const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');const periodLabel=backdateEntryDate?reportText('Missed Ticket Sales · ','လွတ်သွားသော လက်မှတ်အရောင်း · ')+formatReportDate(backdateEntryDate):undefined;const blob=await createReportBlob(list,reportTitle,periodLabel);if(!blob)throw new Error('Could not create image');const datePart=backdateEntryDate||new Date().toISOString().slice(0,10);const file=new File([blob], 'ticket-report-'+datePart+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:periodLabel?reportTitle+' · '+periodLabel:reportTitle});return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.')}catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e))}}
+async function saveReport(){try{const source=dep()?departmentTickets():tickets;const list=backdateEntryDate?source.map(t=>({...t,quantity:Number(backdateSalesByTicket[t.id]||0)})):source;const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');const periodLabel=backdateEntryDate?reportText('Missed Ticket Sales · ','လွတ်သွားသော လက်မှတ်အရောင်း · ')+formatReportDate(backdateEntryDate):undefined;const blob=await createReportBlob(list,reportTitle,periodLabel);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;const datePart=backdateEntryDate||new Date().toISOString().slice(0,10);a.download=(dep()?page:'all')+'-ticket-report-'+datePart+'.png';a.click();pdkLogReport('save',reportTitle,periodLabel||datePart);setTimeout(()=>URL.revokeObjectURL(url),1500);return true}catch(e){alert('Could not save report image: '+(e.message||e));return false}}
+async function shareReport(){try{const source=dep()?departmentTickets():tickets;const list=backdateEntryDate?source.map(t=>({...t,quantity:Number(backdateSalesByTicket[t.id]||0)})):source;const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');const periodLabel=backdateEntryDate?reportText('Missed Ticket Sales · ','လွတ်သွားသော လက်မှတ်အရောင်း · ')+formatReportDate(backdateEntryDate):undefined;const blob=await createReportBlob(list,reportTitle,periodLabel);if(!blob)throw new Error('Could not create image');const datePart=backdateEntryDate||new Date().toISOString().slice(0,10);const file=new File([blob], 'ticket-report-'+datePart+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:periodLabel?reportTitle+' · '+periodLabel:reportTitle});pdkLogReport('share',reportTitle,periodLabel||datePart);return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();pdkLogReport('share',reportTitle,periodLabel||datePart);setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.')}catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e))}}
 
 async function renderPayroll(){
  const root=document.getElementById('pageContent');
@@ -8164,8 +8197,9 @@ async function monthlyReportPngBlobs(data){
 async function monthlyReportPng(data,share){
  try{
   const blobs=await monthlyReportPngBlobs(data),files=blobs.map((b,i)=>new File([b],'ticket-report-'+data.selected+'-'+(i+1)+'.png',{type:'image/png'}));
-  if(share&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Pattaya Dinosaur Kingdom Ticket Report'});return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(share&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Pattaya Dinosaur Kingdom Ticket Report'});pdkLogReport('share','Monthly Summary',data.selected);return}catch(e){if(e&&e.name==='AbortError')return}}
   for(const f of files){const url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);await new Promise(r=>setTimeout(r,400))}
+  pdkLogReport(share?'share':'save','Monthly Summary',data.selected);
  }catch(e){alert(e.message||e)}
 }
 
@@ -8361,6 +8395,63 @@ function printCustomerVisitQr(row,qrData){
 async function checkoutCustomerVisitQr(raw){const m=String(raw||'').trim().match(/^PDKCV:([0-9a-f-]{36})$/i);if(!m)throw new Error('Invalid Customer Visit QR');const {data:r,error}=await sb.from('customer_visit_logs').select('id,group_number,total_visitors,status,exit_at').eq('id',m[1]).maybeSingle();if(error)throw error;if(!r)throw new Error('Group record not found');if(r.status==='completed'||r.exit_at)return {already:true,row:r};const at=new Date().toISOString(),{data,error:updateError}=await sb.from('customer_visit_logs').update({status:'completed',exit_at:at}).eq('id',r.id).eq('status','pending').select('id').maybeSingle();if(updateError)throw updateError;if(!data)return {already:true,row:r};return {already:false,row:r}}
 async function scanCustomerVisitQr(){await ensureCustomerVisitScannerLib();const old=document.getElementById('customerVisitScanModal');if(old)old.remove();const m=document.createElement('div');m.id='customerVisitScanModal';m.style.cssText='position:fixed;inset:0;z-index:10070;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px';m.innerHTML='<section class="panel" style="width:min(100%,460px);padding:14px;background:#0b2037"><div style="display:flex;justify-content:space-between"><h2>📷 Scan Group QR</h2><button id="cvScanClose">✕</button></div><p class="subtle">Scan the same QR when the group exits.</p><div id="cvQrReader" style="background:#fff;border-radius:12px"></div><p id="cvScanStatus" class="subtle">Starting camera…</p><label>Manual QR fallback<input id="cvManualQr" placeholder="PDKCV:…"></label><button id="cvManualScan" class="gold" style="width:100%">Confirm Manual Scan</button></section>';document.body.appendChild(m);const status=document.getElementById('cvScanStatus');const close=async()=>{try{if(customerVisitScanner){await customerVisitScanner.stop();await customerVisitScanner.clear()}}catch(e){}customerVisitScanner=null;m.remove()};document.getElementById('cvScanClose').onclick=close;const done=async raw=>{try{status.textContent='Checking group…';if(customerVisitScanner)try{await customerVisitScanner.stop()}catch(e){}const result=await checkoutCustomerVisitQr(raw);status.textContent=result.already?'Already checked out — duplicate scan ignored.':'✓ Group #'+(result.row.group_number||'')+' checked out.';await loadCustomerVisits();setTimeout(close,1400)}catch(e){status.textContent=e.message||String(e)}};document.getElementById('cvManualScan').onclick=()=>done(document.getElementById('cvManualQr').value);try{customerVisitScanner=new Html5Qrcode('cvQrReader');await customerVisitScanner.start({facingMode:'environment'},{fps:10,qrbox:{width:220,height:220}},done,()=>{});status.textContent='Camera ready — scan a group QR.'}catch(e){status.textContent='Camera unavailable: '+(e.message||e)+'. Use manual QR text below.'}}
 
+let reportLogSeq=0,reportLogTab='report';
+async function renderReportLog(){
+ const root=document.getElementById('pageContent');if(!root)return;root.dataset.uiPage='reportlog';
+ const seq=++reportLogSeq,t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en,tab=reportLogTab;
+ const tabButton=(id,label)=>'<button type="button" class="'+(tab===id?'gold':'blue')+'" data-log-tab="'+id+'" aria-pressed="'+(tab===id)+'" style="min-height:44px;width:100%">'+label+'</button>';
+ root.innerHTML='<section class="panel" data-no-translate><div class="section-title"><h2>🧾 '+t('Activity History','ประวัติการทำงาน','မှတ်တမ်း')+'</h2><button type="button" class="blue" id="reportLogRefresh">↻ '+t('Refresh','รีเฟรช','ပြန်ဖတ်')+'</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">'+tabButton('report','📤 Report')+tabButton('ticket','🎫 '+t('Ticket entry','ผู้กรอกตั๋ว','လက်မှတ်ထည့်သူ'))+'</div><p class="subtle">'+(tab==='report'?t('Who saved or shared a report, and when.','ใครบันทึกหรือแชร์รายงาน และเมื่อไร','ဘယ်သူ ဘယ်အချိန်မှာ report ကို Save / Share လုပ်ခဲ့သလဲ။'):t('Current quantity of each ticket, by department. 👤 = who last saved it.','จำนวนปัจจุบันแยกตามแผนก 👤 = ผู้บันทึกล่าสุด','Department အလိုက် လက်ရှိ အရေအတွက်။ 👤 = နောက်ဆုံး သိမ်းခဲ့သူ'))+'</p><div id="reportLogList">'+t('Loading…','กำลังโหลด…','ဖတ်နေသည်…')+'</div></section>';
+ document.getElementById('reportLogRefresh').onclick=()=>renderReportLog();
+ root.querySelectorAll('[data-log-tab]').forEach(b=>b.onclick=()=>{reportLogTab=b.dataset.logTab;renderReportLog()});
+ const host=document.getElementById('reportLogList');
+ const day=v=>new Date(v).toLocaleDateString('en-GB',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'numeric'});
+ const time=v=>new Date(v).toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'});
+ const unknown=t('Unknown','ไม่ทราบ','အမည်မသိ');
+ const card=(name,right,meta,detail)=>'<div style="border:1px solid var(--line,#31506b);border-radius:12px;padding:10px 12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(name)+'</b><span>'+right+'</span></div><div class="subtle">'+meta+'</div><div style="margin-top:4px">'+detail+'</div></div>';
+ const byDay=(rows,key,render)=>{let last='',html='';rows.forEach(r=>{const d=day(r[key]);if(d!==last){last=d;html+='<h3 style="margin:16px 0 8px">'+esc(d)+'</h3>'}html+=render(r)});return html};
+ try{
+  let timer;
+  const queries=tab==='report'
+   ?[sb.from('report_activity').select('created_at,user_name,staff_id,role,action,report_title,period_label').order('created_at',{ascending:false}).limit(300)]
+   :[sb.from('tickets').select('department,name,quantity,updated_by,updated_at').eq('is_archived',false).order('updated_at',{ascending:false}).limit(300),
+     sb.from('profiles').select('id,display_name,personal_name,staff_id,role'),
+     sb.from('ticket_manual_sales').select('business_date,department,ticket_name,quantity,created_by,created_at').order('created_at',{ascending:false}).limit(200)];
+  const results=await Promise.race([Promise.all(queries),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Connection is too slow. Please retry.')),12000)})]).finally(()=>clearTimeout(timer));
+  if(seq!==reportLogSeq||!host.isConnected)return;
+  const failed=results.find(r=>r.error);if(failed)throw failed.error;
+  if(tab==='report'){
+   const data=results[0].data||[];
+   host.innerHTML=data.length?byDay(data,'created_at',r=>card(r.user_name||unknown,time(r.created_at),(r.role==='owner'?'Owner':'Staff')+(r.staff_id?' · '+esc(r.staff_id):'')+' · '+(r.action==='share'?'📤 Share':'💾 Save'),esc(r.report_title)+(r.period_label?' · '+esc(r.period_label):''))):'<p class="subtle">'+t('No records yet. Records start from today.','ยังไม่มีประวัติ','မှတ်တမ်း မရှိသေးပါ။ ယနေ့မှစ၍ မှတ်ပါမည်။')+'</p>';
+   return;
+  }
+  const people=new Map((results[1].data||[]).map(p=>[p.id,p]));
+  const who=id=>{const p=people.get(id)||{};return {name:p.personal_name||p.display_name||unknown,meta:(p.role==='owner'?'Owner':p.role==='staff'?'Staff':'—')+(p.staff_id?' · '+esc(p.staff_id):'')}};
+  const dept=id=>{const d=DEPTS.find(x=>x.id===id);return d?(d[lang]||d.en):id};
+  const line=(r,name,qty)=>esc(dept(r.department))+' · '+esc(name)+' · <b>'+t('Qty','จำนวน','အရေအတွက်')+' '+Number(qty||0).toLocaleString('en-US')+'</b>';
+  const current=(results[0].data||[]).filter(r=>Number(r.quantity)>0);
+  const missed=(results[2].data||[]).filter(r=>Number(r.quantity)>0);
+  const num=v=>Number(v||0).toLocaleString('en-US');
+  const sum=rows=>rows.reduce((n,r)=>n+Number(r.quantity),0);
+  const when=v=>new Date(v).toLocaleDateString('en-GB',{timeZone:'Asia/Bangkok',day:'numeric',month:'short'})+' · '+time(v);
+  const row=(r,name,at,note)=>{const w=who(r.updated_by||r.created_by);return '<li class="pdk-te-row"><div class="pdk-te-info"><div class="pdk-te-name">'+esc(name)+'</div><div class="pdk-te-who">👤 '+esc(w.name)+' <span>'+w.meta+'</span></div><div class="pdk-te-time">🕒 '+when(at)+(note||'')+'</div></div><div class="pdk-te-qty"><b>'+num(r.quantity)+'</b><small>'+t('tickets','ใบ','စောင်')+'</small></div></li>'};
+  const departments=DEPTS.map(d=>d.id);current.concat(missed).forEach(r=>{if(!departments.includes(r.department))departments.push(r.department)});
+  let html='';
+  departments.forEach(id=>{
+   const now=current.filter(r=>r.department===id),old=missed.filter(r=>r.department===id);
+   if(!now.length&&!old.length)return;
+   const icon=(DEPTS.find(x=>x.id===id)||{}).icon||'🎫';
+   html+='<section class="pdk-te-dept"><header><h3>'+icon+' '+esc(dept(id))+'</h3>'+(now.length?'<p>'+t('Ticket types','ประเภทตั๋ว','လက်မှတ်အမျိုးအစား')+' <b>'+now.length+'</b> · '+t('Total','รวม','စုစုပေါင်း')+' <b>'+num(sum(now))+'</b></p>':'')+'</header>';
+   if(now.length)html+='<ul>'+now.map(r=>row(r,r.name,r.updated_at)).join('')+'</ul>';
+   if(old.length)html+='<div class="pdk-te-missed">'+t('Missed sales added later','ยอดขายที่เพิ่มย้อนหลัง','လွတ်သွားလို့ နောက်မှ ထည့်ထားသော အရောင်း')+' · <b>'+num(sum(old))+'</b></div><ul>'+old.map(r=>row(r,r.ticket_name,r.created_at,'<br>📅 '+t('Sales date','วันที่ขาย','ရောင်းသည့်နေ့')+' '+esc(day(r.business_date+'T12:00:00+07:00')))).join('')+'</ul>';
+   html+='</section>';
+  });
+  if(!html)html='<p class="subtle">'+t('No ticket quantities entered yet.','ยังไม่มีการกรอกจำนวนตั๋ว','လက်မှတ်အရေအတွက် ထည့်ထားတာ မရှိသေးပါ။')+'</p>';
+  host.innerHTML=html;
+ }catch(err){
+  if(seq!==reportLogSeq||!host.isConnected)return;
+  host.innerHTML='<p style="color:#ff9aa9">'+esc(err.message||err)+'</p>';
+ }
+}
 async function renderCustomerVisits(){
  const root=document.getElementById('pageContent');root.dataset.uiPage='customervisits';
  if(currentRole!=='owner'){
@@ -8485,8 +8576,8 @@ async function createCustomerVisitReportBlobs(rows,date){
 async function downloadCustomerVisitReportImages(blobs,date){
  for(let i=0;i<blobs.length;i++){const url=URL.createObjectURL(blobs[i]),a=document.createElement('a');a.href=url;a.download='customer-visits-'+date+'-part-'+(i+1)+'-of-'+blobs.length+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);if(i<blobs.length-1)await new Promise(resolve=>setTimeout(resolve,350))}
 }
-async function saveCustomerVisitReport(){try{const {rows,date}=await getCustomerVisitReportData(),blobs=await createCustomerVisitReportBlobs(rows,date);await downloadCustomerVisitReportImages(blobs,date)}catch(e){alert('Could not save Customer Visits report: '+(e.message||e))}}
-async function shareCustomerVisitReport(){try{const {rows,date}=await getCustomerVisitReportData(),blobs=await createCustomerVisitReportBlobs(rows,date),files=blobs.map((blob,i)=>new File([blob],'customer-visits-'+date+'-part-'+(i+1)+'-of-'+blobs.length+'.png',{type:'image/png'}));if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:'Customer Visits Report'});return}await downloadCustomerVisitReportImages(blobs,date);alert(blobs.length+' report images downloaded. You can share them from Downloads.')}catch(e){if(e.name!=='AbortError')alert('Could not share Customer Visits report: '+(e.message||e))}}
+async function saveCustomerVisitReport(){try{const {rows,date}=await getCustomerVisitReportData(),blobs=await createCustomerVisitReportBlobs(rows,date);await downloadCustomerVisitReportImages(blobs,date);pdkLogReport('save','Customer Visits',date)}catch(e){alert('Could not save Customer Visits report: '+(e.message||e))}}
+async function shareCustomerVisitReport(){try{const {rows,date}=await getCustomerVisitReportData(),blobs=await createCustomerVisitReportBlobs(rows,date),files=blobs.map((blob,i)=>new File([blob],'customer-visits-'+date+'-part-'+(i+1)+'-of-'+blobs.length+'.png',{type:'image/png'}));if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:'Customer Visits Report'});pdkLogReport('share','Customer Visits',date);return}await downloadCustomerVisitReportImages(blobs,date);pdkLogReport('share','Customer Visits',date);alert(blobs.length+' report images downloaded. You can share them from Downloads.')}catch(e){if(e.name!=='AbortError')alert('Could not share Customer Visits report: '+(e.message||e))}}
 
 function customerVisitCompletedTimeDisplay(exitAt){const timestamp=Date.parse(exitAt||'');if(!Number.isFinite(timestamp))return '—';const age=Date.now()-timestamp;if(age>=0&&age<60000)return 'Now';return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(timestamp))}
 function customerVisitDurationLabel(row){const stored=row?.duration_minutes;if(stored!==null&&stored!==undefined&&Number.isFinite(Number(stored)))return Math.max(0,Math.floor(Number(stored)))<60?Math.max(0,Math.floor(Number(stored)))+' Min':Math.floor(Math.max(0,Math.floor(Number(stored)))/60)+' Hr '+String(Math.max(0,Math.floor(Number(stored)))%60).padStart(2,'0')+' Min';const entry=Date.parse(row?.entry_at||''),exit=Date.parse(row?.exit_at||'');if(!Number.isFinite(entry)||!Number.isFinite(exit))return '';const mins=Math.max(0,Math.floor((exit-entry)/60000));return mins<60?mins+' Min':Math.floor(mins/60)+' Hr '+String(mins%60).padStart(2,'0')+' Min'}
@@ -10675,6 +10766,7 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 <link rel="stylesheet" href="/pdk-motion.css?v=20261224-2">
 <script src="/pdk-motion.js?v=20261224-2" defer></script>
 <link rel="stylesheet" href="/pdk-ui.css?v=20261226-1">
+<script src="/duty-roster.js?v=20261227-4"></script>
 <script src="/pdk-ui.js?v=20261226-1" defer></script>
 <style id="pdk-owner-toolbar-fit-v1">
 /* Ticket toolbar: title on its own line, buttons never clipped. */
