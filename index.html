@@ -7332,7 +7332,7 @@ function renderSettings(){
   const owner=currentRole==='owner';
   root.innerHTML=
    '<div class="owner-settings-page">'+
-    '<header class="owner-settings-heading"><div class="owner-settings-heading-icon">⚙️</div><div><h2>Settings</h2><p>Manage your account, notifications and Staff access</p></div></header>'+
+    '<header class="owner-settings-heading"><div class="owner-settings-heading-icon">⚙️</div><div><h2>Settings</h2><p>Manage your account and Staff access</p></div></header>'+
     '<section class="panel owner-settings-card owner-settings-preferences"><div class="owner-settings-card-heading"><span class="owner-settings-icon">🎨</span><div><h3>General Preferences</h3><p>Language and display appearance</p></div></div>'+
      '<div class="owner-settings-fields"><div class="owner-settings-field"><label for="ownerSettingsLanguage">Language / ภาษา / ဘာသာစကား</label><select id="ownerSettingsLanguage" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option><option value="my">မြန်မာ</option></select></div>'+
      '<div class="owner-settings-field"><label for="ownerSettingsTheme">Display theme</label><select id="ownerSettingsTheme" aria-label="Display theme">'+themeOptions.map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select></div></div></section>'+
