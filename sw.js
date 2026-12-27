@@ -63,7 +63,7 @@ self.addEventListener('push',event=>{
    silent:false, // Allow the OS/browser notification channel to play its configured sound.
    renotify:true,
    actions:(data.event_type==='emergency_alarm'||data.event_type==='pdk_alarm'||isChat||data.event_type==='login')?[{action:'ack',title:'Acknowledge'},{action:'open',title:'Open App'}]:[],
-   requireInteraction:['emergency_alarm','chat_message','login','app_open','staff_site_reopened'].includes(data.event_type)
+   requireInteraction:['emergency_alarm','pdk_alarm','chat_message','login','app_open','staff_site_reopened'].includes(data.event_type)
   };
   if(data.event_type==='emergency_alarm'){
    try{
@@ -72,7 +72,7 @@ self.addEventListener('push',event=>{
      const path=new URL(appClient.url).pathname;
      const isOwnerApp=path==='/'||path.endsWith('/index.html');
      const isNormalStaffApp=path.endsWith('/staff.html');
-     if(isOwnerApp||isNormalStaffApp){appClient.postMessage({type:'STAFF_EMERGENCY_VOICE',event_type:'emergency_alarm',body:options.body});appClient.postMessage({type:'PDK_ALARM_OPEN',event_type:data.event_type,alarm_id:data.alarm_id||null,body:data.body||''});}
+     if(isOwnerApp||isNormalStaffApp){if(data.event_type==='emergency_alarm')appClient.postMessage({type:'STAFF_EMERGENCY_VOICE',event_type:'emergency_alarm',body:options.body});appClient.postMessage({type:'PDK_ALARM_OPEN',event_type:data.event_type,alarm_id:data.alarm_id||null,body:data.body||''});}
     }
    }catch(voiceError){console.warn('Could not relay emergency voice alert to Owner/Normal Staff pages:',voiceError)}
   }
