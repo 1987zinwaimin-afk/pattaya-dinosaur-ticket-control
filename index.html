@@ -12207,7 +12207,7 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
  },true);
  function inject(){
   const root=document.getElementById('pageContent');
-  if(!root||root.dataset.uiPage!=='settings'||root.querySelector('#pdkButtonFeedbackSettings'))return;
+  const host=document.getElementById('acButtonFeedbackHost');if(!host||document.getElementById('pdkButtonFeedbackSettings'))return;
   const lang=(localStorage.getItem('tctl-lang')||'en').toLowerCase();
   const copy={
    en:{title:'Button Feedback',desc:'Choose whether buttons give a short sound and vibration when tapped.',sound:'Button sound',soundDesc:'Play a soft click sound when you tap buttons.',vibration:'Button vibration',vibrationDesc:'Give a short vibration when you tap buttons (supported devices only).',test:'Test feedback',note:'Saved on this device for this account. Vibration depends on your phone and browser support.'},
@@ -12238,14 +12238,10 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
   const test=document.createElement('button');test.type='button';test.textContent='▶ '+t.test;test.style.cssText='min-height:42px;padding:9px 13px;border:1px solid #e9c36f;border-radius:10px;background:linear-gradient(135deg,#fff0b5,#ffd05c);color:#17283d;font-weight:800';
   const note=document.createElement('p');note.textContent=t.note;note.style.cssText='margin:9px 0 0;font-size:11px;line-height:1.5;color:#afc4d9';
   section.append(heading,makeToggle('pdkButtonSound',t.sound,t.soundDesc,prefs.sound),makeToggle('pdkButtonVibration',t.vibration,t.vibrationDesc,prefs.vibration),test,note);
-  const first=root.firstElementChild;
-  if(first)first.insertAdjacentElement('afterend',section);else root.appendChild(section);
+  host.appendChild(section);
  }
- const root=document.getElementById('pageContent');
- if(root){
-  new MutationObserver(inject).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ui-page']});
-  inject();
- }
+ const observerRoot=document.documentElement;
+ if(observerRoot){new MutationObserver(inject).observe(observerRoot,{childList:true,subtree:true});inject();}
  document.addEventListener('DOMContentLoaded',inject,{once:true});
 })();
 </script>
