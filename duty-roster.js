@@ -7,10 +7,15 @@
     posts:['หน้าบ้าน','ลานกิจกรรม','ลานสกู้ตเตอร์','โรงฟอสซิล','คนเดินมีท&กรี๊ด'].map((name,i)=>({id:'p'+i,name})),
     breaks:['11.00 ~ 12.00','12.00 ~ 13.00','13.00 ~ 14.00','14.00 ~ 15.00','15.00 ~ 16.00'].map((name,i)=>({id:'b'+i,name}))
   };
+  const NAMES_KEY='pdk-roster-names';
+  const DEFAULT_NAMES=[['มิน','Min'],['เบ็น','Ben'],['แก้ม','Kaem'],['มินนี่','Minnie'],['ฝน','Fon'],['เปิ้ล','Ple'],['โม','Mo']].map(([th,en])=>({th,en}));
   const read=key=>{try{return JSON.parse(localStorage.getItem(key))}catch(e){return null}};
   const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}};
   const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
-  let date='', editing=false, staffNames=null;
+  let date='', editing=false;
+  const nameList=()=>{const s=read(NAMES_KEY);return Array.isArray(s)?s:DEFAULT_NAMES.map(n=>({...n}))};
+  const english=th=>(nameList().find(n=>n.th===th)||{}).en||'';
+  const both=th=>{const en=english(th);return en?th+' · '+en:th};
 
   const el=(tag,attrs,...children)=>{
     const node=document.createElement(tag);
@@ -74,7 +79,7 @@
 .pdk-ro-pick input{width:22px;height:22px;flex:0 0 22px;margin:0}
 .pdk-ro-pick small{color:#9fb3c8;margin-left:auto;text-align:right}
 .pdk-ro-extra{display:flex;gap:8px;margin-bottom:8px}
-.pdk-ro-extra input{flex:1;min-width:0}`));
+.pdk-ro-extra input{flex:1;width:0;min-width:0}`));
   }
 
   window.renderDutyRoster=async function(ctx){
@@ -86,23 +91,49 @@
     function save(value){if(!write(DAY_KEY+date,value))alert(t('Could not save on this phone.','บันทึกในเครื่องไม่ได้','ဖုန်းထဲ သိမ်းလို့မရပါ။'))}
     function saveLayout(l){write(LAYOUT_KEY,l);draw()}
 
+    function addName(th,en){
+      const list=nameList();if(list.some(n=>n.th===th))return false;
+      list.push({th,en});write(NAMES_KEY,list);return true;
+    }
+    async function askName(current){
+      const th=await ctx.prompt(t('Name in Thai','ชื่อภาษาไทย','ထိုင်းအမည်'),current?current.th:'');if(!th||!th.trim())return null;
+      const en=await ctx.prompt(t('Name in English','ชื่อภาษาอังกฤษ','English အမည်'),current?current.en:'');if(en===null)return null;
+      return {th:th.trim().slice(0,40),en:en.trim().slice(0,40)};
+    }
+    async function renameStaff(old){
+      const next=await askName(old);if(!next)return;
+      const list=nameList(),i=list.findIndex(n=>n.th===old.th);if(i<0)return;
+      if(next.th!==old.th&&list.some(n=>n.th===next.th)){alert(t('This name already exists.','มีชื่อนี้แล้ว','ဒီအမည် ရှိပြီးသားပါ။'));return}
+      list[i]=next;write(NAMES_KEY,list);
+      const value=day(date),swap=a=>a.map(n=>n===old.th?next.th:n);
+      value.off=swap(value.off);Object.keys(value.slots).forEach(k=>value.slots[k]=swap(value.slots[k]));
+      save(value);draw();
+    }
+    function namesCard(){
+      return el('section',{class:'pdk-ro-card'},el('h3',{},t('Staff names','รายชื่อพนักงาน','ဝန်ထမ်းအမည်များ')),
+        nameList().map(n=>el('div',{class:'pdk-ro-row'},el('div',{class:'pdk-ro-main'},el('div',{class:'pdk-ro-name'},both(n.th))),
+          el('button',{type:'button',class:'blue','aria-label':'Rename '+n.th,onclick:()=>renameStaff(n)},'✏️'),
+          el('button',{type:'button',class:'red','aria-label':'Delete '+n.th,onclick:async()=>{if(!(await ctx.confirm(t('Remove this name from the list?','ลบชื่อนี้ออกจากรายการ?','ဒီအမည်ကို စာရင်းကနေ ဖျက်မလား?')+'\n'+both(n.th))))return;write(NAMES_KEY,nameList().filter(x=>x.th!==n.th));draw()}},'✕'))),
+        el('button',{type:'button',class:'blue pdk-ro-add','data-roster-add-name':'',onclick:async()=>{const n=await askName();if(!n)return;if(!addName(n.th,n.en))alert(t('This name already exists.','มีชื่อนี้แล้ว','ဒီအမည် ရှိပြီးသားပါ။'));draw()}},'＋ '+t('Add name','เพิ่มชื่อ','အမည်ထည့်')));
+    }
+
     function picker(title,slotId){
       const value=day(date),l=layout(),isOff=slotId===null;
       const chosen=new Set(isOff?value.off:(value.slots[slotId]||[]));
-      const names=[...new Set([...(staffNames||[]),...chosen,...value.off])];
+      const names=[...new Set([...nameList().map(n=>n.th),...chosen,...value.off])];
       const where=name=>value.off.includes(name)?t('Day off','หยุด','ပိတ်ရက်'):l.posts.filter(p=>p.id!==slotId&&(value.slots[p.id]||[]).includes(name)).map(p=>p.name).join(', ');
       const list=el('div',{class:'pdk-ro-list'});
       const addRow=name=>{
         const box=el('input',{type:'checkbox'});box.checked=chosen.has(name);
         box.disabled=!isOff&&value.off.includes(name);
         box.onchange=()=>box.checked?chosen.add(name):chosen.delete(name);
-        list.append(el('label',{class:'pdk-ro-pick'},box,el('span',{},name),el('small',{},where(name))));
+        list.append(el('label',{class:'pdk-ro-pick'},box,el('span',{},both(name)),el('small',{},where(name))));
       };
       names.forEach(addRow);
-      if(!names.length)list.append(el('p',{class:'subtle'},staffNames?t('No staff found. Type a name above.','ไม่พบพนักงาน พิมพ์ชื่อด้านบน','ဝန်ထမ်း မတွေ့ပါ။ အမည် ရိုက်ထည့်ပါ။'):t('Staff list could not load. Type a name above.','โหลดรายชื่อไม่ได้ พิมพ์ชื่อด้านบน','ဝန်ထမ်းစာရင်း ဖတ်မရပါ။ အမည် ရိုက်ထည့်ပါ။')));
-      const input=el('input',{type:'text',maxlength:'40',placeholder:t('Other name','ชื่ออื่น','တခြားအမည်')});
+      const input=el('input',{type:'text',maxlength:'40',placeholder:t('New name (Thai)','ชื่อใหม่ (ไทย)','အမည်သစ် (ထိုင်း)')});
+      const inputEn=el('input',{type:'text',maxlength:'40',placeholder:'English'});
       const sheet=el('div',{class:'pdk-ro-sheet','data-no-translate':''});
-      const add=()=>{const n=input.value.trim();if(!n)return;if(!names.includes(n)){names.push(n);chosen.add(n);addRow(n)}input.value=''};
+      const add=()=>{const n=input.value.trim();if(!n)return;addName(n,inputEn.value.trim());if(!names.includes(n)){names.push(n);chosen.add(n);addRow(n)}input.value='';inputEn.value=''};
       const done=()=>{
         if(input.value.trim())add();
         const next=day(date),picked=names.filter(n=>chosen.has(n));
@@ -114,7 +145,7 @@
       };
       sheet.append(el('div',{class:'pdk-ro-box'},
         el('b',{},title),
-        el('div',{class:'pdk-ro-extra',style:'margin-top:10px'},input,el('button',{type:'button',class:'blue',onclick:add},'+')),
+        el('div',{class:'pdk-ro-extra',style:'margin-top:10px'},input,inputEn,el('button',{type:'button',class:'blue',onclick:add},'+')),
         list,
         el('div',{class:'pdk-ro-actions',style:'margin-top:0'},el('button',{type:'button',onclick:()=>sheet.remove()},t('Cancel','ยกเลิก','မလုပ်တော့ပါ')),el('button',{type:'button',class:'gold',onclick:done},t('Done','ตกลง','ပြီးပြီ')))));
       sheet.onclick=e=>{if(e.target===sheet)sheet.remove()};
@@ -122,7 +153,7 @@
     }
 
     function row(item,names,slotId,group){
-      const main=el('div',{class:'pdk-ro-main'},el('div',{class:'pdk-ro-name'},item.name),names.length?el('div',{class:'pdk-ro-chips'},names.map(n=>el('span',{},n))):null);
+      const main=el('div',{class:'pdk-ro-main'},el('div',{class:'pdk-ro-name'},item.name),names.length?el('div',{class:'pdk-ro-chips'},names.map(n=>el('span',{},both(n)))):null);
       if(editing&&group)return el('div',{class:'pdk-ro-row'},main,
         el('button',{type:'button',class:'blue','aria-label':'Rename',onclick:async()=>{const n=await ctx.prompt(t('Name','ชื่อ','အမည်'),item.name);if(!n||!n.trim())return;const l=layout();l[group].find(x=>x.id===item.id).name=n.trim().slice(0,60);saveLayout(l)}},'✏️'),
         el('button',{type:'button',class:'red','aria-label':'Delete',onclick:async()=>{if(!(await ctx.confirm(t('Delete this row?','ลบแถวนี้?','ဒီအတန်းကို ဖျက်မလား?')+'\n'+item.name)))return;const l=layout();l[group]=l[group].filter(x=>x.id!==item.id);saveLayout(l)}},'✕'));
@@ -163,9 +194,10 @@
       const when=el('input',{type:'date',value:date});
       when.onchange=()=>{date=when.value||today();draw()};
       root.replaceChildren(el('section',{class:'panel','data-no-translate':''},
-        el('div',{class:'section-title'},el('h2',{},'📋 สรุปตำแหน่งประจำวัน'),el('button',{type:'button',class:editing?'gold':'blue','data-roster-edit':'',onclick:()=>{editing=!editing;draw()}},editing?t('✓ Done','✓ เสร็จ','✓ ပြီးပြီ'):t('✏️ Edit rows','✏️ แก้แถว','✏️ အတန်းပြင်'))),
+        el('div',{class:'section-title'},el('h2',{},'📋 สรุปตำแหน่งประจำวัน'),el('button',{type:'button',class:editing?'gold':'blue','data-roster-edit':'',onclick:()=>{editing=!editing;draw()}},editing?t('✓ Done','✓ เสร็จ','✓ ပြီးပြီ'):t('✏️ Edit','✏️ แก้ไข','✏️ ပြင်ရန်'))),
         el('div',{class:'pdk-ro-top'},el('label',{},'ฝ่าย',dept),el('label',{},'วันที่',when)),
         el('p',{class:'subtle'},t('Saved on this phone only. Share it so others can see.','บันทึกในเครื่องนี้เท่านั้น แชร์ให้ผู้อื่นดู','ဒီဖုန်းထဲမှာပဲ သိမ်းပါသည်။ တခြားသူ မြင်ရန် Share ပါ။')),
+        editing?namesCard():null,
         card('ตำแหน่ง','posts'),card('รายงานเวลาพัก','breaks'),
         el('section',{class:'pdk-ro-card'},el('h3',{},'พนักงานหยุด'),row({name:t('Day off today','หยุดวันนี้','ဒီနေ့ ပိတ်ရက်')+' ('+v.off.length+')'},v.off,null,null)),
         el('div',{class:'pdk-ro-actions'},
@@ -176,10 +208,5 @@
     }
 
     draw();
-    try{
-      const {data,error}=await ctx.sb.from('profiles').select('display_name,personal_name,role,is_archived').eq('role','staff');
-      if(error)throw error;
-      staffNames=[...new Set((data||[]).filter(p=>!p.is_archived).map(p=>String(p.personal_name||p.display_name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-    }catch(e){console.warn('Roster staff list:',e.message||e)}
   };
 })();
