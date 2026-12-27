@@ -4932,7 +4932,6 @@ window.__ownerBootDiagnostics={stage:'html-ready',errors:[]};
 window.addEventListener('error',function(e){try{window.__ownerBootDiagnostics.errors.push({type:'error',message:e.message||'Script error',file:e.filename||'',line:e.lineno||0,column:e.colno||0});}catch(_){}});
 window.addEventListener('unhandledrejection',function(e){try{const r=e.reason;window.__ownerBootDiagnostics.errors.push({type:'promise',message:String(r&&r.message||r||'Unhandled rejection')});}catch(_){}});
 </script>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>if(!window.supabase){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')}</script>
 <script src="/preview-readonly.js"></script>
 <script>
@@ -8528,15 +8527,24 @@ async function pollCustomerVisitHourAlerts(){
  try{const {data,error}=await sb.from('customer_visit_logs').select('id,group_number,total_visitors,visitor_type,entry_at,status').eq('status','pending');if(error)throw error;checkCustomerVisitHourAlerts(data||[])}catch(e){console.warn('Customer Visit one-hour alert check failed:',e?.message||e)}
 }
 function startCustomerVisitElapsedTicker(){if(window.__pdkCustomerVisitElapsedTicker)return;window.__pdkCustomerVisitElapsedTicker=setInterval(()=>{document.querySelectorAll('[data-cv-elapsed-entry]').forEach(applyCustomerVisitElapsedStyle);if(Date.now()-(window.__pdkCvHourAlertLastPoll||0)>=60000){window.__pdkCvHourAlertLastPoll=Date.now();pollCustomerVisitHourAlerts()}},5000)}
-async function loadCustomerVisits(){
+let customerVisitCache=null,customerVisitCacheSeq=0;
+async function loadCustomerVisits(fromCache){
  const host=document.getElementById('visitHistory');if(!host)return;
- host.textContent=reportText('Loading visitor records…','ဧည့်သည်မှတ်တမ်းများ ဖတ်နေသည်…');
+ const seq=++customerVisitCacheSeq;
+ if(!host.querySelector('[role="tablist"],[data-visit-status-page]'))host.textContent=reportText('Loading visitor records…','ဧည့်သည်မှတ်တမ်းများ ဖတ်နေသည်…');
  try{
   const date=document.getElementById('visitDateFilter')?.value||customerVisitBangkokDate();
-  const [{data:rows,error},{data:openRows,error:openError}]=await Promise.all([
+  let result=fromCache===true&&customerVisitCache&&customerVisitCache.date===date?customerVisitCache.result:null;
+  if(!result){
+   let timer;
+   result=await Promise.race([Promise.all([
    sb.from('customer_visit_logs').select('id,visit_date,group_name,group_number,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status,notes').eq('visit_date',date).order('group_number',{ascending:true}),
    sb.from('customer_visit_logs').select('id,total_visitors,group_number,visitor_type,entry_at,status').eq('status','pending')
-  ]);
+  ]),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Connection is too slow. Please retry.')),12000)})]).finally(()=>clearTimeout(timer));
+   if(seq!==customerVisitCacheSeq)return;
+   if(!result[0].error&&!result[1].error)customerVisitCache={date,result};
+  }
+  const [{data:rows,error},{data:openRows,error:openError}]=result;
   if(error)throw error;if(openError)throw openError;customerVisitRows=rows||[];checkCustomerVisitHourAlerts(openRows||[]);
   const sum=(k,a)=>a.reduce((n,x)=>n+(Number(x[k])||0),0),set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=typeof v==='number'?v.toLocaleString():String(v??'—')};
   set('visitTotal',sum('total_visitors',customerVisitRows));set('visitThai',sum('thai_visitors',customerVisitRows));set('visitForeign',sum('foreign_visitors',customerVisitRows));set('visitReview',sum('review_visitors',customerVisitRows));
@@ -8560,7 +8568,7 @@ async function loadCustomerVisits(){
   const filterText=(document.getElementById('visitSearch')?.value||'').trim().toLowerCase(),filterType=document.getElementById('visitTypeFilter')?.value||'all';
   host.querySelectorAll('[data-visit-card]').forEach(card=>{const hay=(card.dataset.visitSearch||'').toLowerCase();card.style.display=(!filterText||hay.includes(filterText))&&(filterType==='all'||filterType===card.dataset.visitType)?'':'none'});
   startCustomerVisitElapsedTicker();
-  host.querySelectorAll('[data-visit-status-page]').forEach(btn=>btn.onclick=()=>{host.dataset.statusPage=btn.dataset.visitStatusPage;loadCustomerVisits()});
+  host.querySelectorAll('[data-visit-status-page]').forEach(btn=>btn.onclick=async()=>{host.dataset.statusPage=btn.dataset.visitStatusPage;await loadCustomerVisits(true);loadCustomerVisits()});
   host.querySelectorAll('[data-visit-print]').forEach(btn=>btn.onclick=async()=>{const row=customerVisitRows.find(x=>String(x.id)===btn.dataset.visitPrint);if(row)try{await showCustomerVisitQr(row)}catch(e){alert(e.message||e)}});
   host.querySelectorAll('[data-visit-checkout]').forEach(btn=>btn.onclick=async()=>{if(!(await window.PDKDialog.confirm(reportText('Mark this group as Completed and set Exit time to now?','ဤအဖွဲ့ကို Completed လုပ်ပြီး လက်ရှိအချိန်ကို Exit Time အဖြစ် မှတ်တမ်းတင်မလား။'),'Complete customer visit?')))return;btn.disabled=true;try{const row=customerVisitRows.find(x=>String(x.id)===String(btn.dataset.visitCheckout));if(!row)throw new Error('Customer Visit record not found. Please refresh and try again.');const exitAt=new Date().toISOString();const {error}=await sb.from('customer_visit_logs').update({status:'completed',exit_at:exitAt}).eq('id',btn.dataset.visitCheckout);if(error)throw error;await loadCustomerVisits()}catch(e){btn.disabled=false;alert(e.message||e)}});
 
@@ -8583,7 +8591,13 @@ function openCustomerVisitEditor(r){
 }
   host.querySelectorAll('[data-visit-edit]').forEach(btn=>btn.onclick=()=>{const r=customerVisitRows.find(x=>String(x.id)===btn.dataset.visitEdit);if(r)openCustomerVisitEditor(r)});
   host.querySelectorAll('[data-visit-delete]').forEach(btn=>btn.onclick=async()=>{if(!(await window.PDKDialog.confirm(reportText('Delete this Customer Visit record only? Ticket records will not be affected.','ဤ Customer Visits မှတ်တမ်းတစ်ခုတည်းကို ဖျက်မလား။ Ticket မှတ်တမ်းများ မထိခိုက်ပါ။'),'Delete Customer Visit?')))return;btn.disabled=true;const {error}=await sb.from('customer_visit_logs').delete().eq('id',btn.dataset.visitDelete);if(error){btn.disabled=false;alert(error.message||error);return}await loadCustomerVisits()});
- }catch(err){host.innerHTML='<p style="color:#ff9aa9">'+reportText('Could not load Customer Visits: ','Customer Visits ဖတ်မရပါ: ')+esc(err.message||err)+'</p><button type="button" class="blue" id="visitRetry">'+reportText('Retry','ပြန်ကြိုးစား')+'</button>';document.getElementById('visitRetry').onclick=()=>loadCustomerVisits()}
+ }catch(err){
+  if(seq!==customerVisitCacheSeq)return;
+  const day=document.getElementById('visitDateFilter')?.value||customerVisitBangkokDate();
+  if(customerVisitCache&&customerVisitCache.date===day&&host.querySelector('[data-visit-status-page]')){
+   host.querySelector('.pdk-stale')?.remove();
+   host.insertAdjacentHTML('afterbegin','<p class="pdk-stale" role="status" style="color:#ffd27a;margin:0 0 8px">'+reportText('Connection is slow. Showing the last loaded list.','အင်တာနက်နှေးနေပါသည်။ နောက်ဆုံးရထားသော စာရင်းကို ပြထားပါသည်။')+'</p>');return}
+  host.innerHTML='<p style="color:#ff9aa9">'+reportText('Could not load Customer Visits: ','Customer Visits ဖတ်မရပါ: ')+esc(err.message||err)+'</p><button type="button" class="blue" id="visitRetry">'+reportText('Retry','ပြန်ကြိုးစား')+'</button>';document.getElementById('visitRetry').onclick=()=>loadCustomerVisits()}
 }
 async function loadOwnerLoginActivity(){
  const target=document.getElementById('ownerLoginHistory');if(!target||currentRole!=='owner'||!currentUser)return;

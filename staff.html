@@ -5487,16 +5487,25 @@ async function pollStaffCvHourAlerts(){
  try{const {data,error}=await sb.from('customer_visit_logs').select('id,group_number,total_visitors,visitor_type,entry_at,status').eq('status','pending');if(error)throw error;checkStaffCvHourAlerts(data||[])}catch(e){console.warn('Staff Customer Visit one-hour alert check failed:',e?.message||e)}
 }
 function startStaffCvElapsedTicker(){if(window.__pdkStaffCvElapsedTicker)return;window.__pdkStaffCvElapsedTicker=setInterval(()=>{document.querySelectorAll('[data-staff-cv-elapsed-entry]').forEach(applyStaffCvElapsedStyle);if(Date.now()-(window.__pdkCvHourAlertLastPoll||0)>=60000){window.__pdkCvHourAlertLastPoll=Date.now();pollStaffCvHourAlerts()}},5000)}
-async function loadStaffCustomerVisits(){
+let staffCvCache=null,staffCvCacheSeq=0;
+async function loadStaffCustomerVisits(fromCache){
  const host=document.getElementById('staffCvHistory');if(!host)return;
  const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
- host.textContent=t('Loading visitor records…','กำลังโหลดบันทึกผู้เข้าชม…','ဖတ်နေသည်…');
+ const seq=++staffCvCacheSeq;
+ if(!host.querySelector('[role="tablist"],[data-visit-status-page]'))host.textContent=t('Loading visitor records…','กำลังโหลดบันทึกผู้เข้าชม…','ဖတ်နေသည်…');
  try{
   const date=document.getElementById('staffCvFilter')?.value||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
-  const [{data:rows,error},{data:pending,error:pendingError}]=await Promise.all([
+  let result=fromCache===true&&staffCvCache&&staffCvCache.date===date?staffCvCache.result:null;
+  if(!result){
+   let timer;
+   result=await Promise.race([Promise.all([
    sb.from('customer_visit_logs').select('id,visit_date,group_number,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status').eq('visit_date',date).order('group_number',{ascending:true}),
    sb.from('customer_visit_logs').select('id,total_visitors,group_number,visitor_type,entry_at,status').eq('status','pending')
-  ]);
+  ]),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Connection is too slow. Please retry.')),12000)})]).finally(()=>clearTimeout(timer));
+   if(seq!==staffCvCacheSeq)return;
+   if(!result[0].error&&!result[1].error)staffCvCache={date,result};
+  }
+  const [{data:rows,error},{data:pending,error:pendingError}]=result;
   if(error)throw error;if(pendingError)throw pendingError;
   staffCustomerVisitRows=rows||[];checkStaffCvHourAlerts(pending||[]);
   const sum=k=>staffCustomerVisitRows.reduce((n,r)=>n+Number(r[k]||0),0),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v)};
@@ -5527,7 +5536,7 @@ async function loadStaffCustomerVisits(){
   const filterText=(document.getElementById('staffCvSearch')?.value||'').trim().toLowerCase(),filterType=document.getElementById('staffCvTypeFilter')?.value||'all';
   host.querySelectorAll('[data-staff-cv-card]').forEach(card=>{const hay=(card.dataset.staffCvSearch||'').toLowerCase();card.style.display=(!filterText||hay.includes(filterText))&&(filterType==='all'||filterType===card.dataset.staffCvType)?'':'none'});
   startStaffCvElapsedTicker();
-  host.querySelectorAll('[data-staff-cv-view]').forEach(btn=>btn.onclick=()=>{staffCustomerVisitStatusView=btn.dataset.staffCvView;loadStaffCustomerVisits()});
+  host.querySelectorAll('[data-staff-cv-view]').forEach(btn=>btn.onclick=async()=>{staffCustomerVisitStatusView=btn.dataset.staffCvView;await loadStaffCustomerVisits(true);loadStaffCustomerVisits()});
   host.querySelectorAll('[data-staff-cv-qr]').forEach(btn=>btn.onclick=async()=>{const row=staffCustomerVisitRows.find(r=>String(r.id)===btn.dataset.staffCvQr);if(row)try{await showStaffCvQr(row)}catch(e){alert(e.message||e)}});
   host.querySelectorAll('[data-staff-cv-out]').forEach(btn=>btn.onclick=async()=>{
    if(!(await window.PDKDialog.confirm(t('Mark this group completed and set exit time to now?','ยืนยันเช็กเอาต์กลุ่มนี้และบันทึกเวลาปัจจุบันหรือไม่?','ဤအဖွဲ့ကို Completed အဖြစ်သတ်မှတ်ပြီး လက်ရှိအချိန်ကို ထွက်ချိန်အဖြစ် မှတ်မလား။'),'Complete customer visit?')))return;
@@ -5539,6 +5548,11 @@ async function loadStaffCustomerVisits(){
    btn.disabled=true;try{const {error}=await sb.from('customer_visit_logs').delete().eq('id',btn.dataset.staffCvDel);if(error)throw error;await loadStaffCustomerVisits()}catch(e){btn.disabled=false;alert(e.message||e)}
   });
  }catch(e){
+  if(seq!==staffCvCacheSeq)return;
+  const day=document.getElementById('staffCvFilter')?.value||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
+  if(staffCvCache&&staffCvCache.date===day&&host.querySelector('[role="tablist"]')){
+   host.querySelector('.pdk-stale')?.remove();
+   host.insertAdjacentHTML('afterbegin','<p class="pdk-stale" role="status" style="color:#ffd27a;margin:0 0 8px">'+t('Connection is slow. Showing the last loaded list.','อินเทอร์เน็ตช้า กำลังแสดงรายการล่าสุด','အင်တာနက်နှေးနေပါသည်။ နောက်ဆုံးရထားသော စာရင်းကို ပြထားပါသည်။')+'</p>');return}
   host.innerHTML='<p style="color:#ff9aa9">'+t('Could not load Customer Visits: ','ไม่สามารถโหลดข้อมูลได้: ','Customer Visits ဖတ်မရပါ: ')+esc(e.message||e)+'</p><button type="button" class="blue" id="staffCvRetry">'+t('Retry','ลองอีกครั้ง','ထပ်ကြိုးစားရန်')+'</button>';
   document.getElementById('staffCvRetry').onclick=loadStaffCustomerVisits;
  }

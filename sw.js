@@ -1,4 +1,4 @@
-const CACHE_NAME='dino-staff-shell-v36';
+const CACHE_NAME='dino-staff-shell-v37';
 const APP_SHELL=['/staff-manifest.json','/notification-logo.svg','/staff-offline.html'];
 // v34: activates the latest production app shell and clears older shell caches.
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).catch(()=>{}));self.skipWaiting()});
@@ -7,11 +7,11 @@ self.addEventListener('fetch',event=>{
  const req=event.request;if(req.method!=='GET')return;
  const url=new URL(req.url);if(url.origin!==self.location.origin)return;
  if(url.pathname==='/staff.html'&&req.mode==='navigate'){
-  event.respondWith(fetch(new Request(req,{cache:'no-store'})).catch(()=>caches.match('/staff-offline.html').then(hit=>hit||Response.error())));
+  event.respondWith(fetch(new Request(req,{cache:'no-cache'})).catch(()=>caches.match('/staff-offline.html').then(hit=>hit||Response.error())));
   return;
  }
  if(req.mode==='navigate'||url.pathname==='/staff-manifest.json'){
-  event.respondWith(fetch(new Request(req,{cache:'no-store'})).then(response=>{if(response.ok&&url.pathname!=='/staff.html'){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(req,copy))}return response}).catch(()=>caches.match(req).then(hit=>hit||caches.match('/staff-manifest.json'))));
+  event.respondWith(fetch(new Request(req,{cache:'no-cache'})).then(response=>{if(response.ok&&url.pathname!=='/staff.html'){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(req,copy))}return response}).catch(()=>caches.match(req).then(hit=>hit||caches.match('/staff-manifest.json'))));
  }
 });
 self.addEventListener('push',event=>{
