@@ -1,4 +1,4 @@
-const CACHE_NAME='dino-staff-shell-v38';
+const CACHE_NAME='dino-staff-shell-v39';
 const APP_SHELL=['/staff-manifest.json','/notification-logo.svg','/staff-offline.html'];
 // v34: activates the latest production app shell and clears older shell caches.
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).catch(()=>{}));self.skipWaiting()});
