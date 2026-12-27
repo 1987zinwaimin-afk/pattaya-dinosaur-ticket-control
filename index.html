@@ -4591,8 +4591,8 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
  }
  #pdkOwnerMobileMoreShade.open{display:block}
  #pdkOwnerMobileMorePanel{
-  position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:77;
-  max-height:min(68dvh,560px);overflow:auto;padding:14px 14px 18px;
+  position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:77;
+  max-height:min(76dvh,640px);overflow:auto;padding:14px 14px 18px;
   background:#0a2037;border:1px solid #294764;border-bottom:0;
   border-radius:18px 18px 0 0;box-shadow:0 -12px 32px #0007
  }
@@ -4600,8 +4600,10 @@ input::placeholder,textarea::placeholder{color:#8298ad;opacity:1}
  #pdkOwnerMobileMorePanel .pdk-more-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px;color:#f4ca70;font-weight:800}
  #pdkOwnerMobileMorePanel .pdk-more-close{min-height:36px;padding:6px 12px;font-size:12px}
  #pdkOwnerMobileMoreNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #pdkOwnerMobileMoreNav .pdk-more-group{grid-column:1/-1;margin:6px 2px 0;color:#f4ca70;font-size:12px;font-weight:800}
  #pdkOwnerMoreUtilityActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}
  #pdkOwnerMoreUtilityActions button{min-width:0;min-height:54px;padding:9px 10px;display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;column-gap:8px;text-align:left;font-size:12px;font-weight:700;line-height:1.3;white-space:normal;overflow-wrap:break-word;word-break:normal;border-radius:11px;box-shadow:none}
+ #pdkOwnerMoreUtilityActions>button{margin:0!important;height:100%;width:100%}
  #pdkOwnerMoreUtilityActions .pdk-more-item-icon{width:22px;display:inline-grid;place-items:center;font-size:17px;line-height:1}
  #pdkOwnerMoreUtilityActions .pdk-more-item-label{min-width:0;display:block;text-align:left;line-height:1.3}
  #pdkOwnerMobileMoreNav button{
@@ -6027,7 +6029,15 @@ function renderOwnerMobileTabs(){
  tabs.querySelector('[data-action="more"]')?.classList.toggle('active',!primary.includes(page));
  const allowed=PAGES.filter(p=>!primary.includes(p.id))
   .filter(p=>(p.id!=='staff'||canViewOwnerStaffActivity())&&(p.id!=='festivals'||canViewOwnerStaffActivity())&&(p.id!=='recordcleanup'||canViewOwnerStaffActivity()));
- moreNav.innerHTML=allowed.map(p=>{const label=p[lang]||p.en||p.id;return '<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+p.icon+'</span><span class="pdk-more-item-label">'+label+'</span></button>'}).join('');
+ const moreGroups=[
+  [{en:'Daily work',th:'งานประจำวัน',my:'နေ့စဉ်အလုပ်'},['dashboard','event','train','chat']],
+  [{en:'Reports & history',th:'รายงานและประวัติ',my:'Report နှင့် မှတ်တမ်း'},['monthly','reportlog','eventhistory','archive']],
+  [{en:'Staff',th:'พนักงาน',my:'ဝန်ထမ်း'},['staff','payroll','owner']],
+  [{en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်'},['myprofile','settings','festivals','recordcleanup']]
+ ];
+ const moreButton=p=>{const label=p[lang]||p.en||p.id;return '<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+p.icon+'</span><span class="pdk-more-item-label">'+label+'</span></button>'};
+ const grouped=new Set(moreGroups.flatMap(g=>g[1])),rest=allowed.filter(p=>!grouped.has(p.id));
+ moreNav.innerHTML=moreGroups.map(([title,ids],i)=>{const items=ids.map(id=>allowed.find(p=>p.id===id)).filter(Boolean);if(i===moreGroups.length-1)items.push(...rest);return items.length?'<div class="pdk-more-group" data-no-translate>'+(title[lang]||title.en)+'</div>'+items.map(moreButton).join(''):''}).join('');
  const alarmLabel=({en:'Emergency Alarm',th:'สัญญาณฉุกเฉิน',my:'အရေးပေါ် Alarm'})[lang]||'Emergency Alarm';
  const alarmButton=document.getElementById('pdkOwnerEmergencyAlarmButton');if(alarmButton){alarmButton.setAttribute('aria-label',alarmLabel);alarmButton.title=alarmLabel;alarmButton.querySelector('.pdk-more-item-label').textContent=alarmLabel}
 }
@@ -8369,7 +8379,7 @@ async function renderReportLog(){
  const root=document.getElementById('pageContent');if(!root)return;root.dataset.uiPage='reportlog';
  const seq=++reportLogSeq,t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en,tab=reportLogTab;
  const tabButton=(id,label)=>'<button type="button" class="'+(tab===id?'gold':'blue')+'" data-log-tab="'+id+'" aria-pressed="'+(tab===id)+'" style="min-height:44px;width:100%">'+label+'</button>';
- root.innerHTML='<section class="panel" data-no-translate><div class="section-title"><h2>🧾 '+t('Activity History','ประวัติการทำงาน','မှတ်တမ်း')+'</h2><button type="button" class="blue" id="reportLogRefresh">↻ '+t('Refresh','รีเฟรช','ပြန်ဖတ်')+'</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">'+tabButton('report','📤 Report')+tabButton('ticket','🎫 '+t('Ticket entry','ผู้กรอกตั๋ว','လက်မှတ်ထည့်သူ'))+'</div><p class="subtle">'+(tab==='report'?t('Who saved or shared a report, and when.','ใครบันทึกหรือแชร์รายงาน และเมื่อไร','ဘယ်သူ ဘယ်အချိန်မှာ report ကို Save / Share လုပ်ခဲ့သလဲ။'):t('Shows only the last person who edited each ticket. Earlier changes are not recorded.','แสดงเฉพาะผู้แก้ไขล่าสุดของแต่ละตั๋ว','လက်မှတ်တစ်ခုချင်းကို နောက်ဆုံး ပြင်ခဲ့သူကိုပဲ ပြပါသည်။ အရင် ပြောင်းလဲမှုများ မမှတ်ထားပါ။'))+'</p><div id="reportLogList">'+t('Loading…','กำลังโหลด…','ဖတ်နေသည်…')+'</div></section>';
+ root.innerHTML='<section class="panel" data-no-translate><div class="section-title"><h2>🧾 '+t('Activity History','ประวัติการทำงาน','မှတ်တမ်း')+'</h2><button type="button" class="blue" id="reportLogRefresh">↻ '+t('Refresh','รีเฟรช','ပြန်ဖတ်')+'</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">'+tabButton('report','📤 Report')+tabButton('ticket','🎫 '+t('Ticket entry','ผู้กรอกตั๋ว','လက်မှတ်ထည့်သူ'))+'</div><p class="subtle">'+(tab==='report'?t('Who saved or shared a report, and when.','ใครบันทึกหรือแชร์รายงาน และเมื่อไร','ဘယ်သူ ဘယ်အချိန်မှာ report ကို Save / Share လုပ်ခဲ့သလဲ။'):t('Only tickets with a quantity. The name is whoever last saved that ticket.','เฉพาะตั๋วที่มีจำนวน ชื่อคือผู้บันทึกล่าสุด','အရေအတွက် ရှိတဲ့ လက်မှတ်ကိုပဲ ပြပါသည်။ အမည်မှာ ထိုလက်မှတ်ကို နောက်ဆုံး သိမ်းခဲ့သူ ဖြစ်ပါသည်။'))+'</p><div id="reportLogList">'+t('Loading…','กำลังโหลด…','ဖတ်နေသည်…')+'</div></section>';
  document.getElementById('reportLogRefresh').onclick=()=>renderReportLog();
  root.querySelectorAll('[data-log-tab]').forEach(b=>b.onclick=()=>{reportLogTab=b.dataset.logTab;renderReportLog()});
  const host=document.getElementById('reportLogList');
@@ -8397,10 +8407,19 @@ async function renderReportLog(){
   const who=id=>{const p=people.get(id)||{};return {name:p.personal_name||p.display_name||unknown,meta:(p.role==='owner'?'Owner':p.role==='staff'?'Staff':'—')+(p.staff_id?' · '+esc(p.staff_id):'')}};
   const dept=id=>{const d=DEPTS.find(x=>x.id===id);return d?(d[lang]||d.en):id};
   const line=(r,name,qty)=>esc(dept(r.department))+' · '+esc(name)+' · <b>'+t('Qty','จำนวน','အရေအတွက်')+' '+Number(qty||0).toLocaleString('en-US')+'</b>';
-  const current=(results[0].data||[]).filter(r=>r.updated_at);
-  const missed=results[2].data||[];
-  let html=current.length?byDay(current,'updated_at',r=>{const w=who(r.updated_by);return card(w.name,time(r.updated_at),w.meta,line(r,r.name,r.quantity))}):'<p class="subtle">'+t('No tickets.','ไม่มีตั๋ว','လက်မှတ် မရှိပါ။')+'</p>';
-  if(missed.length)html+='<h2 style="margin:22px 0 4px;font-size:17px">'+t('Missed ticket sales entries','รายการขายที่ตกหล่น','လွတ်သွားသော အရောင်း ထည့်ခဲ့သူ')+'</h2>'+byDay(missed,'created_at',r=>{const w=who(r.created_by);return card(w.name,time(r.created_at),w.meta,line(r,r.ticket_name,r.quantity)+' · '+esc(r.business_date))});
+  const current=(results[0].data||[]).filter(r=>Number(r.quantity)>0);
+  const missed=(results[2].data||[]).filter(r=>Number(r.quantity)>0);
+  const heading=text=>'<h3 style="margin:18px 0 8px;color:#f4ca70">'+esc(text)+'</h3>';
+  const entry=(r,at,name,extra)=>{const w=who(r.updated_by||r.created_by);return card(w.name,day(at)+' · '+time(at),w.meta,esc(name)+' · <b>'+t('Qty','จำนวน','အရေအတွက်')+' '+Number(r.quantity).toLocaleString('en-US')+'</b>'+(extra||''))};
+  const departments=DEPTS.map(d=>d.id);current.concat(missed).forEach(r=>{if(!departments.includes(r.department))departments.push(r.department)});
+  let html='';
+  departments.forEach(id=>{
+   const now=current.filter(r=>r.department===id),old=missed.filter(r=>r.department===id);
+   if(!now.length&&!old.length)return;
+   html+=heading(dept(id))+now.map(r=>entry(r,r.updated_at,r.name)).join('');
+   if(old.length)html+='<p class="subtle">'+t('Missed sales entries','รายการขายที่ตกหล่น','လွတ်သွားသော အရောင်း ထည့်ထားမှု')+'</p>'+old.map(r=>entry(r,r.created_at,r.ticket_name,' · '+esc(r.business_date))).join('');
+  });
+  if(!html)html='<p class="subtle">'+t('No ticket quantities entered yet.','ยังไม่มีการกรอกจำนวนตั๋ว','လက်မှတ်အရေအတွက် ထည့်ထားတာ မရှိသေးပါ။')+'</p>';
   host.innerHTML=html;
  }catch(err){
   if(seq!==reportLogSeq||!host.isConnected)return;
