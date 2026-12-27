@@ -323,6 +323,20 @@ class MainActivity : ComponentActivity() {
                   return btoa(binary);
                 });
               }
+              window.__pdkNativeReportSave = function(blob, filename) {
+                if (!window.PDKAndroid || !blob) return Promise.reject(new Error('Android report bridge is unavailable.'));
+                return toBase64(blob).then(function(data) {
+                  window.PDKAndroid.saveReport(data, filename || 'ticket-report.png', blob.type || 'image/png');
+                  return true;
+                });
+              };
+              window.__pdkNativeReportShare = function(file, title) {
+                if (!window.PDKAndroid || !file) return Promise.reject(new Error('Android report bridge is unavailable.'));
+                return toBase64(file).then(function(data) {
+                  window.PDKAndroid.shareReport(data, file.name || 'ticket-report.png', file.type || 'image/png', title || 'Ticket Report');
+                  return true;
+                });
+              };
               document.addEventListener('click', function(event) {
                 var a = event.target && event.target.closest ? event.target.closest('a[download]') : null;
                 if (!a || !a.href || a.href.indexOf('blob:') !== 0 || !window.PDKAndroid) return;
@@ -340,10 +354,7 @@ class MainActivity : ComponentActivity() {
                 }});
                 Object.defineProperty(navigator, 'share', { configurable: true, value: function(data) {
                   if (!data || !data.files || data.files.length !== 1) return Promise.reject(new Error('Only one report image can be shared at a time.'));
-                  var file = data.files[0];
-                  return toBase64(file).then(function(encoded) {
-                    window.PDKAndroid.shareReport(encoded, file.name || 'ticket-report.png', file.type || 'image/png', data.title || 'Ticket Report');
-                  });
+                  return window.__pdkNativeReportShare(data.files[0], data.title || 'Ticket Report');
                 }});
               } catch (e) { console.warn('Native report sharing setup failed', e); }
             })();
