@@ -7770,8 +7770,41 @@ async function createReportBlob(list,titleText,periodLabel){
 async function saveReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ticket-report-'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){alert('Could not save report image: '+(e.message||e))}}
 async function shareReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const file=new File([blob], 'ticket-report-'+new Date().toISOString().slice(0,10)+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:titleText||(lang==='th'?'รายงานตั๋ว':'Ticket Report')});return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.');return true}catch(e){if(e.name==='AbortError')return false;alert('Could not share report image: '+(e.message||e));return false}}
 async function runReportButtonAction(button,task,loadingLabel,successLabel){if(window.PDKButtonFeedback&&typeof window.PDKButtonFeedback.run==='function')return window.PDKButtonFeedback.run(button,task,{loading:loadingLabel,success:successLabel});if(!button||button.dataset.reportBusy==='1')return false;const original=button.innerHTML;button.dataset.reportBusy='1';button.disabled=true;button.textContent=loadingLabel||'Preparing…';try{const result=await task();if(result===false){button.innerHTML=original;return false;}button.textContent=successLabel||'✓ Done';button.dataset.reportBusy='';setTimeout(()=>{button.innerHTML=original;button.disabled=false;delete button.dataset.reportBusy},1300);return true}catch(error){button.innerHTML=original;throw error}finally{if(button.dataset.reportBusy==='1'){button.disabled=false;delete button.dataset.reportBusy}}}
-async function saveReport(){try{const source=dep()?departmentTickets():tickets;const list=backdateEntryDate?source.map(t=>({...t,quantity:Number(backdateSalesByTicket[t.id]||0)})):source;const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');const periodLabel=backdateEntryDate?reportText('Missed Ticket Sales · ','လွတ်သွားသော လက်မှတ်အရောင်း · ')+formatReportDate(backdateEntryDate):undefined;const blob=await createReportBlob(list,reportTitle,periodLabel);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;const datePart=backdateEntryDate||new Date().toISOString().slice(0,10);a.download=(dep()?page:'all')+'-ticket-report-'+datePart+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return true}catch(e){alert('Could not save report image: '+(e.message||e));return false}}
-async function shareReport(){try{const source=dep()?departmentTickets():tickets;const list=backdateEntryDate?source.map(t=>({...t,quantity:Number(backdateSalesByTicket[t.id]||0)})):source;const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');const periodLabel=backdateEntryDate?reportText('Missed Ticket Sales · ','လွတ်သွားသော လက်မှတ်အရောင်း · ')+formatReportDate(backdateEntryDate):undefined;const blob=await createReportBlob(list,reportTitle,periodLabel);if(!blob)throw new Error('Could not create image');const datePart=backdateEntryDate||new Date().toISOString().slice(0,10);const file=new File([blob], 'ticket-report-'+datePart+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:periodLabel?reportTitle+' · '+periodLabel:reportTitle});return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.')}catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e))}}
+async function pdkSaveReportBlob(blob,filename){
+ if(!blob||!blob.size)throw new Error('The report image is empty. Please try again.');
+ if(typeof window.__pdkNativeReportSave==='function'){await window.__pdkNativeReportSave(blob,filename);return true}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();
+ setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);return true
+}
+async function pdkShareReportBlob(blob,filename,title){
+ if(!blob||!blob.size)throw new Error('The report image is empty. Please try again.');
+ const file=new File([blob],filename,{type:blob.type||'image/png'});
+ if(typeof window.__pdkNativeReportShare==='function'){await window.__pdkNativeReportShare(file,title);return true}
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:title||'Ticket Report'});return true}
+ await pdkSaveReportBlob(blob,filename);alert('Report image downloaded. Open it from Downloads to share it.');return true
+}
+async function saveReport(){
+ try{
+  const source=dep()?departmentTickets():tickets;
+  const list=backdateEntryDate?source.map(t=>({...t,quantity:Number(backdateSalesByTicket[t.id]||0)})):source;
+  const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');
+  const periodLabel=backdateEntryDate?reportText('Missed Ticket Sales · ','လွတ်သွားသော လက်မှတ်အရောင်း · ')+formatReportDate(backdateEntryDate):undefined;
+  const blob=await createReportBlob(list,reportTitle,periodLabel);
+  const datePart=backdateEntryDate||new Date().toISOString().slice(0,10);
+  await pdkSaveReportBlob(blob,(dep()?page:'all')+'-ticket-report-'+datePart+'.png');return true;
+ }catch(e){alert('Could not save report image: '+(e.message||e));return false}
+}
+async function shareReport(){
+ try{
+  const source=dep()?departmentTickets():tickets;
+  const list=backdateEntryDate?source.map(t=>({...t,quantity:Number(backdateSalesByTicket[t.id]||0)})):source;
+  const reportTitle=page==='event'&&activeEventLocationNo?'Event Ticket - '+eventLocationLabel(activeEventLocationNo):(dep()?dep().en:'All Ticket Departments');
+  const periodLabel=backdateEntryDate?reportText('Missed Ticket Sales · ','လွတ်သွားသော လက်မှတ်အရောင်း · ')+formatReportDate(backdateEntryDate):undefined;
+  const blob=await createReportBlob(list,reportTitle,periodLabel);
+  const datePart=backdateEntryDate||new Date().toISOString().slice(0,10);
+  await pdkShareReportBlob(blob,(dep()?page:'all')+'-ticket-report-'+datePart+'.png',periodLabel?reportTitle+' · '+periodLabel:reportTitle);
+ }catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e))}
+}
 
 async function renderPayroll(){
  const root=document.getElementById('pageContent');
