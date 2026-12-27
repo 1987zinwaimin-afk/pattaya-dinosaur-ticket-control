@@ -58,11 +58,11 @@ self.addEventListener('push',event=>{
    tag:data.tag||(data.event_type==='emergency_alarm'?'pdk-emergency-alarm-'+Date.now():isChat?'pdk-chat-'+String(data.message_id||Date.now()):'staff-activity-'+Date.now()),
    renotify:true,
    timestamp:Number(data.timestamp)||Date.now(),
-   data:{url:data.url||'https://pattaya-dinosaur-ticket-control-eight.vercel.app/',event_type:data.event_type||'login',message_id:data.message_id||null},
+   data:{url:data.url||'https://pattaya-dinosaur-ticket-control.vercel.app/',event_type:data.event_type||'login',message_id:data.message_id||null,alarm_id:data.alarm_id||null},
    vibrate:data.event_type==='emergency_alarm'?[1200,300,1200,300,1600,300,1600]:data.event_type==='staff_site_reopened'?[400,150,400,150,800]:isChat?[300,120,300]:[250,100,250],
    silent:false, // Allow the OS/browser notification channel to play its configured sound.
    renotify:true,
-   actions:(data.event_type==='emergency_alarm'||isChat||data.event_type==='login')?[{action:'open',title:'Open App'}]:[],
+   actions:(data.event_type==='emergency_alarm'||data.event_type==='pdk_alarm'||isChat||data.event_type==='login')?[{action:'ack',title:'Acknowledge'},{action:'open',title:'Open App'}]:[],
    requireInteraction:['emergency_alarm','chat_message','login','app_open','staff_site_reopened'].includes(data.event_type)
   };
   if(data.event_type==='emergency_alarm'){
@@ -83,13 +83,13 @@ self.addEventListener('push',event=>{
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
  const data=event.notification.data||{};
- const isEmergency=data.event_type==='emergency_alarm';
+ const isEmergency=data.event_type==='emergency_alarm'||data.event_type==='pdk_alarm';
+ const isAck=event.action==='ack'&&data.alarm_id;
  const isStaffOrigin=self.location.hostname==='pattaya-dinosaur-ticket-control.vercel.app';
  const isChat=data.event_type==='chat_message';
  const isStaffRestored=data.event_type==='staff_site_reopened';
- const target=(isEmergency||isChat||isStaffRestored)
-  ? self.location.origin+'/staff.html'
-  : (data.url||self.location.origin+'/');
+ const baseTarget=(data.url||self.location.origin+'/');
+ const target=isAck?(baseTarget+(baseTarget.includes('?')?'&':'?')+'pdk_alarm_ack='+encodeURIComponent(data.alarm_id)):(isEmergency||isChat||isStaffRestored?self.location.origin+'/staff.html':baseTarget);
  event.waitUntil((async()=>{
   const clientsList=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   for(const client of clientsList){
