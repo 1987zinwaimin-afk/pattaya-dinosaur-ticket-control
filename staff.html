@@ -6973,42 +6973,7 @@ function renderStaffSettings(){
     <div class="staff-status-item"><span>${staffLanguageText("Ticket Sync","การซิงก์ตั๋ว","လက်မှတ် Sync")}</span><strong id="staffTicketSyncState" style="color:${syncBusy||syncPending?'#ffd17b':'#65e5a2'}">${(syncBusy||syncPending)?'Syncing':cloudReady?'Up to date':'Waiting'}</strong></div>
    </div>
   </section>
-  <section id="staffThaiEmergencyVoicePanel" class="staff-settings-section">
-   <h3>🔊 ${staffLanguageText("Thai Emergency Voice","เสียงประกาศฉุกเฉินภาษาไทย","ထိုင်းဘာသာ အရေးပေါ်အသံကြေညာချက်")}</h3>
-   <p class="subtle">${staffLanguageText("Choose a Thai voice and preview the announcement.","เลือกเสียงภาษาไทยและทดลองฟังประกาศ","ထိုင်းအသံကို ရွေးချယ်ပြီး ကြေညာချက်ကို ကြိုတင်နားထောင်ပါ")}</p>
-   <label class="staff-setting-field"><span>${staffLanguageText("Thai Voice","เสียงภาษาไทย","ထိုင်းအသံ")}</span><select id="staffThaiEmergencyVoiceSelect"></select></label>
-   <div class="staff-settings-actions"><button type="button" id="staffPlayThaiEmergencyVoice" class="gold">▶ ${staffLanguageText("Play","เล่น","ဖွင့်ရန်")}</button><button type="button" id="staffStopThaiEmergencyVoice">■ ${staffLanguageText("Stop","หยุด","ရပ်ရန်")}</button><button type="button" id="staffRefreshThaiEmergencyVoices">↻ ${staffLanguageText("Refresh","รีเฟรช","ပြန်စစ်ရန်")}</button></div>
-   <p id="staffThaiEmergencyVoiceStatus" class="subtle staff-settings-status" role="status" aria-live="polite">Checking available Thai voices…</p>
-   <p class="subtle staff-settings-note">If no Thai voice appears, install Thai voice data in your phone or computer Text-to-Speech settings.</p>
-  </section>
-  <section id="staffEmergencyAlarmActionSection" class="staff-settings-section staff-alarm-send">
-   <h3>🚨 ${staffLanguageText("Emergency Alarm","สัญญาณเตือนฉุกเฉิน","အရေးပေါ်အချက်ပေးသံ")}</h3>
-   <p class="subtle">${staffLanguageText("Send an alert to the Owner and all Normal Staff accounts.","ส่งการแจ้งเตือนไปยังเจ้าของและบัญชีพนักงานทั่วไปทั้งหมด","Owner နှင့် Normal Staff အကောင့်အားလုံးထံ အသိပေးချက်ပို့ပါ")}</p>
-   <button type="button" id="staffEmergencyAlarmSettingsButton" class="staff-alarm-send-button">🚨 ${staffLanguageText("Send Emergency Alarm","ส่งสัญญาณเตือนฉุกเฉิน","အရေးပေါ်အချက်ပေးချက် ပို့ရန်")}</button>
-  </section>
-  <section id="staffAlarmSettingsSection" class="staff-settings-section">
-   <h3>🔔 ${staffLanguageText("Alarm Notifications","การแจ้งเตือนสัญญาณเตือนภัย","အသိပေးချက် Alarm များ")}</h3>
-   <p class="subtle">${staffLanguageText("Register this device to receive emergency alerts, including when the Staff website is closed. Phone notification settings may affect delivery.","ลงทะเบียนอุปกรณ์นี้เพื่อรับการแจ้งเตือนฉุกเฉิน แม้ปิดเว็บไซต์พนักงานแล้ว การตั้งค่าการแจ้งเตือนของโทรศัพท์อาจมีผลต่อการรับแจ้งเตือน","Staff Website ပိတ်ထားချိန်တွင်ပါ အရေးပေါ်အသိပေးချက်များရရှိရန် ဤစက်ကို မှတ်ပုံတင်ပါ။ ဖုန်း Notification ဆက်တင်များက လက်ခံရရှိမှုကို သက်ရောက်နိုင်ပါသည်")}</p>
-   <div id="staffAlarmSettingsHost"><p class="subtle">${staffLanguageText("Loading notification settings…","กำลังโหลดการตั้งค่าการแจ้งเตือน…","အသိပေးချက်ဆက်တင်များကို ဖွင့်နေသည်…")}</p></div>
-  </section>
  </div>`;
- setupStaffThaiEmergencyVoice();
- const emergencyAlarmButton=document.getElementById('staffEmergencyAlarmSettingsButton');
- if(emergencyAlarmButton)emergencyAlarmButton.onclick=async()=>{
-  if(!currentUser||currentRole!=='staff'){await window.showEmergencyAlarmDialog({mode:'error',title:pdkNotificationText('Staff login required','กรุณาเข้าสู่ระบบพนักงาน','ဝန်ထမ်းအကောင့်ဖြင့် အရင်ဝင်ရောက်ပါ'),message:pdkNotificationText('Please sign in to your Staff account first.','กรุณาเข้าสู่ระบบบัญชีพนักงานก่อน','Normal Staff အကောင့်ဖြင့် Login ဝင်ပါ။')});return}
-  if(!await window.showEmergencyAlarmDialog({mode:'confirm',title:pdkNotificationText('Send Emergency Alarm?','ส่งสัญญาณฉุกเฉินหรือไม่?','အရေးပေါ် Alarm ပို့မလား?'),message:pdkNotificationText('Send an alarm to the Owner and all Normal Staff?','ส่งสัญญาณไปยัง Owner และพนักงานทั้งหมดหรือไม่?','Owner နှင့် Normal Staff အားလုံးထံ Alarm ပို့မလား?')}))return;
-  emergencyAlarmButton.disabled=true;
-  const oldText=emergencyAlarmButton.innerHTML;
-  emergencyAlarmButton.textContent='Sending…';
-  try{
-   const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'send_alarm',alarm_type:'emergency',message:'The boss has entered the park.\nเฮียเข้าไปในสวนแล้ว',language:lang}});
-   if(error)throw error;
-   if(!data?.ok)throw new Error(data?.message||'Alarm ပို့မရပါ။');
-   const androidResult=data.android||{};
-   await window.showEmergencyAlarmDialog({mode:'success',title:'Alarm ပို့ပြီးပါပြီ',message:'Emergency Alarm ကို ပို့ပြီးပါပြီ။',details:'Web notification: '+data.sent+' / '+data.subscriptions+'\nAndroid notification: '+(androidResult.sent??0)+' / '+(androidResult.targets??0)+'\nFailed: '+(Number(data.failed||0)+Number(androidResult.failed||0))});
-  }catch(error){await window.showEmergencyAlarmDialog({mode:'error',title:'Alarm ပို့မရပါ',message:error?.message||String(error)})}
-  finally{emergencyAlarmButton.disabled=false;emergencyAlarmButton.innerHTML=oldText}
- };
  document.getElementById('settingLang').value=lang;
  document.getElementById('settingLang').onchange=e=>{lang=e.target.value;localStorage.setItem('tctl-lang',lang);render();applyUILanguage()};
  document.getElementById('themeSelect').value=theme;
@@ -7023,21 +6988,7 @@ function renderStaffSettings(){
    status.textContent='✓ Theme saved to this Staff account.';
   }catch(err){status.textContent='Saved on this device. Cloud save failed: '+err.message}
  };
- (function retryStaffAlarmSetup(attempt){
-  const host=document.getElementById('staffAlarmSettingsHost');let lastError='';
-  if(typeof window.renderStaffAlarmSetupBanner==='function'){
-   try{window.renderStaffAlarmSetupBanner();if(host&&host.querySelector('#staffEmergencyPushSetup'))return}
-   catch(error){lastError=error?.message||String(error);console.error('Staff alarm setup initialization failed:',error)}
-  }
-  if(attempt<10){setTimeout(()=>retryStaffAlarmSetup(attempt+1),300);return}
-  if(host&&!host.querySelector('#staffEmergencyPushSetup')){
-   const message=lastError?'Alarm setup error: '+lastError:'Alarm setup script is not available. Please reload the Staff website.';
-   host.innerHTML='<p class="subtle" role="status" id="staffAlarmInitError"></p><button type="button" id="retryStaffAlarmSetupButton" class="gold">Retry setup</button>';
-   const errorText=document.getElementById('staffAlarmInitError');if(errorText)errorText.textContent=message;
-   const retry=document.getElementById('retryStaffAlarmSetupButton');
-   if(retry)retry.onclick=()=>{host.innerHTML='<p class="subtle">Retrying…</p>';retryStaffAlarmSetup(0)};
-  }
- })(0);
+
 }function renderSettings(){document.getElementById('pageContent').dataset.uiPage='settings';document.getElementById('pageContent').innerHTML='<div class="panel"><h2>'+tr('cloud')+'</h2><p>'+tr('cloudMsg')+'</p><div class="summary-row"><span>Language / ภาษา</span><select id="settingLang" style="max-width:140px"><option value="en">English</option><option value="th">ไทย</option><option value="my">မြန်မာ</option></select></div><div class="summary-row"><span>Display theme</span><select id="themeSelect" style="max-width:160px"><option value="dark">Luxury Navy Gold</option><option value="light">Premium Light</option></select></div><p class="subtle">Premium Dark Navy + Champagne Gold is the default. Ticket records are synced to the Ticket Control Live cloud database.</p><button id="exportAll" class="gold">Export all ticket data (JSON)</button></div>';document.getElementById('settingLang').value=lang;document.getElementById('settingLang').onchange=e=>{lang=e.target.value;localStorage.setItem('tctl-lang',lang);render()};document.getElementById('themeSelect').value=theme;document.getElementById('themeSelect').onchange=async e=>{const chosen=e.target.value;if(!['dark','light','emerald','midnight','luxury'].includes(chosen))return;theme=chosen;localStorage.setItem('tctl-theme-staff',theme);applyTheme();let status=document.getElementById('staffThemeSavedStatus');if(!status){status=document.createElement('p');status.id='staffThemeSavedStatus';status.className='subtle';document.getElementById('themeSelect').after(status)}status.textContent='Saving your Staff theme…';try{if(!currentUser?.id)throw new Error('Staff session is not ready');const {error}=await sb.from('theme_preferences').upsert({preference_key:'staff:'+currentUser.id,theme,updated_at:new Date().toISOString()},{onConflict:'preference_key'});if(error)throw error;status.textContent='Staff theme saved. Owner theme is unchanged.'}catch(err){status.textContent='Saved on this device only. Cloud save failed: '+err.message}};document.getElementById('exportAll').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(tickets,null,2)],{type:'application/json'}));a.download='ticket-control-backup.json';a.click();URL.revokeObjectURL(a.href)};if(typeof window.renderDeviceUiModeControls==='function')window.renderDeviceUiModeControls(document.getElementById('pageContent'))}
 function renderDatabase(){document.getElementById('pageContent').dataset.uiPage=page;document.getElementById('pageContent').innerHTML='<div class="panel"><h2>'+(page==='owner'?'Owner Database':'Staff Database')+'</h2><p>'+tr('staffNotice')+'</p><div class="notice">'+(page==='owner'?'Owner permissions and secure account provisioning are not configured.':'Staff name, department login, and activity logs are managed by the Owner account.')+'</div><p class="subtle">Signed in as ; account permissions are managed by the Ticket Control Live database.</p></div>'}
 function applyTheme(){['dark','light','emerald','midnight','luxury'].forEach(name=>document.body.classList.toggle('theme-'+name,theme===name));document.body.dataset.theme=theme}
@@ -9101,7 +9052,7 @@ button,[role="button"]{touch-action:manipulation}
  new MutationObserver(later).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 })();
 </script>
-<script src="/alarm-center.js?v=20261227-1" defer></script>
+<script src="/alarm-center.js?v=20261227-2" defer></script>
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
