@@ -9,6 +9,10 @@
   };
   const NAMES_KEY='pdk-roster-names';
   const DEFAULT_NAMES=[['มิน','Min'],['เบ็น','Ben'],['แก้ม','Kaem'],['มินนี่','Minnie'],['ฝน','Fon'],['เปิ้ล','Ple'],['โม','Mo']].map(([th,en])=>({th,en}));
+  /* Burmese shown under the Thai text on screen only; shared reports stay in Thai. */
+  const BURMESE={'หน้าบ้าน':'အရှေ့ဘက် (ဝင်ပေါက်)','ลานกิจกรรม':'လှုပ်ရှားမှုကွင်း','ลานสกู้ตเตอร์':'စကူတာကွင်း','โรงฟอสซิล':'ရုပ်ကြွင်းပြခန်း','คนเดินมีท&กรี๊ด':'လမ်းလျှောက် Meet & Greet','บริการ':'ဝန်ဆောင်မှု'};
+  const burmese=item=>item.my||BURMESE[item.name]||'';
+  const sub=my=>my?el('span',{class:'pdk-ro-my',lang:'my'},my):null;
   const read=key=>{try{return JSON.parse(localStorage.getItem(key))}catch(e){return null}};
   const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}};
   const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
@@ -58,6 +62,7 @@
   function styles(){
     if(document.getElementById('pdkRosterStyle'))return;
     document.head.append(el('style',{id:'pdkRosterStyle'},`
+.pdk-ro-my{display:block;margin-top:2px;font-size:12px;font-weight:500;line-height:1.7;color:#a9d4ff}
 .pdk-ro-top{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .pdk-ro-top label{display:block;font-size:12px;color:#b7c7d8;min-width:0}
 .pdk-ro-top input{width:100%;min-width:0;min-height:44px;margin-top:4px;box-sizing:border-box}
@@ -153,17 +158,17 @@
     }
 
     function row(item,names,slotId,group){
-      const main=el('div',{class:'pdk-ro-main'},el('div',{class:'pdk-ro-name'},item.name),names.length?el('div',{class:'pdk-ro-chips'},names.map(n=>el('span',{},both(n)))):null);
+      const main=el('div',{class:'pdk-ro-main'},el('div',{class:'pdk-ro-name'},item.name,sub(burmese(item))),names.length?el('div',{class:'pdk-ro-chips'},names.map(n=>el('span',{},both(n)))):null);
       if(editing&&group)return el('div',{class:'pdk-ro-row'},main,
-        el('button',{type:'button',class:'blue','aria-label':'Rename',onclick:async()=>{const n=await ctx.prompt(t('Name','ชื่อ','အမည်'),item.name);if(!n||!n.trim())return;const l=layout();l[group].find(x=>x.id===item.id).name=n.trim().slice(0,60);saveLayout(l)}},'✏️'),
+        el('button',{type:'button',class:'blue','aria-label':'Rename',onclick:async()=>{const n=await ctx.prompt(t('Name (Thai)','ชื่อ (ไทย)','အမည် (ထိုင်း)'),item.name);if(!n||!n.trim())return;const my=group==='posts'?await ctx.prompt(t('Burmese (optional)','ภาษาพม่า (ไม่บังคับ)','မြန်မာလို (မထည့်လည်းရ)'),burmese(item)):'';if(my===null)return;const l=layout(),x=l[group].find(r=>r.id===item.id);x.name=n.trim().slice(0,60);x.my=my.trim().slice(0,60);saveLayout(l)}},'✏️'),
         el('button',{type:'button',class:'red','aria-label':'Delete',onclick:async()=>{if(!(await ctx.confirm(t('Delete this row?','ลบแถวนี้?','ဒီအတန်းကို ဖျက်မလား?')+'\n'+item.name)))return;const l=layout();l[group]=l[group].filter(x=>x.id!==item.id);saveLayout(l)}},'✕'));
       return el('div',{class:'pdk-ro-row'},main,el('button',{type:'button',class:'blue','aria-label':item.name,'data-roster-pick':slotId===null?'off':slotId,onclick:()=>picker(item.name,slotId)},'＋'));
     }
 
-    function card(title,group){
+    function card(title,my,group){
       const l=layout(),v=day(date);
-      return el('section',{class:'pdk-ro-card'},el('h3',{},title),l[group].map(item=>row(item,v.slots[item.id]||[],item.id,group)),
-        editing?el('button',{type:'button',class:'blue pdk-ro-add',onclick:async()=>{const n=await ctx.prompt(t('New row name','ชื่อแถวใหม่','အတန်းအသစ် အမည်'),'');if(!n||!n.trim())return;const next=layout();next[group].push({id:group[0]+Date.now().toString(36),name:n.trim().slice(0,60)});saveLayout(next)}},'＋ '+t('Add row','เพิ่มแถว','အတန်းထည့်')):null);
+      return el('section',{class:'pdk-ro-card'},el('h3',{},title,sub(my)),l[group].map(item=>row(item,v.slots[item.id]||[],item.id,group)),
+        editing?el('button',{type:'button',class:'blue pdk-ro-add',onclick:async()=>{const n=await ctx.prompt(t('New row name','ชื่อแถวใหม่','အတန်းအသစ် အမည်'),'');if(!n||!n.trim())return;const my=group==='posts'?await ctx.prompt(t('Burmese (optional)','ภาษาพม่า (ไม่บังคับ)','မြန်မာလို (မထည့်လည်းရ)'),''):'';if(my===null)return;const next=layout();next[group].push({id:group[0]+Date.now().toString(36),name:n.trim().slice(0,60),my:my.trim().slice(0,60)});saveLayout(next)}},'＋ '+t('Add row','เพิ่มแถว','အတန်းထည့်')):null);
     }
 
     async function share(){
@@ -194,12 +199,12 @@
       const when=el('input',{type:'date',value:date});
       when.onchange=()=>{date=when.value||today();draw()};
       root.replaceChildren(el('section',{class:'panel','data-no-translate':''},
-        el('div',{class:'section-title'},el('h2',{},'📋 สรุปตำแหน่งประจำวัน'),el('button',{type:'button',class:editing?'gold':'blue','data-roster-edit':'',onclick:()=>{editing=!editing;draw()}},editing?t('✓ Done','✓ เสร็จ','✓ ပြီးပြီ'):t('✏️ Edit','✏️ แก้ไข','✏️ ပြင်ရန်'))),
-        el('div',{class:'pdk-ro-top'},el('label',{},'ฝ่าย',dept),el('label',{},'วันที่',when)),
+        el('div',{class:'section-title'},el('h2',{},'📋 สรุปตำแหน่งประจำวัน',sub('နေ့စဉ် တာဝန်နေရာ အနှစ်ချုပ်')),el('button',{type:'button',class:editing?'gold':'blue','data-roster-edit':'',onclick:()=>{editing=!editing;draw()}},editing?t('✓ Done','✓ เสร็จ','✓ ပြီးပြီ'):t('✏️ Edit','✏️ แก้ไข','✏️ ပြင်ရန်'))),
+        el('div',{class:'pdk-ro-top'},el('label',{},'ฝ่าย',sub('ဌာန'),dept,sub(BURMESE[l.department])),el('label',{},'วันที่',sub('ရက်စွဲ'),when)),
         el('p',{class:'subtle'},t('Saved on this phone only. Share it so others can see.','บันทึกในเครื่องนี้เท่านั้น แชร์ให้ผู้อื่นดู','ဒီဖုန်းထဲမှာပဲ သိမ်းပါသည်။ တခြားသူ မြင်ရန် Share ပါ။')),
         editing?namesCard():null,
-        card('ตำแหน่ง','posts'),card('รายงานเวลาพัก','breaks'),
-        el('section',{class:'pdk-ro-card'},el('h3',{},'พนักงานหยุด'),row({name:t('Day off today','หยุดวันนี้','ဒီနေ့ ပိတ်ရက်')+' ('+v.off.length+')'},v.off,null,null)),
+        card('ตำแหน่ง','တာဝန်နေရာ','posts'),card('รายงานเวลาพัก','နားချိန်','breaks'),
+        el('section',{class:'pdk-ro-card'},el('h3',{},'พนักงานหยุด',sub('ပိတ်ရက်ယူသော ဝန်ထမ်း')),row({name:t('Day off today','หยุดวันนี้','ဒီနေ့ ပိတ်ရက်')+' ('+v.off.length+')'},v.off,null,null)),
         el('div',{class:'pdk-ro-actions'},
           el('button',{type:'button',class:'gold',onclick:share},'📤 '+t('Share image','แชร์รูป','ပုံ Share')),
           el('button',{type:'button',class:'blue',onclick:copy},'📝 '+t('Copy text','คัดลอกข้อความ','စာ ကူးယူ')),
