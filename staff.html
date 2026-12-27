@@ -7001,7 +7001,7 @@ function renderStaffSettings(){
   const oldText=emergencyAlarmButton.innerHTML;
   emergencyAlarmButton.textContent='Sending…';
   try{
-   const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'emergency_alarm',message:'The boss has entered the park.\nเฮียเข้าไปในสวนแล้ว'}});
+   const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'send_alarm',alarm_type:'emergency',message:'The boss has entered the park.\nเฮียเข้าไปในสวนแล้ว',language:lang}});
    if(error)throw error;
    if(!data?.ok)throw new Error(data?.message||'Alarm ပို့မရပါ။');
    const androidResult=data.android||{};
@@ -7346,7 +7346,7 @@ window.renderStaffAlarmSetupBanner=function(){
      const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'emergency_alarm',message:'The boss has entered the park.\nเฮียเข้าไปในสวนแล้ว'}});
      if(error)throw error;
      if(!data||!data.ok)throw new Error(data?.message||'No subscribed web-push device accepted the alarm.');
-     await window.showEmergencyAlarmDialog({mode:'success',title:pdkNotificationText('Alarm sent successfully','ส่งสัญญาณฉุกเฉินสำเร็จแล้ว','အရေးပေါ် Alarm ပို့ပြီးပါပြီ'),message:pdkNotificationText('Your emergency alarm has been sent.','ส่งสัญญาณฉุกเฉินของคุณแล้ว','သင့်အရေးပေါ် Alarm ကို ပို့ပြီးပါပြီ။'),details:pdkNotificationText('Web notifications: ','การแจ้งเตือนเว็บ: ','Web Notification: ')+data.sent+' / '+data.subscriptions+'\n'+pdkNotificationText('Owner: ','เจ้าของ: ','Owner: ')+data.sentOwner+' · '+pdkNotificationText('Staff: ','พนักงาน: ','Staff: ')+data.sentStaff+'\n'+pdkNotificationText('Failed: ','ไม่สำเร็จ: ','မအောင်မြင်: ')+data.failed});
+     await window.showEmergencyAlarmDialog({mode:'success',title:pdkNotificationText('Alarm sent successfully','ส่งสัญญาณฉุกเฉินสำเร็จแล้ว','အရေးပေါ် Alarm ပို့ပြီးပါပြီ'),message:pdkNotificationText('Your emergency alarm has been sent.','ส่งสัญญาณฉุกเฉินของคุณแล้ว','သင့်အရေးပေါ် Alarm ကို ပို့ပြီးပါပြီ။'),details:pdkNotificationText('Delivered: ','ส่งแล้ว: ','ပို့ပြီး: ')+data.delivered+' / '+data.registered+'\n'+pdkNotificationText('Failed: ','ไม่สำเร็จ: ','မအောင်မြင်: ')+data.failed});
     }catch(error){await window.showEmergencyAlarmDialog({mode:'error',title:pdkNotificationText('Alarm could not be sent','ไม่สามารถส่งสัญญาณฉุกเฉินได้','အရေးပေါ် Alarm ပို့မရပါ'),message:error?.message||String(error)})}
     finally{headerButton.disabled=false;headerButton.innerHTML='🚨<span class="staff-alarm-dot"></span>'}
    };
