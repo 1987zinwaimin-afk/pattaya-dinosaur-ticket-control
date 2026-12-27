@@ -4248,14 +4248,9 @@ async function buildTrainReportZip(files){
  return new Blob(parts,{type:'application/zip'});
 }
 async function saveTrainReportPageToPhone(blob,filename){
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;a.download=filename;a.style.display='none';
- document.body.appendChild(a);
- a.click();
- a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),120000);
- return 'download';
+ if(typeof window.__pdkNativeReportSave==='function'){await window.__pdkNativeReportSave(blob,filename);return 'native'}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();
+ setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);return 'download';
 }
 async function openTrainReportSaveModal(){
  let pages;
@@ -6593,9 +6588,9 @@ async function createReportBlob(list,titleText,periodLabel){
  try{const dataUrl=canvas.toDataURL('image/png');const response=await fetch(dataUrl);const fallback=await response.blob();if(fallback&&fallback.size)return fallback}catch(e){}
  throw new Error('Could not export the report image on this phone. Please reduce the number of visible ticket records or update Chrome.');
 }
-async function saveReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ticket-report-'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){alert('Could not save report image: '+(e.message||e))}}
-async function shareReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);if(!blob)throw new Error('Could not create image');const file=new File([blob], 'ticket-report-'+new Date().toISOString().slice(0,10)+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:titleText||(lang==='th'?'รายงานตั๋ว':'Ticket Report')});return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Report image downloaded. You can share the PNG from your Downloads folder.')}catch(e){if(e.name!=='AbortError')alert('Could not share report image: '+(e.message||e))}}
-function downloadReportBlob(blob,filename){return new Promise((resolve,reject)=>{try{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);resolve(true)},60000);setTimeout(()=>{if(a.isConnected)a.remove()},1000)}catch(e){reject(e)}})}
+async function saveReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);const filename='ticket-report-'+new Date().toISOString().slice(0,10)+'.png';await pdkSaveReportBlob(blob,filename);return true}catch(e){alert('Could not save report image: '+(e.message||e));return false}}
+async function shareReportList(list,titleText,periodLabel){try{const blob=await createReportBlob(list,titleText,periodLabel);const filename='ticket-report-'+new Date().toISOString().slice(0,10)+'.png';await pdkShareReportBlob(blob,filename,periodLabel?titleText+' · '+periodLabel:titleText);return true}catch(e){if(e.name==='AbortError')return false;alert('Could not share report image: '+(e.message||e));return false}}
+function downloadReportBlob(blob,filename){return pdkSaveReportBlob(blob,filename)}
 async function runReportButtonAction(button,task,loadingLabel,successLabel){if(window.PDKButtonFeedback&&typeof window.PDKButtonFeedback.run==='function')return window.PDKButtonFeedback.run(button,task,{loading:loadingLabel,success:successLabel});if(!button||button.dataset.reportBusy==='1')return false;const original=button.innerHTML;button.dataset.reportBusy='1';button.disabled=true;button.textContent=loadingLabel||'Preparing…';try{const result=await task();if(result===false){button.innerHTML=original;return false;}button.textContent=successLabel||'✓ Done';button.dataset.reportBusy='';setTimeout(()=>{button.innerHTML=original;button.disabled=false;delete button.dataset.reportBusy},1300);return true}catch(error){button.innerHTML=original;throw error}finally{if(button.dataset.reportBusy==='1'){button.disabled=false;delete button.dataset.reportBusy}}}
 async function pdkSaveReportBlob(blob,filename){
  if(!blob||!blob.size)throw new Error('The report image is empty. Please try again.');
