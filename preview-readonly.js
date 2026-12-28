@@ -4,8 +4,14 @@
   'use strict';
   var host = String(location.hostname || '').toLowerCase();
   var productionHosts = ['pattaya-dinosaur-ticket-control.vercel.app'];
-  if (productionHosts.indexOf(host) !== -1) return;
-  // Mark every non-production deployment as Preview before checking external libraries.
+  // Allow full feature testing only on this project's own Vercel Preview deployments.
+  // Other non-production hosts remain protected by the read-only guard below.
+  var projectPreviewHost = /^pattaya-dinosaur-ticket-control(?:-[a-z0-9-]+)?\\.vercel\\.app$/.test(host);
+  if (productionHosts.indexOf(host) !== -1 || projectPreviewHost) {
+    window.__PDK_PREVIEW_READ_ONLY__ = false;
+    return;
+  }
+  // Mark unrelated non-production deployments as Preview before checking external libraries.
   // Staff's isolated Demo Login must never wait on the live Staff access gate.
   window.__PDK_PREVIEW_READ_ONLY__ = true;
   if (!window.supabase || typeof window.supabase.createClient !== 'function') return;
