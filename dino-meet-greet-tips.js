@@ -18,7 +18,7 @@ const ask=async(title,value)=>window.PDKDialog?.prompt?await window.PDKDialog.pr
 const confirm=async message=>window.PDKDialog?.confirm?await window.PDKDialog.confirm(message,'Confirm'):window.confirm(message);
 function navRenderWithTips(){
  if(!currentUser||!['owner','staff'].includes(currentRole))return;
- const makeGroup=()=>{const group=document.createElement('section');group.className='pdk-nav-group';group.dataset.dinoTipsNavGroup='1';group.innerHTML='<div class="pdk-nav-group-title">DINO MEET & GREET</div><button type="button" data-page="dinotips"></button>';const button=group.querySelector('[data-page="dinotips"]');button.className=page===PAGE_ID?'active':'';button.textContent='🦖 '+text('nav');return group};
+ const makeGroup=()=>{const group=document.createElement('section');group.className='pdk-nav-group';group.dataset.dinoTipsNavGroup='1';group.innerHTML='<div class="pdk-nav-group-title">DINO MEET & GREET</div><button type="button" data-page="dinotips"></button>';const button=group.querySelector('[data-page="dinotips"]');button.className=page===PAGE_ID?'active':'';button.textContent='🦖 '+text('nav');if(currentRole==='staff')button.onclick=()=>go(PAGE_ID);return group};
  const nav=document.getElementById('nav');
  if(nav){nav.querySelector('[data-dino-tips-nav-group]')?.remove();const group=makeGroup();const logout=nav.querySelector('#staffLogout');nav.insertBefore(group,logout||null)}
  if(currentRole==='owner'){
