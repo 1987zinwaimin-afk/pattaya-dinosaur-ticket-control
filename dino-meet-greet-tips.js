@@ -17,10 +17,14 @@ const fmtTime=value=>String(value||'').slice(0,5);
 const ask=async(title,value)=>window.PDKDialog?.prompt?await window.PDKDialog.prompt(title,value):window.prompt(title,value);
 const confirm=async message=>window.PDKDialog?.confirm?await window.PDKDialog.confirm(message,'Confirm'):window.confirm(message);
 function navRenderWithTips(){
- const nav=document.getElementById('nav');if(!nav||!currentUser)return;
- let group=nav.querySelector('[data-dino-tips-nav-group]');
- if(!group){group=document.createElement('section');group.className='pdk-nav-group';group.dataset.dinoTipsNavGroup='1';group.innerHTML='<div class="pdk-nav-group-title">DINO MEET & GREET</div><button type="button" data-page="dinotips"></button>';nav.appendChild(group)}
- const button=group.querySelector('[data-page="dinotips"]');button.className=page===PAGE_ID?'active':'';button.textContent='🦖 '+text('nav');button.onclick=()=>go(PAGE_ID);
+ if(!currentUser||!['owner','staff'].includes(currentRole))return;
+ const makeGroup=()=>{const group=document.createElement('section');group.className='pdk-nav-group';group.dataset.dinoTipsNavGroup='1';group.innerHTML='<div class="pdk-nav-group-title">DINO MEET & GREET</div><button type="button" data-page="dinotips"></button>';const button=group.querySelector('[data-page="dinotips"]');button.className=page===PAGE_ID?'active':'';button.textContent='🦖 '+text('nav');return group};
+ const nav=document.getElementById('nav');
+ if(nav){nav.querySelector('[data-dino-tips-nav-group]')?.remove();const group=makeGroup();const logout=nav.querySelector('#staffLogout');nav.insertBefore(group,logout||null)}
+ if(currentRole==='owner'){
+  const moreNav=document.getElementById('pdkOwnerMobileMoreNav');
+  if(moreNav){moreNav.querySelector('[data-dino-tips-more-group]')?.remove();const group=makeGroup();group.dataset.dinoTipsMoreGroup='1';group.className='pdk-more-group-wrap';const title=group.querySelector('.pdk-nav-group-title');if(title)title.className='pdk-more-group';const button=group.querySelector('button[data-page="dinotips"]');button.className=page===PAGE_ID?'active':'';button.innerHTML='<span class="pdk-more-item-icon" aria-hidden="true">🦖</span><span class="pdk-more-item-label">'+esc(text('nav'))+'</span>';moreNav.appendChild(group)}
+ }
 }
 const oldNavRender=navRender;
 navRender=function(){oldNavRender();navRenderWithTips()};
