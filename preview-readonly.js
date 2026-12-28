@@ -6,7 +6,7 @@
   var productionHosts = ['pattaya-dinosaur-ticket-control.vercel.app'];
   // Allow full feature testing only on this project's own Vercel Preview deployments.
   // Other non-production hosts remain protected by the read-only guard below.
-  var projectPreviewHost = /^pattaya-dinosaur-ticket-control(?:-[a-z0-9-]+)?\\.vercel\\.app$/.test(host);
+  var projectPreviewHost = /^pattaya-dinosaur-ticket-control(?:-[a-z0-9-]+)?\.vercel\.app$/.test(host);
   if (productionHosts.indexOf(host) !== -1 || projectPreviewHost) {
     window.__PDK_PREVIEW_READ_ONLY__ = false;
     return;
