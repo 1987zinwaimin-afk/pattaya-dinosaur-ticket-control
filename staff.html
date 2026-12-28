@@ -7382,7 +7382,7 @@ window.renderStaffAlarmSetupBanner=function(){
     await window.unlockStaffAlarmAudio?.();
     window.playStaffAlarmTone?.();
     const reg=await navigator.serviceWorker.ready;
-    await reg.showNotification(pdkNotificationText('🚨 PDK Alarm Test','🚨 ทดสอบสัญญาณ PDK','🚨 PDK Alarm စမ်းသပ်မှု'),{body:pdkNotificationText('This is a test on this phone only. No other staff or Owner will be notified.','นี่เป็นการทดสอบบนโทรศัพท์เครื่องนี้เท่านั้น จะไม่มีการแจ้งเตือนพนักงานหรือ Owner คนอื่น','ဤဖုန်းတစ်လုံးတည်းတွင်သာ စမ်းသပ်ခြင်းဖြစ်သည်။ အခြား Staff သို့မဟုတ် Owner များထံ အသိပေးမည်မဟုတ်ပါ။'),icon:'/notification-logo.svg',badge:'/notification-status-icon.svg',tag:'pdk-local-alarm-test-'+Date.now(),renotify:true,requireInteraction:true,silent:false,vibrate:[1200,300,1200,300,1600],timestamp:Date.now()});
+    await reg.showNotification(pdkNotificationText('🚨 PDK Alarm Test','🚨 ทดสอบสัญญาณ PDK','🚨 PDK Alarm စမ်းသပ်မှု'),{body:pdkNotificationText('This is a test on this phone only. No other staff or Owner will be notified.','นี่เป็นการทดสอบบนโทรศัพท์เครื่องนี้เท่านั้น จะไม่มีการแจ้งเตือนพนักงานหรือ Owner คนอื่น','ဤဖုန်းတစ်လုံးတည်းတွင်သာ စမ်းသပ်ခြင်းဖြစ်သည်။ အခြား Staff သို့မဟုတ် Owner များထံ အသိပေးမည်မဟုတ်ပါ။'),icon:'/notification-logo.svg',badge:'/notification-logo.svg',tag:'pdk-local-alarm-test-'+Date.now(),renotify:true,requireInteraction:true,silent:false,vibrate:[1200,300,1200,300,1600],timestamp:Date.now()});
    }catch(error){alert(pdkNotificationText('Alarm test failed: ','ทดสอบสัญญาณเตือนไม่สำเร็จ: ','Alarm စမ်းသပ်မှု မအောင်မြင်ပါ: ')+(error?.message||error))}
   };
   const permitted=('Notification'in window)&&Notification.permission==='granted';
@@ -8539,7 +8539,7 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
     ?{title:'⏳ Customer Visits ค้างอยู่',body:'กลุ่มที่รอดำเนินการ '+groups+' กลุ่ม · '+people+' คน'}
     :{title:'⏳ Customer Visits Pending',body:groups+' pending groups · '+people+' people'};
    const registration=await navigator.serviceWorker.ready;
-   await registration.showNotification(messages.title,{body:messages.body,icon:'/notification-logo.svg',badge:'/notification-status-icon.svg',tag:'pdk-staff-cv-'+staffKey+'-'+date+'-'+slot.key,renotify:true,requireInteraction:true,timestamp:Date.now(),data:{url:'/staff.html'}});
+   await registration.showNotification(messages.title,{body:messages.body,icon:'/notification-logo.svg',badge:'/notification-logo.svg',tag:'pdk-staff-cv-'+staffKey+'-'+date+'-'+slot.key,renotify:true,requireInteraction:true,timestamp:Date.now(),data:{url:'/staff.html'}});
    try{localStorage.setItem(key,'sent')}catch(_){}
   }catch(error){console.warn('Staff Customer Visits reminder failed:',error?.message||error)}
   finally{checking=false}

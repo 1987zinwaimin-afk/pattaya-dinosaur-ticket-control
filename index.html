@@ -5557,7 +5557,7 @@ function showStaffLoginNotice(row){
  clearTimeout(window.staffLoginToastTimer);
  window.staffLoginToastTimer=setTimeout(()=>{toast.style.display='none'},7000);
  if('Notification'in window&&Notification.permission==='granted'&&(document.visibilityState!=='visible'||p.background==='both')){
-  try{new Notification(pdkNotificationText('Staff Login','พนักงานเข้าสู่ระบบ','ဝန်ထမ်း Login ဝင်ရောက်မှု'),{body:fullMsg,icon:'/notification-logo.svg',tag:'staff-login-'+row.normalized_name})}catch(e){}
+  try{new Notification(pdkNotificationText('Staff Login','พนักงานเข้าสู่ระบบ','ဝန်ထမ်း Login ဝင်ရောက်မှု'),{body:fullMsg,icon:'/notification-logo.svg',badge:'/notification-logo.svg',tag:'staff-login-'+row.normalized_name})}catch(e){}
  }
 }
 async function pollStaffLoginNotifications(){
@@ -5621,7 +5621,7 @@ function showEventStaffActivityNotice(row,loggedIn){
  clearTimeout(window.eventStaffLoginToastTimer);
  window.eventStaffLoginToastTimer=setTimeout(()=>{toast.style.display='none'},7000);
  if('Notification'in window&&Notification.permission==='granted'&&(document.visibilityState!=='visible'||getStaffNotifyPrefs().background==='both')){
-  try{new Notification('Event Staff '+(loggedIn?'Login':'Logout'),{body:message,icon:'/notification-logo.svg',tag:'event-staff-'+(loggedIn?'login':'logout')+'-'+(id||name)+'-'+String(when)})}catch(e){}
+  try{new Notification('Event Staff '+(loggedIn?'Login':'Logout'),{body:message,icon:'/notification-logo.svg',badge:'/notification-logo.svg',tag:'event-staff-'+(loggedIn?'login':'logout')+'-'+(id||name)+'-'+String(when)})}catch(e){}
  }
 }
 async function pollEventStaffLoginNotifications(){
@@ -10264,7 +10264,7 @@ function openThailandFestivalDate(date){
     ?{title:'⏳ Customer Visits ค้างอยู่',body:'กลุ่มที่รอดำเนินการ '+groups+' กลุ่ม · '+people+' คน'}
     :{title:'⏳ Customer Visits Pending',body:groups+' pending groups · '+people+' people'};
    const reg=await navigator.serviceWorker.ready;
-   await reg.showNotification(messages.title,{body:messages.body,icon:'/notification-logo.svg',badge:'/notification-status-icon.svg',tag:'pdk-owner-cv-'+date+'-'+slot.key,renotify:true,requireInteraction:true,timestamp:Date.now(),data:{url:'/'}});
+   await reg.showNotification(messages.title,{body:messages.body,icon:'/notification-logo.svg',badge:'/notification-logo.svg',tag:'pdk-owner-cv-'+date+'-'+slot.key,renotify:true,requireInteraction:true,timestamp:Date.now(),data:{url:'/'}});
    try{localStorage.setItem(key,'sent')}catch(_){}
   }catch(error){console.warn('Owner Customer Visits scheduled reminder failed:',error?.message||error)}
   finally{checking=false}
