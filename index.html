@@ -4960,7 +4960,7 @@ window.__ownerBootDiagnostics.stage="main-script-start";
 const PDK_IS_PRODUCTION = window.location.hostname === 'pattaya-dinosaur-ticket-control.vercel.app';
 const SUPABASE_URL = "https://tlefnqzpilajeuyysujb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_7A7k-Dh3I7r3Gxk7EaakOQ_GLDon5wm";
-window.__PDK_DATABASE_ENV__ = PDK_IS_PRODUCTION ? 'production' : 'production-read-only-preview';
+window.__PDK_DATABASE_ENV__ = PDK_IS_PRODUCTION ? 'production' : 'production-preview-full-access';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'ticket-control-owner-auth-v1'}});
 let authMode="signin",currentUser=null,currentRole="staff",cloudReady=false,cloudChannel=null;
 const DEPTS=[{id:'sale',en:'Sale Ticket Department',th:'แผนกจำหน่ายตั๋ว',my:'လက်မှတ်အရောင်းဌာန',icon:'🎟️'},{id:'entry',en:'Entry Ticket Department',th:'แผนกบัตรเข้าชม',my:'ဝင်ခွင့်လက်မှတ်ဌာန',icon:'🎫'},{id:'playing',en:'Playing Ticket Department',th:'แผนกบัตรเครื่องเล่น',my:'ကစားစရာလက်မှတ်ဌာန',icon:'🎮'},{id:'event',en:'Event Ticket Department',th:'แผนกบัตรกิจกรรม',my:'ပွဲလက်မှတ်ဌာန',icon:'🎪'}];
@@ -10611,7 +10611,7 @@ var n=0,t=setInterval(function(){if(check()||++n>90)clearInterval(t)},300);})();
   soundEnabled=next;
   if(next)unlockFromGesture();else applyAudio();
   renderControls();
-  if(!window.PDK_IS_PRODUCTION && window.__PDK_DATABASE_ENV__!=='production'){
+  if(!window.PDK_IS_PRODUCTION && window.__PDK_DATABASE_ENV__!=='production' && window.__PDK_DATABASE_ENV__!=='production-preview-full-access'){
    soundEnabled=previous;applyAudio();renderControls();
    if(button)button.disabled=false;
    alert(text('preview'));return;

@@ -7289,7 +7289,12 @@ installUILanguageObserver();applyUILanguage();
   const ready=await navigator.serviceWorker.ready;
   let subscription=await ready.pushManager.getSubscription();
   if(subscription&&!staffAlarmKeyMatches(subscription)){await subscription.unsubscribe();subscription=null}
-  if(!subscription)return {status:'not-subscribed'};
+  // If this device already granted notification permission, automatically recreate
+  // a subscription with the current VAPID key after a key rotation. This avoids
+  // leaving stale endpoints registered on the server and requires no new prompt.
+  if(!subscription){
+   subscription=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:alarmKeyBytes(STAFF_ALARM_VAPID_PUBLIC_KEY)});
+  }
   const json=subscription.toJSON();
   if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error('The existing browser push subscription is incomplete.');
   const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'register_push',subscription:{endpoint:json.endpoint,p256dh:json.keys.p256dh,auth_key:json.keys.auth},user_agent:navigator.userAgent}});
@@ -8651,7 +8656,7 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
   soundEnabled=next;
   if(next)unlockFromGesture();else applyAudio();
   renderControls();
-  if(!window.PDK_IS_PRODUCTION && window.__PDK_DATABASE_ENV__!=='production'){
+  if(!window.PDK_IS_PRODUCTION && window.__PDK_DATABASE_ENV__!=='production' && window.__PDK_DATABASE_ENV__!=='production-preview-full-access'){
    soundEnabled=previous;applyAudio();renderControls();
    if(button)button.disabled=false;
    alert(text('preview'));return;
