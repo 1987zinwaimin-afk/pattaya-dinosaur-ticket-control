@@ -6129,7 +6129,7 @@ async function dpStamp(key,blob,text){
  }finally{URL.revokeObjectURL(url)}
 }
 async function dpDelete(id){
- const slot=DP_SLOTS.find(s=>s.id===id),key=dpDay()+'-'+id,message='Delete the '+slot.name+' photo?';
+ const key=dpDay()+'-'+id,message=lang==='th'?'ลบรูปนี้?':lang==='my'?'ဒီပုံကို ဖျက်မလား?':'Delete this photo?';
  if(!(window.PDKDialog?await window.PDKDialog.confirm(message):confirm(message)))return;
  try{await dpStore('readwrite',s=>s.delete(key));delete dpFiles[key];delete dpStamped[key]}catch(e){alert('Photo could not be deleted: '+(e.message||e))}
  if(page==='dailyphoto')renderDailyPhoto();
@@ -6142,16 +6142,23 @@ async function dpShare(id){
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:slot.text});return}catch(e){if(e&&e.name==='AbortError')return}}
  const url=URL.createObjectURL(picture),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);alert('Photo saved with the message on it.');
 }
+let dpTab='';
 async function renderDailyPhoto(){
  const root=document.getElementById('pageContent');if(!root||currentRole!=='owner')return;
+ const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
  const day=dpDay();
  for(const s of DP_SLOTS){const key=day+'-'+s.id;if(!dpFiles[key]){try{const b=await dpStore('readonly',st=>st.get(key));if(b)dpFiles[key]=b}catch(e){console.warn('Daily photo storage unavailable',e)}}}
- const shown={};
- for(const s of DP_SLOTS){const key=day+'-'+s.id,b=dpFiles[key];if(b){try{shown[key]=await dpStamp(key,b,s.text)}catch(e){shown[key]=b}}}
- if(page!=='dailyphoto')return;
+ if(!dpTab)dpTab=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',hourCycle:'h23'}).format(new Date()))<14?'morning':'evening';
+ const slot=DP_SLOTS.find(s=>s.id===dpTab)||DP_SLOTS[0],key=day+'-'+slot.id;
+ let shown=dpFiles[key];if(shown){try{shown=await dpStamp(key,shown,slot.text)}catch(e){console.warn('Caption preview unavailable',e)}}
+ if(page!=='dailyphoto'||slot.id!==dpTab)return;
+ const names={morning:t('Morning','เช้า','မနက်'),evening:t('Evening','เย็น','ညနေ')};
  root.dataset.uiPage='daily-photo';
  root.querySelectorAll('img[data-dp]').forEach(i=>URL.revokeObjectURL(i.src));
- root.innerHTML=DP_SLOTS.map(s=>{const b=shown[day+'-'+s.id];return '<section class="panel" style="margin-bottom:14px" data-no-translate><h2>'+s.icon+' '+s.name+'</h2><p class="subtle">'+s.text+'</p>'+(b?'<img data-dp src="'+URL.createObjectURL(b)+'" alt="'+s.name+' photo" style="width:100%;border-radius:12px;margin-bottom:10px">':'')+'<div style="display:flex;gap:10px"><button type="button" class="blue" style="flex:1;min-height:48px" data-dp-take="'+s.id+'">📷 '+(b?'Retake':'Take photo')+'</button>'+(b?'<button type="button" class="blue" style="flex:1;min-height:48px" data-dp-share="'+s.id+'">📤 Share</button>':'')+'</div>'+(b?'<button type="button" class="red" style="width:100%;min-height:44px;margin-top:10px" data-dp-delete="'+s.id+'">🗑 Delete photo</button>':'')+'</section>'}).join('');
+ const tabs='<div role="tablist" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">'+DP_SLOTS.map(s=>{const done=!!dpFiles[day+'-'+s.id];return '<button type="button" role="tab" aria-selected="'+(s.id===slot.id)+'" class="'+(s.id===slot.id?'gold':'blue')+'" style="min-height:56px" data-dp-tab="'+s.id+'">'+s.icon+' '+names[s.id]+'<br><small>'+(done?'✅ '+t('Taken','ถ่ายแล้ว','ရိုက်ပြီး'):'○ '+t('Not yet','ยังไม่ถ่าย','မရိုက်ရသေး'))+'</small></button>'}).join('')+'</div>';
+ const card='<section class="panel" style="margin-bottom:14px"><p style="margin-top:0;font-weight:700">'+slot.text+'</p>'+(shown?'<img data-dp src="'+URL.createObjectURL(shown)+'" alt="'+slot.name+' photo" style="width:100%;border-radius:12px;margin-bottom:10px">':'<div class="subtle" style="border:2px dashed rgba(255,255,255,.2);border-radius:12px;padding:44px 12px;text-align:center;margin-bottom:10px">📷<br>'+t('No photo yet today','วันนี้ยังไม่มีรูป','ဒီနေ့ ပုံ မရှိသေးပါ')+'</div>')+'<div style="display:flex;gap:10px"><button type="button" class="'+(shown?'blue':'gold')+'" style="flex:1;min-height:52px" data-dp-take="'+slot.id+'">📷 '+(shown?t('Retake','ถ่ายใหม่','ပြန်ရိုက်'):t('Take photo','ถ่ายรูป','ဓာတ်ပုံရိုက်'))+'</button>'+(shown?'<button type="button" class="gold" style="flex:1;min-height:52px" data-dp-share="'+slot.id+'">📤 '+t('Share','แชร์','Share')+'</button>':'')+'</div>'+(shown?'<button type="button" class="red" style="width:100%;min-height:44px;margin-top:10px" data-dp-delete="'+slot.id+'">🗑 '+t('Delete photo','ลบรูป','ပုံဖျက်')+'</button>':'')+'</section>';
+ root.innerHTML='<div data-no-translate>'+tabs+card+'</div>';
+ root.querySelectorAll('[data-dp-tab]').forEach(b=>b.onclick=()=>{dpTab=b.dataset.dpTab;renderDailyPhoto()});
  root.querySelectorAll('[data-dp-take]').forEach(b=>b.onclick=()=>dpCapture(b.dataset.dpTake));
  root.querySelectorAll('[data-dp-share]').forEach(b=>b.onclick=()=>dpShare(b.dataset.dpShare));
  root.querySelectorAll('[data-dp-delete]').forEach(b=>b.onclick=()=>dpDelete(b.dataset.dpDelete));
@@ -7516,7 +7523,19 @@ function renderSettings(){
   const retry=root.querySelector('#settingsRetry');if(retry)retry.addEventListener('click',()=>render(true));
  }
 }
-function renderDashboard(){
+/* Today's tasks on the dashboard */
+async function pdkShowTodayTasks(){
+ if(page!=='dashboard'||!window.pdkTodayCard)return;
+ const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en,items=[];
+ if(currentRole!=='owner')return;
+ for(const s of DP_SLOTS){const key=dpDay()+'-'+s.id;let photo=dpFiles[key];if(!photo){try{photo=await dpStore('readonly',st=>st.get(key))}catch(e){}}
+  items.push({key:s.id,icon:s.icon,done:!!photo,label:s.id==='morning'?t('Morning photo','รูปตอนเช้า','မနက်ပုံ'):t('Evening photo','รูปตอนเย็น','ညနေပုံ'),open:()=>{dpTab=s.id;go('dailyphoto')}})}
+ items.push({key:'roster',icon:'📋',done:window.pdkIsDone('roster'),label:t('Share duty roster','แชร์ตำแหน่งประจำวัน','တာဝန်ဇယား Share'),open:()=>go('roster')});
+ items.push({key:'report',icon:'▤',done:window.pdkIsDone('report'),label:t('Save or share report','บันทึก/แชร์รายงาน','Report သိမ်း/ပို့'),open:()=>go('monthly')});
+ if(page!=='dashboard')return;
+ window.pdkTodayCard(document.getElementById('pageContent'),lang,items);
+}
+function renderDashboard(){queueMicrotask(()=>pdkShowTodayTasks().catch(e=>console.warn('Today tasks unavailable',e)));
  const DASH_T={
   en:{welcome:'Welcome to Ticket Control',sub:'Owner workspace · Pattaya Dinosaur Kingdom',prem:'Premium Management',kTypes:'Ticket Types',kQty:'Recorded Quantity',kVal:'Inventory Value',dept:'Department Overview',live:'Live ticket records',types:'ticket types',qa:'Quick Actions',add:'＋ Add New Ticket',train:'🚆 Garden Train',monthly:'▥ Monthly Summary',visits:'👥 Customer Visits',report:'▤ Save Dashboard Report',dval:'Department Value Overview',thb:'THB',cur:'Currency: THB'},
   th:{welcome:'ยินดีต้อนรับสู่ Ticket Control',sub:'พื้นที่ทำงานเจ้าของ · Pattaya Dinosaur Kingdom',prem:'การจัดการระดับพรีเมียม',kTypes:'ประเภทตั๋ว',kQty:'จำนวนที่บันทึก',kVal:'มูลค่าสินค้าคงคลัง',dept:'ภาพรวมแผนก',live:'ข้อมูลตั๋วล่าสุด',types:'ประเภทตั๋ว',qa:'ทางลัด',add:'＋ เพิ่มตั๋วใหม่',train:'🚆 Garden Train',monthly:'▥ สรุปรายเดือน',visits:'👥 บันทึกผู้เข้าชม',report:'▤ บันทึกรายงานแดชบอร์ด',dval:'ภาพรวมมูลค่าตามแผนก',thb:'บาท',cur:'สกุลเงิน: THB'},
@@ -7891,7 +7910,7 @@ async function createReportBlob(list,titleText,periodLabel){
  return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
  return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
 }
-function pdkLogReport(action,title,period){try{if(!currentUser)return;sb.from('report_activity').insert({action,report_title:String(title||'Report').slice(0,200),period_label:period?String(period).slice(0,120):null}).then(r=>{if(r&&r.error)console.warn('Report log not saved:',r.error.message)},()=>{})}catch(e){console.warn('Report log not saved:',e)}}
+function pdkLogReport(action,title,period){if(title!=='Daily duty roster'&&window.pdkMarkDone)window.pdkMarkDone('report');try{if(!currentUser)return;sb.from('report_activity').insert({action,report_title:String(title||'Report').slice(0,200),period_label:period?String(period).slice(0,120):null}).then(r=>{if(r&&r.error)console.warn('Report log not saved:',r.error.message)},()=>{})}catch(e){console.warn('Report log not saved:',e)}}
 function renderRosterPage(){
  const root=document.getElementById('pageContent');if(!root||typeof window.renderDutyRoster!=='function')return;
  window.renderDutyRoster({root,sb,lang:()=>lang,confirm:m=>window.PDKDialog?window.PDKDialog.confirm(m):Promise.resolve(confirm(m)),prompt:(m,v)=>window.PDKDialog&&window.PDKDialog.prompt?window.PDKDialog.prompt(m,v):Promise.resolve(prompt(m,v)),log:(action,d)=>pdkLogReport(action,'Daily duty roster',d)});
@@ -10886,7 +10905,8 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 <link rel="stylesheet" href="/pdk-motion.css?v=20261224-2">
 <script src="/pdk-motion.js?v=20261224-2" defer></script>
 <link rel="stylesheet" href="/pdk-ui.css?v=20261226-1">
-<script src="/duty-roster.js?v=20261228-7"></script>
+<script src="/today-tasks.js?v=20261228-1"></script>
+<script src="/duty-roster.js?v=20261228-8"></script>
 <script src="/pdk-ui.js?v=20261226-1" defer></script>
 <style id="pdk-owner-toolbar-fit-v1">
 /* Ticket toolbar: title on its own line, buttons never clipped. */

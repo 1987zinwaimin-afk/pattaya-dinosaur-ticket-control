@@ -6382,7 +6382,7 @@ function render(){if(page==='chat'&&document.getElementById('pageContent')?.data
 let visible=dep()?departmentTickets():(STAFF_MODE?(selectedStaffDepartment==='all'?tickets.filter(t=>!t.isArchived&&(['sale','entry','playing'].includes(t.department)||(staffEventTicketsAllowed&&t.department==='event'))):tickets.filter(t=>!t.isArchived&&t.department===selectedStaffDepartment)):tickets.filter(t=>!t.isArchived));
 let total=visible.reduce((a,t)=>a+t.quantity,0),value=visible.reduce((a,t)=>a+t.quantity*(t.price||0),0);
 document.getElementById('stats').innerHTML='<div class="stat"><span>'+tr('types')+'</span><strong>'+visible.length+'</strong></div><div class="stat"><span>'+tr('qty')+'</span><strong>'+total.toLocaleString()+'</strong></div><div class="stat"><span>'+tr('value')+'</span><strong>'+money(value)+'</strong></div>';
-document.getElementById('stats').style.display=dep()?'':'none';
+document.getElementById('stats').style.setProperty('display',dep()?'':'none',dep()?'':'important');
 if(page==='chat')renderTeamChat();else if(page==='dashboard'&&STAFF_MODE)renderStaffDashboard(visible);else if(page==='payroll')renderPayroll();else if(page==='roster')renderRosterPage();else if(page==='train')renderTrain();else if(page==='customer-visits')renderStaffCustomerVisits();else if(page==='archive')renderArchivedTickets();else if(dep())renderDept(visible);else if(page==='dashboard'&&!STAFF_MODE)renderDashboard();else if(page==='monthly'&&!STAFF_MODE)renderMonthly();else if(page==='myprofile')renderMyProfile();else if(page==='about')renderAboutPage();else if(page==='settings'&&STAFF_MODE)renderStaffSettings();else if(page==='settings'&&!STAFF_MODE)renderSettings();else if((page==='owner'||page==='staff')&&!STAFF_MODE)renderDatabase();else if(STAFF_MODE)renderDept(visible);else renderDashboard();if(currentUser&&typeof renderStaffAlarmSetupBanner==='function'){try{renderStaffAlarmSetupBanner()}catch(alarmUiError){console.warn('Staff alarm setup UI failed without blocking Staff login or ticket rendering:',alarmUiError)}}}
 
 function renderAboutPage(){
@@ -6396,7 +6396,7 @@ function renderAboutPage(){
  const card=(emoji,title,body)=>'<section class="panel" style="padding:14px"><h3 style="margin:0 0 5px;color:var(--gold)">'+emoji+' '+escText(title)+'</h3><div class="subtle" style="line-height:1.7">'+escText(body)+'</div></section>';
  root.innerHTML='<section class="panel" style="padding:16px"><div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:56px;height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:center"><img src="/file_000000006da082119bbf212e4f6fad52.png" alt="Pattaya Dinosaur Kingdom Logo" style="width:100%;height:100%;object-fit:contain"></div><div><div class="subtle" style="font-size:11px;letter-spacing:.08em">PATTAYA DINOSAUR KINGDOM</div><h2 style="margin:2px 0;color:var(--gold);font-size:clamp(19px,4vw,25px)">'+escText(c.title)+'</h2></div></div><p style="line-height:1.8;margin:8px 0 18px">'+escText(c.intro)+'</p><div style="display:grid;gap:10px">'+card('🎯',c.purpose,c.purposeText)+'<section class="panel" style="padding:14px"><h3 style="margin:0 0 8px;color:var(--gold)">🧰 '+escText(c.features)+'</h3><div style="display:grid;gap:8px">'+c.items.map((x,i)=>'<div style="display:flex;gap:10px;padding:9px;border:1px solid var(--line);border-radius:12px"><b style="color:var(--gold)">'+String(i+1).padStart(2,'0')+'</b><div><b>'+escText(x[0])+'</b><div class="subtle" style="line-height:1.6">'+escText(x[1])+'</div></div></div>').join('')+'</div></section>'+card('✅',c.guide,c.guideText)+card('💬',c.help,c.helpText)+'</div><p class="subtle" style="text-align:center;margin:18px 0 2px">🦕 '+escText(c.footer)+'</p></section>';
 }
-function renderStaffDashboard(visible){
+function renderStaffDashboard(visible){queueMicrotask(()=>pdkShowTodayTasks().catch(e=>console.warn('Today tasks unavailable',e)));
  if(currentRole==='staff'&&currentUser&&!staffEventTicketsPermissionLoaded){
   ensureStaffEventTicketsAccess().then(()=>{if(page==='dashboard')render()}).catch(error=>console.warn('Event Tickets permission could not be loaded:',error));
  }
@@ -6485,6 +6485,15 @@ function renderStaffDashboard(visible){
  const visitsButton=document.getElementById('staffDashVisits');if(visitsButton)visitsButton.onclick=()=>go('customer-visits');
  const trainButton=document.getElementById('staffDashTrain');if(trainButton)trainButton.onclick=()=>go('train');
  const payrollButton=document.getElementById('staffDashPayroll');if(payrollButton)payrollButton.onclick=()=>go('payroll');
+}
+/* Today's tasks on the dashboard */
+async function pdkShowTodayTasks(){
+ if(page!=='dashboard'||!window.pdkTodayCard)return;
+ const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en,items=[];
+ if(typeof selectedStaffDepartment!=='undefined'&&selectedStaffDepartment==='all')items.push({key:'roster',icon:'📋',done:window.pdkIsDone('roster'),label:t('Share duty roster','แชร์ตำแหน่งประจำวัน','တာဝန်ဇယား Share'),open:()=>go('roster')});
+ items.push({key:'report',icon:'▤',done:window.pdkIsDone('report'),label:t('Save or share report','บันทึก/แชร์รายงาน','Report သိမ်း/ပို့'),open:()=>go('monthly')});
+ if(page!=='dashboard')return;
+ window.pdkTodayCard(document.getElementById('pageContent'),lang,items);
 }
 function renderDashboard(){let all=tickets.reduce((s,t)=>s+t.quantity,0),val=tickets.reduce((s,t)=>s+t.quantity*(t.price||0),0);document.getElementById('pageContent').innerHTML='<div class="section-title"><h2>Ticket Control Overview</h2><span class="subtle">New workspace</span></div><div class="cards">'+DEPTS.map(d=>{let a=tickets.filter(t=>t.department===d.id),q=a.reduce((s,t)=>s+t.quantity,0),v=a.reduce((s,t)=>s+t.quantity*(t.price||0),0);return '<button class="panel" data-page="'+d.id+'" style="text-align:left;min-height:130px"><div style="font-size:28px">'+d.icon+'</div><b>'+(d[lang]||d.en)+'</b><div class="subtle">'+a.length+' '+tr('types')+'</div><strong style="color:var(--gold);font-size:1.25rem">'+q+' · '+money(v)+'</strong></button>'}).join('')+'</div><div class="panel" style="margin-top:16px"><h3>Quick actions</h3><div class="actions"><button class="gold" id="dashAdd">＋ Add ticket</button><button id="dashReport">'+tr('save')+'</button></div><p class="subtle">'+tr('cloudMsg')+'</p></div>';document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));document.getElementById('dashAdd').onclick=()=>{page='sale';openTicket()};document.getElementById('dashReport').onclick=()=>runReportButtonAction(document.getElementById('dashReport'),saveReport,'Preparing…','✓ Saved')}
 
@@ -6627,7 +6636,7 @@ async function createReportBlob(list,titleText,periodLabel){
  try{const dataUrl=canvas.toDataURL('image/png');const response=await fetch(dataUrl);const fallback=await response.blob();if(fallback&&fallback.size)return fallback}catch(e){}
  throw new Error('Could not export the report image on this phone. Please reduce the number of visible ticket records or update Chrome.');
 }
-function pdkLogReport(action,title,period){try{if(!currentUser)return;sb.from('report_activity').insert({action,report_title:String(title||'Report').slice(0,200),period_label:period?String(period).slice(0,120):null}).then(r=>{if(r&&r.error)console.warn('Report log not saved:',r.error.message)},()=>{})}catch(e){console.warn('Report log not saved:',e)}}
+function pdkLogReport(action,title,period){if(title!=='Daily duty roster'&&window.pdkMarkDone)window.pdkMarkDone('report');try{if(!currentUser)return;sb.from('report_activity').insert({action,report_title:String(title||'Report').slice(0,200),period_label:period?String(period).slice(0,120):null}).then(r=>{if(r&&r.error)console.warn('Report log not saved:',r.error.message)},()=>{})}catch(e){console.warn('Report log not saved:',e)}}
 function renderRosterPage(){
  const root=document.getElementById('pageContent');if(!root||typeof window.renderDutyRoster!=='function')return;
  window.renderDutyRoster({root,sb,lang:()=>lang,confirm:m=>window.PDKDialog?window.PDKDialog.confirm(m):Promise.resolve(confirm(m)),prompt:(m,v)=>window.PDKDialog&&window.PDKDialog.prompt?window.PDKDialog.prompt(m,v):Promise.resolve(prompt(m,v)),log:(action,d)=>pdkLogReport(action,'Daily duty roster',d)});
@@ -8727,7 +8736,8 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 <link rel="stylesheet" href="/pdk-motion.css?v=20261224-2">
 <script src="/pdk-motion.js?v=20261224-2" defer></script>
 <link rel="stylesheet" href="/pdk-ui.css?v=20261226-1">
-<script src="/duty-roster.js?v=20261228-7"></script>
+<script src="/today-tasks.js?v=20261228-1"></script>
+<script src="/duty-roster.js?v=20261228-8"></script>
 <script src="/pdk-ui.js?v=20261226-1" defer></script>
 <style id="pdk-premium-motion-system-20261224">
 /* Premium motion system — visual-only. Keeps all existing app behavior and layouts. */

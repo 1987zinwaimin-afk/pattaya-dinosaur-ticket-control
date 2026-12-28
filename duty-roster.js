@@ -17,6 +17,8 @@
   const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}};
   const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
   let date='', editing=false;
+  const FOLD_KEY='pdk-roster-collapsed';
+  const folded=()=>{const s=read(FOLD_KEY);return Array.isArray(s)?s:[]};
   const nameList=()=>{const s=read(NAMES_KEY);return Array.isArray(s)?s:DEFAULT_NAMES.map(n=>({...n}))};
   const english=th=>(nameList().find(n=>n.th===th)||{}).en||'';
   const both=th=>{const en=english(th);return en?th+' · '+en:th};
@@ -54,7 +56,14 @@
 .pdk-ro-days{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .pdk-ro-days button{min-height:46px}
 .pdk-ro-card{margin-top:14px;border:1px solid rgba(244,202,112,.3);border-radius:14px;overflow:hidden}
-.pdk-ro-card>h3{margin:0;padding:11px 12px;font-size:15px;color:#f4ca70;background:rgba(244,202,112,.12)}
+.pdk-ro-card>h3{margin:0;font-size:15px;background:rgba(244,202,112,.12)}
+.pdk-ro-card>h3>button{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:0;padding:9px 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#f4ca70;font:inherit;text-align:left}
+.pdk-ro-card>h3 .pdk-ro-title{flex:1;min-width:0}
+.pdk-ro-card>h3 .pdk-ro-count{font-size:12px;color:#b7c7d8;white-space:nowrap}
+body.theme-light .pdk-ro-card>h3>button{color:#80520b}
+.pdk-ro-sticky{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:20;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding:8px;border-radius:16px;background:rgba(10,32,55,.96);box-shadow:0 -4px 16px rgba(0,0,0,.35)}
+.pdk-ro-sticky button{min-height:48px}
+@media(min-width:760px){.pdk-ro-sticky{bottom:12px}}
 .pdk-ro-row{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid rgba(255,255,255,.08)}
 .pdk-ro-main{flex:1;min-width:0}
 .pdk-ro-name{font-weight:800;font-size:13px;overflow-wrap:anywhere}
@@ -157,9 +166,16 @@
       return el('div',{class:'pdk-ro-row'},main,el('button',{type:'button',class:'blue','aria-label':item.name,'data-roster-pick':slotId===null?'off':slotId,onclick:()=>picker(slotId==='outside'?OUTSIDE:item.name,slotId)},'＋'));
     }
 
+    function section(key,title,my,count,...body){
+      const open=editing||!folded().includes(key);
+      return el('section',{class:'pdk-ro-card'},el('h3',{},el('button',{type:'button','aria-expanded':String(open),'data-roster-fold':key,onclick:()=>{const f=folded();write(FOLD_KEY,f.includes(key)?f.filter(k=>k!==key):[...f,key]);draw()}},
+        el('span',{class:'pdk-ro-title'},title,sub(my)),el('span',{class:'pdk-ro-count'},String(count)+' 👤'),el('span',{'aria-hidden':'true'},open?'▾':'▸'))),open?body.flat(Infinity):null);
+    }
+    const people=lists=>new Set(lists.flat()).size;
+
     function card(title,my,group){
       const l=layout(),v=day(date);
-      return el('section',{class:'pdk-ro-card'},el('h3',{},title,sub(my)),l[group].map(item=>row(item,v.slots[item.id]||[],item.id,group)),
+      return section(group,title,my,people(l[group].map(item=>v.slots[item.id]||[])),l[group].map(item=>row(item,v.slots[item.id]||[],item.id,group)),
         editing?el('button',{type:'button',class:'blue pdk-ro-add',onclick:async()=>{const n=await ctx.prompt(t('New row name','ชื่อแถวใหม่','အတန်းအသစ် အမည်'),'');if(!n||!n.trim())return;const my=group==='posts'?await ctx.prompt(t('Burmese (optional)','ภาษาพม่า (ไม่บังคับ)','မြန်မာလို (မထည့်လည်းရ)'),''):'';if(my===null)return;const next=layout();next[group].push({id:group[0]+Date.now().toString(36),name:n.trim().slice(0,60),my:my.trim().slice(0,60)});saveLayout(next)}},'＋ '+t('Add row','เพิ่มแถว','အတန်းထည့်')):null);
     }
 
@@ -181,11 +197,12 @@
     async function share(){
       const message=text(date);
       if(!navigator.share){await copy();ctx.log('share',date);return}
-      try{await navigator.share({text:message});ctx.log('share',date)}
+      const done=()=>window.pdkMarkDone&&window.pdkMarkDone('roster',date);
+      try{await navigator.share({text:message});done();ctx.log('share',date)}
       catch(e){if(e.name!=='AbortError')await copy()}
     }
     async function copy(){
-      try{await navigator.clipboard.writeText(text(date));alert(t('Copied. Paste it into your chat.','คัดลอกแล้ว นำไปวางในแชตได้','ကူးပြီးပါပြီ။ Chat ထဲ Paste လုပ်ပါ။'))}
+      try{await navigator.clipboard.writeText(text(date));window.pdkMarkDone&&window.pdkMarkDone('roster',date);alert(t('Copied. Paste it into your chat.','คัดลอกแล้ว นำไปวางในแชตได้','ကူးပြီးပါပြီ။ Chat ထဲ Paste လုပ်ပါ။'))}
       catch(e){await ctx.prompt(t('Copy this text','คัดลอกข้อความนี้','ဒီစာကို ကူးပါ'),text(date))}
     }
     async function copyPrevious(){
@@ -210,13 +227,14 @@
         el('p',{class:'subtle'},t('Saved on this phone only. Share it so others can see.','บันทึกในเครื่องนี้เท่านั้น แชร์ให้ผู้อื่นดู','ဒီဖုန်းထဲမှာပဲ သိမ်းပါသည်။ တခြားသူ မြင်ရန် Share ပါ။')),
         editing?namesCard():null,
         card('ตำแหน่ง','တာဝန်နေရာ','posts'),card('รายงานเวลาพัก','နားချိန်','breaks'),
-        el('section',{class:'pdk-ro-card'},el('h3',{},'พนักงานหยุด',sub('ပိတ်ရက်ယူသော ဝန်ထမ်း')),row({name:t('Day off','หยุด','ပိတ်ရက်')+' ('+v.off.length+')'},v.off,null,null)),
-        el('section',{class:'pdk-ro-card'},el('h3',{},OUTSIDE,sub('အပြင်ထွက် ပွဲအဖွဲ့')),outsideRows()),
+        section('off','พนักงานหยุด','ပိတ်ရက်ယူသော ဝန်ထမ်း',v.off.length,row({name:t('Day off','หยุด','ပိတ်ရက်')+' ('+v.off.length+')'},v.off,null,null)),
+        section('outside',OUTSIDE,'အပြင်ထွက် ပွဲအဖွဲ့',people([v.slots.outside||[],...v.teams.map(x=>x.members||[])]),outsideRows()),
         el('div',{class:'pdk-ro-actions'},
-          el('button',{type:'button',class:'gold',onclick:share},'📤 '+t('Share text','แชร์ข้อความ','စာ Share')),
-          el('button',{type:'button',class:'blue',onclick:copy},'📝 '+t('Copy text','คัดลอกข้อความ','စာ ကူးယူ')),
           el('button',{type:'button',onclick:copyPrevious},'📅 '+t('Use previous','ใช้ของเดิม','အရင်ဇယား ယူ')),
-          el('button',{type:'button',class:'red',onclick:async()=>{if(await ctx.confirm(t('Clear all names for this day?','ล้างชื่อทั้งหมดของวันนี้?','ဒီရက်ရဲ့ အမည်အားလုံး ရှင်းမလား?'))){save({slots:{},off:[],teams:[]});draw()}}},'🗑 '+t('Clear','ล้าง','ရှင်း')))));
+          el('button',{type:'button',class:'red',onclick:async()=>{if(await ctx.confirm(t('Clear all names for this day?','ล้างชื่อทั้งหมดของวันนี้?','ဒီရက်ရဲ့ အမည်အားလုံး ရှင်းမလား?'))){save({slots:{},off:[],teams:[]});draw()}}},'🗑 '+t('Clear','ล้าง','ရှင်း'))),
+        el('div',{class:'pdk-ro-sticky'},
+          el('button',{type:'button',class:'gold','data-roster-share':'',onclick:share},'📤 '+t('Share text','แชร์ข้อความ','စာ Share')),
+          el('button',{type:'button',class:'blue',onclick:copy},'📝 '+t('Copy text','คัดลอกข้อความ','စာ ကူးယူ')))));
     }
 
     draw();
