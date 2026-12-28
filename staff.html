@@ -7297,14 +7297,13 @@ window.renderStaffAlarmSetupBanner=function(){
    headerButton.setAttribute('aria-label','Send Alarm to Owner and all Normal Staff');
    headerButton.onclick=async()=>{
     if(!currentUser){await window.showEmergencyAlarmDialog({mode:'error',title:pdkNotificationText('Staff login required','กรุณาเข้าสู่ระบบพนักงาน','ဝန်ထမ်းအကောင့်ဖြင့် အရင်ဝင်ရောက်ပါ'),message:pdkNotificationText('Please sign in to your Normal Staff account first.','กรุณาเข้าสู่ระบบบัญชีพนักงานก่อน','Normal Staff အကောင့်ဖြင့် အရင်ဝင်ရောက်ပါ။')});return}
-    const approved=await window.showEmergencyAlarmDialog({mode:'confirm',title:pdkNotificationText('Send Emergency Alarm?','ส่งสัญญาณฉุกเฉินหรือไม่?','အရေးပေါ် Alarm ပို့မလား?'),message:pdkNotificationText('Send an emergency alarm to the Owner and all Normal Staff devices with notifications enabled?','ส่งสัญญาณฉุกเฉินไปยัง Owner และอุปกรณ์พนักงานที่เปิดการแจ้งเตือน','Notification ဖွင့်ထားသော Owner နှင့် Normal Staff စက်များအားလုံးသို့ အရေးပေါ် Alarm ပို့မည်လား။'),details:pdkNotificationText('Only devices with notifications enabled can receive this alarm.','เฉพาะอุปกรณ์ที่เปิดการแจ้งเตือนเท่านั้นที่จะได้รับสัญญาณนี้','Notification ဖွင့်ထားသော စက်များသာ ဤ Alarm ကို လက်ခံရရှိနိုင်ပါသည်။')});
-    if(!approved)return;
+    
     headerButton.disabled=true;headerButton.textContent='…';
     try{
      const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'emergency_alarm',message:'The boss has entered the park.\nเฮียเข้าไปในสวนแล้ว',language:lang}});
      if(error)throw error;
      if(!data||!data.ok)throw new Error(data?.message||'No subscribed web-push device accepted the alarm.');
-     await window.showEmergencyAlarmDialog({mode:'success',title:pdkNotificationText('Alarm sent successfully','ส่งสัญญาณฉุกเฉินสำเร็จแล้ว','အရေးပေါ် Alarm ပို့ပြီးပါပြီ'),message:pdkNotificationText('Your emergency alarm has been sent.','ส่งสัญญาณฉุกเฉินของคุณแล้ว','သင့်အရေးပေါ် Alarm ကို ပို့ပြီးပါပြီ။'),details:pdkNotificationText('Delivered: ','ส่งแล้ว: ','ပို့ပြီး: ')+(Number(data.sent||0)+Number(data.android?.sent||0))+' / '+(Number(data.subscriptions||0)+Number(data.android?.targets||0))+'\n'+pdkNotificationText('Failed: ','ไม่สำเร็จ: ','မအောင်မြင်: ')+data.failed});
+     (()=>{const t=document.createElement('div');t.textContent='🚨 Alarm sent: '+(Number(data.sent||0)+Number(data.android?.sent||0))+' / '+(Number(data.subscriptions||0)+Number(data.android?.targets||0));t.style.cssText='position:fixed;left:16px;right:16px;bottom:90px;z-index:2147483647;background:#14532d;color:#fff;padding:14px;border-radius:12px;text-align:center;font-weight:700;pointer-events:none';document.body.appendChild(t);setTimeout(()=>t.remove(),3000)})();
     }catch(error){await window.showEmergencyAlarmDialog({mode:'error',title:pdkNotificationText('Alarm could not be sent','ไม่สามารถส่งสัญญาณฉุกเฉินได้','အရေးပေါ် Alarm ပို့မရပါ'),message:error?.message||String(error)})}
     finally{headerButton.disabled=false;headerButton.innerHTML='🚨<span class="staff-alarm-dot"></span>'}
    };

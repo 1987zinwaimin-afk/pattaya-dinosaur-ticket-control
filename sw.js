@@ -1,4 +1,4 @@
-const CACHE_NAME='dino-staff-shell-v40';
+const CACHE_NAME='dino-staff-shell-v41';
 const APP_SHELL=['/staff-manifest.json','/notification-logo.svg','/staff-offline.html'];
 // v34: activates the latest production app shell and clears older shell caches.
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).catch(()=>{}));self.skipWaiting()});
@@ -94,7 +94,7 @@ self.addEventListener('notificationclick',event=>{
   const clientsList=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   for(const client of clientsList){
    if('focus'in client){
-    try{await client.focus();if('navigate'in client)await client.navigate(target);return}catch(_){}
+    try{await client.focus();if(!(isEmergency&&!isAck)&&'navigate'in client)await client.navigate(target);return}catch(_){}
    }
   }
   if(self.clients.openWindow)await self.clients.openWindow(target);
