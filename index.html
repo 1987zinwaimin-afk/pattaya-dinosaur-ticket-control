@@ -7184,9 +7184,9 @@ async function sendOwnerEmergencyAlarm(button){
  const btnContent=btn?btn.innerHTML:'';
  if(btn){btn.disabled=true;if(btn.id==='ownerEmergencyAlarmHeader')btn.textContent='…';}
  try{
-  const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'emergency_alarm',message:'The boss has entered the park.\nเฮียเข้าไปในสวนแล้ว',language:document.getElementById('language')?.value||'en'}});
+  const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'send_alarm',alarm_type:'emergency',message:'The boss has entered the park.\nเฮียเข้าไปในสวนแล้ว',language:document.getElementById('language')?.value||'en'}});
   if(error)throw error;
-  if(!data||!data.ok)throw new Error(data?.message||'No Normal Staff web-push device accepted the alarm.');
+  if(!data||!data.ok){const diagnostics=(data?.failureDetails||[]).map(x=>x.channel+' '+x.status+' ('+x.provider+'): '+x.reason).join('\n');throw new Error((data?.message||'No Normal Staff device accepted the alarm.')+(diagnostics?'\n\n'+diagnostics:''));}
   (()=>{const t=document.createElement('div');t.textContent='🚨 Alarm sent: '+(Number(data.sent||0)+Number(data.android?.sent||0))+' / '+(Number(data.subscriptions||0)+Number(data.android?.targets||0));t.style.cssText='position:fixed;left:16px;right:16px;bottom:90px;z-index:2147483647;background:#14532d;color:#fff;padding:14px;border-radius:12px;text-align:center;font-weight:700;pointer-events:none';document.body.appendChild(t);setTimeout(()=>t.remove(),3000)})();
  }catch(e){await window.showEmergencyAlarmDialog({mode:'error',title:'Alarm could not be sent',message:e.message||String(e)})}
  finally{if(btn){btn.disabled=false;btn.innerHTML=btnContent;}}
