@@ -5495,6 +5495,15 @@ async function pollStaffCvHourAlerts(){
 }
 function startStaffCvElapsedTicker(){if(window.__pdkStaffCvElapsedTicker)return;window.__pdkStaffCvElapsedTicker=setInterval(()=>{document.querySelectorAll('[data-staff-cv-elapsed-entry]').forEach(applyStaffCvElapsedStyle);if(Date.now()-(window.__pdkCvHourAlertLastPoll||0)>=60000){window.__pdkCvHourAlertLastPoll=Date.now();pollStaffCvHourAlerts()}},5000)}
 let staffCvCache=null,staffCvCacheSeq=0;
+/* Pending summary: groups and the people in those same groups, for the chosen date. */
+function pdkPendingSummary(dayRows,allPending){
+ const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
+ const people=rows=>rows.reduce((n,r)=>n+(Number(r.total_visitors)||0),0);
+ const day=dayRows.filter(r=>r.status==='pending'),ids=new Set(dayRows.map(r=>String(r.id))),other=(allPending||[]).filter(r=>!ids.has(String(r.id)));
+ const count=(rows)=>rows.length+' '+t(rows.length===1?'group':'groups','กลุ่ม','ဖွဲ့')+' · '+people(rows)+' '+t(people(rows)===1?'person':'people','คน','ယောက်');
+ const dates=[...new Set(other.map(r=>r.visit_date).filter(Boolean))].sort().map(d=>d.split('-').reverse().join('/'));
+ return {groups:day.length,people:people(day),html:'<div data-pending-summary data-no-translate role="status" style="margin:0 0 9px;padding:11px 12px;border-radius:14px;border:1px solid rgba(244,202,112,.5);background:rgba(244,202,112,.12)"><div style="font-size:12px">⏳ '+t('Pending on this date','รอดำเนินการของวันที่เลือก','ရွေးထားသောရက်၏ ဆိုင်းငံ့')+'</div><strong style="display:block;font-size:1.25rem;color:var(--gold)">'+count(day)+'</strong>'+(other.length?'<div style="margin-top:6px;font-size:12px;color:#ffb020">⚠ '+t('Still pending from other dates','ค้างจากวันอื่น','တခြားရက်က ကျန်နေသေးသော')+': '+count(other)+(dates.length?' ('+dates.join(', ')+')':'')+'</div>':'')+'</div>'};
+}
 async function loadStaffCustomerVisits(fromCache){
  const host=document.getElementById('staffCvHistory');if(!host)return;
  const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
@@ -5507,7 +5516,7 @@ async function loadStaffCustomerVisits(fromCache){
    let timer;
    result=await Promise.race([Promise.all([
    sb.from('customer_visit_logs').select('id,visit_date,group_number,total_visitors,thai_visitors,foreign_visitors,review_visitors,visitor_type,entry_at,exit_at,duration_minutes,status').eq('visit_date',date).order('group_number',{ascending:true}),
-   sb.from('customer_visit_logs').select('id,total_visitors,group_number,visitor_type,entry_at,status').eq('status','pending')
+   sb.from('customer_visit_logs').select('id,visit_date,total_visitors,group_number,visitor_type,entry_at,status').eq('status','pending')
   ]),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Connection is too slow. Please retry.')),12000)})]).finally(()=>clearTimeout(timer));
    if(seq!==staffCvCacheSeq)return;
    if(!result[0].error&&!result[1].error)staffCvCache={date,result};
@@ -5518,7 +5527,8 @@ async function loadStaffCustomerVisits(fromCache){
   const sum=k=>staffCustomerVisitRows.reduce((n,r)=>n+Number(r[k]||0),0),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v)};
   set('staffCvTotal',sum('total_visitors'));set('staffCvThai',sum('thai_visitors'));set('staffCvForeign',sum('foreign_visitors'));set('staffCvReview',sum('review_visitors'));
   const pendingForDate=staffCustomerVisitRows.filter(r=>r.status==='pending'),completedForDate=staffCustomerVisitRows.filter(r=>r.status==='completed');
-  set('staffCvPendingGroups',pendingForDate.length);set('staffCvCompletedGroups',completedForDate.length);
+  const pendingSummary=pdkPendingSummary(staffCustomerVisitRows,pending||[]);
+  set('staffCvPendingGroups',pendingSummary.groups+' · '+pendingSummary.people+' 👥');set('staffCvCompletedGroups',completedForDate.length);
   const completedDurations=completedForDate.map(r=>{const n=Number(r.duration_minutes);return Number.isFinite(n)&&n>0?n:(r.exit_at&&r.entry_at?Math.max(0,Math.floor((Date.parse(r.exit_at)-Date.parse(r.entry_at))/60000)):null)}).filter(n=>n!==null);
   const avg=completedDurations.length?Math.round(completedDurations.reduce((a,b)=>a+b,0)/completedDurations.length):null;
   set('staffCvAvgDuration',avg===null?'—':avg<60?avg+' Min':Math.floor(avg/60)+' Hr '+String(avg%60).padStart(2,'0')+' Min');
@@ -5531,9 +5541,7 @@ async function loadStaffCustomerVisits(fromCache){
   host.innerHTML='<div class="staff-cv-status-tabs" role="tablist" aria-label="Visit status">'+
    '<button type="button" role="tab" aria-selected="'+(staffCustomerVisitStatusView==='pending'?'true':'false')+'" class="'+(staffCustomerVisitStatusView==='pending'?'active':'')+'" data-staff-cv-view="pending">⏳ '+t('Pending','รอดำเนินการ','ဆိုင်းငံ့')+' <b>'+countLabel(pendingRows.length)+'</b></button>'+
    '<button type="button" role="tab" aria-selected="'+(staffCustomerVisitStatusView==='completed'?'true':'false')+'" class="'+(staffCustomerVisitStatusView==='completed'?'active':'')+'" data-staff-cv-view="completed">✓ '+t('Completed','เสร็จสิ้น','ပြီးဆုံး')+' <b>'+countLabel(completedRows.length)+'</b></button>'+
-  '</div><div class="subtle" style="font-size:12px;margin:5px 0 8px">'+
-   (staffCustomerVisitStatusView==='pending'?t('Pending groups: ','กลุ่มที่รอดำเนินการ: ','ဆိုင်းငံ့အဖွဲ့: ')+pendingRows.length+' · '+t('People inside: ','คนที่อยู่ภายใน: ','အတွင်းရှိသူ: ')+inside:t('Completed groups: ','กลุ่มที่เสร็จสิ้น: ','ပြီးဆုံးသောအဖွဲ့: ')+completedRows.length)+
-  '</div>'+
+  '</div>'+(staffCustomerVisitStatusView==='pending'?pendingSummary.html:'<div class="subtle" style="font-size:12px;margin:5px 0 8px">'+t('Completed groups: ','กลุ่มที่เสร็จสิ้น: ','ပြီးဆုံးသောအဖွဲ့: ')+completedRows.length+'</div>')+
   (selected.length?selected.map(r=>{
    const fmt=v=>v?new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';
    const dur=staffCvDurationLabel(r),completedAt=staffCvCompletedTimeDisplay(r.exit_at);
