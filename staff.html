@@ -5392,7 +5392,7 @@ function go(p){
   }).catch(error=>alert('Could not verify Event Tickets access: '+(error.message||error)));
   return;
  }
- if(STAFF_MODE&&!['myprofile','dashboard','chat','archive','sale','entry','playing','event','train','monthly','payroll','settings','customer-visits','roster'].includes(p))return;
+ if(STAFF_MODE&&!['myprofile','about','dashboard','chat','archive','sale','entry','playing','event','train','monthly','payroll','settings','customer-visits','roster'].includes(p))return;
  if(STAFF_MODE&&p==='roster'&&selectedStaffDepartment!=='all')return;
  page=p;const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render()
 }
