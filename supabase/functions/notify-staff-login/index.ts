@@ -6,8 +6,24 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const VAPID_PUBLIC_KEY = "BG7Wgg_lU3wCIXWCpwyE2eutlW-w2S5uqaNr5YbGjg6hruRfq-1BWRv7SH6y0tdQJG031COafQISiQgwy-u_zNU";
-const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY")!;
-webpush.setVapidDetails("https://pattaya-dinosaur-ticket-control.vercel.app", VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") || "";
+let WEB_PUSH_READY = false;
+if (VAPID_PRIVATE_KEY) {
+  try {
+    webpush.setVapidDetails("https://pattaya-dinosaur-ticket-control.vercel.app", VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+    WEB_PUSH_READY = true;
+  } catch (error) {
+    console.error("Web Push configuration unavailable", String(error));
+  }
+} else {
+  console.error("Web Push disabled: VAPID_PRIVATE_KEY secret is missing");
+}
+
+async function sendWebPush(subscription: any, payload: string, options: any) {
+  if (!WEB_PUSH_READY) throw new Error("Web Push is not configured: VAPID_PRIVATE_KEY is missing.");
+  return await webpush.sendNotification(subscription, payload, options);
+}
+
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json" };
 
 
@@ -93,7 +109,7 @@ Deno.serve(async (req: Request) => {
       });
       for (const sub of ownerSubscriptions || []) {
         try {
-          await webpush.sendNotification(
+          await sendWebPush(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_key } },
             payload,
             { TTL: 60 * 60, urgency: "high" }
@@ -170,7 +186,7 @@ Deno.serve(async (req: Request) => {
       let sent = 0, failed = 0, removed = 0;
       for (const sub of uniqueWeb as any[]) {
         try {
-          await webpush.sendNotification(
+          await sendWebPush(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_key } },
             payload,
             { TTL: 60 * 60, urgency: "high" }
@@ -356,7 +372,7 @@ Deno.serve(async (req: Request) => {
       let sent = 0, failed = 0, removed = 0;
       for (const sub of unique as any[]) {
         try {
-          await webpush.sendNotification(
+          await sendWebPush(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_key } },
             payload,
             { TTL: 60 * 60, urgency: "high" }
@@ -462,7 +478,7 @@ Deno.serve(async (req: Request) => {
       const payloadBase={title,body:message,tag:"pdk-alarm-"+eventRow.id,event_type:eventType,alarm_id:eventRow.id,alarm_type:alarmType,sender_name:senderName,timestamp:Date.now(),icon:"/notification-logo.svg",badge:"/notification-badge.svg"};
       let sent=0,failed=0,removed=0;
       for(const sub of unique as any[]){
-        try{const recipient=recipients.get(sub.recipient_id);const payload=JSON.stringify({...payloadBase,url:"https://pattaya-dinosaur-ticket-control.vercel.app/"+(recipient?.role==="owner"?"":"staff.html")});await webpush.sendNotification({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth_key}},payload,{TTL:3600,urgency:alarmType==="emergency"?"high":"normal"});sent++;await admin.from("alarm_event_recipients").update({web_status:"sent",web_delivered_at:new Date().toISOString()}).eq("event_id",eventRow.id).eq("recipient_id",sub.recipient_id);}
+        try{const recipient=recipients.get(sub.recipient_id);const payload=JSON.stringify({...payloadBase,url:"https://pattaya-dinosaur-ticket-control.vercel.app/"+(recipient?.role==="owner"?"":"staff.html")});await sendWebPush({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth_key}},payload,{TTL:3600,urgency:alarmType==="emergency"?"high":"normal"});sent++;await admin.from("alarm_event_recipients").update({web_status:"sent",web_delivered_at:new Date().toISOString()}).eq("event_id",eventRow.id).eq("recipient_id",sub.recipient_id);}
         catch(err){const status=Number((err as {statusCode?:number}).statusCode||0);if(status===404||status===410){await admin.from(sub.table).delete().eq("id",sub.id);removed++;}else failed++;await admin.from("alarm_event_recipients").update({web_status:"failed",failure_code:String(status||"unknown")}).eq("event_id",eventRow.id).eq("recipient_id",sub.recipient_id);console.error("Alarm Web Push failed",status,String(err));}
       }
       let androidSent=0,androidFailed=0;const rawService=Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON");
@@ -548,7 +564,7 @@ Deno.serve(async (req: Request) => {
       const failureCodes: Record<string, number> = {};
       for (const sub of subscriptions) {
         try {
-          await webpush.sendNotification(
+          await sendWebPush(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_key } },
             payload,
             { TTL: 60 * 60, urgency: "high" }
@@ -617,7 +633,7 @@ Deno.serve(async (req: Request) => {
     let sent = 0, removed = 0, failed = 0; const failureCodes: Record<string, number> = {};
     for (const sub of subscriptions || []) {
       try {
-        await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_key } }, payload, { TTL: 60 * 60, urgency: "high" });
+        await sendWebPush({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_key } }, payload, { TTL: 60 * 60, urgency: "high" });
         sent++;
       } catch (err) {
         const status = Number((err as { statusCode?: number }).statusCode || 0);
