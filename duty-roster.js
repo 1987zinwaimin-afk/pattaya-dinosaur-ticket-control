@@ -30,6 +30,7 @@
   const layout=()=>{const s=read(LAYOUT_KEY);return s&&Array.isArray(s.posts)&&Array.isArray(s.breaks)?s:JSON.parse(JSON.stringify(DEFAULT_LAYOUT))};
   const day=d=>{const s=read(DAY_KEY+d);return {slots:(s&&s.slots)||{},off:(s&&s.off)||[],teams:(s&&Array.isArray(s.teams))?s.teams:[]}};
   const OUTSIDE='ทีมงานอีเวนต์นอกสถานที่';
+  const tomorrow=()=>new Date(Date.parse(today()+'T00:00:00Z')+86400000).toISOString().slice(0,10);
   const shownDate=d=>d.split('-').reverse().join('/');
 
   /* Same layout as the team's paper report: one "name : staff" line per row, Thai year. */
@@ -50,6 +51,8 @@
 .pdk-ro-top{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .pdk-ro-top label{display:block;font-size:12px;color:#b7c7d8;min-width:0}
 .pdk-ro-top input{width:100%;min-width:0;min-height:44px;margin-top:4px;box-sizing:border-box}
+.pdk-ro-days{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.pdk-ro-days button{min-height:46px}
 .pdk-ro-card{margin-top:14px;border:1px solid rgba(244,202,112,.3);border-radius:14px;overflow:hidden}
 .pdk-ro-card>h3{margin:0;padding:11px 12px;font-size:15px;color:#f4ca70;background:rgba(244,202,112,.12)}
 .pdk-ro-row{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid rgba(255,255,255,.08)}
@@ -203,11 +206,12 @@
       root.replaceChildren(el('section',{class:'panel','data-no-translate':''},
         el('div',{class:'section-title'},el('h2',{},'📋 สรุปตำแหน่งประจำวัน',sub('နေ့စဉ် တာဝန်နေရာ အနှစ်ချုပ်')),el('button',{type:'button',class:editing?'gold':'blue','data-roster-edit':'',onclick:()=>{editing=!editing;draw()}},editing?t('✓ Done','✓ เสร็จ','✓ ပြီးပြီ'):t('✏️ Edit','✏️ แก้ไข','✏️ ပြင်ရန်'))),
         el('div',{class:'pdk-ro-top'},el('label',{},'ฝ่าย',sub('ဌာန'),dept,sub(BURMESE[l.department])),el('label',{},'วันที่',sub('ရက်စွဲ'),when)),
+        el('div',{class:'pdk-ro-days'},[[today(),t('Today','วันนี้','ဒီနေ့'),'today'],[tomorrow(),t('Tomorrow','พรุ่งนี้','မနက်ဖြန်'),'tomorrow']].map(([d,label,key])=>el('button',{type:'button',class:date===d?'gold':'blue','aria-pressed':String(date===d),'data-roster-day':key,onclick:()=>{date=d;draw()}},label+' · '+shownDate(d).slice(0,5)))),
         el('p',{class:'subtle'},t('Saved on this phone only. Share it so others can see.','บันทึกในเครื่องนี้เท่านั้น แชร์ให้ผู้อื่นดู','ဒီဖုန်းထဲမှာပဲ သိမ်းပါသည်။ တခြားသူ မြင်ရန် Share ပါ။')),
         editing?namesCard():null,
         card('ตำแหน่ง','တာဝန်နေရာ','posts'),card('รายงานเวลาพัก','နားချိန်','breaks'),
         teamsCard(),
-        el('section',{class:'pdk-ro-card'},el('h3',{},'พนักงานหยุด',sub('ပိတ်ရက်ယူသော ဝန်ထမ်း')),row({name:t('Day off today','หยุดวันนี้','ဒီနေ့ ပိတ်ရက်')+' ('+v.off.length+')'},v.off,null,null)),
+        el('section',{class:'pdk-ro-card'},el('h3',{},'พนักงานหยุด',sub('ပိတ်ရက်ယူသော ဝန်ထမ်း')),row({name:t('Day off','หยุด','ပိတ်ရက်')+' ('+v.off.length+')'},v.off,null,null)),
         el('div',{class:'pdk-ro-actions'},
           el('button',{type:'button',class:'gold',onclick:share},'📤 '+t('Share text','แชร์ข้อความ','စာ Share')),
           el('button',{type:'button',class:'blue',onclick:copy},'📝 '+t('Copy text','คัดลอกข้อความ','စာ ကူးယူ')),
