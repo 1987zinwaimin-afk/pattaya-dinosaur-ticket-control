@@ -1,4 +1,4 @@
-const CACHE_NAME='dino-staff-shell-v43';
+const CACHE_NAME='dino-staff-shell-v44';
 const APP_SHELL=['/staff-manifest.json','/file_000000006da082119bbf212e4f6fad52.png','/staff-offline.html'];
 // v34: activates the latest production app shell and clears older shell caches.
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).catch(()=>{}));self.skipWaiting()});
@@ -60,7 +60,7 @@ self.addEventListener('push',event=>{
    vibrate:isAlarm?[1200,300,1200,300,1600,300,1600]:data.event_type==='staff_site_reopened'?[400,150,400,150,800]:isChat?[300,120,300]:[250,100,250],
    silent:false,
    actions:data.event_type==='pdk_alarm'&&data.alarm_id?[{action:'ack',title:'Acknowledge'},{action:'open',title:'Open App'}]:(isAlarm||isChat||data.event_type==='login')?[{action:'open',title:'Open App'}]:[],
-   requireInteraction:['emergency_alarm','pdk_alarm','chat_message','login','app_open','staff_site_reopened'].includes(data.event_type)
+   requireInteraction:['emergency_alarm','pdk_alarm','chat_message','login','app_open','staff_site_reopened','owner_test'].includes(data.event_type)
   };
   if(data.event_type==='emergency_alarm'||data.event_type==='pdk_alarm'){
    try{
@@ -77,7 +77,11 @@ self.addEventListener('push',event=>{
    }catch(voiceError){console.warn('Could not relay Alarm Centre notification to Owner/Normal Staff pages:',voiceError)}
   }
   try{await self.registration.showNotification(title,options)}
-  catch(error){console.error('Could not display staff activity push notification:',error)}
+  catch(error){
+   console.error('Could not display rich push notification; retrying with a basic notification:',error);
+   try{await self.registration.showNotification(title,{body:String(options.body||'Staff activity notification'),icon:'/file_000000006da082119bbf212e4f6fad52.png',badge:'/file_000000006da082119bbf212e4f6fad52.png',tag:options.tag||'pdk-notification-fallback-'+Date.now(),data:options.data,requireInteraction:true})}
+   catch(fallbackError){console.error('Basic push notification display also failed:',fallbackError)}
+  }
  })());
 });
 self.addEventListener('notificationclick',event=>{
