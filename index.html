@@ -8759,7 +8759,7 @@ function pdkPendingSummary(dayRows,allPending){
  const day=dayRows.filter(r=>r.status==='pending'),ids=new Set(dayRows.map(r=>String(r.id))),other=(allPending||[]).filter(r=>!ids.has(String(r.id)));
  const count=(rows)=>rows.length+' '+t(rows.length===1?'group':'groups','กลุ่ม','ဖွဲ့')+' · '+people(rows)+' '+t(people(rows)===1?'person':'people','คน','ယောက်');
  const dates=[...new Set(other.map(r=>r.visit_date).filter(Boolean))].sort().map(d=>d.split('-').reverse().join('/'));
- return {groups:day.length,people:people(day),html:'<div data-pending-summary data-no-translate role="status" style="margin:0 0 9px;padding:11px 12px;border-radius:14px;border:1px solid rgba(244,202,112,.5);background:rgba(244,202,112,.12)"><div style="font-size:12px">⏳ '+t('Pending on this date','รอดำเนินการของวันที่เลือก','ရွေးထားသောရက်၏ ဆိုင်းငံ့')+'</div><strong style="display:block;font-size:1.25rem;color:var(--gold)">'+count(day)+'</strong>'+(other.length?'<div style="margin-top:6px;font-size:12px;color:#ffb020">⚠ '+t('Still pending from other dates','ค้างจากวันอื่น','တခြားရက်က ကျန်နေသေးသော')+': '+count(other)+(dates.length?' ('+dates.join(', ')+')':'')+'</div>':'')+'</div>'};
+ return {groups:day.length,people:people(day),html:'<div class="subtle" data-pending-summary data-no-translate role="status" style="font-size:12px;margin:5px 0 8px">⏳ '+t('Pending','รอดำเนินการ','ဆိုင်းငံ့')+': '+count(day)+(other.length?'<div style="color:#ffb020">⚠ '+t('Still pending from other dates','ค้างจากวันอื่น','တခြားရက်က ကျန်နေသေးသော')+': '+count(other)+(dates.length?' ('+dates.join(', ')+')':'')+'</div>':'')+'</div>'};
 }
 async function loadCustomerVisits(fromCache){
  const host=document.getElementById('visitHistory');if(!host)return;
