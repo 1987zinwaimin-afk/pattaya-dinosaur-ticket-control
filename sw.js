@@ -52,7 +52,7 @@ self.addEventListener('push',event=>{
   const options={
    body:isChat?'💬 TEAM CHAT\n'+chatSender+': '+chatMessage:(data.body||(isAlarm?'Emergency alarm':'A staff member activity was recorded.')),
    icon:data.icon||'/notification-logo.svg',
-   badge:data.badge||'/notification-status-icon.svg',
+   badge:data.badge||'/notification-logo.svg',
    tag:data.tag||(isAlarm?'pdk-alarm-'+(data.alarm_id||Date.now()):isChat?'pdk-chat-'+String(data.message_id||Date.now()):'staff-activity-'+Date.now()),
    renotify:true,
    timestamp:Number(data.timestamp)||Date.now(),
@@ -79,7 +79,7 @@ self.addEventListener('push',event=>{
   try{await self.registration.showNotification(title,options)}
   catch(error){
    console.error('Could not display rich push notification; retrying with a basic notification:',error);
-   try{await self.registration.showNotification(title,{body:String(options.body||'Staff activity notification'),icon:'/notification-logo.svg',badge:'/notification-status-icon.svg',tag:options.tag||'pdk-notification-fallback-'+Date.now(),data:options.data,requireInteraction:true})}
+   try{await self.registration.showNotification(title,{body:String(options.body||'Staff activity notification'),icon:'/notification-logo.svg',badge:'/notification-logo.svg',tag:options.tag||'pdk-notification-fallback-'+Date.now(),data:options.data,requireInteraction:true})}
    catch(fallbackError){console.error('Basic push notification display also failed:',fallbackError)}
   }
  })());
