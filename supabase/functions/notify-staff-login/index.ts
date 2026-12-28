@@ -5,7 +5,7 @@ import webpush from "npm:web-push@3.6.7";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const VAPID_PUBLIC_KEY = "BG7Wgg_lU3wCIXWCpwyE2eutlW-w2S5uqaNr5YbGjg6hruRfq-1BWRv7SH6y0tdQJG031COafQISiQgwy-u_zNU";
+const VAPID_PUBLIC_KEY = "BCDLsIO0CN3Zq6y6BpO-LsN52JZ9t1fn05LBsSyCXBF8JjmQiQOtTe7kWcoFL-gdzsNFjvMNF-tWRRbfVu_3zzw";
 const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") || "";
 let WEB_PUSH_READY = false;
 if (VAPID_PRIVATE_KEY) {
@@ -259,6 +259,29 @@ Deno.serve(async (req: Request) => {
           ? "Staff access restoration notification sent to registered Staff devices."
           : "No Staff devices are registered for push notifications yet. Ask Staff to enable Alarm Notifications in Settings."
       }), { status: 200, headers: cors });
+    }
+
+    if (action === "register_owner_push") {
+      if (profileError || profile?.role !== "owner" || profile?.is_archived === true) {
+        return new Response(JSON.stringify({ error: "Active Owner account required" }), { status: 403, headers: cors });
+      }
+      const sub = body.subscription || {};
+      const endpoint = String(sub.endpoint || "");
+      const p256dh = String(sub.p256dh || "");
+      const authKey = String(sub.auth_key || sub.auth || "");
+      if (!endpoint.startsWith("https://") || endpoint.length > 2048 || !p256dh || !authKey) {
+        return new Response(JSON.stringify({ error: "A valid browser push subscription is required" }), { status: 400, headers: cors });
+      }
+      const { error: saveError } = await admin.from("owner_push_subscriptions").upsert({
+        owner_user_id: userResult.user.id,
+        endpoint,
+        p256dh,
+        auth_key: authKey,
+        user_agent: String(body.user_agent || "").slice(0, 500),
+        updated_at: new Date().toISOString()
+      }, { onConflict: "endpoint" });
+      if (saveError) throw saveError;
+      return new Response(JSON.stringify({ ok: true, registered: true, message: "Owner background notifications enabled on this device." }), { status: 200, headers: cors });
     }
 
     if (action === "register_push") {

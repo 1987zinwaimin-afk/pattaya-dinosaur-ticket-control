@@ -7277,8 +7277,9 @@ installUILanguageObserver();applyUILanguage();
 </script>
 <script>
 (function(){
- const STAFF_ALARM_VAPID_PUBLIC_KEY="BG7Wgg_lU3wCIXWCpwyE2eutlW-w2S5uqaNr5YbGjg6hruRfq-1BWRv7SH6y0tdQJG031COafQISiQgwy-u_zNU";
+ const STAFF_ALARM_VAPID_PUBLIC_KEY="BCDLsIO0CN3Zq6y6BpO-LsN52JZ9t1fn05LBsSyCXBF8JjmQiQOtTe7kWcoFL-gdzsNFjvMNF-tWRRbfVu_3zzw";
  function alarmKeyBytes(value){const pad='='.repeat((4-value.length%4)%4);const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(Array.from(raw,c=>c.charCodeAt(0)))}
+ function staffAlarmKeyMatches(subscription){try{const actual=subscription?.options?.applicationServerKey,expected=alarmKeyBytes(STAFF_ALARM_VAPID_PUBLIC_KEY);if(!actual||actual.byteLength!==expected.length)return false;const bytes=new Uint8Array(actual);return expected.every((value,index)=>bytes[index]===value)}catch(_){return false}}
  // Re-register an already-approved device subscription after every Staff login and app resume.
  // Never open a permission prompt automatically; first-time permission remains a user action.
  window.ensureStaffBackgroundPushSubscription=async function(){
@@ -7286,7 +7287,8 @@ installUILanguageObserver();applyUILanguage();
   const registration=await navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'});
   try{await registration.update()}catch(updateError){console.warn('Staff service worker update check failed:',updateError)}
   const ready=await navigator.serviceWorker.ready;
-  const subscription=await ready.pushManager.getSubscription();
+  let subscription=await ready.pushManager.getSubscription();
+  if(subscription&&!staffAlarmKeyMatches(subscription)){await subscription.unsubscribe();subscription=null}
   if(!subscription)return {status:'not-subscribed'};
   const json=subscription.toJSON();
   if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error('The existing browser push subscription is incomplete.');
@@ -7397,6 +7399,7 @@ window.renderStaffAlarmSetupBanner=function(){
     try{await alarmAudioUnlock}catch(_){}
     const registration=await navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'});await navigator.serviceWorker.ready;
     let subscription=await registration.pushManager.getSubscription();
+    if(subscription&&!staffAlarmKeyMatches(subscription)){await subscription.unsubscribe();subscription=null}
     if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:alarmKeyBytes(STAFF_ALARM_VAPID_PUBLIC_KEY)});
     const json=subscription.toJSON();if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error('The browser did not create a complete push subscription.');
     const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'register_push',subscription:{endpoint:json.endpoint,p256dh:json.keys.p256dh,auth_key:json.keys.auth},user_agent:navigator.userAgent}});
@@ -7409,8 +7412,9 @@ window.renderStaffAlarmSetupBanner=function(){
    if(!currentUser||currentRole!=='staff'){setStatus('Waiting for the Staff account session. Please sign in again if this message remains.','Waiting for sign-in','#ffd17b');btn.textContent='Enable Alarm';return}
    if(!permitted||!navigator.serviceWorker||!('PushManager'in window)){setStatus('Enable notifications on this phone to receive Owner and Normal Staff emergency alarms.','Not enabled','#ffd17b');btn.textContent='Enable Alarm';return}
    try{
-    const registration=await navigator.serviceWorker.ready;const existing=await registration.pushManager.getSubscription();
-    if(!existing){setStatus('Notifications are allowed. Enable registration so Owner can alert this device.','Not registered','#ffd17b');btn.textContent='Enable Alarm';return}
+    const registration=await navigator.serviceWorker.ready;let existing=await registration.pushManager.getSubscription();
+    if(existing&&!staffAlarmKeyMatches(existing)){await existing.unsubscribe();existing=null}
+    if(!existing){setStatus('Notifications are allowed. Tap Enable Alarm to register this device with the current notification key.','Not registered','#ffd17b');btn.textContent='Enable Alarm';return}
     const j=existing.toJSON();
     const {error}=await sb.functions.invoke('notify-staff-login',{body:{action:'register_push',subscription:{endpoint:j.endpoint,p256dh:j.keys?.p256dh,auth_key:j.keys?.auth},user_agent:navigator.userAgent}});
     if(error)throw error;
