@@ -7357,10 +7357,10 @@ window.renderStaffAlarmSetupBanner=function(){
     
     headerButton.disabled=true;headerButton.textContent='…';
     try{
-     const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'send_alarm',alarm_type:'emergency',message:'The boss has entered the park.\nเฮียเข้าไปในสวนแล้ว',language:lang}});
+     const {data,error}=await sb.functions.invoke('notify-staff-login',{body:{action:'send_alarm',alarm_type:'emergency',message:'เฮียเข้าไปในสวนแล้ว',language:lang}});
      if(error)throw error;
      if(!data||!data.ok){const diagnostics=(data?.failureDetails||[]).map(x=>x.channel+' '+x.status+' ('+x.provider+'): '+x.reason).join('\n');throw new Error((data?.message||'No registered device accepted the alarm.')+(diagnostics?'\n\n'+diagnostics:''));}
-     (()=>{const t=document.createElement('div');t.textContent='🚨 Alarm sent: '+(Number(data.sent||0)+Number(data.android?.sent||0))+' / '+(Number(data.subscriptions||0)+Number(data.android?.targets||0));t.style.cssText='position:fixed;left:16px;right:16px;bottom:90px;z-index:2147483647;background:#14532d;color:#fff;padding:14px;border-radius:12px;text-align:center;font-weight:700;pointer-events:none';document.body.appendChild(t);setTimeout(()=>t.remove(),3000)})();
+     (()=>{const t=document.createElement('div');t.textContent='🚨 Alarm accepted by push services: '+(Number(data.sent||0)+Number(data.android?.sent||0))+' device(s) · '+Number(data.recipients||0)+' Staff account(s) · '+Number(data.registered||0)+' registered device(s)';t.style.cssText='position:fixed;left:16px;right:16px;bottom:90px;z-index:2147483647;background:#14532d;color:#fff;padding:14px;border-radius:12px;text-align:center;font-weight:700;pointer-events:none';document.body.appendChild(t);setTimeout(()=>t.remove(),3000)})();
     }catch(error){await window.showEmergencyAlarmDialog({mode:'error',title:pdkNotificationText('Alarm could not be sent','ไม่สามารถส่งสัญญาณฉุกเฉินได้','အရေးပေါ် Alarm ပို့မရပါ'),message:error?.message||String(error)})}
     finally{headerButton.disabled=false;headerButton.innerHTML='🚨<span class="staff-alarm-dot"></span>'}
    };
