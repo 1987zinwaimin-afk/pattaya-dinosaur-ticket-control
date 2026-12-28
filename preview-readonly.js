@@ -17,12 +17,14 @@
   };
   var blockedResult = function (data) { return Promise.resolve({ data: data == null ? null : data, error: blockedError() }); };
   var queryMutations = new Set(['insert', 'update', 'upsert', 'delete']);
+  // Allow the new tips feature to be tested safely in Owner Preview. All other tables remain read-only.
+  var previewWritableTables = new Set(['dino_meet_greet_tips']);
   var storageMutations = new Set(['upload', 'uploadToSignedUrl', 'createSignedUploadUrl', 'remove', 'update', 'move', 'copy']);
   var blockedAuthMethods = new Set(['signUp', 'updateUser', 'resetPasswordForEmail', 'resend', 'verifyOtp', 'signInWithOtp', 'signInWithOAuth']);
   var readOnlyRpc = new Set(['get_my_staff_birthday', 'lookup_staff_account_by_id']);
 
-  function protectQuery(builder) {
-    var state = { blocked: false };
+  function protectQuery(builder, tableName) {
+    var state = { blocked: false, table: String(tableName || '') };
     var proxy;
     proxy = new Proxy(builder, {
       get: function (target, prop) {
@@ -38,14 +40,14 @@
         if (state.blocked) return function () { return proxy; };
         var value = Reflect.get(target, prop, target);
         if (typeof value !== 'function') return value;
-        if (queryMutations.has(String(prop))) {
+        if (queryMutations.has(String(prop)) && !previewWritableTables.has(state.table)) {
           return function () { state.blocked = true; return proxy; };
         }
         return function () {
           if (state.blocked) return proxy;
           var result = value.apply(target, arguments);
           if (result && typeof result === 'object' && typeof result.then === 'function') return result;
-          return result && typeof result === 'object' ? protectQuery(result) : result;
+          return result && typeof result === 'object' ? protectQuery(result, state.table) : result;
         };
       }
     });
@@ -65,7 +67,7 @@
   function protectSchemaClient(schemaClient) {
     return new Proxy(schemaClient, {
       get: function (target, prop) {
-        if (prop === 'from') return function () { return protectQuery(target.from.apply(target, arguments)); };
+        if (prop === 'from') return function () { return protectQuery(target.from.apply(target, arguments), arguments[0]); };
         if (prop === 'rpc') return function (name) {
           if (!readOnlyRpc.has(String(name))) return blockedResult();
           return target.rpc.apply(target, arguments);
@@ -79,7 +81,7 @@
   function protectClient(client) {
     return new Proxy(client, {
       get: function (target, prop) {
-        if (prop === 'from') return function () { return protectQuery(target.from.apply(target, arguments)); };
+        if (prop === 'from') return function () { return protectQuery(target.from.apply(target, arguments), arguments[0]); };
         if (prop === 'schema') return function () { return protectSchemaClient(target.schema.apply(target, arguments)); };
         if (prop === 'rpc') return function (name) {
           if (!readOnlyRpc.has(String(name))) return blockedResult();
