@@ -74,35 +74,50 @@ function renderPage(){
  if(!selectedDate)selectedDate=today;if(!selectedMonth)selectedMonth=selectedDate.slice(0,7);
  const staff=isOwner()===false;
  root.innerHTML='<style>'+
- '#pageContent[data-ui-page="dinotips"]{display:grid;gap:12px;min-width:0}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-kpi{padding:14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(23,64,94,.88),rgba(8,29,49,.96));min-width:0}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-kpi span{display:block;color:var(--muted);font-size:12px}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-kpi strong{display:block;color:var(--gold);font-size:clamp(18px,4vw,24px);margin-top:5px;overflow-wrap:anywhere}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-form label{margin:0;font-size:12px}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-form input{min-height:42px;padding:9px 10px}'+
+ '#pageContent[data-ui-page="dinotips"]{display:grid;gap:9px;min-width:0}'+
+ '#pageContent[data-ui-page="dinotips"]>.panel{padding:12px;border-radius:15px}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tips-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tips-heading h2{font-size:clamp(16px,3.6vw,20px);line-height:1.2;margin:0;color:var(--gold)}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tips-heading p{font-size:11px;line-height:1.35;margin:3px 0 0}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-kpi{padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,rgba(23,64,94,.88),rgba(8,29,49,.96));min-width:0}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-kpi span{display:block;color:var(--muted);font-size:11px;line-height:1.25}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-kpi strong{display:block;color:var(--gold);font-size:clamp(17px,4vw,22px);line-height:1.15;margin-top:4px;overflow-wrap:anywhere}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-summary{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:var(--muted)}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-summary b{color:var(--text)}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:end}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-form label{display:block;min-width:0;margin:0;font-size:11px;line-height:1.25;color:var(--muted)}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-form input{display:block;width:100%;min-width:0;min-height:38px;height:38px;margin-top:4px;padding:7px 9px;border-radius:10px;font-size:14px}'+
  '#pageContent[data-ui-page="dinotips"] .dino-tip-form .wide{grid-column:1/-1}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-row{display:flex;align-items:center;gap:10px;padding:11px 9px;border-bottom:1px solid var(--line);min-width:0;flex-wrap:wrap}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-main{flex:1;min-width:130px}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-date{font-weight:800;color:var(--text)}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-meta{font-size:11px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-amount{color:var(--gold);white-space:nowrap}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-actions{display:flex;gap:5px;width:100%}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-actions button{flex:1;padding:7px 9px;font-size:12px;min-height:34px}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-form button{width:100%;min-height:38px;padding:8px 10px;border-radius:10px;font-size:13px}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-permission{font-size:10px;line-height:1.3;color:var(--muted);margin:5px 0 0}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-list-head h3{font-size:14px;margin:0;color:var(--gold)}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-list-head label{margin:0;width:132px;flex:0 0 132px}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-list-head input{height:34px;min-height:34px;padding:5px 7px;font-size:12px;border-radius:9px}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);min-width:0}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-row:last-child{border-bottom:0}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-main{flex:1;min-width:0}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-date{font-weight:750;color:var(--text);font-size:12px;line-height:1.25}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-meta{font-size:10px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere;line-height:1.25}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-amount{color:var(--gold);white-space:nowrap;font-size:13px}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-actions{display:flex;gap:4px;flex:0 0 auto}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-actions button{padding:5px 7px;font-size:10px;line-height:1.2;min-height:29px;border-radius:8px}'+
  '#pageContent[data-ui-page="dinotips"] .dino-tip-actions .danger{background:linear-gradient(135deg,#c53a63,#7f1c3a)}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tips-empty{padding:26px 12px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}'+
- '@media(min-width:600px){#pageContent[data-ui-page="dinotips"] .dino-tip-actions{width:auto}}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tips-empty{padding:18px 10px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:11px;font-size:12px}'+
+ '@media(min-width:640px){#pageContent[data-ui-page="dinotips"] .dino-tip-form{grid-template-columns:1fr 1fr 1.2fr 1fr}#pageContent[data-ui-page="dinotips"] .dino-tip-form .wide{grid-column:auto}#pageContent[data-ui-page="dinotips"] .dino-tip-form .permission{grid-column:1/-1}#pageContent[data-ui-page="dinotips"] .dino-tip-kpi{padding:10px 13px}}'+
+ '@media(max-width:380px){#pageContent[data-ui-page="dinotips"]>.panel{padding:10px}#pageContent[data-ui-page="dinotips"] .dino-tip-actions button{padding:5px;font-size:9px}#pageContent[data-ui-page="dinotips"] .dino-tip-amount{font-size:12px}}'+
  '</style>'+
- '<section class="panel"><div class="section-title"><div><h2 style="margin:0;color:var(--gold)">🦖 '+text('title')+'</h2><p class="subtle" style="margin:5px 0">'+text('desc')+'</p></div></div>'+
+ '<section class="panel"><div class="dino-tips-heading"><div><h2>🦖 '+text('title')+'</h2><p class="subtle">'+text('desc')+'</p></div></div>'+
  '<div class="dino-tip-kpis"><div class="dino-tip-kpi"><span>'+text('daily')+' · '+fmtDate(selectedDate)+'</span><strong id="dinoTipsDaily">฿0.00</strong></div><div class="dino-tip-kpi"><span>'+text('monthly')+' · '+esc(selectedMonth)+'</span><strong id="dinoTipsMonthly">฿0.00</strong></div></div>'+
- '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px"><span class="subtle">'+text('entries')+': <b id="dinoTipsCount">0</b></span><span class="subtle">'+text('left')+': <b id="dinoTipsRemaining">5</b>/5</span></div></section>'+
- '<section class="panel"><h3 style="margin:0 0 10px;color:var(--gold)">'+text('add')+'</h3><form id="dinoTipsForm" class="dino-tip-form">'+
+ '<div class="dino-tip-summary"><span>'+text('entries')+': <b id="dinoTipsCount">0</b></span><span>'+text('left')+': <b id="dinoTipsRemaining">5</b>/5</span></div></section>'+
+ '<section class="panel"><form id="dinoTipsForm" class="dino-tip-form">'+
  '<label>'+text('date')+'<input id="dinoTipsDate" type="date" value="'+esc(selectedDate)+'" '+(staff?'readonly':'')+'></label>'+
  '<label>'+text('time')+'<input id="dinoTipsTime" type="time" value="'+esc(now)+'" required></label>'+
  '<label class="wide">'+text('amount')+'<input id="dinoTipsAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="100.00" required></label>'+
- '<div class="wide"><button type="submit" class="gold" id="dinoTipsSubmit" style="width:100%">'+text('save')+'</button><p class="subtle" style="margin:7px 0 0">'+(staff?text('staffLock'):text('owner'))+'</p></div></form></section>'+
- '<section class="panel"><div class="section-title" style="margin-bottom:8px"><h3 style="margin:0;color:var(--gold)">'+text('entries')+'</h3><label style="margin:0;min-width:145px"><input id="dinoTipsMonth" type="month" value="'+esc(selectedMonth)+'"></label></div><div id="dinoTipsRows"><p class="subtle">'+text('loading')+'</p></div></section>';
+ '<div class="wide"><button type="submit" class="gold" id="dinoTipsSubmit">'+text('add')+'</button></div>'+
+ '<p class="dino-tip-permission permission wide">'+(staff?text('staffLock'):text('owner'))+'</p></form></section>'+
+ '<section class="panel"><div class="dino-tip-list-head"><h3>'+text('entries')+'</h3><label><input id="dinoTipsMonth" type="month" value="'+esc(selectedMonth)+'"></label></div><div id="dinoTipsRows"><p class="subtle">'+text('loading')+'</p></div></section>';
  const dateEl=root.querySelector('#dinoTipsDate'),monthEl=root.querySelector('#dinoTipsMonth');
  dateEl.onchange=()=>{if(!dateEl.value)return;selectedDate=dateEl.value;selectedMonth=selectedDate.slice(0,7);monthEl.value=selectedMonth;loadRows(true)};
  monthEl.onchange=()=>{if(!monthEl.value)return;selectedMonth=monthEl.value;loadRows(true)};
@@ -119,7 +134,7 @@ function renderPage(){
    selectedDate=date;selectedMonth=date.slice(0,7);monthEl.value=selectedMonth;root.querySelector('#dinoTipsAmount').value='';
    alert(text('saved'));await loadRows(false);
   }catch(error){alert(text('fail')+': '+(error?.message||error))}
-  finally{button.disabled=false;button.textContent=text('save')}
+  finally{button.disabled=false;button.textContent=text('add')}
  };
  loadRows(true);
 }
