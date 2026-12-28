@@ -76,6 +76,20 @@ self.addEventListener('push',event=>{
     }
    }catch(voiceError){console.warn('Could not relay Alarm Centre notification to Owner/Normal Staff pages:',voiceError)}
   }
+  // If the Owner or Staff website is already visible, its in-page notification
+  // and live activity UI are the single source of alerts. Avoid a second Chrome
+  // system notification for the same event. Keep Web Push for background/closed apps.
+  try{
+   const visibleClients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+   const appIsVisible=visibleClients.some(client=>{
+    try{
+     const url=new URL(client.url);
+     const appPath=url.pathname==='/'||url.pathname.endsWith('/index.html')||url.pathname.endsWith('/staff.html');
+     return url.origin===self.location.origin&&appPath&&client.visibilityState==='visible';
+    }catch(_){return false}
+   });
+   if(appIsVisible)return;
+  }catch(clientCheckError){console.warn('Could not check visible PDK app clients before showing push:',clientCheckError)}
   try{await self.registration.showNotification(title,options)}
   catch(error){
    console.error('Could not display rich push notification; retrying with a basic notification:',error);
