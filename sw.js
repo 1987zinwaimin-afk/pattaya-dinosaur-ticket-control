@@ -1,4 +1,4 @@
-const CACHE_NAME='dino-staff-shell-v41';
+const CACHE_NAME='dino-staff-shell-v42';
 const APP_SHELL=['/staff-manifest.json','/notification-logo.svg','/staff-offline.html'];
 // v34: activates the latest production app shell and clears older shell caches.
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).catch(()=>{}));self.skipWaiting()});
@@ -56,7 +56,7 @@ self.addEventListener('push',event=>{
    tag:data.tag||(isAlarm?'pdk-alarm-'+(data.alarm_id||Date.now()):isChat?'pdk-chat-'+String(data.message_id||Date.now()):'staff-activity-'+Date.now()),
    renotify:true,
    timestamp:Number(data.timestamp)||Date.now(),
-   data:{url:data.url||'https://pattaya-dinosaur-ticket-control-eight.vercel.app/',event_type:data.event_type||'login',message_id:data.message_id||null,alarm_id:data.alarm_id||null},
+   data:{url:data.url||self.location.origin+'/',event_type:data.event_type||'login',message_id:data.message_id||null,alarm_id:data.alarm_id||null},
    vibrate:isAlarm?[1200,300,1200,300,1600,300,1600]:data.event_type==='staff_site_reopened'?[400,150,400,150,800]:isChat?[300,120,300]:[250,100,250],
    silent:false,
    actions:data.event_type==='pdk_alarm'&&data.alarm_id?[{action:'ack',title:'Acknowledge'},{action:'open',title:'Open App'}]:(isAlarm||isChat||data.event_type==='login')?[{action:'open',title:'Open App'}]:[],
