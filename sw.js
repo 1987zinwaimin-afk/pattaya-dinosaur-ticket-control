@@ -1,4 +1,4 @@
-const CACHE_NAME='dino-staff-shell-v46';
+const CACHE_NAME='dino-staff-shell-v47';
 const APP_SHELL=['/staff-manifest.json','/file_000000006da082119bbf212e4f6fad52.png','/staff-offline.html'];
 // v34: activates the latest production app shell and clears older shell caches.
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).catch(()=>{}));self.skipWaiting()});
@@ -79,7 +79,7 @@ self.addEventListener('push',event=>{
   try{await self.registration.showNotification(title,options)}
   catch(error){
    console.error('Could not display rich push notification; retrying with a basic notification:',error);
-   try{await self.registration.showNotification(title,{body:String(options.body||'Staff activity notification'),icon:'/notification-logo.svg',badge:'/notification-badge.svg',tag:options.tag||'pdk-notification-fallback-'+Date.now(),data:options.data,requireInteraction:true})}
+   try{await self.registration.showNotification(title,{body:String(options.body||'Staff activity notification'),icon:'/notification-logo.svg',badge:'/notification-status-icon.svg',tag:options.tag||'pdk-notification-fallback-'+Date.now(),data:options.data,requireInteraction:true})}
    catch(fallbackError){console.error('Basic push notification display also failed:',fallbackError)}
   }
  })());
