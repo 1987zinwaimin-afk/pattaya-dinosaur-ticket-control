@@ -6055,7 +6055,7 @@ function renderOwnerMobileTabs(){
   [{en:'Daily work',th:'งานประจำวัน',my:'နေ့စဉ်အလုပ်'},['dashboard','dailyphoto','roster','event','train','chat']],
   [{en:'Reports & history',th:'รายงานและประวัติ',my:'Report နှင့် မှတ်တမ်း'},['monthly','reportlog','eventhistory','archive']],
   [{en:'Staff',th:'พนักงาน',my:'ဝန်ထမ်း'},['staff','payroll','owner']],
-  [{en:'Settings',th:'ตั้งค่า',my:'ဆက်တင်'},['myprofile','settings','festivals','recordcleanup']]
+  [{en:'Settings & Help',th:'ตั้งค่าและช่วยเหลือ',my:'ဆက်တင်နှင့် အကူအညီ'},['myprofile','about','settings','festivals','recordcleanup']]
  ];
  const moreButton=p=>{const label=p[lang]||p.en||p.id;return '<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+p.icon+'</span><span class="pdk-more-item-label">'+label+'</span></button>'};
  const grouped=new Set(moreGroups.flatMap(g=>g[1])),rest=allowed.filter(p=>!grouped.has(p.id));
