@@ -70,6 +70,57 @@ Deno.serve(async (req: Request) => {
     const { data: profile, error: profileError } = await admin.from("profiles").select("role,display_name,staff_id,is_archived").eq("id", userResult.user.id).maybeSingle();
     const isEventStaff = !!eventAccount?.is_active;
 
+    if (action === "owner_test_push") {
+      if (profileError || profile?.role !== "owner") {
+        return new Response(JSON.stringify({ error: "Owner account required" }), { status: 403, headers: cors });
+      }
+      const { data: ownerSubscriptions, error: ownerSubscriptionError } = await admin
+        .from("owner_push_subscriptions")
+        .select("id,owner_user_id,endpoint,p256dh,auth_key")
+        .eq("owner_user_id", userResult.user.id);
+      if (ownerSubscriptionError) throw ownerSubscriptionError;
+      let sent = 0, failed = 0, removed = 0;
+      const failureCodes: Record<string, number> = {};
+      const payload = JSON.stringify({
+        title: "Pattaya Dinosaur Kingdom · Test Notification",
+        body: "Owner Background Notification is working. Staff Login alerts can now reach this device.",
+        event_type: "owner_test",
+        tag: "pdk-owner-push-test-" + Date.now(),
+        timestamp: Date.now(),
+        icon: "https://pattaya-dinosaur-ticket-control.vercel.app/file_000000006da082119bbf212e4f6fad52.png",
+        badge: "https://pattaya-dinosaur-ticket-control.vercel.app/file_000000006da082119bbf212e4f6fad52.png",
+        url: "https://pattaya-dinosaur-ticket-control.vercel.app/"
+      });
+      for (const sub of ownerSubscriptions || []) {
+        try {
+          await webpush.sendNotification(
+            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_key } },
+            payload,
+            { TTL: 60 * 60, urgency: "high" }
+          );
+          sent++;
+        } catch (err) {
+          const status = Number((err as { statusCode?: number }).statusCode || 0);
+          if (status === 404 || status === 410) {
+            await admin.from("owner_push_subscriptions").delete().eq("id", sub.id);
+            removed++;
+          } else {
+            failed++;
+            const code = String(status || 0);
+            failureCodes[code] = (failureCodes[code] || 0) + 1;
+            console.error("Owner test push failed", status, String(err));
+          }
+        }
+      }
+      const total = (ownerSubscriptions || []).length;
+      const ok = sent > 0;
+      return new Response(JSON.stringify({
+        ok, sent, failed, removed, subscriptions: total, failureCodes,
+        message: total === 0 ? "No push subscription is registered for this Owner device. Enable background notifications first." :
+          ok ? "Test push accepted by the push service. Check Android notification permission and battery/background restrictions if it does not appear." :
+          "Test push delivery failed. Check the failure codes and re-register this device."
+      }), { status: ok ? 200 : 409, headers: cors });
+    }
 
     if (action === "staff_site_reopened") {
       // Only the authenticated Owner may broadcast a restoration notice, and only
@@ -560,7 +611,7 @@ Deno.serve(async (req: Request) => {
       ? `From: ${departmentFrom} → To: ${departmentTo}`
       : `Department: ${department}`);
     const message = `${event.badge}\n${identity} ${event.verb}\n${detail}\nTime: ${time} (Thailand Time)`;
-    const payload = JSON.stringify({ title: "Pattaya Dinosaur Kingdom", body: message, tag: `${isEventStaff ? "event-staff" : "staff"}-${eventType}-${userResult.user.id}-${Date.now()}`, event_type: eventType, timestamp: Date.now(), icon: "https://pattaya-dinosaur-ticket-control-eight.vercel.app/notification-logo.svg", badge: "https://pattaya-dinosaur-ticket-control-eight.vercel.app/notification-badge.svg", url: "https://pattaya-dinosaur-ticket-control-eight.vercel.app/" });
+    const payload = JSON.stringify({ title: "Pattaya Dinosaur Kingdom", body: message, tag: `${isEventStaff ? "event-staff" : "staff"}-${eventType}-${userResult.user.id}-${Date.now()}`, event_type: eventType, timestamp: Date.now(), icon: "https://pattaya-dinosaur-ticket-control.vercel.app/file_000000006da082119bbf212e4f6fad52.png", badge: "https://pattaya-dinosaur-ticket-control.vercel.app/file_000000006da082119bbf212e4f6fad52.png", url: "https://pattaya-dinosaur-ticket-control.vercel.app/" });
     const { data: subscriptions, error: subError } = await admin.from("owner_push_subscriptions").select("id,endpoint,p256dh,auth_key");
     if (subError) throw subError;
     let sent = 0, removed = 0, failed = 0; const failureCodes: Record<string, number> = {};
