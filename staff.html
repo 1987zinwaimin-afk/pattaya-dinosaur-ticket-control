@@ -7277,7 +7277,7 @@ installUILanguageObserver();applyUILanguage();
 </script>
 <script>
 (function(){
- const STAFF_ALARM_VAPID_PUBLIC_KEY="BG7Wgg_lU3wCIXWCpwyE2eutlW-w2S5uqaNr5YbGjg6hruRfq-1BWRv7SH6y0tdQJG031COafQISiQgwy-u_zNU";
+ const STAFF_ALARM_VAPID_PUBLIC_KEY="BCDLsIO0CN3Zq6y6BpO-LsN52JZ9t1fn05LBsSyCXBF8JjmQiQOtTe7kWcoFL-gdzsNFjvMNF-tWRRbfVu_3zzw";
  function alarmKeyBytes(value){const pad='='.repeat((4-value.length%4)%4);const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(Array.from(raw,c=>c.charCodeAt(0)))}
  // Re-register an already-approved device subscription after every Staff login and app resume.
  // Never open a permission prompt automatically; first-time permission remains a user action.
