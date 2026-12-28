@@ -52,7 +52,7 @@ self.addEventListener('push',event=>{
   const options={
    body:isChat?'💬 TEAM CHAT\n'+chatSender+': '+chatMessage:(data.body||(isAlarm?'Emergency alarm':'A staff member activity was recorded.')),
    icon:data.icon||'/notification-logo.svg',
-   badge:data.badge||'/notification-badge.svg',
+   badge:data.badge||'/notification-status-icon.svg',
    tag:data.tag||(isAlarm?'pdk-alarm-'+(data.alarm_id||Date.now()):isChat?'pdk-chat-'+String(data.message_id||Date.now()):'staff-activity-'+Date.now()),
    renotify:true,
    timestamp:Number(data.timestamp)||Date.now(),
