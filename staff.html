@@ -8656,7 +8656,7 @@ html.pdk-staff-normal-video-off #pdkStaffDateTimeDock #appDateTime .app-datetime
   soundEnabled=next;
   if(next)unlockFromGesture();else applyAudio();
   renderControls();
-  if(!window.PDK_IS_PRODUCTION && window.__PDK_DATABASE_ENV__!=='production'){
+  if(!window.PDK_IS_PRODUCTION && window.__PDK_DATABASE_ENV__!=='production' && window.__PDK_DATABASE_ENV__!=='production-preview-full-access'){
    soundEnabled=previous;applyAudio();renderControls();
    if(button)button.disabled=false;
    alert(text('preview'));return;
