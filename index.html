@@ -5556,9 +5556,8 @@ function showStaffLoginNotice(row){
  toast.style.display='flex';
  clearTimeout(window.staffLoginToastTimer);
  window.staffLoginToastTimer=setTimeout(()=>{toast.style.display='none'},7000);
- if('Notification'in window&&Notification.permission==='granted'&&(document.visibilityState!=='visible'||p.background==='both')){
-  try{new Notification(pdkNotificationText('Staff Login','พนักงานเข้าสู่ระบบ','ဝန်ထမ်း Login ဝင်ရောက်မှု'),{body:fullMsg,icon:'/notification-logo.svg',badge:'/notification-logo.svg',tag:'staff-login-'+row.normalized_name})}catch(e){}
- }
+ // Keep Staff Login alerts inside the Owner website. The Service Worker handles
+ // background delivery only when the Owner website is not currently visible.
 }
 async function pollStaffLoginNotifications(){
  if(!sb||!currentUser||currentRole!=='owner')return;
