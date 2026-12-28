@@ -28,7 +28,8 @@
     return node;
   };
   const layout=()=>{const s=read(LAYOUT_KEY);return s&&Array.isArray(s.posts)&&Array.isArray(s.breaks)?s:JSON.parse(JSON.stringify(DEFAULT_LAYOUT))};
-  const day=d=>{const s=read(DAY_KEY+d);return {slots:(s&&s.slots)||{},off:(s&&s.off)||[]}};
+  const day=d=>{const s=read(DAY_KEY+d);return {slots:(s&&s.slots)||{},off:(s&&s.off)||[],teams:(s&&Array.isArray(s.teams))?s.teams:[]}};
+  const OUTSIDE='ทีมงานอีเวนต์นอกสถานที่';
   const shownDate=d=>d.split('-').reverse().join('/');
 
   /* Same layout as the team's paper report: one "name : staff" line per row, Thai year. */
@@ -39,7 +40,7 @@
     const posts=l.posts.map(r=>r.name+' '.repeat(PAD[r.name]||1)+':  '+names(r.id));
     const breaks=l.breaks.map(r=>r.name+'  :  '+names(r.id));
     const off=v.off.length?v.off.map((n,i)=>(i+1)+') '+n):['-'];
-    return ['สรุปตำแหน่งประจำวัน','ฝ่าย :  '+l.department,'วันที่'+' '.repeat(22)+': '+thaiDate(d),...posts,'—————————————-','รายงานเวลาพัก',...breaks,'———————————————','พนักงานหยุด',...off].join('\n');
+    return ['สรุปตำแหน่งประจำวัน','ฝ่าย :  '+l.department,'วันที่'+' '.repeat(22)+': '+thaiDate(d),...posts,'—————————————-','รายงานเวลาพัก',...breaks,...(v.teams.length?['———————————————',OUTSIDE,...v.teams.map(x=>x.name+'  :  '+(x.members||[]).join(', '))]:[]),'———————————————','พนักงานหยุด',...off].join('\n');
   }
 
   function styles(){
@@ -95,6 +96,7 @@
       list[i]=next;write(NAMES_KEY,list);
       const value=day(date),swap=a=>a.map(n=>n===old.th?next.th:n);
       value.off=swap(value.off);Object.keys(value.slots).forEach(k=>value.slots[k]=swap(value.slots[k]));
+      value.teams.forEach(x=>x.members=swap(x.members||[]));
       save(value);draw();
     }
     function namesCard(){
@@ -107,9 +109,11 @@
 
     function picker(title,slotId){
       const value=day(date),l=layout(),isOff=slotId===null;
-      const chosen=new Set(isOff?value.off:(value.slots[slotId]||[]));
+      const teamId=!isOff&&slotId.startsWith('team:')?slotId.slice(5):null;
+      const current=isOff?value.off:teamId?((value.teams.find(x=>x.id===teamId)||{}).members||[]):(value.slots[slotId]||[]);
+      const chosen=new Set(current);
       const names=[...new Set([...nameList().map(n=>n.th),...chosen,...value.off])];
-      const where=name=>value.off.includes(name)?t('Day off','หยุด','ပိတ်ရက်'):l.posts.filter(p=>p.id!==slotId&&(value.slots[p.id]||[]).includes(name)).map(p=>p.name).join(', ');
+      const where=name=>value.off.includes(name)?t('Day off','หยุด','ပိတ်ရက်'):[...l.posts.filter(p=>p.id!==slotId&&(value.slots[p.id]||[]).includes(name)).map(p=>p.name),...value.teams.filter(x=>x.id!==teamId&&(x.members||[]).includes(name)).map(x=>x.name)].join(', ');
       const list=el('div',{class:'pdk-ro-list'});
       const addRow=name=>{
         const box=el('input',{type:'checkbox'});box.checked=chosen.has(name);
@@ -128,7 +132,9 @@
         if(isOff){
           next.off=picked;
           Object.keys(next.slots).forEach(k=>next.slots[k]=next.slots[k].filter(n=>!chosen.has(n)));
-        }else next.slots[slotId]=picked;
+          next.teams.forEach(x=>x.members=(x.members||[]).filter(n=>!chosen.has(n)));
+        }else if(teamId){const team=next.teams.find(x=>x.id===teamId);if(team)team.members=picked}
+        else next.slots[slotId]=picked;
         save(next);sheet.remove();draw();
       };
       sheet.append(el('div',{class:'pdk-ro-box'},
@@ -152,6 +158,21 @@
       const l=layout(),v=day(date);
       return el('section',{class:'pdk-ro-card'},el('h3',{},title,sub(my)),l[group].map(item=>row(item,v.slots[item.id]||[],item.id,group)),
         editing?el('button',{type:'button',class:'blue pdk-ro-add',onclick:async()=>{const n=await ctx.prompt(t('New row name','ชื่อแถวใหม่','အတန်းအသစ် အမည်'),'');if(!n||!n.trim())return;const my=group==='posts'?await ctx.prompt(t('Burmese (optional)','ภาษาพม่า (ไม่บังคับ)','မြန်မာလို (မထည့်လည်းရ)'),''):'';if(my===null)return;const next=layout();next[group].push({id:group[0]+Date.now().toString(36),name:n.trim().slice(0,60),my:my.trim().slice(0,60)});saveLayout(next)}},'＋ '+t('Add row','เพิ่มแถว','အတန်းထည့်')):null);
+    }
+
+    async function teamName(current){
+      const n=await ctx.prompt(t('Team / place name','ชื่อทีม / สถานที่','အဖွဲ့ / နေရာ အမည်'),current);
+      return n&&n.trim()?n.trim().slice(0,60):null;
+    }
+    function teamsCard(){
+      const v=day(date);
+      return el('section',{class:'pdk-ro-card'},el('h3',{},OUTSIDE,sub('အပြင်ထွက် ပွဲအဖွဲ့')),
+        v.teams.map(team=>el('div',{class:'pdk-ro-row'},
+          el('div',{class:'pdk-ro-main'},el('div',{class:'pdk-ro-name'},team.name),(team.members||[]).length?el('div',{class:'pdk-ro-chips'},team.members.map(n=>el('span',{},both(n)))):null),
+          el('button',{type:'button',class:'blue','aria-label':'Choose staff','data-roster-team-pick':team.id,onclick:()=>picker(team.name,'team:'+team.id)},'＋'),
+          el('button',{type:'button',class:'blue','aria-label':'Rename team',onclick:async()=>{const n=await teamName(team.name);if(!n)return;const next=day(date),x=next.teams.find(r=>r.id===team.id);if(x){x.name=n;save(next);draw()}}},'✏️'),
+          el('button',{type:'button',class:'red','aria-label':'Delete team',onclick:async()=>{if(!(await ctx.confirm(t('Delete this team?','ลบทีมนี้?','ဒီအဖွဲ့ကို ဖျက်မလား?')+'\n'+team.name)))return;const next=day(date);next.teams=next.teams.filter(r=>r.id!==team.id);save(next);draw()}},'✕'))),
+        el('button',{type:'button',class:'blue pdk-ro-add','data-roster-add-team':'',onclick:async()=>{const n=await teamName('');if(!n)return;const next=day(date),id='o'+Date.now().toString(36);next.teams.push({id,name:n,members:[]});save(next);draw();picker(n,'team:'+id)}},'＋ '+t('Add team','เพิ่มทีม','အဖွဲ့ထည့်')));
     }
 
     async function share(){
@@ -185,12 +206,13 @@
         el('p',{class:'subtle'},t('Saved on this phone only. Share it so others can see.','บันทึกในเครื่องนี้เท่านั้น แชร์ให้ผู้อื่นดู','ဒီဖုန်းထဲမှာပဲ သိမ်းပါသည်။ တခြားသူ မြင်ရန် Share ပါ။')),
         editing?namesCard():null,
         card('ตำแหน่ง','တာဝန်နေရာ','posts'),card('รายงานเวลาพัก','နားချိန်','breaks'),
+        teamsCard(),
         el('section',{class:'pdk-ro-card'},el('h3',{},'พนักงานหยุด',sub('ပိတ်ရက်ယူသော ဝန်ထမ်း')),row({name:t('Day off today','หยุดวันนี้','ဒီနေ့ ပိတ်ရက်')+' ('+v.off.length+')'},v.off,null,null)),
         el('div',{class:'pdk-ro-actions'},
           el('button',{type:'button',class:'gold',onclick:share},'📤 '+t('Share text','แชร์ข้อความ','စာ Share')),
           el('button',{type:'button',class:'blue',onclick:copy},'📝 '+t('Copy text','คัดลอกข้อความ','စာ ကူးယူ')),
           el('button',{type:'button',onclick:copyPrevious},'📅 '+t('Use previous','ใช้ของเดิม','အရင်ဇယား ယူ')),
-          el('button',{type:'button',class:'red',onclick:async()=>{if(await ctx.confirm(t('Clear all names for this day?','ล้างชื่อทั้งหมดของวันนี้?','ဒီရက်ရဲ့ အမည်အားလုံး ရှင်းမလား?'))){save({slots:{},off:[]});draw()}}},'🗑 '+t('Clear','ล้าง','ရှင်း')))));
+          el('button',{type:'button',class:'red',onclick:async()=>{if(await ctx.confirm(t('Clear all names for this day?','ล้างชื่อทั้งหมดของวันนี้?','ဒီရက်ရဲ့ အမည်အားလုံး ရှင်းမလား?'))){save({slots:{},off:[],teams:[]});draw()}}},'🗑 '+t('Clear','ล้าง','ရှင်း')))));
     }
 
     draw();

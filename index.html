@@ -6104,23 +6104,57 @@ function dpCapture(id){
  input.onchange=async()=>{const f=input.files&&input.files[0];if(!f)return;try{const blob=await dpShrink(f),key=dpDay()+'-'+id;dpFiles[key]=blob;await dpStore('readwrite',s=>s.put(blob,key))}catch(e){alert('Photo could not be saved: '+(e.message||e))}if(page==='dailyphoto')renderDailyPhoto()};
  input.click();
 }
+/* Chat apps often drop the caption sent beside a photo, so write it onto the picture itself. */
+const dpStamped={};
+function dpLines(ctx,text,max){
+ const parts=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(text)].map(x=>x.segment):Array.from(text);
+ const lines=[''];
+ for(const p of parts){const i=lines.length-1;if(lines[i]&&ctx.measureText(lines[i]+p).width>max)lines.push(p);else lines[i]+=p}
+ return lines;
+}
+async function dpStamp(key,blob,text){
+ if(dpStamped[key]&&dpStamped[key].from===blob)return dpStamped[key].blob;
+ const url=URL.createObjectURL(blob);
+ try{
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Could not read the photo.'));i.src=url});
+  const c=document.createElement('canvas');c.width=img.naturalWidth;const x=c.getContext('2d');
+  const size=Math.max(18,Math.round(c.width*0.045)),pad=Math.round(size*0.7),font='700 '+size+'px system-ui,sans-serif';
+  x.font=font;const lines=dpLines(x,text,c.width-pad*2),lh=Math.round(size*1.55),band=lines.length*lh+pad*2;
+  c.height=img.naturalHeight+band;
+  x.fillStyle='#071a2f';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);
+  x.font=font;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
+  lines.forEach((l,i)=>x.fillText(l.trim(),c.width/2,img.naturalHeight+pad+lh*(i+0.5)));
+  const out=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('Could not prepare the photo.')),'image/jpeg',0.9));
+  dpStamped[key]={from:blob,blob:out};return out;
+ }finally{URL.revokeObjectURL(url)}
+}
+async function dpDelete(id){
+ const slot=DP_SLOTS.find(s=>s.id===id),key=dpDay()+'-'+id,message='Delete the '+slot.name+' photo?';
+ if(!(window.PDKDialog?await window.PDKDialog.confirm(message):confirm(message)))return;
+ try{await dpStore('readwrite',s=>s.delete(key));delete dpFiles[key];delete dpStamped[key]}catch(e){alert('Photo could not be deleted: '+(e.message||e))}
+ if(page==='dailyphoto')renderDailyPhoto();
+}
 async function dpShare(id){
  const slot=DP_SLOTS.find(s=>s.id===id),key=dpDay()+'-'+id,blob=dpFiles[key];if(!blob){alert('Please take today\'s photo first.');return}
- const file=new File([blob],'daily-'+key+'.jpg',{type:'image/jpeg'});
+ let picture=blob;try{picture=await dpStamp(key,blob,slot.text)}catch(e){console.warn('Daily photo caption could not be added',e)}
+ const file=new File([picture],'daily-'+key+'.jpg',{type:'image/jpeg'});
  try{navigator.clipboard&&navigator.clipboard.writeText(slot.text).catch(()=>{})}catch(e){}
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:slot.text});return}catch(e){if(e&&e.name==='AbortError')return}}
- const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);alert('Photo saved. The message is copied, paste it with the photo.');
+ const url=URL.createObjectURL(picture),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);alert('Photo saved with the message on it.');
 }
 async function renderDailyPhoto(){
  const root=document.getElementById('pageContent');if(!root||currentRole!=='owner')return;
  const day=dpDay();
  for(const s of DP_SLOTS){const key=day+'-'+s.id;if(!dpFiles[key]){try{const b=await dpStore('readonly',st=>st.get(key));if(b)dpFiles[key]=b}catch(e){console.warn('Daily photo storage unavailable',e)}}}
+ const shown={};
+ for(const s of DP_SLOTS){const key=day+'-'+s.id,b=dpFiles[key];if(b){try{shown[key]=await dpStamp(key,b,s.text)}catch(e){shown[key]=b}}}
  if(page!=='dailyphoto')return;
  root.dataset.uiPage='daily-photo';
  root.querySelectorAll('img[data-dp]').forEach(i=>URL.revokeObjectURL(i.src));
- root.innerHTML=DP_SLOTS.map(s=>{const b=dpFiles[day+'-'+s.id];return '<section class="panel" style="margin-bottom:14px" data-no-translate><h2>'+s.icon+' '+s.name+'</h2><p class="subtle">'+s.text+'</p>'+(b?'<img data-dp src="'+URL.createObjectURL(b)+'" alt="'+s.name+' photo" style="width:100%;border-radius:12px;margin-bottom:10px">':'')+'<div style="display:flex;gap:10px"><button type="button" class="blue" style="flex:1;min-height:48px" data-dp-take="'+s.id+'">📷 '+(b?'Retake':'Take photo')+'</button>'+(b?'<button type="button" class="blue" style="flex:1;min-height:48px" data-dp-share="'+s.id+'">📤 Share</button>':'')+'</div></section>'}).join('');
+ root.innerHTML=DP_SLOTS.map(s=>{const b=shown[day+'-'+s.id];return '<section class="panel" style="margin-bottom:14px" data-no-translate><h2>'+s.icon+' '+s.name+'</h2><p class="subtle">'+s.text+'</p>'+(b?'<img data-dp src="'+URL.createObjectURL(b)+'" alt="'+s.name+' photo" style="width:100%;border-radius:12px;margin-bottom:10px">':'')+'<div style="display:flex;gap:10px"><button type="button" class="blue" style="flex:1;min-height:48px" data-dp-take="'+s.id+'">📷 '+(b?'Retake':'Take photo')+'</button>'+(b?'<button type="button" class="blue" style="flex:1;min-height:48px" data-dp-share="'+s.id+'">📤 Share</button>':'')+'</div>'+(b?'<button type="button" class="red" style="width:100%;min-height:44px;margin-top:10px" data-dp-delete="'+s.id+'">🗑 Delete photo</button>':'')+'</section>'}).join('');
  root.querySelectorAll('[data-dp-take]').forEach(b=>b.onclick=()=>dpCapture(b.dataset.dpTake));
  root.querySelectorAll('[data-dp-share]').forEach(b=>b.onclick=()=>dpShare(b.dataset.dpShare));
+ root.querySelectorAll('[data-dp-delete]').forEach(b=>b.onclick=()=>dpDelete(b.dataset.dpDelete));
 }
 
 function go(p){if(p==='recordcleanup'&&!canViewOwnerStaffActivity()){alert('Monthly Record Cleanup is available to the Owner account only.');return}if(p==='festivals'&&!canViewOwnerStaffActivity()){alert('Thailand Festival Calendar ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p==='staff'&&!canViewOwnerStaffActivity()){alert('Staff Activity ကို Owner account တစ်ခုတည်းသာ ကြည့်ရှုခွင့်ရှိပါသည်။');return}if(p!=='event')activeEventLocationNo='';page=p;try{if(currentRole==='owner'&&currentUser){if(p==='festivals')localStorage.setItem('tctl-owner-last-page-v1','festivals');else if(localStorage.getItem('tctl-owner-last-page-v1')==='festivals')localStorage.removeItem('tctl-owner-last-page-v1')}}catch(storageError){console.warn('Owner page preference could not be saved:',storageError)}const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');toggleOwnerMobileMore(false);render(true)}
@@ -10822,7 +10856,7 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 <link rel="stylesheet" href="/pdk-motion.css?v=20261224-2">
 <script src="/pdk-motion.js?v=20261224-2" defer></script>
 <link rel="stylesheet" href="/pdk-ui.css?v=20261226-1">
-<script src="/duty-roster.js?v=20261228-3"></script>
+<script src="/duty-roster.js?v=20261228-4"></script>
 <script src="/pdk-ui.js?v=20261226-1" defer></script>
 <style id="pdk-owner-toolbar-fit-v1">
 /* Ticket toolbar: title on its own line, buttons never clipped. */
