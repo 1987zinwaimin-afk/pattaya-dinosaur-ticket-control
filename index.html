@@ -8495,24 +8495,38 @@ async function renderReportLog(){
  const dateInput=document.getElementById('reportLogDate');dateInput.onchange=()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(dateInput.value)){reportLogDate=dateInput.value;renderReportLog()}};
  root.querySelectorAll('[data-log-tab]').forEach(b=>b.onclick=()=>{reportLogTab=b.dataset.logTab;renderReportLog()});
  const host=document.getElementById('reportLogList');
+ host.onclick=async ev=>{
+  const btn=ev.target.closest('[data-log-delete]');if(!btn)return;
+  if(currentRole!=='owner'){alert(t('Owner access only.','สำหรับ Owner เท่านั้น','Owner သာ ဖျက်နိုင်ပါသည်။'));return}
+  const id=btn.dataset.logId,kind=btn.dataset.logDelete;
+  if(!id||!['report','manual'].includes(kind))return;
+  if(!confirm(t('Delete this history record? This cannot be undone.','ต้องการลบประวัตินี้หรือไม่? ไม่สามารถย้อนกลับได้','ဤမှတ်တမ်းကို ဖျက်မှာ သေချာပါသလား။ ပြန်ယူ၍မရပါ။')))return;
+  btn.disabled=true;btn.textContent=t('Deleting…','กำลังลบ…','ဖျက်နေသည်…');
+  try{
+   const table=kind==='report'?'report_activity':'ticket_manual_sales';
+   const result=await sb.from(table).delete().eq('id',id);
+   if(result.error)throw result.error;
+   await renderReportLog();
+  }catch(err){btn.disabled=false;btn.textContent='🗑 '+t('Delete','ลบ','ဖျက်ရန်');alert(t('Could not delete: ','ลบไม่สำเร็จ: ','ဖျက်မရပါ: ')+(err.message||err))}
+ };
  const day=v=>new Date(v).toLocaleDateString('en-GB',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'numeric'});
  const time=v=>new Date(v).toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'});
  const unknown=t('Unknown','ไม่ทราบ','အမည်မသိ');
- const card=(name,right,meta,detail)=>'<div style="border:1px solid var(--line,#31506b);border-radius:12px;padding:10px 12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(name)+'</b><span>'+right+'</span></div><div class="subtle">'+meta+'</div><div style="margin-top:4px">'+detail+'</div></div>';
+ const card=(name,right,meta,detail,deleteId)=>'<div style="border:1px solid var(--line,#31506b);border-radius:12px;padding:10px 12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(name)+'</b><span>'+right+'</span></div><div class="subtle">'+meta+'</div><div style="margin-top:4px">'+detail+'</div>'+(deleteId?'<div style="display:flex;justify-content:flex-end;margin-top:7px"><button type="button" data-log-delete="report" data-log-id="'+esc(deleteId)+'" style="padding:5px 10px;border:1px solid #d65b65;color:#ff8790;background:transparent;border-radius:8px;font-size:12px">🗑 '+t('Delete','ลบ','ဖျက်ရန်')+'</button></div>':'')+'</div>';
  const start=new Date(reportLogDate+'T00:00:00+07:00').toISOString(),end=new Date(Date.parse(reportLogDate+'T00:00:00+07:00')+86400000).toISOString();
  try{
   let timer;
   const queries=tab==='report'
-   ?[sb.from('report_activity').select('created_at,user_name,staff_id,role,action,report_title,period_label').gte('created_at',start).lt('created_at',end).order('created_at',{ascending:false}).limit(500)]
+   ?[sb.from('report_activity').select('id,created_at,user_name,staff_id,role,action,report_title,period_label').gte('created_at',start).lt('created_at',end).order('created_at',{ascending:false}).limit(500)]
    :[sb.from('tickets').select('department,name,quantity,updated_by,updated_at').eq('is_archived',false).gte('updated_at',start).lt('updated_at',end).order('updated_at',{ascending:false}).limit(500),
      sb.from('profiles').select('id,display_name,personal_name,staff_id,role'),
-     sb.from('ticket_manual_sales').select('business_date,department,ticket_name,quantity,created_by,created_at').eq('business_date',reportLogDate).order('created_at',{ascending:false}).limit(500)];
+     sb.from('ticket_manual_sales').select('id,business_date,department,ticket_name,quantity,created_by,created_at').eq('business_date',reportLogDate).order('created_at',{ascending:false}).limit(500)];
   const results=await Promise.race([Promise.all(queries),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Connection is too slow. Please retry.')),12000)})]).finally(()=>clearTimeout(timer));
   if(seq!==reportLogSeq||!host.isConnected)return;
   const failed=results.find(r=>r.error);if(failed)throw failed.error;
   if(tab==='report'){
    const data=results[0].data||[];
-   host.innerHTML=data.length?data.map(r=>card(r.user_name||unknown,time(r.created_at),(r.role==='owner'?'Owner':'Staff')+(r.staff_id?' · '+esc(r.staff_id):'')+' · '+(r.action==='share'?'📤 Share':'💾 Save'),esc(r.report_title)+(r.period_label?' · '+esc(r.period_label):''))).join(''):'<p class="subtle">'+t('No records for this date.','ไม่มีประวัติในวันที่เลือก','ရွေးထားသောရက်တွင် မှတ်တမ်းမရှိပါ။')+'</p>';
+   host.innerHTML=data.length?data.map(r=>card(r.user_name||unknown,time(r.created_at),(r.role==='owner'?'Owner':'Staff')+(r.staff_id?' · '+esc(r.staff_id):'')+' · '+(r.action==='share'?'📤 Share':'💾 Save'),esc(r.report_title)+(r.period_label?' · '+esc(r.period_label):''),r.id)).join(''):'<p class="subtle">'+t('No records for this date.','ไม่มีประวัติในวันที่เลือก','ရွေးထားသောရက်တွင် မှတ်တမ်းမရှိပါ။')+'</p>';
    return;
   }
   const people=new Map((results[1].data||[]).map(p=>[p.id,p]));
@@ -8524,7 +8538,7 @@ async function renderReportLog(){
   const num=v=>Number(v||0).toLocaleString('en-US');
   const sum=rows=>rows.reduce((n,r)=>n+Number(r.quantity),0);
   const when=v=>new Date(v).toLocaleDateString('en-GB',{timeZone:'Asia/Bangkok',day:'numeric',month:'short'})+' · '+time(v);
-  const row=(r,name,at,note)=>{const w=who(r.updated_by||r.created_by);return '<li class="pdk-te-row"><div class="pdk-te-info"><div class="pdk-te-name">'+esc(name)+'</div><div class="pdk-te-who">👤 '+esc(w.name)+' <span>'+w.meta+'</span></div><div class="pdk-te-time">🕒 '+when(at)+(note||'')+'</div></div><div class="pdk-te-qty"><b>'+num(r.quantity)+'</b><small>'+t('tickets','ใบ','စောင်')+'</small></div></li>'};
+  const row=(r,name,at,note,deleteId)=>{const w=who(r.updated_by||r.created_by);return '<li class="pdk-te-row"><div class="pdk-te-info"><div class="pdk-te-name">'+esc(name)+'</div><div class="pdk-te-who">👤 '+esc(w.name)+' <span>'+w.meta+'</span></div><div class="pdk-te-time">🕒 '+when(at)+(note||'')+'</div>'+(deleteId?'<button type="button" data-log-delete="manual" data-log-id="'+esc(deleteId)+'" style="margin-top:6px;padding:4px 9px;border:1px solid #d65b65;color:#ff8790;background:transparent;border-radius:8px;font-size:11px">🗑 '+t('Delete','ลบ','ဖျက်ရန်')+'</button>':'')+'</div><div class="pdk-te-qty"><b>'+num(r.quantity)+'</b><small>'+t('tickets','ใบ','စောင်')+'</small></div></li>'};
   const departments=DEPTS.map(d=>d.id);current.concat(missed).forEach(r=>{if(!departments.includes(r.department))departments.push(r.department)});
   let html='';
   departments.forEach(id=>{
@@ -8533,7 +8547,7 @@ async function renderReportLog(){
    const icon=(DEPTS.find(x=>x.id===id)||{}).icon||'🎫';
    html+='<section class="pdk-te-dept"><header><h3>'+icon+' '+esc(dept(id))+'</h3>'+(now.length?'<p>'+t('Ticket types','ประเภทตั๋ว','လက်မှတ်အမျိုးအစား')+' <b>'+now.length+'</b> · '+t('Total','รวม','စုစုပေါင်း')+' <b>'+num(sum(now))+'</b></p>':'')+'</header>';
    if(now.length)html+='<ul>'+now.map(r=>row(r,r.name,r.updated_at)).join('')+'</ul>';
-   if(old.length)html+='<div class="pdk-te-missed">'+t('Missed sales added later','ยอดขายที่เพิ่มย้อนหลัง','လွတ်သွားလို့ နောက်မှ ထည့်ထားသော အရောင်း')+' · <b>'+num(sum(old))+'</b></div><ul>'+old.map(r=>row(r,r.ticket_name,r.created_at,'<br>📅 '+t('Sales date','วันที่ขาย','ရောင်းသည့်နေ့')+' '+esc(day(r.business_date+'T12:00:00+07:00')))).join('')+'</ul>';
+   if(old.length)html+='<div class="pdk-te-missed">'+t('Missed sales added later','ยอดขายที่เพิ่มย้อนหลัง','လွတ်သွားလို့ နောက်မှ ထည့်ထားသော အရောင်း')+' · <b>'+num(sum(old))+'</b></div><ul>'+old.map(r=>row(r,r.ticket_name,r.created_at,'<br>📅 '+t('Sales date','วันที่ขาย','ရောင်းသည့်နေ့')+' '+esc(day(r.business_date+'T12:00:00+07:00')),r.id)).join('')+'</ul>';
    html+='</section>';
   });
   if(!html)html='<p class="subtle">'+t('No ticket quantities entered yet.','ยังไม่มีการกรอกจำนวนตั๋ว','လက်မှတ်အရေအတွက် ထည့်ထားတာ မရှိသေးပါ။')+'</p>';
