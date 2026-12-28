@@ -103,8 +103,8 @@ Deno.serve(async (req: Request) => {
         event_type: "owner_test",
         tag: "pdk-owner-push-test-" + Date.now(),
         timestamp: Date.now(),
-        icon: "https://pattaya-dinosaur-ticket-control.vercel.app/file_000000006da082119bbf212e4f6fad52.png",
-        badge: "https://pattaya-dinosaur-ticket-control.vercel.app/file_000000006da082119bbf212e4f6fad52.png",
+        icon: "https://pattaya-dinosaur-ticket-control.vercel.app/notification-logo.svg",
+        badge: "https://pattaya-dinosaur-ticket-control.vercel.app/notification-logo.svg",
         url: "https://pattaya-dinosaur-ticket-control.vercel.app/"
       });
       for (const sub of ownerSubscriptions || []) {
@@ -178,7 +178,7 @@ Deno.serve(async (req: Request) => {
         tag: "pdk-staff-site-restored-" + Date.now(),
         timestamp: Date.now(),
         icon: "https://pattaya-dinosaur-ticket-control.vercel.app/notification-logo.svg",
-        badge: "https://pattaya-dinosaur-ticket-control.vercel.app/notification-badge.svg",
+        badge: "https://pattaya-dinosaur-ticket-control.vercel.app/notification-status-icon.svg",
         url: "https://pattaya-dinosaur-ticket-control.vercel.app/staff.html"
       });
 
@@ -383,8 +383,8 @@ Deno.serve(async (req: Request) => {
         event_type: "chat_message",
         tag: "pdk-chat-" + messageId,
         timestamp: Date.now(),
-        icon: "https://pattaya-dinosaur-ticket-control-eight.vercel.app/notification-logo.svg",
-        badge: "https://pattaya-dinosaur-ticket-control-eight.vercel.app/notification-badge.svg",
+        icon: "https://pattaya-dinosaur-ticket-control.vercel.app/notification-logo.svg",
+        badge: "https://pattaya-dinosaur-ticket-control.vercel.app/notification-status-icon.svg",
         url: "https://pattaya-dinosaur-ticket-control.vercel.app/" + (profile.role === "owner" ? "" : "staff.html")
       });
       const subscriptions = [
@@ -498,7 +498,7 @@ Deno.serve(async (req: Request) => {
       const unique=[...new Map(subscriptions.filter((x:any)=>x.endpoint).map((x:any)=>[x.endpoint,x])).values()];
       const title=(alarmType==="emergency"?"🚨 EMERGENCY ALARM":alarmType==="announcement"?"📢 OWNER ANNOUNCEMENT":"🔔 GENERAL ALARM")+" · "+senderName;
       const eventType=alarmType==="emergency"?"emergency_alarm":"pdk_alarm";
-      const payloadBase={title,body:message,tag:"pdk-alarm-"+eventRow.id,event_type:eventType,alarm_id:eventRow.id,alarm_type:alarmType,sender_name:senderName,timestamp:Date.now(),icon:"/notification-logo.svg",badge:"/notification-badge.svg"};
+      const payloadBase={title,body:message,tag:"pdk-alarm-"+eventRow.id,event_type:eventType,alarm_id:eventRow.id,alarm_type:alarmType,sender_name:senderName,timestamp:Date.now(),icon:"/notification-logo.svg",badge:"/notification-status-icon.svg"};
       let sent=0,failed=0,removed=0;const failureDetails:Array<{channel:string;status:number;provider:string;reason:string}>=[];
       for(const sub of unique as any[]){
         try{const recipient=recipients.get(sub.recipient_id);const payload=JSON.stringify({...payloadBase,url:"https://pattaya-dinosaur-ticket-control.vercel.app/"+(recipient?.role==="owner"?"":"staff.html")});await sendWebPush({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth_key}},payload,{TTL:3600,urgency:alarmType==="emergency"?"high":"normal"});sent++;await admin.from("alarm_event_recipients").update({web_status:"sent",web_delivered_at:new Date().toISOString()}).eq("event_id",eventRow.id).eq("recipient_id",sub.recipient_id);}
@@ -577,8 +577,8 @@ Deno.serve(async (req: Request) => {
         tag: "pdk-emergency-alarm-" + Date.now(),
         event_type: "emergency_alarm",
         timestamp: Date.now(),
-        icon: "https://pattaya-dinosaur-ticket-control-eight.vercel.app/notification-logo.svg",
-        badge: "https://pattaya-dinosaur-ticket-control-eight.vercel.app/notification-badge.svg",
+        icon: "https://pattaya-dinosaur-ticket-control.vercel.app/notification-logo.svg",
+        badge: "https://pattaya-dinosaur-ticket-control.vercel.app/notification-status-icon.svg",
         url: "https://pattaya-dinosaur-ticket-control.vercel.app/staff.html"
       });
 
@@ -650,7 +650,7 @@ Deno.serve(async (req: Request) => {
       ? `From: ${departmentFrom} → To: ${departmentTo}`
       : `Department: ${department}`);
     const message = `${event.badge}\n${identity} ${event.verb}\n${detail}\nTime: ${time} (Thailand Time)`;
-    const payload = JSON.stringify({ title: "Pattaya Dinosaur Kingdom", body: message, tag: `${isEventStaff ? "event-staff" : "staff"}-${eventType}-${userResult.user.id}-${Date.now()}`, event_type: eventType, timestamp: Date.now(), icon: "https://pattaya-dinosaur-ticket-control.vercel.app/file_000000006da082119bbf212e4f6fad52.png", badge: "https://pattaya-dinosaur-ticket-control.vercel.app/file_000000006da082119bbf212e4f6fad52.png", url: "https://pattaya-dinosaur-ticket-control.vercel.app/" });
+    const payload = JSON.stringify({ title: "Pattaya Dinosaur Kingdom", body: message, tag: `${isEventStaff ? "event-staff" : "staff"}-${eventType}-${userResult.user.id}-${Date.now()}`, event_type: eventType, timestamp: Date.now(), icon: "https://pattaya-dinosaur-ticket-control.vercel.app/notification-logo.svg", badge: "https://pattaya-dinosaur-ticket-control.vercel.app/notification-logo.svg", url: "https://pattaya-dinosaur-ticket-control.vercel.app/" });
     const { data: subscriptions, error: subError } = await admin.from("owner_push_subscriptions").select("id,endpoint,p256dh,auth_key");
     if (subError) throw subError;
     let sent = 0, removed = 0, failed = 0; const failureCodes: Record<string, number> = {};
