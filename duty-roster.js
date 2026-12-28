@@ -31,13 +31,15 @@
   const day=d=>{const s=read(DAY_KEY+d);return {slots:(s&&s.slots)||{},off:(s&&s.off)||[]}};
   const shownDate=d=>d.split('-').reverse().join('/');
 
-  /* One item per line with no column padding, so it stays tidy in any chat font. */
+  /* Same layout as the team's paper report: one "name : staff" line per row, Thai year. */
+  const PAD={'หน้าบ้าน':15,'ลานกิจกรรม':8,'ลานสกู้ตเตอร์':6,'โรงฟอสซิล':10,'คนเดินมีท&กรี๊ด':2};
+  const thaiDate=d=>{const [y,m,dd]=d.split('-');return dd+'/'+m+'/'+String((Number(y)+543)%100).padStart(2,'0')};
   function text(d){
-    const l=layout(),v=day(d),line='━━━━━━━━━━━━',names=id=>(v.slots[id]||[]).join(', ')||'-';
-    const posts=l.posts.map(r=>'▪️ '+r.name+'\n      👤 '+names(r.id));
-    const breaks=l.breaks.map(r=>'⏰ '+r.name+'  :  '+names(r.id));
-    const off=v.off.length?v.off.map((n,i)=>'      '+(i+1)+') '+n):['      -'];
-    return ['📋 สรุปตำแหน่งประจำวัน','ฝ่าย : '+l.department,'วันที่ : '+shownDate(d),line,'👥 ตำแหน่ง',...posts,line,'☕ รายงานเวลาพัก',...breaks,line,'🏠 พนักงานหยุด ('+v.off.length+' คน)',...off].join('\n');
+    const l=layout(),v=day(d),names=id=>(v.slots[id]||[]).join(', ');
+    const posts=l.posts.map(r=>r.name+' '.repeat(PAD[r.name]||1)+':  '+names(r.id));
+    const breaks=l.breaks.map(r=>r.name+'  :  '+names(r.id));
+    const off=v.off.length?v.off.map((n,i)=>(i+1)+') '+n):['-'];
+    return ['สรุปตำแหน่งประจำวัน','ฝ่าย :  '+l.department,'วันที่'+' '.repeat(22)+': '+thaiDate(d),...posts,'—————————————-','รายงานเวลาพัก',...breaks,'———————————————','พนักงานหยุด',...off].join('\n');
   }
 
   function styles(){

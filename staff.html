@@ -4524,17 +4524,20 @@ async function refreshCloudTickets(force=false){
  if(cloudLoadBusy)return;
  cloudLoadBusy=true;
  try{
-  const {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:true});
+  const {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:true}).order('id',{ascending:true});
   if(error)throw error;
   const rows=data||[];
   const fingerprint=JSON.stringify(rows.map(r=>[r.id,r.department,r.name,r.price,r.quantity,r.image_path,r.image_url,r.location,r.updated_at,r.is_archived,r.archived_at,r.archived_by]));
-  if(force||fingerprint!==lastCloudFingerprint){
+  const changed=fingerprint!==lastCloudFingerprint;
+  if(force||changed){
    lastCloudFingerprint=fingerprint;
+   const before=JSON.stringify(tickets);
    tickets=rows.map(mapCloud);
+   const repaint=(changed||JSON.stringify(tickets)!==before)&&(page==='dashboard'||page==='archive'||!!dep());
    lastCloudRows=new Map(rows.map(r=>[String(r.id),r]));
    try{localStorage.setItem('tctl-new-tickets',JSON.stringify(tickets))}catch(storageError){console.warn('Local cache full; Cloud data is still active.',storageError)}
    // Android photo picker can trigger focus/visibility refresh; keep the My Profile editor and selected photo alive.
-   if(page!=='myprofile')render();
+   if(repaint){if(!document.activeElement?.matches?.('input[data-qty]'))render();else lastCloudFingerprint=''}
    showStaffSyncConflictNotice();
   }
  }catch(e){console.error('Auto-refresh cloud tickets failed',e)}
@@ -5963,23 +5966,23 @@ async function chatRenderGroupMessageList(){
  const names=new Map((people||[]).map(p=>[p.id,p.display_name]));
  const html=await Promise.all(rows.map(async m=>{
   let image='';
-  if(m.image_path&&!m.deleted_at){try{const {data,error}=await sb.storage.from('team-chat-images').createSignedUrl(m.image_path,3600);if(!error&&data?.signedUrl)image='<a href="'+chatEsc(data.signedUrl)+'" target="_blank" rel="noopener"><img class="chat-message-image" src="'+chatEsc(data.signedUrl)+'" alt="Shared image" loading="lazy"></a>'}catch(e){console.warn('Group image could not be loaded:',e)}}
+  if(m.image_path&&!m.deleted_at){try{const url=await chatImageUrl(m.image_path);if(url)image='<a href="'+chatEsc(url)+'" target="_blank" rel="noopener"><img class="chat-message-image" src="'+chatEsc(url)+'" alt="Shared image" loading="lazy"></a>'}catch(e){console.warn('Group image could not be loaded:',e)}}
   const mine=m.sender_id===currentUser.id;
   const sender=mine?chatText('You','คุณ','သင်'):(names.get(m.sender_id)||chatText('Team member','สมาชิกทีม','အဖွဲ့ဝင်'));
   return '<article class="chat-bubble '+(mine?'mine':'theirs')+'">'+(!mine?'<small class="chat-group-sender">'+chatEsc(sender)+'</small>':'')+(image||'')+await chatMessageBodyHtml(m)+chatMessageActionsHtml(m,true)+'<time>'+chatTime(m.created_at)+(m.edited_at?' · Edited':'')+'</time></article>';
  }));
  if(!document.getElementById('teamChatMessages'))return;
- pane.innerHTML=html.join('');pane.scrollTop=pane.scrollHeight;
+ chatSetMessages(pane,html.join(''),rows[rows.length-1].id,'g:'+chatActiveGroupId);
 }
 async function chatDrawGroups(){
  const list=document.getElementById('teamChatGroups');if(!list)return;
  const q=(document.getElementById('teamChatSearch')?.value||'').trim().toLowerCase();
  const rows=chatGroups.filter(g=>(g.name||'').toLowerCase().includes(q));
  list.classList.toggle('is-empty',rows.length===0);
- list.innerHTML=rows.map(g=>'<button type="button" class="chat-contact chat-group-contact '+(g.id===chatActiveGroupId?'active':'')+'" data-chat-group="'+chatEsc(g.id)+'"><span class="chat-avatar chat-group-avatar">'+(chatGroupAvatarUrls.get(g.id)?'<img src="'+chatEsc(chatGroupAvatarUrls.get(g.id))+'" alt="">':'👥')+'</span><span class="chat-contact-copy"><b>'+chatEsc(g.name)+'</b><small>'+g.member_count+' '+chatText('members','สมาชิก','ဦး')+'</small></span></button>').join('')||'<div class="chat-no-contacts">'+chatText('No groups yet','ยังไม่มีกลุ่ม','Group မရှိသေးပါ')+'</div>';
+ chatSetHtml(list,rows.map(g=>'<button type="button" class="chat-contact chat-group-contact '+(g.id===chatActiveGroupId?'active':'')+'" data-chat-group="'+chatEsc(g.id)+'"><span class="chat-avatar chat-group-avatar">'+(chatGroupAvatarUrls.get(g.id)?'<img src="'+chatEsc(chatGroupAvatarUrls.get(g.id))+'" alt="">':'👥')+'</span><span class="chat-contact-copy"><b>'+chatEsc(g.name)+'</b><small>'+g.member_count+' '+chatText('members','สมาชิก','ဦး')+'</small></span></button>').join('')||'<div class="chat-no-contacts">'+chatText('No groups yet','ยังไม่มีกลุ่ม','Group မရှိသေးပါ')+'</div>');
  const pending=rows.filter(g=>g.avatar_path&&!chatGroupAvatarUrls.has(g.id));
  await Promise.all(pending.map(async g=>{const {data,error}=await sb.storage.from('team-chat-images').createSignedUrl(g.avatar_path,3600);if(!error&&data?.signedUrl)chatGroupAvatarUrls.set(g.id,data.signedUrl)}));
- if(pending.length&&document.getElementById('teamChatGroups'))list.innerHTML=rows.map(g=>'<button type="button" class="chat-contact chat-group-contact '+(g.id===chatActiveGroupId?'active':'')+'" data-chat-group="'+chatEsc(g.id)+'"><span class="chat-avatar chat-group-avatar">'+(chatGroupAvatarUrls.get(g.id)?'<img src="'+chatEsc(chatGroupAvatarUrls.get(g.id))+'" alt="">':'👥')+'</span><span class="chat-contact-copy"><b>'+chatEsc(g.name)+'</b><small>'+g.member_count+' '+chatText('members','สมาชิก','ဦး')+'</small></span></button>').join('')||'<div class="chat-no-contacts">'+chatText('No groups yet','ยังไม่มีกลุ่ม','Group မရှိသေးပါ')+'</div>';
+ if(pending.length&&document.getElementById('teamChatGroups'))chatSetHtml(list,rows.map(g=>'<button type="button" class="chat-contact chat-group-contact '+(g.id===chatActiveGroupId?'active':'')+'" data-chat-group="'+chatEsc(g.id)+'"><span class="chat-avatar chat-group-avatar">'+(chatGroupAvatarUrls.get(g.id)?'<img src="'+chatEsc(chatGroupAvatarUrls.get(g.id))+'" alt="">':'👥')+'</span><span class="chat-contact-copy"><b>'+chatEsc(g.name)+'</b><small>'+g.member_count+' '+chatText('members','สมาชิก','ဦး')+'</small></span></button>').join('')||'<div class="chat-no-contacts">'+chatText('No groups yet','ยังไม่มีกลุ่ม','Group မရှိသေးပါ')+'</div>');
 }
 function chatOpenCreateGroup(){
  const layer=document.getElementById('teamChatModalLayer');if(!layer)return;
@@ -6081,6 +6084,24 @@ async function chatSelectGroup(id){
  const peerHeader=document.querySelector('.team-chat-peer');let settings=document.getElementById('teamChatGroupSettings');if(settings)settings.remove();if(peerHeader){const btn=document.createElement('button');btn.type='button';btn.id='teamChatGroupSettings';btn.className='chat-translate-toggle';btn.textContent='⚙ Group';btn.onclick=chatOpenGroupSettings;peerHeader.insertBefore(btn,document.getElementById('teamChatTranslateToggle'));}
  await chatLoadGroupMessages(id);await chatRenderGroupMessageList();
 }
+function chatSetHtml(el,html){
+ if(el.__pdkHtml===html&&el.firstElementChild&&el.firstElementChild===el.__pdkFirst)return false;
+ el.innerHTML=html;el.__pdkHtml=html;el.__pdkFirst=el.firstElementChild;return true;
+}
+function chatSetMessages(pane,html,lastId,conversation){
+ const stick=pane.__pdkConversation!==conversation||pane.__pdkLastId!==lastId||pane.scrollHeight-pane.scrollTop-pane.clientHeight<80;
+ const top=pane.scrollTop;
+ if(!chatSetHtml(pane,html))return;
+ pane.scrollTop=stick?pane.scrollHeight:top;
+ pane.__pdkConversation=conversation;pane.__pdkLastId=lastId;
+}
+const chatImageUrls=new Map();
+async function chatImageUrl(path){
+ const hit=chatImageUrls.get(path);if(hit&&Date.now()-hit.at<3000000)return hit.url;
+ const {data,error}=await sb.storage.from('team-chat-images').createSignedUrl(path,3600);
+ if(error||!data?.signedUrl)return '';
+ chatImageUrls.set(path,{url:data.signedUrl,at:Date.now()});return data.signedUrl;
+}
 async function chatRenderMessageList(){
  const pane=document.getElementById('teamChatMessages');if(!pane)return;
  const selfIds=new Set(chatSelfAliasIds?.length?chatSelfAliasIds:[currentUser.id]);
@@ -6089,13 +6110,12 @@ async function chatRenderMessageList(){
  if(!rows.length){pane.innerHTML='<div class="chat-empty-state"><span>💬</span><b>'+chatText('Start the conversation','เริ่มการสนทนา','စကားစပြောပါ')+'</b><small>'+chatText('Send a message or photo','ส่งข้อความหรือรูปภาพ','စာ သို့မဟုတ် ဓာတ်ပုံ ပို့ပါ')+'</small></div>';return}
  const html=await Promise.all(rows.map(async m=>{
   let image='';
-  if(m.image_path&&!m.deleted_at){try{const {data,error}=await sb.storage.from('team-chat-images').createSignedUrl(m.image_path,3600);if(!error&&data?.signedUrl)image='<a href="'+chatEsc(data.signedUrl)+'" target="_blank" rel="noopener"><img class="chat-message-image" src="'+chatEsc(data.signedUrl)+'" alt="Shared image" loading="lazy"></a>'}catch(e){console.warn('Chat image could not be loaded:',e)}}
+  if(m.image_path&&!m.deleted_at){try{const url=await chatImageUrl(m.image_path);if(url)image='<a href="'+chatEsc(url)+'" target="_blank" rel="noopener"><img class="chat-message-image" src="'+chatEsc(url)+'" alt="Shared image" loading="lazy"></a>'}catch(e){console.warn('Chat image could not be loaded:',e)}}
   const mine=selfIds.has(m.sender_id);
   return '<article class="chat-bubble '+(mine?'mine':'theirs')+'">'+(image||'')+await chatMessageBodyHtml(m)+chatMessageActionsHtml(m,false)+'<time>'+chatTime(m.created_at)+(m.edited_at?' · Edited':'')+(mine?'<span class="chat-message-status '+(m.read_at?'is-seen':'is-sent')+'">'+(m.read_at?'✓✓ '+chatText('Seen','อ่านแล้ว','ဖတ်ပြီး'):'✓ '+chatText('Sent','ส่งแล้ว','ပို့ပြီး'))+'</span>':'')+'</time></article>';
  }));
  if(!document.getElementById('teamChatMessages'))return;
- pane.innerHTML=html.join('');
- pane.scrollTop=pane.scrollHeight;
+ chatSetMessages(pane,html.join(''),rows[rows.length-1].id,'p:'+chatPeerId);
  const selfIdentityIds=[...selfIds];
  const unread=rows.filter(m=>selfIds.has(m.recipient_id)&&!m.read_at);
  if(unread.length){
@@ -6129,12 +6149,12 @@ function chatDrawContacts(){
   if(at!==bt)return bt-at;
   return String(a.display_name||'').localeCompare(String(b.display_name||''),undefined,{sensitivity:'base'});
  });
- list.innerHTML=rows.map(p=>{
+ chatSetHtml(list,rows.map(p=>{
   const identity=p.role==='owner'?'👑 Owner':'Staff',last=latestByPeer[p.id],presence=chatPresenceFor(p),presenceText=chatPresenceLabel(presence);
   const preview=last?(last.image_path?(last.body?'📷 '+last.body:'📷 Photo'):((selfIds.has(last.sender_id)?'You: ':'')+(last.body||''))):'Start a conversation';
   const when=last?new Date(last.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
   return '<button type="button" class="chat-contact '+(p.id===chatPeerId?'active':'')+'" data-chat-peer="'+chatEsc(p.id)+'"><span class="chat-avatar-wrap"><span class="chat-avatar">'+(p.avatar_url?'<img src="'+chatEsc(p.avatar_url)+'" alt="">':chatEsc((p.display_name||'?').trim().slice(0,1).toUpperCase()))+'</span><i class="chat-presence-dot '+(presence.online?'online':'offline')+'"></i></span><span class="chat-contact-copy"><b>'+chatEsc(p.display_name||'Unnamed')+'</b><small>'+chatEsc(identity)+' · <span class="chat-contact-presence '+(presence.online?'online':'offline')+'">'+chatEsc(presenceText)+'</span></small><span class="chat-contact-preview">'+chatEsc(preview)+'</span></span><span class="chat-contact-meta">'+(when?'<time>'+chatEsc(when)+'</time>':'')+(unreadBy[p.id]?'<span class="chat-unread">'+unreadBy[p.id]+'</span>':'')+'</span></button>';
- }).join('')||'<div class="chat-no-contacts">'+chatText('No matching team members','ไม่พบสมาชิกทีม','အဖွဲ့ဝင် မတွေ့ပါ')+'</div>';
+ }).join('')||'<div class="chat-no-contacts">'+chatText('No matching team members','ไม่พบสมาชิกทีม','အဖွဲ့ဝင် မတွေ့ပါ')+'</div>');
 }
 async function chatRefresh(reloadContacts){
  // Use the mounted Chat UI as the SPA route signal; the page variable can be stale.
@@ -6632,6 +6652,7 @@ async function renderPayroll(){
     sb.from('profiles').select('id,display_name,role,staff_id').order('display_name',{ascending:true}),
     sb.from('staff_login_activity').select('user_id,staff_id,display_name').not('user_id','is',null)
    ]);
+   if(sel&&!sel.isConnected)return; // the user already left this page
    if(error)throw error;if(activityError)throw activityError;
    const activeIds=new Set((activity||[]).map(a=>a.user_id).filter(Boolean));
    const activityById=new Map((activity||[]).map(a=>[a.user_id,a]));
@@ -8686,7 +8707,7 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 <link rel="stylesheet" href="/pdk-motion.css?v=20261224-2">
 <script src="/pdk-motion.js?v=20261224-2" defer></script>
 <link rel="stylesheet" href="/pdk-ui.css?v=20261226-1">
-<script src="/duty-roster.js?v=20261228-1"></script>
+<script src="/duty-roster.js?v=20261228-3"></script>
 <script src="/pdk-ui.js?v=20261226-1" defer></script>
 <style id="pdk-premium-motion-system-20261224">
 /* Premium motion system — visual-only. Keeps all existing app behavior and layouts. */
