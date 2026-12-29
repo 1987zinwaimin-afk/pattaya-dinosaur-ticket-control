@@ -7517,11 +7517,10 @@ function renderSettings(){
      '<div class="owner-settings-field"><label for="ownerSettingsTheme">Display theme</label><select id="ownerSettingsTheme" aria-label="Display theme">'+themeOptions.map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select></div></div></section>'+
     (owner?'<section class="panel owner-settings-card owner-settings-password"><div class="owner-settings-card-heading"><span class="owner-settings-icon">🔐</span><div><h3>Change Owner Login Password</h3><p>Update the password used for this Owner account</p></div></div><form id="ownerChangePasswordForm" class="owner-settings-inner" autocomplete="off"><label for="ownerCurrentPassword">Current password</label><input id="ownerCurrentPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Enter current password"><label for="ownerNewPassword">New password</label><input id="ownerNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"><label for="ownerConfirmNewPassword">Confirm new password</label><input id="ownerConfirmNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter new password again"><button type="submit" class="gold owner-settings-save" id="ownerChangePasswordSubmit">Change login password</button><p id="ownerChangePasswordStatus" class="subtle owner-settings-status" role="status" aria-live="polite"></p><p class="owner-settings-note">For security, your current password will be verified before the new password is saved. Your Owner account will remain signed in.</p></form></section>':'')+
         (owner?'<section class="owner-settings-section owner-settings-access">'+renderStaffSiteAccessCardHtml()+'</section>':'')+
-    (owner?'<section class="owner-settings-section owner-settings-subscription">'+renderStaffSubscriptionCardHtml()+'</section>':'')+
     (owner?'<section class="owner-settings-section owner-settings-event">'+renderEventLocationsSettingsHtml()+'</section>':'')+
     '<section class="panel owner-settings-card owner-settings-backup"><div class="owner-settings-card-heading"><span class="owner-settings-icon">🗃️</span><div><h3>Data Backup</h3><p>Export a copy of the current ticket records</p></div></div><button type="button" class="gold" id="ownerExportBackup">Export ticket backup (JSON)</button></section>'+
    '</div>';
-  if(owner){bindEventLocationManager();bindOwnerStaffSiteAccessControl();bindOwnerStaffSubscription();}
+  if(owner){bindEventLocationManager();bindOwnerStaffSiteAccessControl();}
   const language=root.querySelector('#ownerSettingsLanguage');
   const themeSelect=root.querySelector('#ownerSettingsTheme');
   if(language){language.value=lang;language.addEventListener('change',()=>{lang=language.value;localStorage.setItem('tctl-lang',lang);render(true);applyUILanguage()});}
@@ -11334,6 +11333,21 @@ button,[role="button"]{touch-action:manipulation}
   });
   loadProSettings();
  }
+ window.PDKOpenOwnerSharedProModal=function(){
+  if(currentRole!=='owner'){return}
+  if($('pdkOwnerSharedProModal'))return;
+  const overlay=document.createElement('div');
+  overlay.id='pdkOwnerSharedProModal';
+  overlay.style.cssText='position:fixed;inset:0;z-index:10080;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(2,9,18,.78);backdrop-filter:blur(7px)';
+  overlay.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="pdkOwnerSharedProModalTitle" style="position:relative;width:min(760px,100%);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:14px;border:1px solid rgba(244,202,112,.48);border-radius:18px;background:linear-gradient(145deg,#102b43,#071827);box-shadow:0 20px 70px #0009;color:#f5f7fa"><header style="position:sticky;top:-14px;z-index:2;display:flex;align-items:center;gap:12px;justify-content:space-between;margin:-14px -14px 12px;padding:13px 14px;background:#102b43;border-bottom:1px solid #315573;border-radius:18px 18px 0 0"><h2 id="pdkOwnerSharedProModalTitle" style="margin:0;font-size:18px">⭐ Upgraded to Pro</h2><button type="button" data-pro-modal-close aria-label="Close" style="width:40px;height:40px;flex:0 0 40px;border:1px solid #60788e;border-radius:12px;background:#19364e;color:#fff;font-size:24px">×</button></header><p class="subtle" style="margin:0 0 12px">Manage the shared Staff monthly subscription, payment QR, payment requests, Pro monthly/yearly prices and annual discount in one place.</p><div id="ownerSharedProManagerContent">'+renderStaffSubscriptionCardHtml()+'</div></section>';
+  document.body.appendChild(overlay);
+  bindOwnerStaffSubscription();
+  injectPanel();
+  const close=()=>{document.removeEventListener('keydown',onKey);overlay.remove()};
+  const onKey=e=>{if(e.key==='Escape')close()};
+  overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('[data-pro-modal-close]'))close()});
+  document.addEventListener('keydown',onKey);
+ };
  const mo=new MutationObserver(injectPanel);
  mo.observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('DOMContentLoaded',injectPanel);
