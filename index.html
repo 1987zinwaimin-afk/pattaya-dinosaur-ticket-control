@@ -6212,6 +6212,7 @@ async function renderMyProfile(){
  root.dataset.uiPage='my-profile';
  const tx=(en,th,my)=>lang==='my'?my:lang==='th'?th:en;
  root.innerHTML='<section class="panel my-profile-panel"><div class="my-profile-heading"><div><h2>'+tx('My Profile','โปรไฟล์ของฉัน','ကျွန်ုပ်၏ Profile')+'</h2><p class="subtle">'+tx('Manage your personal photo and details.','จัดการรูปภาพและข้อมูลส่วนตัว','ကိုယ်ပိုင်ဓာတ်ပုံနှင့် အချက်အလက်များကို ပြင်ဆင်ပါ။')+'</p></div></div><form id="myProfileForm"><div class="my-profile-photo-area"><div class="my-profile-avatar" id="myProfileAvatar">?</div><div class="my-profile-photo-actions"><label class="my-profile-upload" for="myProfilePhoto">'+tx('Choose photo','เลือกรูปภาพ','ဓာတ်ပုံရွေးရန်')+'</label><input id="myProfilePhoto" type="file" accept="image/*" hidden><button type="button" id="myProfileRemovePhoto" class="my-profile-remove">'+tx('Remove photo','ลบรูปภาพ','ဓာတ်ပုံဖယ်ရှားရန်')+'</button><small>'+tx('JPG, PNG or WebP · auto-compressed','JPG, PNG หรือ WebP · บีบอัดอัตโนมัติ','JPG, PNG သို့မဟုတ် WebP · အလိုအလျောက်ချုံ့ပေးမည်')+'</small></div></div><label for="myProfileName">'+tx('Name','ชื่อ','အမည်')+'</label><input id="myProfileName" name="personal_name" maxlength="80" required autocomplete="name" placeholder="'+tx('Enter your name','กรอกชื่อของคุณ','အမည်ထည့်ပါ')+'"><label for="myProfileBirthDate">'+tx('Date of Birth','วันเกิด','မွေးနေ့')+'</label><input id="myProfileBirthDate" name="birth_date" type="date" max="'+new Date().toISOString().slice(0,10)+'"><p class="subtle">'+tx('Only your own profile can be edited from this account.','บัญชีนี้สามารถแก้ไขได้เฉพาะโปรไฟล์ของตนเอง','ဤ Account မှ မိမိ Profile ကိုသာ ပြင်ဆင်နိုင်ပါသည်။')+'</p><p id="myProfileMessage" class="my-profile-message" role="status" aria-live="polite"></p><button type="submit" class="gold my-profile-save" id="myProfileSave">'+tx('Save Profile','บันทึกโปรไฟล์','Profile သိမ်းရန်')+'</button></form></section>';
+ if(currentRole==='owner')mountStaffContactForm(root).catch(error=>console.warn('Staff contact form unavailable:',error?.message||error));
  const msg=document.getElementById('myProfileMessage'),photoInput=document.getElementById('myProfilePhoto'),avatar=document.getElementById('myProfileAvatar'),removeBtn=document.getElementById('myProfileRemovePhoto');
  let profile=null,selectedPhoto=null,removePhoto=false;
  const paint=(url,name)=>{
@@ -7117,6 +7118,24 @@ async function renderOwnerMonthlyRecordCleanup(){
  await load();
 }
 
+async function mountStaffContactForm(root){
+ const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
+ const box=document.createElement('section');box.className='panel';box.id='staffContactForm';box.setAttribute('data-no-translate','');box.style.cssText='margin-top:14px;padding:16px';
+ box.innerHTML='<h3 style="margin:0 0 4px;color:var(--gold)">📇 '+t('Contact details for Staff','ข้อมูลติดต่อสำหรับพนักงาน','Staff ဆက်သွယ်ရန် အချက်အလက်')+'</h3><p class="subtle" style="margin:0 0 10px">'+t('Staff see this on their About page.','พนักงานจะเห็นในหน้า About','Staff ရဲ့ About စာမျက်နှာမှာ ပေါ်ပါမယ်။')+'</p><label>'+t('Phone','โทรศัพท์','ဖုန်းနံပါတ်')+'<input id="staffContactPhone" type="tel" maxlength="30" style="width:100%"></label><label>'+t('App','แอป','App')+'<select id="staffContactPlatform" style="width:100%"><option value="LINE">LINE</option><option value="Facebook">Facebook</option><option value="Messenger">Messenger</option><option value="WhatsApp">WhatsApp</option><option value="Telegram">Telegram</option><option value="Viber">Viber</option></select></label><label>'+t('ID or link','ไอดีหรือลิงก์','ID သို့မဟုတ် Link')+'<input id="staffContactLink" maxlength="200" style="width:100%"></label><button type="button" class="gold" id="staffContactSave" style="width:100%;margin-top:10px">'+t('Save','บันทึก','သိမ်းမယ်')+'</button><p class="subtle" id="staffContactMsg" role="status"></p>';
+ root.appendChild(box);
+ const q=id=>box.querySelector('#'+id),save=q('staffContactSave');save.disabled=true;
+ const {data,error}=await sb.from('profiles').select('phone,social_platform,social_link').eq('id',currentUser.id).maybeSingle();
+ if(error){q('staffContactMsg').textContent=t('Could not load.','โหลดไม่ได้','ဖွင့်မရပါ။');throw error}
+ q('staffContactPhone').value=data?.phone||'';q('staffContactLink').value=data?.social_link||'';
+ if(data?.social_platform){const select=q('staffContactPlatform');if(![...select.options].some(o=>o.value===data.social_platform))select.add(new Option(data.social_platform,data.social_platform));select.value=data.social_platform}
+ save.disabled=false;
+ save.onclick=async()=>{
+  save.disabled=true;q('staffContactMsg').textContent='…';
+  const {error:saveError}=await sb.rpc('owner_save_staff_contact',{p_phone:q('staffContactPhone').value,p_platform:q('staffContactPlatform').value,p_link:q('staffContactLink').value});
+  q('staffContactMsg').textContent=saveError?t('Could not save: ','บันทึกไม่ได้: ','သိမ်းမရပါ: ')+saveError.message:t('✓ Saved','✓ บันทึกแล้ว','✓ သိမ်းပြီးပါပြီ');
+  save.disabled=false;
+ };
+}
 function renderAboutPage(){
  const root=document.getElementById('pageContent');if(!root)return;root.dataset.uiPage='about';
  const copy={
