@@ -4475,9 +4475,38 @@ async function loadCloud(){
  try{localTicketsBeforeCloud=JSON.parse(localStorage.getItem('tctl-new-tickets')||'[]');if(!Array.isArray(localTicketsBeforeCloud))localTicketsBeforeCloud=[]}catch(e){console.warn('Could not parse local ticket cache',e)}
  // Do not write a duplicate backup to localStorage; it can exceed mobile browser quota.
  // Read existing cache/backup if present, but leave them untouched.
- const {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:true});
+ let {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:true});
  if(error)throw error;
  let cloudRows=data||[];
+ // Preview and installed Staff sessions can occasionally restore an auth token
+ // before the Staff identity claim has propagated to the ticket RLS policies.
+ // If a Staff read unexpectedly returns zero rows, refresh the session, reclaim
+ // the already-verified Staff identity, and retry once before treating Cloud as empty.
+ let staffEmptyReadRetried=false;
+ if(STAFF_MODE&&currentRole==='staff'&&currentUser&&cloudRows.length===0){
+  staffEmptyReadRetried=true;
+  const {data:refreshedSession,error:refreshError}=await sb.auth.refreshSession();
+  if(refreshError)throw new Error('Staff session refresh failed while checking ticket access: '+refreshError.message);
+  if(!refreshedSession?.session)throw new Error('Staff session could not be refreshed. Please sign in again.');
+  const staffId=currentStaffId||profile?.staff_id;
+  if(staffId){
+   const {data:claimed,error:claimError}=await sb.rpc('claim_staff_identity',{
+    p_staff_id:staffId,
+    p_display_name:profile?.display_name||'Staff',
+    p_department:selectedStaffDepartment||'all'
+   });
+   if(claimError)throw new Error('Staff ticket access could not be reconnected: '+claimError.message);
+   if(!claimed||String(claimed).toUpperCase()!==String(staffId).toUpperCase())throw new Error('Staff ticket access could not be verified. Please sign in again.');
+  }
+  const retry=await sb.from('tickets').select('*').order('created_at',{ascending:true});
+  if(retry.error)throw retry.error;
+  cloudRows=retry.data||[];
+ }
+ // Do not interpret an RLS-filtered empty Staff result as an actually empty
+ // table, and never try to migrate this device's cache into Cloud in that case.
+ if(staffEmptyReadRetried&&cloudRows.length===0&&localTicketsBeforeCloud.length>0){
+  throw new Error('Cloud returned no tickets after reconnecting the Staff session. Local ticket data was preserved; no migration or overwrite was attempted.');
+ }
  // Reconcile durable offline edits before legacy empty-cloud recovery or replacing the local cache.
  cloudRows=await reconcileStaffPendingWithCloud(cloudRows);
  // One-time recovery: when the cloud table is empty but this browser has tickets, migrate that local copy to Cloud.
