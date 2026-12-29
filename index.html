@@ -7315,6 +7315,43 @@ function bindOwnerStaffSiteAccessControl(){
  }
 }
 
+
+window.PDKOpenPaymentSlipModal=window.PDKOpenPaymentSlipModal||function(title,slipData,onDelete){
+ if(!slipData){return}
+ const overlay=document.createElement('div');overlay.className='pdk-payment-slip-overlay';
+ overlay.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(3,10,20,.82);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:14px';
+ const card=document.createElement('section');card.style.cssText='width:min(720px,100%);max-height:94dvh;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(244,202,112,.45);border-radius:18px;background:linear-gradient(145deg,#102d43,#071827);box-shadow:0 24px 80px rgba(0,0,0,.55);color:#fff';
+ const header=document.createElement('header');header.style.cssText='display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.12)';
+ const heading=document.createElement('strong');heading.textContent=title||'Payment Slip';heading.style.cssText='font-size:15px;line-height:1.35;flex:1;min-width:0;overflow-wrap:anywhere';
+ const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.textContent='✕';closeBtn.setAttribute('aria-label','Close payment slip');closeBtn.style.cssText='width:40px;height:40px;min-width:40px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer';
+ header.append(heading,closeBtn);
+ const imageWrap=document.createElement('div');imageWrap.style.cssText='padding:12px;overflow:auto;display:flex;align-items:center;justify-content:center;min-height:120px';
+ const image=document.createElement('img');image.src=slipData;image.alt='Payment slip image';image.style.cssText='display:block;max-width:100%;max-height:calc(94dvh - 150px);height:auto;object-fit:contain;border-radius:10px;background:#fff';
+ imageWrap.appendChild(image);
+ const footer=document.createElement('footer');footer.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid rgba(255,255,255,.12)';
+ const message=document.createElement('span');message.style.cssText='font-size:12px;color:#ffb5ad;flex:1;min-width:100px';
+ const closeFooter=document.createElement('button');closeFooter.type='button';closeFooter.textContent='Close';closeFooter.style.cssText='min-height:42px;padding:0 16px;border:1px solid rgba(255,255,255,.2);border-radius:11px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;cursor:pointer';
+ footer.append(message);
+ if(typeof onDelete==='function'){
+  const deleteBtn=document.createElement('button');deleteBtn.type='button';deleteBtn.textContent='Delete Slip';deleteBtn.style.cssText='min-height:42px;padding:0 16px;border:1px solid rgba(255,120,120,.55);border-radius:11px;background:rgba(180,48,58,.22);color:#ffb2b2;font-weight:800;cursor:pointer';
+  deleteBtn.addEventListener('click',async()=>{
+   const confirmed=window.PDKDialog?.confirm?await window.PDKDialog.confirm('Delete this payment slip image? The payment record and approval status will be kept.','Delete payment slip?'):window.confirm('Delete this payment slip image? The payment record and approval status will be kept.');
+   if(!confirmed)return;
+   deleteBtn.disabled=true;deleteBtn.textContent='Deleting…';message.textContent='';
+   try{const result=await onDelete();if(result!==false)close();else{deleteBtn.disabled=false;deleteBtn.textContent='Delete Slip'}}
+   catch(error){message.textContent='Could not delete slip: '+(error?.message||String(error));deleteBtn.disabled=false;deleteBtn.textContent='Try Again'}
+  });
+  footer.appendChild(deleteBtn);
+ }
+ footer.appendChild(closeFooter);
+ card.append(header,imageWrap,footer);overlay.appendChild(card);
+ function close(){document.removeEventListener('keydown',onKey);overlay.remove()}
+ function onKey(event){if(event.key==='Escape')close()}
+ closeBtn.addEventListener('click',close);closeFooter.addEventListener('click',close);
+ overlay.addEventListener('click',event=>{if(event.target===overlay)close()});
+ document.addEventListener('keydown',onKey);document.body.appendChild(overlay);
+};
+
 function renderStaffSubscriptionCardHtml(){
  return '<section class="panel" id="ownerStaffSubscriptionPanel" style="margin:16px 0;padding:16px;border:1px solid rgba(244,202,112,.55);border-radius:16px;background:linear-gradient(135deg,rgba(20,51,76,.96),rgba(8,25,42,.96))">'+
  '<h3 style="margin:0 0 6px">💳 Shared Staff Monthly Subscription</h3>'+
@@ -7472,7 +7509,7 @@ function bindOwnerStaffSubscription(){
  });
  async function loadPayments(){
   try{
-   const {data,error}=await sb.from('staff_subscription_payments').select('id,staff_id,staff_name,amount,currency_code,slip_data,status,submitted_at').order('submitted_at',{ascending:false}).limit(40);
+   const {data,error}=await sb.from('staff_subscription_payments').select('id,staff_id,staff_name,amount,currency_code,slip_data,slip_deleted_at,status,submitted_at').order('submitted_at',{ascending:false}).limit(40);
    if(error)throw error;
    list.innerHTML='';
    if(!data?.length){list.textContent='No payment requests yet.';return}
@@ -7480,8 +7517,10 @@ function bindOwnerStaffSubscription(){
     const card=document.createElement('div');card.className='panel';card.style.cssText='padding:12px;margin:8px 0';
     const info=document.createElement('div');const paymentCurrency=payment.currency_code==='MMK'?'MMK':'THB';const paymentSymbol=paymentCurrency==='MMK'?'K ':'฿';const paymentDigits=paymentCurrency==='MMK'?0:2;info.textContent=payment.staff_name+' ('+payment.staff_id+') · '+paymentSymbol+Number(payment.amount).toLocaleString('en-US',{minimumFractionDigits:paymentDigits,maximumFractionDigits:paymentDigits})+' '+paymentCurrency+' · '+payment.status.toUpperCase()+' · '+new Date(payment.submitted_at).toLocaleString();card.appendChild(info);
     const actions=document.createElement('div');actions.className='actions';actions.style.margin='8px 0 0';
-    const slip=document.createElement('button');slip.type='button';slip.textContent='View payment slip';slip.onclick=()=>{const w=window.open();if(w){w.document.write('<title>Payment slip</title><img alt="Payment slip" src="'+payment.slip_data+'" style="max-width:100%;height:auto">');w.document.close()}};
-    actions.appendChild(slip);
+    if(payment.slip_data&&!payment.slip_deleted_at){
+     const slip=document.createElement('button');slip.type='button';slip.textContent='View payment slip';slip.onclick=()=>window.PDKOpenPaymentSlipModal('Staff payment slip · '+payment.staff_name,payment.slip_data,async()=>{const {data,error}=await sb.rpc('staff_subscription_delete_payment_slip',{p_payment_id:payment.id});if(error)throw error;if(!data?.success)throw new Error('The database did not confirm slip deletion.');await loadPayments();return true});
+     actions.appendChild(slip);
+    }else{const removed=document.createElement('span');removed.textContent='Slip deleted';removed.style.cssText='font-size:12px;color:#ffb5ad;padding:8px 4px';actions.appendChild(removed);}
     if(payment.status==='pending'){
      const approve=document.createElement('button');approve.type='button';approve.className='gold';approve.textContent='Approve · 1 month';approve.onclick=()=>review(payment.id,true);
      const reject=document.createElement('button');reject.type='button';reject.className='red';reject.textContent='Reject';reject.onclick=()=>review(payment.id,false);
@@ -11279,15 +11318,17 @@ button,[role="button"]{touch-action:manipulation}
  async function loadProPayments(){
   const list=$('ownerStaffProPayments');if(!list)return;
   try{
-   const {data,error}=await sb.from('staff_pro_subscription_payments').select('id,staff_id,staff_name,plan_type,amount,currency_code,slip_data,status,submitted_at').order('submitted_at',{ascending:false}).limit(50);
+   const {data,error}=await sb.from('staff_pro_subscription_payments').select('id,staff_id,staff_name,plan_type,amount,currency_code,slip_data,slip_deleted_at,status,submitted_at').order('submitted_at',{ascending:false}).limit(50);
    if(error)throw error;list.replaceChildren();
    if(!data?.length){list.textContent='No Pro payment requests yet.';return}
    data.forEach(p=>{
     const card=document.createElement('div');card.className='panel';card.style.cssText='padding:11px;margin:8px 0';
     const line=document.createElement('div');line.textContent=p.staff_name+' ('+p.staff_id+') · '+p.plan_type.toUpperCase()+' · '+money(p.amount,p.currency_code)+' · '+p.status.toUpperCase()+' · '+new Date(p.submitted_at).toLocaleString();card.appendChild(line);
     const actions=document.createElement('div');actions.className='actions';actions.style.margin='8px 0 0';
-    const slip=document.createElement('button');slip.type='button';slip.textContent='View payment slip';slip.onclick=()=>{const w=window.open();if(w){const img=w.document.createElement('img');img.src=p.slip_data;img.alt='Payment slip';img.style.cssText='max-width:100%;height:auto';w.document.body.appendChild(img)}};
-    actions.appendChild(slip);
+    if(p.slip_data&&!p.slip_deleted_at){
+     const slip=document.createElement('button');slip.type='button';slip.textContent='View payment slip';slip.onclick=()=>window.PDKOpenPaymentSlipModal('Pro payment slip · '+p.staff_name,p.slip_data,async()=>{const {data,error}=await sb.rpc('staff_pro_subscription_delete_payment_slip',{p_payment_id:p.id});if(error)throw error;if(!data?.success)throw new Error('The database did not confirm slip deletion.');await loadProPayments();return true});
+     actions.appendChild(slip);
+    }else{const removed=document.createElement('span');removed.textContent='Slip deleted';removed.style.cssText='font-size:12px;color:#ffb5ad;padding:8px 4px';actions.appendChild(removed);}
     if(p.status==='pending'){
      const approve=document.createElement('button');approve.type='button';approve.className='gold';approve.textContent='Approve · '+(p.plan_type==='yearly'?'1 year':'1 month');approve.onclick=()=>reviewProPayment(p.id,true);
      const reject=document.createElement('button');reject.type='button';reject.className='red';reject.textContent='Reject';reject.onclick=()=>reviewProPayment(p.id,false);
