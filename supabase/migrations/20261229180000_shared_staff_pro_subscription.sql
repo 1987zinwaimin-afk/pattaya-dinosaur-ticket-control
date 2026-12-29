@@ -20,7 +20,7 @@ create table if not exists public.staff_pro_subscription_payments (
   plan_type text not null check (plan_type in ('monthly','yearly')),
   amount numeric(14,2) not null check (amount > 0),
   currency_code text not null check (currency_code in ('THB','MMK')),
-  slip_data text not null check (length(slip_data) between 20 and 2400000),
+  slip_data text not null check (length(slip_data) between 20 and 3400000),
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
   submitted_at timestamptz not null default now(),
   reviewed_at timestamptz,
