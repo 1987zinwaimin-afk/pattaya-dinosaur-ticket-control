@@ -8557,6 +8557,27 @@ async function checkoutCustomerVisitQr(raw){const m=String(raw||'').trim().match
 async function scanCustomerVisitQr(){await ensureCustomerVisitScannerLib();const old=document.getElementById('customerVisitScanModal');if(old)old.remove();const m=document.createElement('div');m.id='customerVisitScanModal';m.style.cssText='position:fixed;inset:0;z-index:10070;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px';m.innerHTML='<section class="panel" style="width:min(100%,460px);padding:14px;background:#0b2037"><div style="display:flex;justify-content:space-between"><h2>📷 Scan Group QR</h2><button id="cvScanClose">✕</button></div><p class="subtle">Scan the same QR when the group exits.</p><div id="cvQrReader" style="background:#fff;border-radius:12px"></div><p id="cvScanStatus" class="subtle">Starting camera…</p><label>Manual QR fallback<input id="cvManualQr" placeholder="PDKCV:…"></label><button id="cvManualScan" class="gold" style="width:100%">Confirm Manual Scan</button></section>';document.body.appendChild(m);const status=document.getElementById('cvScanStatus');const close=async()=>{try{if(customerVisitScanner){await customerVisitScanner.stop();await customerVisitScanner.clear()}}catch(e){}customerVisitScanner=null;m.remove()};document.getElementById('cvScanClose').onclick=close;const done=async raw=>{try{status.textContent='Checking group…';if(customerVisitScanner)try{await customerVisitScanner.stop()}catch(e){}const result=await checkoutCustomerVisitQr(raw);status.textContent=result.already?'Already checked out — duplicate scan ignored.':'✓ Group #'+(result.row.group_number||'')+' checked out.';await loadCustomerVisits();setTimeout(close,1400)}catch(e){status.textContent=e.message||String(e)}};document.getElementById('cvManualScan').onclick=()=>done(document.getElementById('cvManualQr').value);try{customerVisitScanner=new Html5Qrcode('cvQrReader');await customerVisitScanner.start({facingMode:'environment'},{fps:10,qrbox:{width:220,height:220}},done,()=>{});status.textContent='Camera ready — scan a group QR.'}catch(e){status.textContent='Camera unavailable: '+(e.message||e)+'. Use manual QR text below.'}}
 
 let reportLogSeq=0,reportLogTab='report',reportLogDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+/* Owner: permanently delete one past month of history records. Sales figures are kept. */
+function mountHistoryPurge(host,t){
+ const [y,m]=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}).split('-').map(Number);
+ const last=(m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0'));
+ const box=document.createElement('div');box.id='historyPurge';box.style.cssText='margin-top:16px;padding:12px;border:1px solid #d65b65;border-radius:12px';
+ box.innerHTML='<b>🗑 '+t('Delete a past month','ลบประวัติของเดือนก่อน','လဟောင်း မှတ်တမ်း ဖျက်ရန်')+'</b><p class="subtle" style="margin:4px 0 8px">'+t('Deletes report, roster and entry-name history. Sales figures stay.','ลบประวัติรายงาน ตารางเวร และชื่อผู้กรอก ยอดขายยังอยู่','Report၊ Roster မှတ်တမ်းနဲ့ ထည့်သူနာမည်ကို ဖျက်ပါမယ်။ ရောင်းအားစာရင်း ကျန်ပါမယ်။')+'</p><input type="month" id="purgeMonth" max="'+last+'" value="'+last+'" style="width:100%"><button type="button" id="purgeRun" style="width:100%;min-height:44px;margin-top:8px;border:1px solid #d65b65;border-radius:10px;background:transparent;color:#ff8790;font-weight:800">'+t('Delete permanently','ลบถาวร','အပြီးဖျက်မယ်')+'</button><p class="subtle" id="purgeMsg" role="status"></p>';
+ host.after(box);
+ const run=box.querySelector('#purgeRun'),msg=box.querySelector('#purgeMsg');
+ run.onclick=async()=>{
+  const month=box.querySelector('#purgeMonth').value;
+  if(!/^\d{4}-\d{2}$/.test(month)||month>last){msg.textContent=t('Choose a past month.','เลือกเดือนที่ผ่านมาแล้ว','ပြီးခဲ့တဲ့ လကို ရွေးပါ။');return}
+  if(!confirm(month+' — '+t('Delete permanently? This cannot be undone.','ลบถาวรหรือไม่? กู้คืนไม่ได้','အပြီးဖျက်မှာ သေချာပါသလား။ ပြန်ယူ၍မရပါ။')))return;
+  run.disabled=true;msg.textContent='…';
+  const {data,error}=await sb.rpc('owner_purge_history_month',{p_month:month+'-01'});
+  run.disabled=false;
+  if(error){msg.textContent=t('Could not delete: ','ลบไม่สำเร็จ: ','ဖျက်မရပါ: ')+error.message;return}
+  const d=data||{};
+  alert(t('Deleted','ลบแล้ว','ဖျက်ပြီးပါပြီ')+' '+month+'\nReport: '+(d.reports||0)+'\nRoster: '+(d.roster||0)+'\n'+t('Names','ชื่อ','နာမည်')+': '+(d.names||0));
+  renderReportLog();
+ };
+}
 async function renderReportLog(){
  const root=document.getElementById('pageContent');if(!root)return;root.dataset.uiPage='reportlog';
  const seq=++reportLogSeq,t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en,tab=reportLogTab;
@@ -8566,6 +8587,7 @@ async function renderReportLog(){
  const dateInput=document.getElementById('reportLogDate');dateInput.onchange=()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(dateInput.value)){reportLogDate=dateInput.value;renderReportLog()}};
  root.querySelectorAll('[data-log-tab]').forEach(b=>b.onclick=()=>{reportLogTab=b.dataset.logTab;renderReportLog()});
  const host=document.getElementById('reportLogList');
+ if(currentRole==='owner')mountHistoryPurge(host,t);
  host.onclick=async ev=>{
   const btn=ev.target.closest('[data-log-delete]');if(!btn)return;
   if(currentRole!=='owner'){alert(t('Owner access only.','สำหรับ Owner เท่านั้น','Owner သာ ဖျက်နိုင်ပါသည်။'));return}
