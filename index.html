@@ -6078,6 +6078,9 @@ function renderOwnerMobileTabs(){
  const moreButton=p=>{const label=p[lang]||p.en||p.id;return '<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+p.icon+'</span><span class="pdk-more-item-label">'+label+'</span></button>'};
  const grouped=new Set(moreGroups.flatMap(g=>g[1])),rest=allowed.filter(p=>!grouped.has(p.id));
  moreNav.innerHTML=moreGroups.map(([title,ids],i)=>{const items=ids.map(id=>allowed.find(p=>p.id===id)).filter(Boolean);if(i===moreGroups.length-1)items.push(...rest);return items.length?'<div class="pdk-more-group" data-no-translate>'+(title[lang]||title.en)+'</div>'+items.map(moreButton).join(''):''}).join('');
+ const subscriptionLabel=({en:'Subscriptions',th:'การสมัครสมาชิก',my:'Subscription စာရင်းသွင်းမှု'})[lang]||'Subscriptions';
+ const proLabel=({en:'Upgraded to Pro',th:'อัปเกรดเป็น Pro',my:'Pro သို့ အဆင့်မြှင့်တင်ရန်'})[lang]||'Upgraded to Pro';
+ moreNav.insertAdjacentHTML('beforeend','<div class="pdk-more-group" data-no-translate>'+subscriptionLabel+'</div><button type="button" data-action="owner-shared-pro" aria-label="Upgraded to Pro" title="Upgraded to Pro"><span class="pdk-more-item-icon" aria-hidden="true">⭐</span><span class="pdk-more-item-label">'+proLabel+'</span></button>');
  const alarmLabel=({en:'Emergency Alarm',th:'สัญญาณฉุกเฉิน',my:'အရေးပေါ် Alarm'})[lang]||'Emergency Alarm';
  const alarmButton=document.getElementById('pdkOwnerEmergencyAlarmButton');if(alarmButton){alarmButton.setAttribute('aria-label',alarmLabel);alarmButton.title=alarmLabel;const alarmText=alarmButton.querySelector('.pdk-more-item-label');if(alarmText)alarmText.textContent=alarmLabel}
 }
@@ -6098,7 +6101,7 @@ function bindOwnerMobileTabs(){
   if(more){e.preventDefault();toggleOwnerMobileMore();return}
   const b=e.target.closest('button[data-page]');if(b){e.preventDefault();go(b.dataset.page)}
  });
- moreNav?.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b){e.preventDefault();toggleOwnerMobileMore(false);go(b.dataset.page)}});
+ moreNav?.addEventListener('click',e=>{const pro=e.target.closest('button[data-action="owner-shared-pro"]');if(pro){e.preventDefault();e.stopPropagation();toggleOwnerMobileMore(false);if(typeof window.PDKOpenOwnerSharedProModal==='function')window.PDKOpenOwnerSharedProModal();else window.PDKDialog?.alert?.('Subscription manager is still loading. Please try again.','Please wait');return}const b=e.target.closest('button[data-page]');if(b){e.preventDefault();toggleOwnerMobileMore(false);go(b.dataset.page)}});
  document.getElementById('pdkOwnerMoreUtilityActions')?.addEventListener('click',e=>{const alarm=e.target.closest('button[data-action="emergency-alarm"]');if(alarm){e.preventDefault();if(currentRole==='owner'&&currentUser){toggleOwnerMobileMore(false);sendOwnerEmergencyAlarm(alarm)}return}const install=e.target.closest('button[data-action="owner-install"]');if(install){e.preventDefault();window.PDKOwnerInstall?.()}});
  document.getElementById('pdkOwnerMobileMoreClose')?.addEventListener('click',()=>toggleOwnerMobileMore(false));
  document.getElementById('pdkOwnerMobileMoreShade')?.addEventListener('click',()=>toggleOwnerMobileMore(false));
