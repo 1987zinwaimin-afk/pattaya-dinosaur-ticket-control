@@ -6078,6 +6078,9 @@ function renderOwnerMobileTabs(){
  const moreButton=p=>{const label=p[lang]||p.en||p.id;return '<button type="button" class="'+(page===p.id?'active':'')+'" data-page="'+p.id+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+p.icon+'</span><span class="pdk-more-item-label">'+label+'</span></button>'};
  const grouped=new Set(moreGroups.flatMap(g=>g[1])),rest=allowed.filter(p=>!grouped.has(p.id));
  moreNav.innerHTML=moreGroups.map(([title,ids],i)=>{const items=ids.map(id=>allowed.find(p=>p.id===id)).filter(Boolean);if(i===moreGroups.length-1)items.push(...rest);return items.length?'<div class="pdk-more-group" data-no-translate>'+(title[lang]||title.en)+'</div>'+items.map(moreButton).join(''):''}).join('');
+  const subTitle=({en:'Subscriptions',th:'การสมัครสมาชิก',my:'Subscription စာရင်း'})[lang]||'Subscriptions';
+  const proLabel=({en:'⭐ Upgraded to Pro',th:'⭐ อัปเกรดเป็น Pro',my:'⭐ Upgraded to Pro'})[lang]||'⭐ Upgraded to Pro';
+  moreNav.innerHTML+='<div class="pdk-more-group" data-no-translate>'+subTitle+'</div><button type="button" data-action="owner-shared-pro" aria-label="'+proLabel+'" title="'+proLabel+'"><span class="pdk-more-item-icon" aria-hidden="true">⭐</span><span class="pdk-more-item-label">'+proLabel+'</span></button>';
  const alarmLabel=({en:'Emergency Alarm',th:'สัญญาณฉุกเฉิน',my:'အရေးပေါ် Alarm'})[lang]||'Emergency Alarm';
  const alarmButton=document.getElementById('pdkOwnerEmergencyAlarmButton');if(alarmButton){alarmButton.setAttribute('aria-label',alarmLabel);alarmButton.title=alarmLabel;const alarmText=alarmButton.querySelector('.pdk-more-item-label');if(alarmText)alarmText.textContent=alarmLabel}
 }
@@ -6098,7 +6101,7 @@ function bindOwnerMobileTabs(){
   if(more){e.preventDefault();toggleOwnerMobileMore();return}
   const b=e.target.closest('button[data-page]');if(b){e.preventDefault();go(b.dataset.page)}
  });
- moreNav?.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b){e.preventDefault();toggleOwnerMobileMore(false);go(b.dataset.page)}});
+ moreNav?.addEventListener('click',e=>{const pro=e.target.closest('button[data-action="owner-shared-pro"]');if(pro){e.preventDefault();toggleOwnerMobileMore(false);window.PDKOpenOwnerSharedProModal?.();return}const b=e.target.closest('button[data-page]');if(b){e.preventDefault();toggleOwnerMobileMore(false);go(b.dataset.page)}});
  document.getElementById('pdkOwnerMoreUtilityActions')?.addEventListener('click',e=>{const alarm=e.target.closest('button[data-action="emergency-alarm"]');if(alarm){e.preventDefault();if(currentRole==='owner'&&currentUser){toggleOwnerMobileMore(false);sendOwnerEmergencyAlarm(alarm)}return}const install=e.target.closest('button[data-action="owner-install"]');if(install){e.preventDefault();window.PDKOwnerInstall?.()}});
  document.getElementById('pdkOwnerMobileMoreClose')?.addEventListener('click',()=>toggleOwnerMobileMore(false));
  document.getElementById('pdkOwnerMobileMoreShade')?.addEventListener('click',()=>toggleOwnerMobileMore(false));
@@ -7499,6 +7502,8 @@ function bindOwnerStaffSubscription(){
  }
  load();
 }
+window.PDKRenderStaffSubscriptionCardHtml=renderStaffSubscriptionCardHtml;
+window.PDKBindOwnerStaffSubscription=bindOwnerStaffSubscription;
 function renderSettings(){
  const root=document.getElementById('pageContent');
  if(!root)return;
@@ -7514,7 +7519,6 @@ function renderSettings(){
      '<div class="owner-settings-field"><label for="ownerSettingsTheme">Display theme</label><select id="ownerSettingsTheme" aria-label="Display theme">'+themeOptions.map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select></div></div></section>'+
     (owner?'<section class="panel owner-settings-card owner-settings-password"><div class="owner-settings-card-heading"><span class="owner-settings-icon">🔐</span><div><h3>Change Owner Login Password</h3><p>Update the password used for this Owner account</p></div></div><form id="ownerChangePasswordForm" class="owner-settings-inner" autocomplete="off"><label for="ownerCurrentPassword">Current password</label><input id="ownerCurrentPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Enter current password"><label for="ownerNewPassword">New password</label><input id="ownerNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"><label for="ownerConfirmNewPassword">Confirm new password</label><input id="ownerConfirmNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter new password again"><button type="submit" class="gold owner-settings-save" id="ownerChangePasswordSubmit">Change login password</button><p id="ownerChangePasswordStatus" class="subtle owner-settings-status" role="status" aria-live="polite"></p><p class="owner-settings-note">For security, your current password will be verified before the new password is saved. Your Owner account will remain signed in.</p></form></section>':'')+
         (owner?'<section class="owner-settings-section owner-settings-access">'+renderStaffSiteAccessCardHtml()+'</section>':'')+
-    (owner?'<section class="owner-settings-section owner-settings-subscription">'+renderStaffSubscriptionCardHtml()+'</section>':'')+
     (owner?'<section class="owner-settings-section owner-settings-event">'+renderEventLocationsSettingsHtml()+'</section>':'')+
     '<section class="panel owner-settings-card owner-settings-backup"><div class="owner-settings-card-heading"><span class="owner-settings-icon">🗃️</span><div><h3>Data Backup</h3><p>Export a copy of the current ticket records</p></div></div><button type="button" class="gold" id="ownerExportBackup">Export ticket backup (JSON)</button></section>'+
    '</div>';
@@ -11302,12 +11306,35 @@ button,[role="button"]{touch-action:manipulation}
    await loadProSettings();
   }catch(e){$('ownerStaffProStatus').textContent='Could not review Pro payment: '+(e.message||String(e))}
  }
+ function ensureOwnerModal(){
+  let modal=$('ownerSharedSubscriptionModal');if(modal)return modal;
+  modal=document.createElement('div');modal.id='ownerSharedSubscriptionModal';modal.hidden=true;
+  modal.style.cssText='position:fixed;inset:0;z-index:10080;background:rgba(2,10,24,.78);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:12px';
+  modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="ownerSharedSubscriptionTitle" style="width:min(760px,100%);max-height:calc(100dvh - 24px);overflow:auto;border:1px solid rgba(244,202,112,.55);border-radius:18px;padding:14px;background:linear-gradient(145deg,#102d48,#07182b);box-shadow:0 18px 60px #0009"><header style="display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-14px;z-index:2;margin:-14px -14px 12px;padding:12px 14px;background:#102d48;border-bottom:1px solid #ffffff20;border-radius:18px 18px 0 0"><h2 id="ownerSharedSubscriptionTitle" style="margin:0;font-size:17px;color:#ffe29a">⭐ Upgraded to Pro · Shared Staff Subscription</h2><button type="button" id="ownerSharedSubscriptionClose" aria-label="Close" style="min-width:42px;min-height:40px">✕</button></header><div id="ownerSharedSubscriptionModalBody"></div></section>';
+  document.body.appendChild(modal);
+  $('ownerSharedSubscriptionClose').addEventListener('click',()=>modal.hidden=true);
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)modal.hidden=true});
+  return modal;
+ }
+ function openOwnerSharedProModal(){
+  if(currentRole!=='owner'||!currentUser)return;
+  const modal=ensureOwnerModal(),body=$('ownerSharedSubscriptionModalBody');modal.hidden=false;
+  if(!$('ownerStaffSubscriptionPanel')){
+   const holder=document.createElement('div');
+   holder.innerHTML=window.PDKRenderStaffSubscriptionCardHtml?window.PDKRenderStaffSubscriptionCardHtml():'<section class="panel">Shared Staff Monthly Subscription is unavailable.</section>';
+   if(holder.firstElementChild)body.appendChild(holder.firstElementChild);
+   if(window.PDKBindOwnerStaffSubscription)window.PDKBindOwnerStaffSubscription();
+  }
+  injectPanel();
+ }
+ window.PDKOpenOwnerSharedProModal=openOwnerSharedProModal;
  function injectPanel(){
-  const base=$('ownerStaffSubscriptionPanel');if(!base||$('ownerStaffProSettings'))return;
+  const body=$('ownerSharedSubscriptionModalBody');if(!body||!$('ownerStaffSubscriptionPanel')||$('ownerStaffProSettings'))return;
   const section=document.createElement('section');section.id='ownerStaffProSettings';section.className='panel';
   section.style.cssText='margin:16px 0;padding:15px;border:1px solid rgba(75,211,194,.55);border-radius:16px;background:linear-gradient(135deg,rgba(12,55,67,.96),rgba(8,25,42,.96))';
   section.innerHTML='<h3 style="margin:0 0 6px">⭐ Shared Staff Pro Subscription</h3><p class="subtle">One Staff payment activates Pro for every Staff account. Monthly and Yearly prices are set by the Owner. Pro payments use the existing Shared Staff Subscription Bank QR.</p><div id="ownerStaffProStatus" class="panel" style="padding:10px;margin:10px 0">Loading Shared Pro status…</div><label for="ownerStaffProCurrency">Pro Currency / ငွေကြေး</label><select id="ownerStaffProCurrency"><option value="THB">THB – Thai Baht (฿)</option><option value="MMK">MMK – Myanmar Kyat (K)</option></select><label for="ownerStaffProMonthly">Pro Monthly · 1 month</label><input id="ownerStaffProMonthly" type="number" min="0" step="0.01" placeholder="Monthly price (0 = unavailable)"><label for="ownerStaffProYearly">Pro Yearly · 1 year</label><input id="ownerStaffProYearly" type="number" min="0" step="0.01" placeholder="Yearly price (0 = unavailable)"><button type="button" class="gold" id="ownerStaffProSave" style="width:100%;margin-top:12px">Save Pro Prices</button><p id="ownerStaffProSaveResult" class="subtle" role="status"></p><h4 style="margin:18px 0 8px">Pro Payment Requests</h4><div id="ownerStaffProPayments" class="subtle">Loading Pro payment requests…</div>';
-  base.insertAdjacentElement('afterend',section);
+  $('ownerStaffSubscriptionPanel').insertAdjacentElement('afterend',section);
   $('ownerStaffProSave').addEventListener('click',async()=>{
    const monthly=Number($('ownerStaffProMonthly').value||0),yearly=Number($('ownerStaffProYearly').value||0),currency=$('ownerStaffProCurrency').value;
    const max=currency==='MMK'?1000000000:1000000;
