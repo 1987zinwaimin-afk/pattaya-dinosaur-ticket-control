@@ -11251,6 +11251,81 @@ button,[role="button"]{touch-action:manipulation}
 #historyPurge[open]{padding-bottom:10px}
 #historyPurge[open]>summary::after{content:'▴'}
 </style>
+
+<script id="pdk-owner-shared-pro-subscription-v1">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const money=(v,c)=>((c==='MMK'?'K ':'฿')+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:c==='MMK'?0:2,maximumFractionDigits:c==='MMK'?0:2})+' '+c);
+ let loading=false;
+ async function loadProSettings(){
+  const root=$('ownerStaffProSettings');if(!root||loading)return;loading=true;
+  try{
+   const {data,error}=await sb.from('staff_pro_subscription').select('monthly_price,yearly_price,currency_code,starts_at,expires_at').eq('subscription_key','shared_staff_pro').single();
+   if(error)throw error;
+   $('ownerStaffProCurrency').value=data.currency_code==='MMK'?'MMK':'THB';
+   $('ownerStaffProMonthly').value=Number(data.monthly_price||0)||'';
+   $('ownerStaffProYearly').value=Number(data.yearly_price||0)||'';
+   const expiry=data.expires_at?new Date(data.expires_at):null;
+   $('ownerStaffProStatus').textContent=expiry&&expiry.getTime()>Date.now()?'Shared Pro active until '+expiry.toLocaleString('en-GB',{timeZone:'Asia/Bangkok'})+' Thailand time.':'Shared Pro is not active.';
+   await loadProPayments();
+  }catch(e){$('ownerStaffProStatus').textContent='Could not load Pro settings: '+(e.message||String(e))}
+  finally{loading=false}
+ }
+ async function loadProPayments(){
+  const list=$('ownerStaffProPayments');if(!list)return;
+  try{
+   const {data,error}=await sb.from('staff_pro_subscription_payments').select('id,staff_id,staff_name,plan_type,amount,currency_code,slip_data,status,submitted_at').order('submitted_at',{ascending:false}).limit(50);
+   if(error)throw error;list.replaceChildren();
+   if(!data?.length){list.textContent='No Pro payment requests yet.';return}
+   data.forEach(p=>{
+    const card=document.createElement('div');card.className='panel';card.style.cssText='padding:11px;margin:8px 0';
+    const line=document.createElement('div');line.textContent=p.staff_name+' ('+p.staff_id+') · '+p.plan_type.toUpperCase()+' · '+money(p.amount,p.currency_code)+' · '+p.status.toUpperCase()+' · '+new Date(p.submitted_at).toLocaleString();card.appendChild(line);
+    const actions=document.createElement('div');actions.className='actions';actions.style.margin='8px 0 0';
+    const slip=document.createElement('button');slip.type='button';slip.textContent='View payment slip';slip.onclick=()=>{const w=window.open();if(w){const img=w.document.createElement('img');img.src=p.slip_data;img.alt='Payment slip';img.style.cssText='max-width:100%;height:auto';w.document.body.appendChild(img)}};
+    actions.appendChild(slip);
+    if(p.status==='pending'){
+     const approve=document.createElement('button');approve.type='button';approve.className='gold';approve.textContent='Approve · '+(p.plan_type==='yearly'?'1 year':'1 month');approve.onclick=()=>reviewProPayment(p.id,true);
+     const reject=document.createElement('button');reject.type='button';reject.className='red';reject.textContent='Reject';reject.onclick=()=>reviewProPayment(p.id,false);
+     actions.append(approve,reject);
+    }
+    card.appendChild(actions);list.appendChild(card);
+   });
+  }catch(e){list.textContent='Could not load Pro payment requests: '+(e.message||String(e))}
+ }
+ async function reviewProPayment(id,approve){
+  if(!(await window.PDKDialog.confirm(approve?'Approve this Pro payment? All Staff accounts will receive shared Pro access for the selected period.':'Reject this Pro payment?',approve?'Approve Pro payment?':'Reject Pro payment?')))return;
+  try{
+   const {data,error}=await sb.rpc('staff_pro_subscription_review_payment',{p_payment_id:id,p_approve:approve,p_note:''});
+   if(error)throw error;if(!data?.success)throw new Error('The database did not confirm this review.');
+   $('ownerStaffProStatus').textContent=approve?'Payment approved. Shared Staff Pro has been activated/extended for all Staff accounts.':'Payment request rejected.';
+   await loadProSettings();
+  }catch(e){$('ownerStaffProStatus').textContent='Could not review Pro payment: '+(e.message||String(e))}
+ }
+ function injectPanel(){
+  const base=$('ownerStaffSubscriptionPanel');if(!base||$('ownerStaffProSettings'))return;
+  const section=document.createElement('section');section.id='ownerStaffProSettings';section.className='panel';
+  section.style.cssText='margin:16px 0;padding:15px;border:1px solid rgba(75,211,194,.55);border-radius:16px;background:linear-gradient(135deg,rgba(12,55,67,.96),rgba(8,25,42,.96))';
+  section.innerHTML='<h3 style="margin:0 0 6px">⭐ Shared Staff Pro Subscription</h3><p class="subtle">One Staff payment activates Pro for every Staff account. Monthly and Yearly prices are set by the Owner. Pro payments use the existing Shared Staff Subscription Bank QR.</p><div id="ownerStaffProStatus" class="panel" style="padding:10px;margin:10px 0">Loading Shared Pro status…</div><label for="ownerStaffProCurrency">Pro Currency / ငွေကြေး</label><select id="ownerStaffProCurrency"><option value="THB">THB – Thai Baht (฿)</option><option value="MMK">MMK – Myanmar Kyat (K)</option></select><label for="ownerStaffProMonthly">Pro Monthly · 1 month</label><input id="ownerStaffProMonthly" type="number" min="0" step="0.01" placeholder="Monthly price (0 = unavailable)"><label for="ownerStaffProYearly">Pro Yearly · 1 year</label><input id="ownerStaffProYearly" type="number" min="0" step="0.01" placeholder="Yearly price (0 = unavailable)"><button type="button" class="gold" id="ownerStaffProSave" style="width:100%;margin-top:12px">Save Pro Prices</button><p id="ownerStaffProSaveResult" class="subtle" role="status"></p><h4 style="margin:18px 0 8px">Pro Payment Requests</h4><div id="ownerStaffProPayments" class="subtle">Loading Pro payment requests…</div>';
+  base.insertAdjacentElement('afterend',section);
+  $('ownerStaffProSave').addEventListener('click',async()=>{
+   const monthly=Number($('ownerStaffProMonthly').value||0),yearly=Number($('ownerStaffProYearly').value||0),currency=$('ownerStaffProCurrency').value;
+   const max=currency==='MMK'?1000000000:1000000;
+   if(monthly<0||yearly<0||monthly>max||yearly>max||(!monthly&&!yearly)){ $('ownerStaffProSaveResult').textContent='Enter at least one valid price. Use 0 to disable a plan.';return}
+   const btn=$('ownerStaffProSave');btn.disabled=true;btn.textContent='Saving…';
+   try{const {data,error}=await sb.rpc('staff_pro_subscription_save_prices',{p_monthly_price:monthly,p_yearly_price:yearly,p_currency_code:currency});if(error)throw error;if(!data?.success)throw new Error('Price update was not confirmed.');$('ownerStaffProSaveResult').textContent='Pro prices saved. All Staff accounts will now see the updated prices.';await loadProSettings()}
+   catch(e){$('ownerStaffProSaveResult').textContent='Could not save Pro prices: '+(e.message||String(e))}
+   finally{btn.disabled=false;btn.textContent='Save Pro Prices'}
+  });
+  loadProSettings();
+ }
+ const mo=new MutationObserver(injectPanel);
+ mo.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',injectPanel);
+ setTimeout(injectPanel,800);
+})();
+</script>
+
 </body></html>
 
 <style id="pdk-owner-login-toast-menu-clearance-v1">
