@@ -7354,7 +7354,11 @@ window.PDKOpenPaymentSlipModal=window.PDKOpenPaymentSlipModal||function(title,sl
  overlay.addEventListener('click',event=>{if(event.target===overlay)close()});
  document.addEventListener('keydown',onKey);document.body.appendChild(overlay);
  // Paint the modal first; decode the potentially large uploaded image afterwards.
- requestAnimationFrame(async()=>{\n  if(!overlay.isConnected)return;\n  try{const slipData=typeof slipSource==='function'?await slipSource():slipSource;if(!overlay.isConnected)return;if(!slipData)throw new Error('No slip image is attached to this payment.');image.src=slipData}\n  catch(error){loading.textContent=error?.message||'Could not load this payment slip.'}\n });
+ requestAnimationFrame(async()=>{
+  if(!overlay.isConnected)return;
+  try{const slipData=typeof slipSource==='function'?await slipSource():slipSource;if(!overlay.isConnected)return;if(!slipData)throw new Error('No slip image is attached to this payment.');image.src=slipData}
+  catch(error){loading.textContent=error?.message||'Could not load this payment slip.'}
+ });
 };
 
 function renderStaffSubscriptionCardHtml(){
