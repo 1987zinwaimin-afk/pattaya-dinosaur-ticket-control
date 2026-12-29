@@ -7317,11 +7317,10 @@ function bindOwnerStaffSiteAccessControl(){
 
 
 window.PDKOpenPaymentSlipModal=window.PDKOpenPaymentSlipModal||function(title,slipData,onDelete){
- if(!slipData)return;
+ if(typeof slipData!=='function'&&typeof slipData!=='string')return;
  const overlay=document.createElement('div');overlay.className='pdk-payment-slip-overlay';
- // Paint the lightweight dialog first; never decode a potentially large base64 image
- // before the overlay is attached to the document.
- overlay.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(3,10,20,.94);display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px';
+ // Show the lightweight dialog immediately; fetch and decode the image only after paint.
+ overlay.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(3,10,20,.96);display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px';
  const card=document.createElement('section');card.style.cssText='width:min(720px,100%);margin:2vh auto;max-height:94dvh;overflow:auto;border:1px solid rgba(244,202,112,.45);border-radius:18px;background:#0b2031;box-shadow:0 12px 36px rgba(0,0,0,.35);color:#fff';
  const header=document.createElement('header');header.style.cssText='display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.12)';
  const heading=document.createElement('strong');heading.textContent=title||'Payment Slip';heading.style.cssText='font-size:15px;line-height:1.35;flex:1;min-width:0;overflow-wrap:anywhere';
@@ -7350,13 +7349,26 @@ window.PDKOpenPaymentSlipModal=window.PDKOpenPaymentSlipModal||function(title,sl
  }
  footer.appendChild(closeFooter);
  card.append(header,imageWrap,footer);overlay.appendChild(card);
- function close(){document.removeEventListener('keydown',onKey);overlay.remove()}
+ let closed=false;
+ function close(){closed=true;document.removeEventListener('keydown',onKey);overlay.remove()}
  function onKey(event){if(event.key==='Escape')close()}
  closeBtn.addEventListener('click',close);closeFooter.addEventListener('click',close);
  overlay.addEventListener('click',event=>{if(event.target===overlay)close()});
  document.body.appendChild(overlay);document.addEventListener('keydown',onKey);
- // Defer image decoding until after the browser has painted the popup and its controls.
- requestAnimationFrame(()=>{setTimeout(()=>{image.src=slipData},30)});
+ // Fetch asynchronously after the dialog has painted, then assign the returned image data.
+ requestAnimationFrame(()=>{setTimeout(async()=>{
+  if(closed)return;
+  try{
+   const result=typeof slipData==='function'?await slipData():slipData;
+   if(closed)return;
+   if(!result){messageLoad.textContent='No payment slip image was found for this payment.';return}
+   image.src=result;
+  }catch(error){
+   if(closed)return;
+   messageLoad.textContent='Could not load payment slip: '+(error?.message||String(error));
+   messageLoad.style.color='#ffb5ad';
+  }
+ },30)});
 };
 
 function renderStaffSubscriptionCardHtml(){
