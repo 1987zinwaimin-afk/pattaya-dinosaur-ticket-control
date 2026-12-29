@@ -100,7 +100,7 @@ begin
     'yearly_price',p_yearly_price,'currency_code',v_currency);
 end;
 $$;
-revoke all on function public.staff_pro_subscription_save_prices(numeric,numeric,text) from public;
+revoke all on function public.staff_pro_subscription_save_prices(numeric,numeric,text) from public, anon;
 grant execute on function public.staff_pro_subscription_save_prices(numeric,numeric,text) to authenticated;
 
 create or replace function public.staff_pro_subscription_review_payment(
@@ -154,5 +154,5 @@ begin
     'expires_at',case when p_approve then v_expiry else null end);
 end;
 $$;
-revoke all on function public.staff_pro_subscription_review_payment(uuid,boolean,text) from public;
+revoke all on function public.staff_pro_subscription_review_payment(uuid,boolean,text) from public, anon;
 grant execute on function public.staff_pro_subscription_review_payment(uuid,boolean,text) to authenticated;
