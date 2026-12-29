@@ -7316,18 +7316,21 @@ function bindOwnerStaffSiteAccessControl(){
 }
 
 
-window.PDKOpenPaymentSlipModal=window.PDKOpenPaymentSlipModal||function(title,slipData,onDelete){
- if(!slipData){return}
+window.PDKOpenPaymentSlipModal=function(title,slipSource,onDelete){
+ if(!slipSource){return}
  const overlay=document.createElement('div');overlay.className='pdk-payment-slip-overlay';
- overlay.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(3,10,20,.82);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:14px';
- const card=document.createElement('section');card.style.cssText='width:min(720px,100%);max-height:94dvh;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(244,202,112,.45);border-radius:18px;background:linear-gradient(145deg,#102d43,#071827);box-shadow:0 24px 80px rgba(0,0,0,.55);color:#fff';
+ overlay.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(3,10,20,.92);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto; -webkit-overflow-scrolling:touch';
+ const card=document.createElement('section');card.style.cssText='width:min(720px,100%);max-height:94dvh;overflow:auto;border:1px solid rgba(244,202,112,.45);border-radius:18px;background:#0b2235;box-shadow:0 16px 44px rgba(0,0,0,.4);color:#fff';
  const header=document.createElement('header');header.style.cssText='display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.12)';
  const heading=document.createElement('strong');heading.textContent=title||'Payment Slip';heading.style.cssText='font-size:15px;line-height:1.35;flex:1;min-width:0;overflow-wrap:anywhere';
  const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.textContent='✕';closeBtn.setAttribute('aria-label','Close payment slip');closeBtn.style.cssText='width:40px;height:40px;min-width:40px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer';
  header.append(heading,closeBtn);
- const imageWrap=document.createElement('div');imageWrap.style.cssText='padding:12px;overflow:auto;display:flex;align-items:center;justify-content:center;min-height:120px';
- const image=document.createElement('img');image.src=slipData;image.alt='Payment slip image';image.style.cssText='display:block;max-width:100%;max-height:calc(94dvh - 150px);height:auto;object-fit:contain;border-radius:10px;background:#fff';
- imageWrap.appendChild(image);
+ const imageWrap=document.createElement('div');imageWrap.style.cssText='padding:12px;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;gap:12px';
+ const loading=document.createElement('div');loading.setAttribute('role','status');loading.textContent='Loading payment slip…';loading.style.cssText='padding:28px 12px;color:#f4ca70;font-size:14px;text-align:center';
+ const image=document.createElement('img');image.alt='Payment slip image';image.decoding='async';image.loading='eager';image.style.cssText='display:none;max-width:100%;max-height:calc(94dvh - 190px);height:auto;object-fit:contain;border-radius:10px;background:#fff';
+ image.addEventListener('load',()=>{loading.remove();image.style.display='block'});
+ image.addEventListener('error',()=>{loading.textContent='Could not display this slip image. Please close and try again.';image.remove()});
+ imageWrap.append(loading,image);
  const footer=document.createElement('footer');footer.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid rgba(255,255,255,.12)';
  const message=document.createElement('span');message.style.cssText='font-size:12px;color:#ffb5ad;flex:1;min-width:100px';
  const closeFooter=document.createElement('button');closeFooter.type='button';closeFooter.textContent='Close';closeFooter.style.cssText='min-height:42px;padding:0 16px;border:1px solid rgba(255,255,255,.2);border-radius:11px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;cursor:pointer';
@@ -7350,6 +7353,12 @@ window.PDKOpenPaymentSlipModal=window.PDKOpenPaymentSlipModal||function(title,sl
  closeBtn.addEventListener('click',close);closeFooter.addEventListener('click',close);
  overlay.addEventListener('click',event=>{if(event.target===overlay)close()});
  document.addEventListener('keydown',onKey);document.body.appendChild(overlay);
+ // Paint the modal first; decode the potentially large uploaded image afterwards.
+ requestAnimationFrame(async()=>{
+  if(!overlay.isConnected)return;
+  try{const slipData=typeof slipSource==='function'?await slipSource():slipSource;if(!overlay.isConnected)return;if(!slipData)throw new Error('No slip image is attached to this payment.');image.src=slipData}
+  catch(error){loading.textContent=error?.message||'Could not load this payment slip.'}
+ });
 };
 
 function renderStaffSubscriptionCardHtml(){
@@ -7509,7 +7518,7 @@ function bindOwnerStaffSubscription(){
  });
  async function loadPayments(){
   try{
-   const {data,error}=await sb.from('staff_subscription_payments').select('id,staff_id,staff_name,amount,currency_code,slip_data,slip_deleted_at,status,submitted_at').order('submitted_at',{ascending:false}).limit(40);
+   const {data,error}=await sb.from('staff_subscription_payments').select('id,staff_id,staff_name,amount,currency_code,slip_deleted_at,status,submitted_at').order('submitted_at',{ascending:false}).limit(40);
    if(error)throw error;
    list.innerHTML='';
    if(!data?.length){list.textContent='No payment requests yet.';return}
@@ -7517,8 +7526,8 @@ function bindOwnerStaffSubscription(){
     const card=document.createElement('div');card.className='panel';card.style.cssText='padding:12px;margin:8px 0';
     const info=document.createElement('div');const paymentCurrency=payment.currency_code==='MMK'?'MMK':'THB';const paymentSymbol=paymentCurrency==='MMK'?'K ':'฿';const paymentDigits=paymentCurrency==='MMK'?0:2;info.textContent=payment.staff_name+' ('+payment.staff_id+') · '+paymentSymbol+Number(payment.amount).toLocaleString('en-US',{minimumFractionDigits:paymentDigits,maximumFractionDigits:paymentDigits})+' '+paymentCurrency+' · '+payment.status.toUpperCase()+' · '+new Date(payment.submitted_at).toLocaleString();card.appendChild(info);
     const actions=document.createElement('div');actions.className='actions';actions.style.margin='8px 0 0';
-    if(payment.slip_data&&!payment.slip_deleted_at){
-     const slip=document.createElement('button');slip.type='button';slip.textContent='View payment slip';slip.onclick=()=>window.PDKOpenPaymentSlipModal('Staff payment slip · '+payment.staff_name,payment.slip_data,async()=>{const {data,error}=await sb.rpc('staff_subscription_delete_payment_slip',{p_payment_id:payment.id});if(error)throw error;if(!data?.success)throw new Error('The database did not confirm slip deletion.');await loadPayments();return true});
+    if(!payment.slip_deleted_at){
+     const slip=document.createElement('button');slip.type='button';slip.textContent='View payment slip';slip.onclick=()=>window.PDKOpenPaymentSlipModal('Staff payment slip · '+payment.staff_name,async()=>{const {data,error}=await sb.from('staff_subscription_payments').select('slip_data').eq('id',payment.id).maybeSingle();if(error)throw error;return data?.slip_data||null},async()=>{const {data,error}=await sb.rpc('staff_subscription_delete_payment_slip',{p_payment_id:payment.id});if(error)throw error;if(!data?.success)throw new Error('The database did not confirm slip deletion.');await loadPayments();return true});
      actions.appendChild(slip);
     }else{const removed=document.createElement('span');removed.textContent='Slip deleted';removed.style.cssText='font-size:12px;color:#ffb5ad;padding:8px 4px';actions.appendChild(removed);}
     if(payment.status==='pending'){
@@ -11318,15 +11327,15 @@ button,[role="button"]{touch-action:manipulation}
  async function loadProPayments(){
   const list=$('ownerStaffProPayments');if(!list)return;
   try{
-   const {data,error}=await sb.from('staff_pro_subscription_payments').select('id,staff_id,staff_name,plan_type,amount,currency_code,slip_data,slip_deleted_at,status,submitted_at').order('submitted_at',{ascending:false}).limit(50);
+   const {data,error}=await sb.from('staff_pro_subscription_payments').select('id,staff_id,staff_name,plan_type,amount,currency_code,slip_deleted_at,status,submitted_at').order('submitted_at',{ascending:false}).limit(50);
    if(error)throw error;list.replaceChildren();
    if(!data?.length){list.textContent='No Pro payment requests yet.';return}
    data.forEach(p=>{
     const card=document.createElement('div');card.className='panel';card.style.cssText='padding:11px;margin:8px 0';
     const line=document.createElement('div');line.textContent=p.staff_name+' ('+p.staff_id+') · '+p.plan_type.toUpperCase()+' · '+money(p.amount,p.currency_code)+' · '+p.status.toUpperCase()+' · '+new Date(p.submitted_at).toLocaleString();card.appendChild(line);
     const actions=document.createElement('div');actions.className='actions';actions.style.margin='8px 0 0';
-    if(p.slip_data&&!p.slip_deleted_at){
-     const slip=document.createElement('button');slip.type='button';slip.textContent='View payment slip';slip.onclick=()=>window.PDKOpenPaymentSlipModal('Pro payment slip · '+p.staff_name,p.slip_data,async()=>{const {data,error}=await sb.rpc('staff_pro_subscription_delete_payment_slip',{p_payment_id:p.id});if(error)throw error;if(!data?.success)throw new Error('The database did not confirm slip deletion.');await loadProPayments();return true});
+    if(!p.slip_deleted_at){
+     const slip=document.createElement('button');slip.type='button';slip.textContent='View payment slip';slip.onclick=()=>window.PDKOpenPaymentSlipModal('Pro payment slip · '+p.staff_name,async()=>{const {data,error}=await sb.from('staff_pro_subscription_payments').select('slip_data').eq('id',p.id).maybeSingle();if(error)throw error;return data?.slip_data||null},async()=>{const {data,error}=await sb.rpc('staff_pro_subscription_delete_payment_slip',{p_payment_id:p.id});if(error)throw error;if(!data?.success)throw new Error('The database did not confirm slip deletion.');await loadProPayments();return true});
      actions.appendChild(slip);
     }else{const removed=document.createElement('span');removed.textContent='Slip deleted';removed.style.cssText='font-size:12px;color:#ffb5ad;padding:8px 4px';actions.appendChild(removed);}
     if(p.status==='pending'){
@@ -11379,8 +11388,8 @@ button,[role="button"]{touch-action:manipulation}
   if($('pdkOwnerSharedProModal'))return;
   const overlay=document.createElement('div');
   overlay.id='pdkOwnerSharedProModal';
-  overlay.style.cssText='position:fixed;inset:0;z-index:10080;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(2,9,18,.78);backdrop-filter:blur(7px)';
-  overlay.innerHTML='<style>#pdkOwnerSharedProModal .pdk-pro-modal-card{padding:10px!important}#pdkOwnerSharedProModal #ownerStaffSubscriptionPanel,#pdkOwnerSharedProModal #ownerStaffProSettings{padding:10px!important;margin:8px 0!important;border-radius:12px!important}#pdkOwnerSharedProModal h3{font-size:16px!important;margin:0 0 4px!important}#pdkOwnerSharedProModal h4{font-size:13px!important;margin:10px 0 5px!important}#pdkOwnerSharedProModal p.subtle{font-size:12px;line-height:1.4;margin:4px 0 8px!important}#pdkOwnerSharedProModal label{display:block;font-size:12px;margin:7px 0 3px!important}#pdkOwnerSharedProModal input:not([type=file]),#pdkOwnerSharedProModal select{min-height:38px!important;padding:7px 9px!important;margin:2px 0 5px!important;font-size:14px!important}#pdkOwnerSharedProModal button{min-height:38px;padding:7px 10px!important;font-size:13px!important}#pdkOwnerSharedProModal #ownerStaffSubscriptionStatus,#pdkOwnerSharedProModal #ownerStaffProStatus{padding:8px!important;margin:6px 0!important;font-size:12px}#pdkOwnerSharedProModal .owner-subscription-manual-dates{padding:8px!important;margin:6px 0!important}#pdkOwnerSharedProModal .owner-subscription-date-inputs{gap:8px!important}#pdkOwnerSharedProModal #ownerStaffProPayments,#pdkOwnerSharedProModal #ownerStaffSubscriptionPayments{font-size:12px}#pdkOwnerSharedProModal .owner-subscription-period-grid{gap:6px!important}</style><section role="dialog" aria-modal="true" aria-labelledby="pdkOwnerSharedProModalTitle" class="pdk-pro-modal-card" style="position:relative;width:min(760px,100%);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:14px;border:1px solid rgba(244,202,112,.48);border-radius:18px;background:linear-gradient(145deg,#102b43,#071827);box-shadow:0 20px 70px #0009;color:#f5f7fa"><header style="position:sticky;top:-14px;z-index:2;display:flex;align-items:center;gap:12px;justify-content:space-between;margin:-14px -14px 12px;padding:13px 14px;background:#102b43;border-bottom:1px solid #315573;border-radius:18px 18px 0 0"><h2 id="pdkOwnerSharedProModalTitle" style="margin:0;font-size:18px">⭐ Upgraded to Pro</h2><button type="button" data-pro-modal-close aria-label="Close" style="width:40px;height:40px;flex:0 0 40px;border:1px solid #60788e;border-radius:12px;background:#19364e;color:#fff;font-size:24px">×</button></header><p class="subtle" style="margin:0 0 12px">Manage the shared Staff monthly subscription, payment QR, payment requests, Pro monthly/yearly prices and annual discount in one place.</p><div id="ownerSharedProManagerContent">'+renderStaffSubscriptionCardHtml()+'</div></section>';
+  overlay.style.cssText='position:fixed;inset:0;z-index:1000000;display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(16px + env(safe-area-inset-bottom));background:rgba(2,9,18,.88)';
+  overlay.innerHTML='<style>#pdkOwnerSharedProModal{z-index:1000000!important;contain:layout paint}#pdkOwnerSharedProModal .pdk-pro-modal-card{display:block!important;box-sizing:border-box;width:min(760px,100%);max-height:none!important;min-height:0;overflow:visible!important;margin:0 auto;padding:10px!important}#pdkOwnerSharedProModal .pdk-pro-modal-card>header{position:relative!important;top:auto!important;margin:-10px -10px 12px!important;padding:12px!important;border-radius:16px 16px 0 0}#pdkOwnerSharedProModal .pdk-pro-modal-footer{position:relative!important;bottom:auto!important;z-index:auto!important;margin:14px -10px -10px!important;padding:10px!important;background:#102b43;border-top:1px solid #315573;border-radius:0 0 14px 14px}#pdkOwnerSharedProModal .pdk-pro-modal-back{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px!important;border:1px solid rgba(244,202,112,.75)!important;border-radius:12px!important;background:#e4b65c!important;color:#17283a!important;font-size:15px!important;font-weight:850!important;box-shadow:none!important}#pdkOwnerSharedProModal .pdk-pro-modal-back:active{transform:scale(.99)}#pdkOwnerSharedProModal #ownerStaffSubscriptionPanel,#pdkOwnerSharedProModal #ownerStaffProSettings{padding:10px!important;margin:8px 0!important;border-radius:12px!important}#pdkOwnerSharedProModal h3{font-size:16px!important;margin:0 0 4px!important}#pdkOwnerSharedProModal h4{font-size:13px!important;margin:10px 0 5px!important}#pdkOwnerSharedProModal p.subtle{font-size:12px;line-height:1.4;margin:4px 0 8px!important}#pdkOwnerSharedProModal label{display:block;font-size:12px;margin:7px 0 3px!important}#pdkOwnerSharedProModal input:not([type=file]),#pdkOwnerSharedProModal select{min-height:38px!important;padding:7px 9px!important;margin:2px 0 5px!important;font-size:14px!important}#pdkOwnerSharedProModal button{min-height:38px;padding:7px 10px!important;font-size:13px!important}#pdkOwnerSharedProModal #ownerStaffSubscriptionStatus,#pdkOwnerSharedProModal #ownerStaffProStatus{padding:8px!important;margin:6px 0!important;font-size:12px}#pdkOwnerSharedProModal .owner-subscription-manual-dates{padding:8px!important;margin:6px 0!important}#pdkOwnerSharedProModal .owner-subscription-date-inputs{gap:8px!important}#pdkOwnerSharedProModal #ownerStaffProPayments,#pdkOwnerSharedProModal #ownerStaffSubscriptionPayments{font-size:12px}#pdkOwnerSharedProModal .owner-subscription-period-grid{gap:6px!important}</style><section role="dialog" aria-modal="true" aria-labelledby="pdkOwnerSharedProModalTitle" class="pdk-pro-modal-card" style="position:relative;border:1px solid rgba(244,202,112,.48);border-radius:18px;background:#102b43;box-shadow:0 12px 36px rgba(0,0,0,.35);color:#f5f7fa"><header style="display:flex;align-items:center;gap:12px;justify-content:space-between;margin:-10px -10px 12px;padding:13px 14px;background:#102b43;border-bottom:1px solid #315573;border-radius:18px 18px 0 0"><h2 id="pdkOwnerSharedProModalTitle" style="margin:0;font-size:18px">⭐ Upgraded to Pro</h2><button type="button" data-pro-modal-close aria-label="Close" style="width:42px;height:42px;flex:0 0 42px;border:1px solid #60788e;border-radius:12px;background:#19364e;color:#fff;font-size:24px">×</button></header><p class="subtle" style="margin:0 0 12px">Manage the shared Staff monthly subscription, payment QR, payment requests, Pro monthly/yearly prices and annual discount in one place.</p><div id="ownerSharedProManagerContent">'+renderStaffSubscriptionCardHtml()+'</div><footer class="pdk-pro-modal-footer"><button type="button" data-pro-modal-close class="pdk-pro-modal-back">← Close / Back</button></footer></section>';
   document.body.appendChild(overlay);
   bindOwnerStaffSubscription();
   injectPanel();
