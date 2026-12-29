@@ -8590,7 +8590,10 @@ async function renderReportLog(){
   const queries=tab==='report'
    ?[sb.from('report_activity').select('id,created_at,user_name,staff_id,role,action,report_title,period_label').gte('created_at',start).lt('created_at',end).order('created_at',{ascending:false}).limit(500)]
    :tab==='ticket'
-    ?[sb.from('tickets').select('department,name,quantity,updated_by,updated_at').eq('is_archived',false).gte('updated_at',start).lt('updated_at',end).order('updated_at',{ascending:false}).limit(500),
+    ?[reportLogDate<new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'})
+       /* past days: tickets are reset at midnight, so read the saved daily figures */
+       ?sb.from('ticket_daily_sales').select('department,name:ticket_name,quantity,updated_by:entered_by,updated_at:entered_at').eq('business_date',reportLogDate).gt('quantity',0).order('entered_at',{ascending:false}).limit(500)
+       :sb.from('tickets').select('department,name,quantity,updated_by,updated_at').eq('is_archived',false).gte('updated_at',start).lt('updated_at',end).order('updated_at',{ascending:false}).limit(500),
       sb.from('profiles').select('id,display_name,personal_name,staff_id,role'),
       sb.from('ticket_manual_sales').select('id,business_date,department,ticket_name,quantity,created_by,created_at').eq('business_date',reportLogDate).order('created_at',{ascending:false}).limit(500)]
     :[sb.from('daily_duty_roster_activity').select('id,roster_date,action,changed_by,changed_at').eq('roster_date',reportLogDate).order('changed_at',{ascending:false}).limit(500),
@@ -8618,7 +8621,7 @@ async function renderReportLog(){
   const num=v=>Number(v||0).toLocaleString('en-US');
   const sum=rows=>rows.reduce((n,r)=>n+Number(r.quantity),0);
   const when=v=>new Date(v).toLocaleDateString('en-GB',{timeZone:'Asia/Bangkok',day:'numeric',month:'short'})+' · '+time(v);
-  const row=(r,name,at,note,deleteId)=>{const w=who(r.updated_by||r.created_by);return '<li class="pdk-te-row"><div class="pdk-te-info"><div class="pdk-te-name">'+esc(name)+'</div><div class="pdk-te-who">👤 '+esc(w.name)+' <span>'+w.meta+'</span></div><div class="pdk-te-time">🕒 '+when(at)+(note||'')+'</div>'+(deleteId?'<button type="button" data-log-delete="manual" data-log-id="'+esc(deleteId)+'" style="margin-top:6px;padding:4px 9px;border:1px solid #d65b65;color:#ff8790;background:transparent;border-radius:8px;font-size:11px">🗑 '+t('Delete','ลบ','ဖျက်ရန်')+'</button>':'')+'</div><div class="pdk-te-qty"><b>'+num(r.quantity)+'</b><small>'+t('tickets','ใบ','စောင်')+'</small></div></li>'};
+  const row=(r,name,at,note,deleteId)=>{const id=r.updated_by||r.created_by;const w=id?who(id):{name:t('Name not recorded','ไม่ได้บันทึกชื่อ','နာမည် မသိမ်းထားပါ'),meta:''};return '<li class="pdk-te-row"><div class="pdk-te-info"><div class="pdk-te-name">'+esc(name)+'</div><div class="pdk-te-who">👤 '+esc(w.name)+' <span>'+w.meta+'</span></div><div class="pdk-te-time">'+(at?'🕒 '+when(at):'📅 '+esc(day(reportLogDate+'T12:00:00+07:00')))+(note||'')+'</div>'+(deleteId?'<button type="button" data-log-delete="manual" data-log-id="'+esc(deleteId)+'" style="margin-top:6px;padding:4px 9px;border:1px solid #d65b65;color:#ff8790;background:transparent;border-radius:8px;font-size:11px">🗑 '+t('Delete','ลบ','ဖျက်ရန်')+'</button>':'')+'</div><div class="pdk-te-qty"><b>'+num(r.quantity)+'</b><small>'+t('tickets','ใบ','စောင်')+'</small></div></li>'};
   const departments=DEPTS.map(d=>d.id);current.concat(missed).forEach(r=>{if(!departments.includes(r.department))departments.push(r.department)});
   let html='';
   departments.forEach(id=>{
