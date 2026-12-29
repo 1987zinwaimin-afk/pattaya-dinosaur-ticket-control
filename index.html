@@ -11266,6 +11266,8 @@ button,[role="button"]{touch-action:manipulation}
    $('ownerStaffProCurrency').value=data.currency_code==='MMK'?'MMK':'THB';
    $('ownerStaffProMonthly').value=Number(data.monthly_price||0)||'';
    $('ownerStaffProYearly').value=Number(data.yearly_price||0)||'';
+   const annualBase=Number(data.monthly_price||0)*12;
+   $('ownerStaffProYearlyDiscount').value=annualBase>0?Math.max(0,Math.min(100,(1-Number(data.yearly_price||0)/annualBase)*100)).toFixed(2):'0';
    const expiry=data.expires_at?new Date(data.expires_at):null;
    $('ownerStaffProStatus').textContent=expiry&&expiry.getTime()>Date.now()?'Shared Pro active until '+expiry.toLocaleString('en-GB',{timeZone:'Asia/Bangkok'})+' Thailand time.':'Shared Pro is not active.';
    await loadProPayments();
@@ -11306,12 +11308,22 @@ button,[role="button"]{touch-action:manipulation}
   const base=$('ownerStaffSubscriptionPanel');if(!base||$('ownerStaffProSettings'))return;
   const section=document.createElement('section');section.id='ownerStaffProSettings';section.className='panel';
   section.style.cssText='margin:16px 0;padding:15px;border:1px solid rgba(75,211,194,.55);border-radius:16px;background:linear-gradient(135deg,rgba(12,55,67,.96),rgba(8,25,42,.96))';
-  section.innerHTML='<h3 style="margin:0 0 6px">⭐ Shared Staff Pro Subscription</h3><p class="subtle">One Staff payment activates Pro for every Staff account. Monthly and Yearly prices are set by the Owner. Pro payments use the existing Shared Staff Subscription Bank QR.</p><div id="ownerStaffProStatus" class="panel" style="padding:10px;margin:10px 0">Loading Shared Pro status…</div><label for="ownerStaffProCurrency">Pro Currency / ငွေကြေး</label><select id="ownerStaffProCurrency"><option value="THB">THB – Thai Baht (฿)</option><option value="MMK">MMK – Myanmar Kyat (K)</option></select><label for="ownerStaffProMonthly">Pro Monthly · 1 month</label><input id="ownerStaffProMonthly" type="number" min="0" step="0.01" placeholder="Monthly price (0 = unavailable)"><label for="ownerStaffProYearly">Pro Yearly · 1 year</label><input id="ownerStaffProYearly" type="number" min="0" step="0.01" placeholder="Yearly price (0 = unavailable)"><button type="button" class="gold" id="ownerStaffProSave" style="width:100%;margin-top:12px">Save Pro Prices</button><p id="ownerStaffProSaveResult" class="subtle" role="status"></p><h4 style="margin:18px 0 8px">Pro Payment Requests</h4><div id="ownerStaffProPayments" class="subtle">Loading Pro payment requests…</div>';
+  section.innerHTML='<h3 style="margin:0 0 6px">⭐ Shared Staff Pro Subscription</h3><p class="subtle">One Staff payment activates Pro for every Staff account. Monthly and Yearly prices are set by the Owner. Pro payments use the existing Shared Staff Subscription Bank QR.</p><div id="ownerStaffProStatus" class="panel" style="padding:10px;margin:10px 0">Loading Shared Pro status…</div><label for="ownerStaffProCurrency">Pro Currency / ငွေကြေး</label><select id="ownerStaffProCurrency"><option value="THB">THB – Thai Baht (฿)</option><option value="MMK">MMK – Myanmar Kyat (K)</option></select><label for="ownerStaffProMonthly">Pro Monthly · 1 month</label><input id="ownerStaffProMonthly" type="number" min="0" step="0.01" placeholder="Monthly price (0 = unavailable)"><label for="ownerStaffProYearlyDiscount">Pro Yearly Discount · Annual discount (%)</label><input id="ownerStaffProYearlyDiscount" type="number" min="0" max="100" step="0.5" value="0" placeholder="Discount percentage"><p id="ownerStaffProYearlyCalculation" class="subtle" style="margin:5px 0 8px">Set the yearly discount percentage. The 1-year price is calculated from 12 monthly payments.</p><label for="ownerStaffProYearly">Pro Yearly · 1 year (calculated)</label><input id="ownerStaffProYearly" type="number" min="0" step="0.01" placeholder="Calculated yearly price" readonly><button type="button" class="gold" id="ownerStaffProSave" style="width:100%;margin-top:12px">Save Pro Prices</button><p id="ownerStaffProSaveResult" class="subtle" role="status"></p><h4 style="margin:18px 0 8px">Pro Payment Requests</h4><div id="ownerStaffProPayments" class="subtle">Loading Pro payment requests…</div>';
   base.insertAdjacentElement('afterend',section);
+  const updateYearlyPreview=()=>{
+   const monthly=Number($('ownerStaffProMonthly').value||0),discount=Number($('ownerStaffProYearlyDiscount').value||0),currency=$('ownerStaffProCurrency').value;
+   if(!Number.isFinite(discount)||discount<0||discount>100){$('ownerStaffProYearlyCalculation').textContent='Discount must be between 0% and 100%.';return}
+   const base=monthly*12,yearly=Math.round(base*(1-discount/100)*100)/100;
+   $('ownerStaffProYearly').value=yearly||'';
+   $('ownerStaffProYearlyCalculation').textContent='12-month total: '+money(base,currency)+' · Discount: '+discount.toFixed(2)+'% · Yearly price: '+money(yearly,currency)+' · You save: '+money(base-yearly,currency);
+  };
+  $('ownerStaffProMonthly').addEventListener('input',updateYearlyPreview);
+  $('ownerStaffProYearlyDiscount').addEventListener('input',updateYearlyPreview);
+  $('ownerStaffProCurrency').addEventListener('change',updateYearlyPreview);
   $('ownerStaffProSave').addEventListener('click',async()=>{
-   const monthly=Number($('ownerStaffProMonthly').value||0),yearly=Number($('ownerStaffProYearly').value||0),currency=$('ownerStaffProCurrency').value;
+   const monthly=Number($('ownerStaffProMonthly').value||0),discount=Number($('ownerStaffProYearlyDiscount').value||0),yearly=Math.round(monthly*12*(1-discount/100)*100)/100,currency=$('ownerStaffProCurrency').value;
    const max=currency==='MMK'?1000000000:1000000;
-   if(monthly<0||yearly<0||monthly>max||yearly>max||(!monthly&&!yearly)){ $('ownerStaffProSaveResult').textContent='Enter at least one valid price. Use 0 to disable a plan.';return}
+   if(monthly<0||yearly<0||monthly>max||yearly>max||discount<0||discount>100||!Number.isFinite(discount)||(!monthly&&!yearly)){ $('ownerStaffProSaveResult').textContent='Enter at least one valid price. Use 0 to disable a plan.';return}
    const btn=$('ownerStaffProSave');btn.disabled=true;btn.textContent='Saving…';
    try{const {data,error}=await sb.rpc('staff_pro_subscription_save_prices',{p_monthly_price:monthly,p_yearly_price:yearly,p_currency_code:currency});if(error)throw error;if(!data?.success)throw new Error('Price update was not confirmed.');$('ownerStaffProSaveResult').textContent='Pro prices saved. All Staff accounts will now see the updated prices.';await loadProSettings()}
    catch(e){$('ownerStaffProSaveResult').textContent='Could not save Pro prices: '+(e.message||String(e))}
