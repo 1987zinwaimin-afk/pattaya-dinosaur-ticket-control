@@ -49,38 +49,6 @@
     children.flat().forEach(c=>{if(c!==null&&c!==undefined&&c!==false)node.append(c)});
     return node;
   };
-  /* Patch the existing roster DOM instead of replacing the whole panel.
-     This keeps the screen stable when Owner/Staff save or receive a live update. */
-  function patchNode(current,next){
-    if(!current||!next||current.nodeType!==next.nodeType||
-      (current.nodeType===1&&current.tagName!==next.tagName)){
-      if(current&&current.parentNode)current.parentNode.replaceChild(next,current);
-      return next;
-    }
-    if(current.nodeType===3||current.nodeType===8){
-      if(current.nodeValue!==next.nodeValue)current.nodeValue=next.nodeValue;
-      return current;
-    }
-    const wanted=new Set(Array.from(next.attributes).map(a=>a.name));
-    Array.from(current.attributes).forEach(a=>{if(!wanted.has(a.name))current.removeAttribute(a.name)});
-    Array.from(next.attributes).forEach(a=>{if(current.getAttribute(a.name)!==a.value)current.setAttribute(a.name,a.value)});
-    ['onclick','onchange','oninput','onkeydown','onkeyup'].forEach(k=>{if(current[k]!==next[k])current[k]=next[k]||null});
-    if('value' in next&&current.value!==next.value)current.value=next.value;
-    if('checked' in next&&current.checked!==next.checked)current.checked=next.checked;
-    if('disabled' in next&&current.disabled!==next.disabled)current.disabled=next.disabled;
-    const oldChildren=Array.from(current.childNodes),newChildren=Array.from(next.childNodes);
-    for(let i=0;i<newChildren.length;i++){
-      if(!oldChildren[i])current.appendChild(newChildren[i]);
-      else patchNode(oldChildren[i],newChildren[i]);
-    }
-    while(current.childNodes.length>newChildren.length)current.removeChild(current.lastChild);
-    return current;
-  }
-  function renderPanel(panel){
-    const current=root.firstElementChild;
-    if(current)patchNode(current,panel);
-    else root.replaceChildren(panel);
-  }
   const layout=()=>{const s=read(LAYOUT_KEY);return s&&Array.isArray(s.posts)&&Array.isArray(s.breaks)?s:JSON.parse(JSON.stringify(DEFAULT_LAYOUT))};
   const day=d=>{const s=read(DAY_KEY+d);return {slots:(s&&s.slots)||{},off:(s&&s.off)||[],teams:(s&&Array.isArray(s.teams))?s.teams:[]}};
   const OUTSIDE='ทีมงานอีเวนต์นอกสถานที่';
@@ -352,7 +320,7 @@ body.theme-light .pdk-ro-card>h3>button{color:#80520b}
       dept.onchange=()=>{const next=layout();next.department=dept.value.trim()||DEFAULT_LAYOUT.department;saveLayout(next)};
       const when=el('input',{type:'date',value:date});
       when.onchange=()=>{date=when.value||today();loadCloudDay(date).then(draw).catch(error=>{cloudError=error.message||'Cloud sync failed';draw()})};
-      renderPanel(el('section',{class:'panel','data-no-translate':''},
+      root.replaceChildren(el('section',{class:'panel','data-no-translate':''},
         el('div',{class:'section-title'},el('h2',{},'📋 สรุปตำแหน่งประจำวัน',sub('နေ့စဉ် တာဝန်နေရာ အနှစ်ချုပ်')),el('button',{type:'button',class:editing?'gold':'blue','data-roster-edit':'',onclick:()=>{editing=!editing;draw()}},editing?t('✓ Done','✓ เสร็จ','✓ ပြီးပြီ'):t('✏️ Edit','✏️ แก้ไข','✏️ ပြင်ရန်'))),
         el('div',{class:'pdk-ro-top'},el('label',{},'ฝ่าย',sub('ဌာန'),dept,sub(BURMESE[l.department])),el('label',{},'วันที่',sub('ရက်စွဲ'),when)),
         el('div',{class:'pdk-ro-days'},[[today(),t('Today','วันนี้','ဒီနေ့'),'today'],[tomorrow(),t('Tomorrow','พรุ่งนี้','မနက်ဖြန်'),'tomorrow']].map(([d,label,key])=>el('button',{type:'button',class:date===d?'gold':'blue','aria-pressed':String(date===d),'data-roster-day':key,onclick:()=>{date=d;loadCloudDay(date).then(draw).catch(error=>{cloudError=error.message||'Cloud sync failed';draw()})}},label+' · '+shownDate(d).slice(0,5)))),
