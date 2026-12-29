@@ -7316,7 +7316,7 @@ function bindOwnerStaffSiteAccessControl(){
 }
 
 
-window.PDKOpenPaymentSlipModal=window.PDKOpenPaymentSlipModal||function(title,slipSource,onDelete){
+window.PDKOpenPaymentSlipModal=function(title,slipSource,onDelete){
  if(!slipSource){return}
  const overlay=document.createElement('div');overlay.className='pdk-payment-slip-overlay';
  overlay.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(3,10,20,.92);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto; -webkit-overflow-scrolling:touch';
