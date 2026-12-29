@@ -5619,7 +5619,7 @@ function showEventStaffActivityNotice(row,loggedIn){
  toast.style.display='flex';
  clearTimeout(window.eventStaffLoginToastTimer);
  window.eventStaffLoginToastTimer=setTimeout(()=>{toast.style.display='none'},7000);
- if('Notification'in window&&Notification.permission==='granted'&&(document.visibilityState!=='visible'||getStaffNotifyPrefs().background==='both')){
+ if('Notification'in window&&Notification.permission==='granted'&&document.visibilityState!=='visible'){
   try{new Notification('Event Staff '+(loggedIn?'Login':'Logout'),{body:message,icon:'/notification-logo.svg',badge:'/notification-logo.svg',tag:'event-staff-'+(loggedIn?'login':'logout')+'-'+(id||name)+'-'+String(when)})}catch(e){}
  }
 }
