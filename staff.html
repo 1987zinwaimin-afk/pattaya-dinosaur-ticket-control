@@ -6403,7 +6403,7 @@ function renderAboutPage(){
  const lang=typeof currentLang!=='undefined'&&copy[currentLang]?currentLang:'my',c=copy[lang];
  const escText=v=>String(v).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 const card=(emoji,title,body)=>'<section class="panel" style="padding:14px"><h3 style="margin:0 0 5px;color:var(--gold)">'+emoji+' '+escText(title)+'</h3><div class="subtle" style="line-height:1.7">'+escText(body)+'</div></section>';
- root.innerHTML='<section class="panel" style="padding:16px"><div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:56px;height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:center"><img src="/file_000000006da082119bbf212e4f6fad52.png" alt="Pattaya Dinosaur Kingdom Logo" style="width:100%;height:100%;object-fit:contain"></div><div><div class="subtle" style="font-size:11px;letter-spacing:.08em">PATTAYA DINOSAUR KINGDOM</div><h2 style="margin:2px 0;color:var(--gold);font-size:clamp(19px,4vw,25px)">'+escText(c.title)+'</h2></div></div><p style="line-height:1.8;margin:8px 0 18px">'+escText(c.intro)+'</p><div style="display:grid;gap:10px">'+card('🎯',c.purpose,c.purposeText)+'<section class="panel" style="padding:14px"><h3 style="margin:0 0 8px;color:var(--gold)">🧰 '+escText(c.features)+'</h3><div style="display:grid;gap:8px">'+c.items.map((x,i)=>'<div style="display:flex;gap:10px;padding:9px;border:1px solid var(--line);border-radius:12px"><b style="color:var(--gold)">'+String(i+1).padStart(2,'0')+'</b><div><b>'+escText(x[0])+'</b><div class="subtle" style="line-height:1.6">'+escText(x[1])+'</div></div></div>').join('')+'</div></section>'+card('✅',c.guide,c.guideText)+card('💬',c.help,c.helpText)+'</div><p class="subtle" style="text-align:center;margin:18px 0 2px">🦕 '+escText(c.footer)+'</p></section>';
+ root.innerHTML='<section class="panel" style="padding:16px"><div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div style="width:56px;height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:center"><img src="/file_000000006da082119bbf212e4f6fad52.png" alt="Pattaya Dinosaur Kingdom Logo" style="width:100%;height:100%;object-fit:contain"></div><div><div class="subtle" style="font-size:11px;letter-spacing:.08em">PATTAYA DINOSAUR KINGDOM</div><h2 style="margin:2px 0;color:var(--gold);font-size:clamp(19px,4vw,25px)">'+escText(c.title)+'</h2></div></div><p style="line-height:1.8;margin:8px 0 18px">'+escText(c.intro)+'</p><div style="display:grid;gap:10px">'+card('🎯',c.purpose,c.purposeText)+'<section class="panel" style="padding:14px"><h3 style="margin:0 0 8px;color:var(--gold)">🧰 '+escText(c.features)+'</h3><div style="display:grid;gap:8px">'+c.items.map((x,i)=>'<div style="display:flex;gap:10px;padding:9px;border:1px solid var(--line);border-radius:12px"><b style="color:var(--gold);flex:0 0 auto;white-space:nowrap">'+String(i+1).padStart(2,'0')+'</b><div><b>'+escText(x[0])+'</b><div class="subtle" style="line-height:1.6">'+escText(x[1])+'</div></div></div>').join('')+'</div></section>'+card('✅',c.guide,c.guideText)+card('💬',c.help,c.helpText)+'</div><p class="subtle" style="text-align:center;margin:18px 0 2px">🦕 '+escText(c.footer)+'</p></section>';
 }
 function renderStaffDashboard(visible){queueMicrotask(()=>pdkShowTodayTasks().catch(e=>console.warn('Today tasks unavailable',e)));
  if(currentRole==='staff'&&currentUser&&!staffEventTicketsPermissionLoaded){
@@ -8180,14 +8180,14 @@ input:focus,select:focus{border-color:#55d6ff!important;box-shadow:0 0 0 3px rgb
   const source=$('nav'),moreNav=$('pdkStaffMobileMoreNav');
   const navButtons=[...(source?.querySelectorAll('button[data-page]')||[])].filter(b=>!primaryIds.includes(b.dataset.page));
   const moreGroups=[
-   [{en:'Daily Operations',th:'งานประจำวัน',my:'နေ့စဉ်လုပ်ငန်း'},['roster','train','customer-visits','customervisits','event']],
-   [{en:'Reports & Records',th:'รายงานและบันทึก',my:'အစီရင်ခံစာနှင့် မှတ်တမ်း'},['monthly','reportlog','eventhistory','archive']],
-   [{en:'My Account & Help',th:'บัญชีของฉันและช่วยเหลือ',my:'မိမိအကောင့်နှင့် အကူအညီ'},['myprofile','about','chat','settings']]
+   [{en:'Daily work',th:'งานประจำวัน',my:'နေ့စဉ်အလုပ်'},['dashboard','roster','event','train','chat','customervisits']],
+   [{en:'Pay & records',th:'เงินเดือนและบันทึก',my:'လစာနှင့် မှတ်တမ်း'},['payroll','monthly','reportlog','eventhistory','archive']],
+   [{en:'My account',th:'บัญชีของฉัน',my:'ကျွန်ုပ်၏အကောင့်'},['myprofile','settings','dinotips','about']]
   ];
-  const makeMoreButton=b=>{const id=b.dataset.page,p=(PAGES||[]).find(x=>x.id===id),label=b.textContent.trim().replace(/^\\S+\\s/,'')||id;return '<button type="button" data-page="'+id+'" class="'+(page===id?'active':'')+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+(p?.icon||pageIcons[id]||'◈')+'</span><span class="pdk-more-item-label">'+label+'</span></button>'};
+  const makeMoreButton=b=>{const id=b.dataset.page,p=(PAGES||[]).find(x=>x.id===id),text=b.textContent.trim(),icon=p?.icon||pageIcons[id]||'',label=(icon&&text.startsWith(icon)?text.slice(icon.length):text).replace(/^[^\p{L}\p{N}]+/u,'').trim()||id;return '<button type="button" data-page="'+id+'" class="'+(page===id?'active':'')+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+(p?.icon||pageIcons[id]||'◈')+'</span><span class="pdk-more-item-label">'+label+'</span></button>'};
   const grouped=new Set(moreGroups.flatMap(g=>g[1]));
   const rest=navButtons.filter(b=>!grouped.has(b.dataset.page));
-  moreNav.innerHTML=moreGroups.map(([heading,ids])=>{const items=ids.map(id=>navButtons.find(b=>b.dataset.page===id)).filter(Boolean);return items.length?'<div class="pdk-more-group" data-no-translate>'+((heading[lang]||heading.en))+'</div>'+items.map(makeMoreButton).join(''):''}).join('')+(rest.length?'<div class="pdk-more-group" data-no-translate>'+({en:'Other Tools',th:'เครื่องมืออื่น ๆ',my:'အခြားလုပ်ဆောင်ချက်များ'}[lang]||'Other Tools')+'</div>'+rest.map(makeMoreButton).join(''):'');
+  moreNav.innerHTML=moreGroups.map(([heading,ids])=>{const items=ids.map(id=>navButtons.find(b=>b.dataset.page===id)).filter(Boolean);return items.length?'<div class="pdk-more-group" data-no-translate>'+((heading[lang]||heading.en))+'</div>'+items.map((b,i)=>i===items.length-1&&items.length%2?makeMoreButton(b).replace('<button ','<button data-wide '):makeMoreButton(b)).join(''):''}).join('')+(rest.length?'<div class="pdk-more-group" data-no-translate>'+({en:'Other Tools',th:'เครื่องมืออื่น ๆ',my:'အခြားလုပ်ဆောင်ချက်များ'}[lang]||'Other Tools')+'</div>'+rest.map(makeMoreButton).join(''):'');
   const sideProfile=$('sidebarProfileCard'),mobileProfile=$('pdkStaffMobileProfileCard');
   if(sideProfile&&mobileProfile)mobileProfile.innerHTML=sideProfile.innerHTML;
   $('pdkStaffMobileAlarm').textContent='🚨 '+tx('emergency');
@@ -9131,6 +9131,12 @@ button,[role="button"]{touch-action:manipulation}
 </script>
 <script src="/alarm-center.js?v=20261228-2" defer></script>
 <script src="/dino-meet-greet-tips.js?v=20261228-2"></script>
+<style id="pdk-staff-ui-tidy-20261229">
+#pdkStaffMobileMoreNav button[data-wide]{grid-column:1/-1!important}
+#pdkStaffMobileTabs button>span:last-child{display:block;max-width:100%;white-space:normal;text-align:center;line-height:1.1;overflow-wrap:normal}
+.staff-status-item strong{white-space:nowrap}
+.staff-status-item{flex-wrap:wrap}
+</style>
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
