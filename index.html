@@ -7317,11 +7317,10 @@ function bindOwnerStaffSiteAccessControl(){
 
 
 window.PDKOpenPaymentSlipModal=window.PDKOpenPaymentSlipModal||function(title,slipData,onDelete){
- if(!slipData)return;
+ if(typeof slipData!=='function'&&typeof slipData!=='string')return;
  const overlay=document.createElement('div');overlay.className='pdk-payment-slip-overlay';
- // Paint the lightweight dialog first; never decode a potentially large base64 image
- // before the overlay is attached to the document.
- overlay.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(3,10,20,.94);display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px';
+ // Show the lightweight dialog immediately; fetch and decode the image only after paint.
+ overlay.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(3,10,20,.96);display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px';
  const card=document.createElement('section');card.style.cssText='width:min(720px,100%);margin:2vh auto;max-height:94dvh;overflow:auto;border:1px solid rgba(244,202,112,.45);border-radius:18px;background:#0b2031;box-shadow:0 12px 36px rgba(0,0,0,.35);color:#fff';
  const header=document.createElement('header');header.style.cssText='display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.12)';
  const heading=document.createElement('strong');heading.textContent=title||'Payment Slip';heading.style.cssText='font-size:15px;line-height:1.35;flex:1;min-width:0;overflow-wrap:anywhere';
@@ -7350,13 +7349,26 @@ window.PDKOpenPaymentSlipModal=window.PDKOpenPaymentSlipModal||function(title,sl
  }
  footer.appendChild(closeFooter);
  card.append(header,imageWrap,footer);overlay.appendChild(card);
- function close(){document.removeEventListener('keydown',onKey);overlay.remove()}
+ let closed=false;
+ function close(){closed=true;document.removeEventListener('keydown',onKey);overlay.remove()}
  function onKey(event){if(event.key==='Escape')close()}
  closeBtn.addEventListener('click',close);closeFooter.addEventListener('click',close);
  overlay.addEventListener('click',event=>{if(event.target===overlay)close()});
  document.body.appendChild(overlay);document.addEventListener('keydown',onKey);
- // Defer image decoding until after the browser has painted the popup and its controls.
- requestAnimationFrame(()=>{setTimeout(()=>{image.src=slipData},30)});
+ // Fetch asynchronously after the dialog has painted, then assign the returned image data.
+ requestAnimationFrame(()=>{setTimeout(async()=>{
+  if(closed)return;
+  try{
+   const result=typeof slipData==='function'?await slipData():slipData;
+   if(closed)return;
+   if(!result){messageLoad.textContent='No payment slip image was found for this payment.';return}
+   image.src=result;
+  }catch(error){
+   if(closed)return;
+   messageLoad.textContent='Could not load payment slip: '+(error?.message||String(error));
+   messageLoad.style.color='#ffb5ad';
+  }
+ },30)});
 };
 
 function renderStaffSubscriptionCardHtml(){
@@ -11328,12 +11340,24 @@ button,[role="button"]{touch-action:manipulation}
    const {data,error}=await sb.from('staff_pro_subscription_payments').select('id,staff_id,staff_name,plan_type,amount,currency_code,slip_deleted_at,status,submitted_at').order('submitted_at',{ascending:false}).limit(50);
    if(error)throw error;list.replaceChildren();
    if(!data?.length){list.textContent='No Pro payment requests yet.';return}
-   data.forEach(p=>{
+   const slipCache=window.__pdkProSlipCache||(window.__pdkProSlipCache=new Map());
+   const getSlip=async(id)=>{
+    if(slipCache.has(id))return slipCache.get(id);
+    const task=sb.from('staff_pro_subscription_payments').select('slip_data').eq('id',id).maybeSingle()
+     .then(({data,error})=>{if(error)throw error;return data?.slip_data||null})
+     .catch(error=>{slipCache.delete(id);throw error});
+    slipCache.set(id,task);return task;
+   };
+   data.forEach((p,index)=>{
     const card=document.createElement('div');card.className='panel';card.style.cssText='padding:11px;margin:8px 0';
     const line=document.createElement('div');line.textContent=p.staff_name+' ('+p.staff_id+') · '+p.plan_type.toUpperCase()+' · '+money(p.amount,p.currency_code)+' · '+p.status.toUpperCase()+' · '+new Date(p.submitted_at).toLocaleString();card.appendChild(line);
     const actions=document.createElement('div');actions.className='actions';actions.style.margin='8px 0 0';
     if(!p.slip_deleted_at){
-     const slip=document.createElement('button');slip.type='button';slip.textContent='View payment slip';slip.onclick=()=>window.PDKOpenPaymentSlipModal('Pro payment slip · '+p.staff_name,async()=>{const {data,error}=await sb.from('staff_pro_subscription_payments').select('slip_data').eq('id',p.id).maybeSingle();if(error)throw error;return data?.slip_data||null},async()=>{const {data,error}=await sb.rpc('staff_pro_subscription_delete_payment_slip',{p_payment_id:p.id});if(error)throw error;if(!data?.success)throw new Error('The database did not confirm slip deletion.');await loadProPayments();return true});
+     const slip=document.createElement('button');slip.type='button';slip.textContent='View payment slip';
+     const preload=()=>{getSlip(p.id).catch(error=>console.warn('Pro slip prefetch failed:',error))};
+     slip.addEventListener('pointerdown',preload,{passive:true});
+     slip.addEventListener('touchstart',preload,{passive:true});
+     slip.onclick=()=>window.PDKOpenPaymentSlipModal('Pro payment slip · '+p.staff_name,()=>getSlip(p.id),async()=>{const {data,error}=await sb.rpc('staff_pro_subscription_delete_payment_slip',{p_payment_id:p.id});if(error)throw error;if(!data?.success)throw new Error('The database did not confirm slip deletion.');slipCache.delete(p.id);await loadProPayments();return true});
      actions.appendChild(slip);
     }else{const removed=document.createElement('span');removed.textContent='Slip deleted';removed.style.cssText='font-size:12px;color:#ffb5ad;padding:8px 4px';actions.appendChild(removed);}
     if(p.status==='pending'){
@@ -11343,6 +11367,11 @@ button,[role="button"]{touch-action:manipulation}
     }
     card.appendChild(actions);list.appendChild(card);
    });
+   // Warm the five newest slips in the background so the common case opens without waiting.
+   const newest=data.filter(p=>!p.slip_deleted_at).slice(0,5);
+   let cursor=0;
+   const warmWorker=async()=>{while(cursor<newest.length){const p=newest[cursor++];try{await getSlip(p.id)}catch(error){console.warn('Pro slip warm-up failed:',error)}}};
+   void Promise.all([warmWorker(),warmWorker()]);
   }catch(e){list.textContent='Could not load Pro payment requests: '+(e.message||String(e))}
  }
  async function reviewProPayment(id,approve){
