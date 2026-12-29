@@ -152,7 +152,14 @@ body.theme-light .pdk-ro-card>h3>button{color:#80520b}
             try{
               const latest=await activeDb.from('daily_duty_roster_settings').select('layout,names').eq('id','global').maybeSingle();
               if(latest.error)throw latest.error;
-              if(latest.data){localStorage.setItem(LAYOUT_KEY,JSON.stringify(latest.data.layout));localStorage.setItem(NAMES_KEY,JSON.stringify(latest.data.names));if(root.isConnected&&root.dataset.uiPage==='roster')draw()}
+              if(latest.data){
+                const nextLayout=JSON.stringify(latest.data.layout),nextNames=JSON.stringify(latest.data.names);
+                const changed=localStorage.getItem(LAYOUT_KEY)!==nextLayout||localStorage.getItem(NAMES_KEY)!==nextNames;
+                if(changed){
+                  localStorage.setItem(LAYOUT_KEY,nextLayout);localStorage.setItem(NAMES_KEY,nextNames);
+                  if(root.isConnected&&root.dataset.uiPage==='roster')draw();
+                }
+              }
             }catch(error){console.warn('Could not refresh shared duty roster settings:',error)}
           })
           .on('postgres_changes',{event:'*',schema:'public',table:'daily_duty_roster_days'},async(payload)=>{
@@ -161,8 +168,12 @@ body.theme-light .pdk-ro-card>h3>button{color:#80520b}
             try{
               const latest=await activeDb.from('daily_duty_roster_days').select('roster_data').eq('roster_date',date).maybeSingle();
               if(latest.error)throw latest.error;
-              if(latest.data)localStorage.setItem(DAY_KEY+date,JSON.stringify(latest.data.roster_data));
-              else localStorage.removeItem(DAY_KEY+date);
+              const storageKey=DAY_KEY+date;
+              const nextData=latest.data?JSON.stringify(latest.data.roster_data):null;
+              const currentData=localStorage.getItem(storageKey);
+              if(nextData===currentData)return;
+              if(nextData!==null)localStorage.setItem(storageKey,nextData);
+              else localStorage.removeItem(storageKey);
               if(root.isConnected&&root.dataset.uiPage==='roster')draw();
             }catch(error){console.warn('Could not refresh shared duty roster day:',error)}
           }).subscribe();
