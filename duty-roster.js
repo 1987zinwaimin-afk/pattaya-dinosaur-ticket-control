@@ -285,11 +285,21 @@ body.theme-light .pdk-ro-card>h3>button{color:#80520b}
       catch(e){await ctx.prompt(t('Copy this text','คัดลอกข้อความนี้','ဒီစာကို ကူးပါ'),text(date))}
     }
     async function copyPrevious(){
-      let keys=[];try{keys=Object.keys(localStorage).filter(k=>k.startsWith(DAY_KEY)&&k.slice(DAY_KEY.length)<date).sort()}catch(e){}
-      if(!keys.length){alert(t('No earlier roster on this phone.','ไม่มีตารางก่อนหน้า','ဒီဖုန်းမှာ အရင်ဇယား မရှိသေးပါ။'));return}
-      const from=keys[keys.length-1].slice(DAY_KEY.length);
+      let from='',previous=null;
+      if(activeDb&&cloudReady){
+        try{
+          const result=await activeDb.from('daily_duty_roster_days').select('roster_date,roster_data').lt('roster_date',date).order('roster_date',{ascending:false}).limit(1).maybeSingle();
+          if(result.error)throw result.error;
+          if(result.data){from=result.data.roster_date;previous=result.data.roster_data}
+        }catch(error){console.warn('Could not load the previous shared duty roster:',error)}
+      }
+      if(!previous){
+        let keys=[];try{keys=Object.keys(localStorage).filter(k=>k.startsWith(DAY_KEY)&&k.slice(DAY_KEY.length)<date).sort()}catch(e){}
+        if(keys.length){from=keys[keys.length-1].slice(DAY_KEY.length);previous=read(DAY_KEY+from)}
+      }
+      if(!previous){alert(t('No earlier roster is available.','ไม่มีตารางก่อนหน้า','အရင်တာဝန်ဇယား မရှိသေးပါ။'));return}
       if(!(await ctx.confirm(t('Replace this day with the roster of ','แทนที่ด้วยตารางวันที่ ','ဒီနေ့ဇယားကို အောက်ပါရက်ဇယားနဲ့ အစားထိုးမလား: ')+shownDate(from))))return;
-      save(day(from));draw();
+      save(previous);draw();
     }
 
     function draw(){
