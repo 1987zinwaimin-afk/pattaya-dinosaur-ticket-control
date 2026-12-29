@@ -8561,8 +8561,8 @@ let reportLogSeq=0,reportLogTab='report',reportLogDate=new Intl.DateTimeFormat('
 function mountHistoryPurge(host,t){
  const [y,m]=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}).split('-').map(Number);
  const last=(m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0'));
- const box=document.createElement('div');box.id='historyPurge';box.style.cssText='margin-top:16px;padding:12px;border:1px solid #d65b65;border-radius:12px';
- box.innerHTML='<b>🗑 '+t('Delete a past month','ลบประวัติของเดือนก่อน','လဟောင်း မှတ်တမ်း ဖျက်ရန်')+'</b><p class="subtle" style="margin:4px 0 8px">'+t('Deletes report, roster and entry-name history. Sales figures stay.','ลบประวัติรายงาน ตารางเวร และชื่อผู้กรอก ยอดขายยังอยู่','Report၊ Roster မှတ်တမ်းနဲ့ ထည့်သူနာမည်ကို ဖျက်ပါမယ်။ ရောင်းအားစာရင်း ကျန်ပါမယ်။')+'</p><input type="month" id="purgeMonth" max="'+last+'" value="'+last+'" style="width:100%"><button type="button" id="purgeRun" style="width:100%;min-height:44px;margin-top:8px;border:1px solid #d65b65;border-radius:10px;background:transparent;color:#ff8790;font-weight:800">'+t('Delete permanently','ลบถาวร','အပြီးဖျက်မယ်')+'</button><p class="subtle" id="purgeMsg" role="status"></p>';
+ const box=document.createElement('details');box.id='historyPurge';
+ box.innerHTML='<summary>🗑 '+t('Delete a past month','ลบประวัติของเดือนก่อน','လဟောင်း မှတ်တမ်း ဖျက်ရန်')+'</summary><p class="subtle" style="margin:4px 0 8px">'+t('Deletes report, roster and entry-name history. Sales figures stay.','ลบประวัติรายงาน ตารางเวร และชื่อผู้กรอก ยอดขายยังอยู่','Report၊ Roster မှတ်တမ်းနဲ့ ထည့်သူနာမည်ကို ဖျက်ပါမယ်။ ရောင်းအားစာရင်း ကျန်ပါမယ်။')+'</p><input type="month" id="purgeMonth" max="'+last+'" value="'+last+'" style="width:100%"><button type="button" id="purgeRun" style="width:100%;min-height:44px;margin-top:8px;border:1px solid #d65b65;border-radius:10px;background:transparent;color:#ff8790;font-weight:800">'+t('Delete permanently','ลบถาวร','အပြီးဖျက်မယ်')+'</button><p class="subtle" id="purgeMsg" role="status"></p>';
  host.after(box);
  const run=box.querySelector('#purgeRun'),msg=box.querySelector('#purgeMsg');
  run.onclick=async()=>{
@@ -8581,8 +8581,8 @@ function mountHistoryPurge(host,t){
 async function renderReportLog(){
  const root=document.getElementById('pageContent');if(!root)return;root.dataset.uiPage='reportlog';
  const seq=++reportLogSeq,t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en,tab=reportLogTab;
- const tabButton=(id,label)=>'<button type="button" class="'+(tab===id?'gold':'blue')+'" data-log-tab="'+id+'" aria-pressed="'+(tab===id)+'" style="min-height:44px;width:100%">'+label+'</button>';
- root.innerHTML='<section class="panel" data-no-translate><div class="section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2>🧾 '+t('Activity History','ประวัติการทำงาน','မှတ်တမ်း')+'</h2><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:5px;margin:0;font-size:11px;color:var(--muted)">📅 '+t('Date','วันที่','ရက်စွဲ')+'<input type="date" id="reportLogDate" value="'+reportLogDate+'" style="width:auto;min-width:132px;min-height:36px;padding:5px 7px;font-size:12px"></label><button type="button" class="blue" id="reportLogRefresh">↻ '+t('Refresh','รีเฟรช','ပြန်ဖတ်')+'</button></div></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0">'+tabButton('report','📤 Report')+tabButton('ticket','🎫 '+t('Ticket entry','ผู้กรอกตั๋ว','လက်မှတ်ထည့်သူ'))+tabButton('roster','📋 '+t('Duty Roster','ตารางเวร','တာဝန်စာရင်း'))+'</div><p class="subtle">'+(tab==='report'?t('Who saved or shared a report on the selected date.','ใครบันทึกหรือแชร์รายงานในวันที่เลือก','ရွေးထားသောရက်တွင် Report ကို Save / Share လုပ်သူများ။'):tab==='ticket'?t('Ticket updates and missed sales on the selected date. 👤 = who saved it.','การแก้ไขตั๋วและยอดขายย้อนหลังในวันที่เลือก 👤 = ผู้บันทึก','ရွေးထားသောရက်၏ လက်မှတ်ပြင်ဆင်မှုနှင့် နောက်မှထည့်သောအရောင်း။ 👤 = ထည့်သွင်းသူ'):t('Who created or updated the shared Daily Duty Roster.','ใครสร้างหรือแก้ไขตารางเวรร่วมกัน','Shared Daily Duty Roster ကို ဘယ်သူဖန်တီး/ပြင်ဆင်ခဲ့သည်'))+'</p><div id="reportLogList">'+t('Loading…','กำลังโหลด…','ဖတ်နေသည်…')+'</div></section>';
+ const tabButton=(id,label)=>'<button type="button" class="'+(tab===id?'gold':'blue')+'" data-log-tab="'+id+'" aria-pressed="'+(tab===id)+'" ><span aria-hidden="true">'+label.slice(0,label.indexOf(' '))+'</span><span>'+label.slice(label.indexOf(' ')+1)+'</span></button>';
+ root.innerHTML='<section class="panel pdk-log" data-no-translate><h2>🧾 '+t('Activity History','ประวัติการทำงาน','မှတ်တမ်း')+'</h2><div class="pdk-log-date"><input type="date" id="reportLogDate" aria-label="'+t('Date','วันที่','ရက်စွဲ')+'" value="'+reportLogDate+'"><button type="button" class="blue" id="reportLogRefresh" aria-label="'+t('Refresh','รีเฟรช','ပြန်ဖတ်')+'">↻</button></div><div class="pdk-log-tabs">'+tabButton('report','📤 Report')+tabButton('ticket','🎫 '+t('Ticket entry','ผู้กรอกตั๋ว','လက်မှတ်ထည့်သူ'))+tabButton('roster','📋 '+t('Duty Roster','ตารางเวร','တာဝန်စာရင်း'))+'</div><p class="subtle">'+(tab==='report'?t('Who saved or shared a report on the selected date.','ใครบันทึกหรือแชร์รายงานในวันที่เลือก','ရွေးထားသောရက်တွင် Report ကို Save / Share လုပ်သူများ။'):tab==='ticket'?t('Ticket updates and missed sales on the selected date. 👤 = who saved it.','การแก้ไขตั๋วและยอดขายย้อนหลังในวันที่เลือก 👤 = ผู้บันทึก','ရွေးထားသောရက်၏ လက်မှတ်ပြင်ဆင်မှုနှင့် နောက်မှထည့်သောအရောင်း။ 👤 = ထည့်သွင်းသူ'):t('Who created or updated the shared Daily Duty Roster.','ใครสร้างหรือแก้ไขตารางเวรร่วมกัน','Shared Daily Duty Roster ကို ဘယ်သူဖန်တီး/ပြင်ဆင်ခဲ့သည်'))+'</p><div id="reportLogList">'+t('Loading…','กำลังโหลด…','ဖတ်နေသည်…')+'</div></section>';
  document.getElementById('reportLogRefresh').onclick=()=>renderReportLog();
  const dateInput=document.getElementById('reportLogDate');dateInput.onchange=()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(dateInput.value)){reportLogDate=dateInput.value;renderReportLog()}};
  root.querySelectorAll('[data-log-tab]').forEach(b=>b.onclick=()=>{reportLogTab=b.dataset.logTab;renderReportLog()});
@@ -11235,6 +11235,21 @@ button,[role="button"]{touch-action:manipulation}
 <style id="pdk-owner-ui-tidy-20261229">
 #normalStaffActivityActions,#eventStaffActivityActions{flex-direction:column!important;align-items:stretch!important}
 #normalStaffActivityActions>button,#eventStaffActivityActions>button{width:100%!important;max-width:none!important;overflow-wrap:normal!important;word-break:normal!important}
+</style>
+<style id="pdk-history-compact-20261229">
+.pdk-log h2{margin:0 0 10px}
+.pdk-log .pdk-log-date{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px}
+.pdk-log .pdk-log-date>*{margin:0!important;height:44px;min-height:44px!important;width:100%}
+.pdk-log .pdk-log-date>button{padding:0!important;font-size:18px}
+.pdk-log .pdk-log-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.pdk-log .pdk-log-tabs>button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:54px;min-height:54px!important;width:100%;margin:0!important;padding:4px 2px!important;font-size:12px;line-height:1.2;text-align:center}
+.pdk-log>p.subtle{margin:0 0 8px;font-size:12px}
+#historyPurge{margin-top:14px;border:1px solid rgba(214,91,101,.55);border-radius:12px;padding:0 12px}
+#historyPurge>summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:#ff8790;list-style:none}
+#historyPurge>summary::-webkit-details-marker{display:none}
+#historyPurge>summary::after{content:'▾';margin-left:auto}
+#historyPurge[open]{padding-bottom:10px}
+#historyPurge[open]>summary::after{content:'▴'}
 </style>
 </body></html>
 
