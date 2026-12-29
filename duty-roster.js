@@ -14,9 +14,29 @@
   const burmese=item=>item.my||BURMESE[item.name]||'';
   const sub=my=>my?el('span',{class:'pdk-ro-my',lang:'my'},my):null;
   const read=key=>{try{return JSON.parse(localStorage.getItem(key))}catch(e){return null}};
-  const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}};
+  const write=(key,value)=>{
+    try{
+      localStorage.setItem(key,JSON.stringify(value));
+      if(activeDb&&cloudReady){
+        let request=null;
+        if(key===LAYOUT_KEY||key===NAMES_KEY){
+          request=activeDb.from('daily_duty_roster_settings').upsert({
+            id:'global',layout:read(LAYOUT_KEY)||JSON.parse(JSON.stringify(DEFAULT_LAYOUT)),
+            names:nameList(),updated_by:cloudUserId,updated_at:new Date().toISOString()
+          },{onConflict:'id'});
+        }else if(key.startsWith(DAY_KEY)){
+          request=activeDb.from('daily_duty_roster_days').upsert({
+            roster_date:key.slice(DAY_KEY.length),roster_data:value,
+            updated_by:cloudUserId,updated_at:new Date().toISOString()
+          },{onConflict:'roster_date'});
+        }
+        if(request)request.then(({error})=>{if(error){cloudError=error.message||'Cloud save failed';console.warn('Daily Duty Roster cloud save failed:',error)}}).catch(error=>{cloudError=error.message||'Cloud save failed';console.warn('Daily Duty Roster cloud save failed:',error)});
+      }
+      return true;
+    }catch(e){return false}
+  };
   const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
-  let date='', editing=false;
+  let date='', editing=false, activeDb=null, cloudUserId=null, cloudReady=false, cloudError='', cloudChannel=null;
   const FOLD_KEY='pdk-roster-collapsed';
   const folded=()=>{const s=read(FOLD_KEY);return Array.isArray(s)?s:[]};
   const nameList=()=>{const s=read(NAMES_KEY);return Array.isArray(s)?s:DEFAULT_NAMES.map(n=>({...n}))};
@@ -90,6 +110,65 @@ body.theme-light .pdk-ro-card>h3>button{color:#80520b}
     root.dataset.uiPage='roster';
 
     function save(value){if(!write(DAY_KEY+date,value))alert(t('Could not save on this phone.','บันทึกในเครื่องไม่ได้','ဖုန်းထဲ သိမ်းလို့မရပါ။'))}
+    async function loadCloudDay(dayDate){
+      if(!activeDb||!cloudReady)return;
+      const {data,error}=await activeDb.from('daily_duty_roster_days').select('roster_data').eq('roster_date',dayDate).maybeSingle();
+      if(error)throw error;
+      if(data&&data.roster_data)localStorage.setItem(DAY_KEY+dayDate,JSON.stringify(data.roster_data));
+      else{
+        const local=read(DAY_KEY+dayDate);
+        if(local){
+          const saved=await activeDb.from('daily_duty_roster_days').upsert({roster_date:dayDate,roster_data:local,updated_by:cloudUserId},{onConflict:'roster_date',ignoreDuplicates:true});
+          if(saved.error)throw saved.error;
+          const latest=await activeDb.from('daily_duty_roster_days').select('roster_data').eq('roster_date',dayDate).maybeSingle();
+          if(latest.error)throw latest.error;
+          if(latest.data&&latest.data.roster_data)localStorage.setItem(DAY_KEY+dayDate,JSON.stringify(latest.data.roster_data));
+        }
+      }
+    }
+    async function connectSharedRoster(){
+      activeDb=ctx.sb;
+      if(!activeDb||!activeDb.auth)throw new Error('Shared database connection is unavailable');
+      const auth=await activeDb.auth.getUser();
+      cloudUserId=auth&&auth.data&&auth.data.user?auth.data.user.id:null;
+      if(!cloudUserId)throw new Error('Please sign in again to sync the duty roster');
+      const settings=await activeDb.from('daily_duty_roster_settings').select('layout,names').eq('id','global').maybeSingle();
+      if(settings.error)throw settings.error;
+      if(settings.data){
+        localStorage.setItem(LAYOUT_KEY,JSON.stringify(settings.data.layout));
+        localStorage.setItem(NAMES_KEY,JSON.stringify(settings.data.names));
+      }else{
+        const seeded=await activeDb.from('daily_duty_roster_settings').upsert({id:'global',layout:layout(),names:nameList(),updated_by:cloudUserId},{onConflict:'id',ignoreDuplicates:true});
+        if(seeded.error)throw seeded.error;
+        const latest=await activeDb.from('daily_duty_roster_settings').select('layout,names').eq('id','global').maybeSingle();
+        if(latest.error)throw latest.error;
+        if(latest.data){localStorage.setItem(LAYOUT_KEY,JSON.stringify(latest.data.layout));localStorage.setItem(NAMES_KEY,JSON.stringify(latest.data.names))}
+      }
+      cloudReady=true;
+      await loadCloudDay(date);
+      if(!cloudChannel){
+        cloudChannel=activeDb.channel('pdk-shared-daily-duty-roster')
+          .on('postgres_changes',{event:'*',schema:'public',table:'daily_duty_roster_settings'},async()=>{
+            try{
+              const latest=await activeDb.from('daily_duty_roster_settings').select('layout,names').eq('id','global').maybeSingle();
+              if(latest.error)throw latest.error;
+              if(latest.data){localStorage.setItem(LAYOUT_KEY,JSON.stringify(latest.data.layout));localStorage.setItem(NAMES_KEY,JSON.stringify(latest.data.names));if(root.isConnected&&root.dataset.uiPage==='roster')draw()}
+            }catch(error){console.warn('Could not refresh shared duty roster settings:',error)}
+          })
+          .on('postgres_changes',{event:'*',schema:'public',table:'daily_duty_roster_days'},async(payload)=>{
+            const changedDate=(payload.new&&payload.new.roster_date)||(payload.old&&payload.old.roster_date);
+            if(changedDate!==date)return;
+            try{
+              const latest=await activeDb.from('daily_duty_roster_days').select('roster_data').eq('roster_date',date).maybeSingle();
+              if(latest.error)throw latest.error;
+              if(latest.data)localStorage.setItem(DAY_KEY+date,JSON.stringify(latest.data.roster_data));
+              else localStorage.removeItem(DAY_KEY+date);
+              if(root.isConnected&&root.dataset.uiPage==='roster')draw();
+            }catch(error){console.warn('Could not refresh shared duty roster day:',error)}
+          }).subscribe();
+      }
+      cloudError='';
+    }
     function saveLayout(l){write(LAYOUT_KEY,l);draw()}
 
     function addName(th,en){
@@ -219,12 +298,12 @@ body.theme-light .pdk-ro-card>h3>button{color:#80520b}
       const dept=el('input',{type:'text',value:l.department,maxlength:'40'});
       dept.onchange=()=>{const next=layout();next.department=dept.value.trim()||DEFAULT_LAYOUT.department;saveLayout(next)};
       const when=el('input',{type:'date',value:date});
-      when.onchange=()=>{date=when.value||today();draw()};
+      when.onchange=()=>{date=when.value||today();loadCloudDay(date).then(draw).catch(error=>{cloudError=error.message||'Cloud sync failed';draw()})};
       root.replaceChildren(el('section',{class:'panel','data-no-translate':''},
         el('div',{class:'section-title'},el('h2',{},'📋 สรุปตำแหน่งประจำวัน',sub('နေ့စဉ် တာဝန်နေရာ အနှစ်ချုပ်')),el('button',{type:'button',class:editing?'gold':'blue','data-roster-edit':'',onclick:()=>{editing=!editing;draw()}},editing?t('✓ Done','✓ เสร็จ','✓ ပြီးပြီ'):t('✏️ Edit','✏️ แก้ไข','✏️ ပြင်ရန်'))),
         el('div',{class:'pdk-ro-top'},el('label',{},'ฝ่าย',sub('ဌာန'),dept,sub(BURMESE[l.department])),el('label',{},'วันที่',sub('ရက်စွဲ'),when)),
-        el('div',{class:'pdk-ro-days'},[[today(),t('Today','วันนี้','ဒီနေ့'),'today'],[tomorrow(),t('Tomorrow','พรุ่งนี้','မနက်ဖြန်'),'tomorrow']].map(([d,label,key])=>el('button',{type:'button',class:date===d?'gold':'blue','aria-pressed':String(date===d),'data-roster-day':key,onclick:()=>{date=d;draw()}},label+' · '+shownDate(d).slice(0,5)))),
-        el('p',{class:'subtle'},t('Saved on this phone only. Share it so others can see.','บันทึกในเครื่องนี้เท่านั้น แชร์ให้ผู้อื่นดู','ဒီဖုန်းထဲမှာပဲ သိမ်းပါသည်။ တခြားသူ မြင်ရန် Share ပါ။')),
+        el('div',{class:'pdk-ro-days'},[[today(),t('Today','วันนี้','ဒီနေ့'),'today'],[tomorrow(),t('Tomorrow','พรุ่งนี้','မနက်ဖြန်'),'tomorrow']].map(([d,label,key])=>el('button',{type:'button',class:date===d?'gold':'blue','aria-pressed':String(date===d),'data-roster-day':key,onclick:()=>{date=d;loadCloudDay(date).then(draw).catch(error=>{cloudError=error.message||'Cloud sync failed';draw()})}},label+' · '+shownDate(d).slice(0,5)))),
+        el('p',{class:'subtle'},cloudReady?t('Shared live with all Owner and Staff accounts.','แชร์ข้อมูลแบบเรียลไทม์กับ Owner และ Staff ทุกบัญชี','Owner နဲ့ Staff အကောင့်အားလုံးနဲ့ အချိန်နှင့်တပြေးညီ မျှဝေထားသည်။'):cloudError?t('Cloud sync unavailable: ','ไม่สามารถซิงก์คลาวด์ได้: ','Cloud Sync မရပါ: ')+cloudError:t('Connecting to shared roster…','กำลังเชื่อมต่อตารางเวรร่วม…','Shared Roster ချိတ်ဆက်နေသည်…')),
         editing?namesCard():null,
         card('ตำแหน่ง','တာဝန်နေရာ','posts'),card('รายงานเวลาพัก','နားချိန်','breaks'),
         section('off','พนักงานหยุด','ပိတ်ရက်ယူသော ဝန်ထမ်း',v.off.length,row({name:t('Day off','หยุด','ပိတ်ရက်')+' ('+v.off.length+')'},v.off,null,null)),
@@ -237,6 +316,7 @@ body.theme-light .pdk-ro-card>h3>button{color:#80520b}
           el('button',{type:'button',class:'blue',onclick:copy},'📝 '+t('Copy text','คัดลอกข้อความ','စာ ကူးယူ')))));
     }
 
+    try{await connectSharedRoster()}catch(error){cloudReady=false;cloudError=error.message||'Cloud sync unavailable';console.error('Daily Duty Roster shared sync could not start:',error)}
     draw();
   };
 })();
