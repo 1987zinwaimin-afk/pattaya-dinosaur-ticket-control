@@ -4781,6 +4781,15 @@ async function startCloudSession(session,notifyOwnerPush=false,knownProfile=null
   listenRealtime();
   render();
   if(notificationType!=='app_open')showStaffWelcome(sharedProfile,selectedStaffDepartment);
+  else window.setTimeout(async()=>{
+   // A restored Staff session skips the Welcome Back overlay, so check birthdays
+   // directly after the dashboard is ready instead of missing the annual postcard.
+   for(let attempt=0;attempt<3;attempt++){
+    try{await checkStaffBirthdayPostcard();if(document.getElementById('staffBirthdayPostcard'))break;}
+    catch(error){console.warn('Birthday postcard check on restored Staff session failed:',error?.message||error)}
+    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,1200));
+   }
+  },900);
  }catch(e){
   // Keep the Staff ticket screen usable when the Cloud read temporarily fails.
   // The local cache was painted above; never clear it or replace it with an empty array here.
