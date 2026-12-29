@@ -9202,17 +9202,39 @@ button,[role="button"]{touch-action:manipulation}
 #pdkStaffMobileTabs button>span:last-child{display:block;max-width:100%;white-space:normal;text-align:center;line-height:1.1;overflow-wrap:normal}
 .staff-status-item strong{white-space:nowrap}
 .staff-status-item{flex-wrap:wrap}
-#pdkStaffMobileMoreNav .pdk-staff-pro-entry{grid-column:1/-1!important;margin:7px 0 0!important}
-#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn{width:100%;min-height:58px!important;display:flex!important;align-items:center!important;gap:11px!important;padding:9px 13px!important;border:1px solid rgba(244,202,112,.58)!important;border-radius:15px!important;background:linear-gradient(115deg,#18364c 0%,#25475a 58%,#18364c 100%)!important;color:#fff!important;text-align:left!important;box-shadow:0 5px 14px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.08)!important;font-weight:800!important}
-#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn:active{transform:scale(.985);filter:brightness(1.08)}
-#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn .pdk-staff-pro-star{width:37px;height:37px;flex:0 0 37px;display:grid;place-items:center;border-radius:11px;background:rgba(244,202,112,.16);border:1px solid rgba(244,202,112,.3);font-size:19px}
+#pdkStaffMobileMoreNav .pdk-staff-pro-entry{grid-column:1/-1!important;margin:5px 0 0!important}
+#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ width:100%!important;min-height:56px!important;display:flex!important;align-items:center!important;gap:11px!important;
+ padding:9px 13px!important;border:1px solid rgba(226,190,112,.52)!important;border-radius:14px!important;
+ background:linear-gradient(112deg,#172f43 0%,#203f53 54%,#183449 100%)!important;color:#fff!important;
+ text-align:left!important;box-shadow:0 3px 10px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.09)!important;
+ font-weight:800!important;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease!important
+}
+#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn:before{
+ content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:3px;
+ background:linear-gradient(180deg,#f5d99a,#c99b4e)
+}
+#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn:active{transform:scale(.99);box-shadow:0 1px 4px rgba(0,0,0,.16)!important}
+#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn:focus-visible{outline:2px solid #f4d28b!important;outline-offset:3px}
+#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn .pdk-staff-pro-star{
+ width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;
+ background:linear-gradient(145deg,rgba(244,202,112,.2),rgba(244,202,112,.08));
+ border:1px solid rgba(244,202,112,.28);font-size:18px
+}
 #pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn .pdk-staff-pro-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
-#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn .pdk-staff-pro-title{font-size:14px;line-height:1.2;font-weight:900;letter-spacing:.15px}
-#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn .pdk-staff-pro-caption{font-size:11px;line-height:1.25;font-weight:600;color:#d6e2eb;opacity:.9}
-#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn .pdk-staff-pro-arrow{font-size:20px;color:#f4ca70;padding:0 3px}
-#pdkStaffMobileMoreNav #pdkStaffProCountdown{grid-column:1/-1!important;margin:6px 0 0!important;padding:8px 10px!important;border:1px solid rgba(55,205,177,.25)!important;border-radius:11px!important;background:rgba(28,105,94,.12)!important;font-size:11px!important;line-height:1.35;font-weight:750;text-align:center;color:#a9e9dc!important}
-#pdkStaffMobileMoreNav #pdkStaffProCountdown[data-active="true"]{border-color:rgba(55,205,177,.45)!important;background:rgba(28,125,104,.17)!important;color:#9af0d8!important}
+#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn .pdk-staff-pro-title{font-size:13.5px;line-height:1.2;font-weight:850;letter-spacing:.12px}
+#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn .pdk-staff-pro-caption{font-size:10.5px;line-height:1.25;font-weight:550;color:#d6e2eb;opacity:.92}
+#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn .pdk-staff-pro-arrow{font-size:20px;line-height:1;color:#f0ca7b;padding:0 2px 1px 5px}
+#pdkStaffMobileMoreNav #pdkStaffProCountdown{
+ grid-column:1/-1!important;margin:5px 0 0!important;padding:7px 10px!important;
+ border:1px solid rgba(55,205,177,.23)!important;border-radius:10px!important;
+ background:rgba(28,105,94,.1)!important;font-size:10.5px!important;line-height:1.35;
+ font-weight:700;text-align:center;color:#a9e9dc!important
+}
+#pdkStaffMobileMoreNav #pdkStaffProCountdown[data-active="true"]{border-color:rgba(55,205,177,.42)!important;background:rgba(28,125,104,.15)!important;color:#9af0d8!important}
 #pdkStaffMobileMoreNav #pdkStaffProCountdown[data-active="false"]{color:#cbd5df!important}
+@media(prefers-reduced-motion:reduce){#pdkStaffMobileMoreNav #pdkStaffProUpgradeBtn{transition:none!important}}
 </style>
 
 <script id="pdk-staff-shared-pro-subscription-v1">
