@@ -9203,6 +9203,100 @@ button,[role="button"]{touch-action:manipulation}
 .staff-status-item strong{white-space:nowrap}
 .staff-status-item{flex-wrap:wrap}
 </style>
+
+<script id="pdk-staff-shared-pro-subscription-v1">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ let proExpiry=null,proTimer=null,proConfig=null,proBusy=false;
+ const money=(v,c)=>((c==='MMK'?'K ':'฿')+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:c==='MMK'?0:2,maximumFractionDigits:c==='MMK'?0:2})+' '+c);
+ function countdownText(){
+  const card=$('pdkStaffProCountdown');if(!card)return;
+  if(!proExpiry||proExpiry.getTime()<=Date.now()){card.textContent='Pro status: '+(proExpiry?'Expired':'Not subscribed');card.dataset.active='false';return}
+  let ms=proExpiry.getTime()-Date.now();
+  const days=Math.floor(ms/86400000);ms%=86400000;
+  const hours=Math.floor(ms/3600000);ms%=3600000;
+  const minutes=Math.floor(ms/60000);ms%=60000;
+  const seconds=Math.floor(ms/1000);
+  card.textContent='⭐ SHARED PRO ACTIVE · '+days+' days '+String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0')+' remaining';
+  card.dataset.active='true';
+ }
+ async function loadProStatus(){
+  try{
+   const {data,error}=await sb.from('staff_pro_subscription').select('monthly_price,yearly_price,currency_code,starts_at,expires_at').eq('subscription_key','shared_staff_pro').single();
+   if(error)throw error;proConfig=data;proExpiry=data.expires_at?new Date(data.expires_at):null;countdownText();
+  }catch(e){const card=$('pdkStaffProCountdown');if(card)card.textContent='Pro status unavailable. Please try again.';console.warn('Shared Pro status could not be loaded:',e)}
+ }
+ function ensureProEntry(){
+  const nav=$('pdkStaffMobileMoreNav');const panel=$('pdkStaffMobileMorePanel');
+  if(!nav||!panel)return;
+  if(!$('pdkStaffProUpgradeBtn')){
+   const holder=document.createElement('div');holder.style.cssText='grid-column:1/-1;margin-top:5px';
+   holder.innerHTML='<button type="button" id="pdkStaffProUpgradeBtn" class="gold" style="width:100%;min-height:48px;font-weight:900">⭐ Upgraded to Pro</button>';
+   nav.appendChild(holder);
+   $('pdkStaffProUpgradeBtn').addEventListener('click',openProModal);
+  }
+  if(!$('pdkStaffProCountdown')){
+   const status=document.createElement('div');status.id='pdkStaffProCountdown';status.className='panel';status.style.cssText='grid-column:1/-1;margin:8px 0 0;padding:10px;border:1px solid rgba(55,205,177,.4);font-size:12px;font-weight:800;text-align:center;color:#8fe7d8';
+   status.textContent='Checking Shared Pro status…';nav.appendChild(status);
+  }
+  if(!proTimer){loadProStatus();proTimer=window.setInterval(countdownText,1000);window.setInterval(loadProStatus,60000)}
+ }
+ async function openProModal(){
+  if(!$('pdkStaffProModal'))createModal();
+  const modal=$('pdkStaffProModal');modal.hidden=false;
+  await loadProStatus();renderPlanPrices();
+ }
+ function createModal(){
+  const modal=document.createElement('div');modal.id='pdkStaffProModal';modal.className='staff-subscription-modal';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+  modal.innerHTML='<div class="staff-subscription-modal-card"><div class="staff-subscription-modal-header"><h2>⭐ Upgrade to Pro · Shared for All Staff</h2><button type="button" class="staff-subscription-close" id="pdkStaffProClose" aria-label="Close">×</button></div><p class="staff-subscription-note">One approved payment activates Pro for every Staff account. Choose a plan and send your payment slip.</p><div id="pdkStaffProPlanPrices"></div><label for="pdkStaffProPlan">Choose Pro plan</label><select id="pdkStaffProPlan"><option value="monthly">Pro Monthly · 1 month</option><option value="yearly">Pro Yearly · 1 year</option></select><div id="pdkStaffProSelectedPrice" class="staff-subscription-fee"></div><div id="pdkStaffProQrArea"></div><form id="pdkStaffProForm"><label for="pdkStaffProStaffId">Staff ID</label><input id="pdkStaffProStaffId" required maxlength="32" placeholder="Your Staff ID"><label for="pdkStaffProStaffName">Staff name</label><input id="pdkStaffProStaffName" required maxlength="80" placeholder="Your name"><label for="pdkStaffProSlip">Payment slip</label><input id="pdkStaffProSlip" type="file" accept="image/*" required><button type="submit" class="staff-subscription-primary" id="pdkStaffProSubmit">Payment Request</button><p id="pdkStaffProResult" class="staff-subscription-result" role="status"></p></form></div>';
+  document.body.appendChild(modal);
+  $('pdkStaffProClose').onclick=()=>modal.hidden=true;
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
+  $('pdkStaffProPlan').addEventListener('change',renderPlanPrices);
+  $('pdkStaffProForm').onsubmit=submitProPayment;
+ }
+ function renderPlanPrices(){
+  const d=proConfig||{},currency=d.currency_code==='MMK'?'MMK':'THB',m=Number(d.monthly_price||0),y=Number(d.yearly_price||0);
+  $('pdkStaffProPlanPrices').innerHTML='<div class="panel" style="padding:10px;margin:8px 0;text-align:left"><b>Pro Monthly:</b> '+(m>0?money(m,currency):'Not available')+'<br><b>Pro Yearly:</b> '+(y>0?money(y,currency):'Not available')+'</div>';
+  const plan=$('pdkStaffProPlan').value,price=plan==='yearly'?y:m;
+  $('pdkStaffProSelectedPrice').textContent=price>0?money(price,currency):'This plan is not currently available';
+  $('pdkStaffProSubmit').disabled=price<=0;
+  $('pdkStaffProResult').textContent='';
+  $('pdkStaffProQrArea').innerHTML='';
+  if(price>0){
+   sb.from('staff_subscription').select('promptpay_qr_data').eq('subscription_key','normal_staff').maybeSingle().then(({data,error})=>{
+    if(error)throw error;
+    if(data?.promptpay_qr_data)$('pdkStaffProQrArea').innerHTML='<img class="staff-subscription-bank-qr" src="'+data.promptpay_qr_data+'" alt="Shared Staff Bank QR">';
+    else $('pdkStaffProQrArea').innerHTML='<p class="staff-subscription-warning">Owner has not uploaded a Bank QR yet. Please contact the Owner.</p>';
+   }).catch(e=>{$('pdkStaffProQrArea').textContent='Could not load Bank QR: '+(e.message||String(e))});
+  }
+ }
+ async function submitProPayment(e){
+  e.preventDefault();if(proBusy)return;
+  const result=$('pdkStaffProResult'),btn=$('pdkStaffProSubmit'),plan=$('pdkStaffProPlan').value,d=proConfig||{},currency=d.currency_code==='MMK'?'MMK':'THB',amount=Number(plan==='yearly'?d.yearly_price:d.monthly_price);
+  try{
+   proBusy=true;btn.disabled=true;btn.textContent='Sending…';result.textContent='Uploading payment request…';
+   const file=$('pdkStaffProSlip').files?.[0];if(!file||!file.type.startsWith('image/'))throw new Error('Please choose your payment slip image.');
+   if(file.size>2400000)throw new Error('Please use a slip image smaller than 2.4 MB.');
+   const staffId=$('pdkStaffProStaffId').value.trim(),staffName=$('pdkStaffProStaffName').value.trim();
+   if(!staffId||!staffName)throw new Error('Enter your Staff ID and name.');
+   if(!(amount>0))throw new Error('This Pro plan is not available yet.');
+   const slip=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Could not read the payment slip.'));reader.readAsDataURL(file)});
+   const {error}=await sb.from('staff_pro_subscription_payments').insert({staff_id:staffId,staff_name:staffName,plan_type:plan,amount,currency_code:currency,slip_data:slip,status:'pending'});
+   if(error)throw error;
+   result.style.color='#8de2b0';result.textContent='Payment request sent. The Owner will verify it. Once approved, Pro will be active for every Staff account.';
+   $('pdkStaffProForm').reset();
+  }catch(err){result.style.color='#ff9aa6';result.textContent=err.message||String(err)}
+  finally{proBusy=false;btn.disabled=false;btn.textContent='Payment Request'}
+ }
+ const observer=new MutationObserver(ensureProEntry);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',ensureProEntry);
+ setTimeout(ensureProEntry,900);
+})();
+</script>
+
 </body></html>
 
 <style id="pdk-staff-access-maintenance-center-v1">
