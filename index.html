@@ -8561,7 +8561,7 @@ async function renderReportLog(){
  const root=document.getElementById('pageContent');if(!root)return;root.dataset.uiPage='reportlog';
  const seq=++reportLogSeq,t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en,tab=reportLogTab;
  const tabButton=(id,label)=>'<button type="button" class="'+(tab===id?'gold':'blue')+'" data-log-tab="'+id+'" aria-pressed="'+(tab===id)+'" style="min-height:44px;width:100%">'+label+'</button>';
- root.innerHTML='<section class="panel" data-no-translate><div class="section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2>🧾 '+t('Activity History','ประวัติการทำงาน','မှတ်တမ်း')+'</h2><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:5px;margin:0;font-size:11px;color:var(--muted)">📅 '+t('Date','วันที่','ရက်စွဲ')+'<input type="date" id="reportLogDate" value="'+reportLogDate+'" style="width:auto;min-width:132px;min-height:36px;padding:5px 7px;font-size:12px"></label><button type="button" class="blue" id="reportLogRefresh">↻ '+t('Refresh','รีเฟรช','ပြန်ဖတ်')+'</button></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">'+tabButton('report','📤 Report')+tabButton('ticket','🎫 '+t('Ticket entry','ผู้กรอกตั๋ว','လက်မှတ်ထည့်သူ'))+'</div><p class="subtle">'+(tab==='report'?t('Who saved or shared a report on the selected date.','ใครบันทึกหรือแชร์รายงานในวันที่เลือก','ရွေးထားသောရက်တွင် Report ကို Save / Share လုပ်သူများ။'):t('Ticket updates and missed sales on the selected date. 👤 = who saved it.','การแก้ไขตั๋วและยอดขายย้อนหลังในวันที่เลือก 👤 = ผู้บันทึก','ရွေးထားသောရက်၏ လက်မှတ်ပြင်ဆင်မှုနှင့် နောက်မှထည့်သောအရောင်း။ 👤 = ထည့်သွင်းသူ'))+'</p><div id="reportLogList">'+t('Loading…','กำลังโหลด…','ဖတ်နေသည်…')+'</div></section>';
+ root.innerHTML='<section class="panel" data-no-translate><div class="section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2>🧾 '+t('Activity History','ประวัติการทำงาน','မှတ်တမ်း')+'</h2><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:5px;margin:0;font-size:11px;color:var(--muted)">📅 '+t('Date','วันที่','ရက်စွဲ')+'<input type="date" id="reportLogDate" value="'+reportLogDate+'" style="width:auto;min-width:132px;min-height:36px;padding:5px 7px;font-size:12px"></label><button type="button" class="blue" id="reportLogRefresh">↻ '+t('Refresh','รีเฟรช','ပြန်ဖတ်')+'</button></div></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0">'+tabButton('report','📤 Report')+tabButton('ticket','🎫 '+t('Ticket entry','ผู้กรอกตั๋ว','လက်မှတ်ထည့်သူ'))+tabButton('roster','📋 '+t('Duty Roster','ตารางเวร','တာဝန်စာရင်း'))+'</div><p class="subtle">'+(tab==='report'?t('Who saved or shared a report on the selected date.','ใครบันทึกหรือแชร์รายงานในวันที่เลือก','ရွေးထားသောရက်တွင် Report ကို Save / Share လုပ်သူများ။'):tab==='ticket'?t('Ticket updates and missed sales on the selected date. 👤 = who saved it.','การแก้ไขตั๋วและยอดขายย้อนหลังในวันที่เลือก 👤 = ผู้บันทึก','ရွေးထားသောရက်၏ လက်မှတ်ပြင်ဆင်မှုနှင့် နောက်မှထည့်သောအရောင်း။ 👤 = ထည့်သွင်းသူ'):t('Who created or updated the shared Daily Duty Roster.','ใครสร้างหรือแก้ไขตารางเวรร่วมกัน','Shared Daily Duty Roster ကို ဘယ်သူဖန်တီး/ပြင်ဆင်ခဲ့သည်'))+'</p><div id="reportLogList">'+t('Loading…','กำลังโหลด…','ဖတ်နေသည်…')+'</div></section>';
  document.getElementById('reportLogRefresh').onclick=()=>renderReportLog();
  const dateInput=document.getElementById('reportLogDate');dateInput.onchange=()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(dateInput.value)){reportLogDate=dateInput.value;renderReportLog()}};
  root.querySelectorAll('[data-log-tab]').forEach(b=>b.onclick=()=>{reportLogTab=b.dataset.logTab;renderReportLog()});
@@ -8589,15 +8589,24 @@ async function renderReportLog(){
   let timer;
   const queries=tab==='report'
    ?[sb.from('report_activity').select('id,created_at,user_name,staff_id,role,action,report_title,period_label').gte('created_at',start).lt('created_at',end).order('created_at',{ascending:false}).limit(500)]
-   :[sb.from('tickets').select('department,name,quantity,updated_by,updated_at').eq('is_archived',false).gte('updated_at',start).lt('updated_at',end).order('updated_at',{ascending:false}).limit(500),
-     sb.from('profiles').select('id,display_name,personal_name,staff_id,role'),
-     sb.from('ticket_manual_sales').select('id,business_date,department,ticket_name,quantity,created_by,created_at').eq('business_date',reportLogDate).order('created_at',{ascending:false}).limit(500)];
+   :tab==='ticket'
+    ?[sb.from('tickets').select('department,name,quantity,updated_by,updated_at').eq('is_archived',false).gte('updated_at',start).lt('updated_at',end).order('updated_at',{ascending:false}).limit(500),
+      sb.from('profiles').select('id,display_name,personal_name,staff_id,role'),
+      sb.from('ticket_manual_sales').select('id,business_date,department,ticket_name,quantity,created_by,created_at').eq('business_date',reportLogDate).order('created_at',{ascending:false}).limit(500)]
+    :[sb.from('daily_duty_roster_activity').select('id,roster_date,action,changed_by,changed_at').eq('roster_date',reportLogDate).order('changed_at',{ascending:false}).limit(500),
+      sb.from('profiles').select('id,display_name,personal_name,staff_id,role')];
   const results=await Promise.race([Promise.all(queries),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Connection is too slow. Please retry.')),12000)})]).finally(()=>clearTimeout(timer));
   if(seq!==reportLogSeq||!host.isConnected)return;
   const failed=results.find(r=>r.error);if(failed)throw failed.error;
   if(tab==='report'){
    const data=results[0].data||[];
    host.innerHTML=data.length?data.map(r=>card(r.user_name||unknown,time(r.created_at),(r.role==='owner'?'Owner':'Staff')+(r.staff_id?' · '+esc(r.staff_id):'')+' · '+(r.action==='share'?'📤 Share':'💾 Save'),esc(r.report_title)+(r.period_label?' · '+esc(r.period_label):''),r.id)).join(''):'<p class="subtle">'+t('No records for this date.','ไม่มีประวัติในวันที่เลือก','ရွေးထားသောရက်တွင် မှတ်တမ်းမရှိပါ။')+'</p>';
+   return;
+  }
+  if(tab==='roster'){
+   const people=new Map((results[1].data||[]).map(p=>[p.id,p]));
+   const data=results[0].data||[];
+   host.innerHTML=data.length?data.map(r=>{const p=people.get(r.changed_by)||{};const name=p.personal_name||p.display_name||unknown;const role=p.role==='owner'?'Owner':p.role==='staff'?'Staff':'—';const staff=p.staff_id?' · '+esc(p.staff_id):'';const action=r.action==='created'?t('Created roster','สร้างตารางเวร','တာဝန်စာရင်းဖန်တီး'):r.action==='existing_latest'?t('Latest saved record','บันทึกล่าสุด','နောက်ဆုံးသိမ်းထားသောမှတ်တမ်း'):t('Updated roster','แก้ไขตารางเวร','တာဝန်စာရင်းပြင်ဆင်');return card(name,time(r.changed_at),role+staff+' · '+esc(action),t('Roster date: ','วันที่ตารางเวร: ','တာဝန်ရက်စွဲ: ')+esc(day(r.roster_date+'T12:00:00+07:00')),null)}).join(''):'<p class="subtle">'+t('No roster activity recorded for this date.','ไม่มีประวัติตารางเวรในวันที่เลือก','ရွေးထားသောရက်တွင် တာဝန်စာရင်းမှတ်တမ်းမရှိပါ။')+'</p>';
    return;
   }
   const people=new Map((results[1].data||[]).map(p=>[p.id,p]));
