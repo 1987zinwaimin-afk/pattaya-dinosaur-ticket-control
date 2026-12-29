@@ -4853,17 +4853,19 @@ async function lookupStaffNameById(){
    nameInput.setAttribute('aria-readonly','true');
    nameInput.placeholder='Registered Staff name';
    nameInput.dataset.resolvedStaffId=staffId.toUpperCase();
+   nameInput.dataset.needsApproval='false';
    const departmentSelect=document.getElementById('staffDepartment');
    if(departmentSelect&&['all','sale','entry','playing','event'].includes(data.department))departmentSelect.value=data.department;
    if(hint)hint.textContent='✓ Existing Staff ID verified. Registered name and department filled automatically.';
   }else{
-   // Unknown IDs cannot self-register. Owner must create the directory entry first.
-   nameInput.value='';
-   nameInput.readOnly=true;
-   nameInput.placeholder='Owner approval required';
+   // Unknown Staff IDs may submit a registration request; they cannot enter the website until Owner approves.
+   nameInput.readOnly=false;
+   nameInput.removeAttribute('aria-readonly');
+   nameInput.placeholder='Enter your full name';
    nameInput.dataset.resolvedStaffId='';
-   staffLookupError=new Error('This Staff ID is not approved by Owner. Please contact Owner.');
-   if(hint)hint.textContent='This Staff ID is not approved by Owner. Please contact Owner.';
+   nameInput.dataset.needsApproval='true';
+   staffLookupError=null;
+   if(hint)hint.textContent='New Staff ID. Complete your name and Date of Birth, then request Owner approval.';
   }
   // Mark completion only for the latest lookup of the exact ID currently in the field.
   if(sequence===staffNameLookupSequence&&idInput.value.trim().toUpperCase()===staffId.toUpperCase())staffLookupCompletedId=staffId.toUpperCase();
@@ -4884,7 +4886,7 @@ document.getElementById('authStaffId').addEventListener('input',()=>{
  // Clear the previous employee's date on shared devices; the signed-in ID's saved date is reloaded after verification.
  const birthday=document.getElementById('authBirthDate');if(birthday)birthday.value='';
  const name=document.getElementById('authName');
- name.value='';name.readOnly=false;name.dataset.resolvedStaffId='';
+ name.value='';name.readOnly=false;name.dataset.resolvedStaffId='';name.dataset.needsApproval='false';
  name.placeholder='Enter your name';
  const hint=document.getElementById('authNameHint');
  if(hint)hint.textContent='Enter your Owner-approved Staff ID. The registered name and department will be filled automatically.';
@@ -4923,6 +4925,36 @@ document.getElementById('authForm').onsubmit=async e=>{
   if(staffLookupError&&!nameInput.value.trim())throw staffLookupError;
   if(staffLookupCompletedId!==staffId.toUpperCase()&&!nameInput.value.trim())throw new Error('Staff ID verification has not finished yet. Please wait and try again.');
   const name=nameInput.value.trim();
+  if(nameInput.dataset.needsApproval==='true'){
+   const name=nameInput.value.trim(),birthDate=document.getElementById('authBirthDate').value;
+   if(!name||name.length<2)throw new Error('Please enter your full name.');
+   if(!birthDate)throw new Error('Date of Birth is required for a new Staff approval request.');
+   if(birthDate>new Date().toISOString().slice(0,10))throw new Error('Date of Birth cannot be in the future.');
+   const {data:sessionData,error:sessionReadError}=await sb.auth.getSession();
+   if(sessionReadError)throw sessionReadError;
+   let requestSession=sessionData?.session||null;
+   if(requestSession?.user?.id){
+    const {data:profile,error:profileError}=await sb.from('profiles').select('role,staff_id').eq('id',requestSession.user.id).maybeSingle();
+    if(profileError)throw profileError;
+    if(profile&&(profile.role!=='staff'||(profile.staff_id&&String(profile.staff_id).toUpperCase()!==staffId.toUpperCase()))){
+     await sb.auth.signOut();requestSession=null;
+    }
+   }
+   if(!requestSession){
+    const {data:created,error:createError}=await sb.auth.signInAnonymously({options:{data:{display_name:name}}});
+    if(createError)throw createError;
+    requestSession=created?.session||null;
+   }
+   if(!requestSession)throw new Error('Could not start a secure session for your approval request.');
+   const {data:requestResult,error:requestError}=await sb.rpc('submit_staff_approval_request',{
+    p_staff_id:staffId,p_display_name:name,p_birth_date:birthDate,p_department:chosenDepartment
+   });
+   if(requestError)throw requestError;
+   err.style.color='#78e3aa';
+   err.textContent='✓ Approval request sent to Owner. Please wait until Owner approves your Staff ID. You cannot enter the Staff website before approval.';
+   submitButton.textContent='Request Sent';
+   return;
+  }
  if(!staffId||!name){err.textContent='Please enter an Owner-approved Staff ID. Contact Owner if your ID is not listed.';return}
  if(document.getElementById('authName').dataset.resolvedStaffId&&document.getElementById('authName').dataset.resolvedStaffId!==staffId.toUpperCase()){err.textContent='Staff ID changed. Please verify the ID again.';return}
  err.textContent='Checking Staff ID…';
