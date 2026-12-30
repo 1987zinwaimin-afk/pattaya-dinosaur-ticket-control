@@ -145,4 +145,15 @@ window.addEventListener('focus',()=>{if(page===PAGE_ID)loadRows(false)});
 document.addEventListener('visibilitychange',()=>{if(page===PAGE_ID&&document.visibilityState==='visible')loadRows(false)});
 if(window.__PDK_DINO_TIPS_TIMER)clearInterval(window.__PDK_DINO_TIPS_TIMER);
 window.__PDK_DINO_TIPS_TIMER=setInterval(()=>{if(page===PAGE_ID&&document.visibilityState==='visible')loadRows(false)},30000);
+ if(!window.__PDK_DINO_TIPS_CHANNEL){
+  const channel=sb.channel('pdk-dino-meet-greet-tips-live')
+   .on('postgres_changes',{event:'*',schema:'public',table:'dino_meet_greet_tips'},()=>{
+    if(page!==PAGE_ID||document.visibilityState!=='visible')return;
+    clearTimeout(window.__PDK_DINO_TIPS_REFRESH);
+    window.__PDK_DINO_TIPS_REFRESH=setTimeout(()=>loadRows(false),120);
+   })
+   .subscribe();
+  window.__PDK_DINO_TIPS_CHANNEL=channel;
+ }
+
 })();
