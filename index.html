@@ -7328,12 +7328,12 @@ window.PDKOpenPaymentSlipModal=window.PDKOpenPaymentSlipModal||function(title,sl
  header.append(heading,closeBtn);
  const imageWrap=document.createElement('div');imageWrap.style.cssText='padding:12px;min-height:140px;display:flex;align-items:center;justify-content:center;overflow:auto';
  const messageLoad=document.createElement('div');messageLoad.textContent='Loading payment slip…';messageLoad.setAttribute('role','status');messageLoad.style.cssText='padding:30px 12px;text-align:center;color:#d6e1ea;font-size:14px';
- const image=document.createElement('img');image.alt='Payment slip image';image.loading='eager';image.decoding='async';image.style.cssText='display:none;max-width:100%;max-height:calc(90dvh - 160px);height:auto;object-fit:contain;border-radius:10px;background:#fff';
+ const image=document.createElement('img');image.alt='Payment slip image';image.loading='eager';image.decoding='async';image.style.cssText='display:none;max-width:100%;max-height:calc(90dvh - 200px);height:auto;object-fit:contain;border-radius:10px;background:#fff';
  image.addEventListener('load',()=>{messageLoad.remove();image.style.display='block'});
  image.addEventListener('error',()=>{messageLoad.textContent='Could not display this slip image. Please check the uploaded image.';messageLoad.style.color='#ffb5ad'});
  imageWrap.append(messageLoad,image);
- const footer=document.createElement('footer');footer.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid rgba(255,255,255,.12)';
- const message=document.createElement('span');message.style.cssText='font-size:12px;color:#ffb5ad;flex:1;min-width:100px';
+ const footer=document.createElement('footer');footer.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:nowrap;justify-content:flex-end;padding:10px 14px;border-top:1px solid rgba(255,255,255,.12)';
+ const message=document.createElement('span');message.style.cssText='font-size:12px;color:#ffb5ad;flex:1 1 0;min-width:0';
  const closeFooter=document.createElement('button');closeFooter.type='button';closeFooter.textContent='Close';closeFooter.style.cssText='min-height:42px;padding:0 16px;border:1px solid rgba(255,255,255,.2);border-radius:11px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;cursor:pointer';
  footer.append(message);
  if(typeof onDelete==='function'){
@@ -11145,7 +11145,7 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 <script src="/today-tasks.js?v=20261228-1"></script>
 <script src="/duty-roster.js?v=20261229-4"></script>
 <script src="/pdk-ui.js?v=20261226-1" defer></script>
-<script defer src="/birthday.js?v=20261230-1"></script>
+<script defer src="/birthday.js?v=20261230-2"></script>
 <style id="pdk-owner-toolbar-fit-v1">
 /* Ticket toolbar: title on its own line, buttons never clipped. */
 @media (max-width:600px){
@@ -12857,7 +12857,7 @@ html.pdk-owner-hide-brand-header.pdk-owner-normal-video-off #pdkDateTimeDock #ap
 })();
 </script>
 
-<link rel="stylesheet" href="/shared-ui.css?v=20261222-uiux-3">
+<link rel="stylesheet" href="/shared-ui.css?v=20261230-1">
 
 <style id="pdk-owner-festival-video-controls-relocation-v1">
 /* Keep the original functional controls mounted on the Date-Time card; expose clean calendar-page proxies for Owner only. */
