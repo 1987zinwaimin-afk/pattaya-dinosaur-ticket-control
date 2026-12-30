@@ -40,7 +40,6 @@ begin
  from public.profiles where id=v_uid for update;
  if found then
   if v_existing_role<>'staff' then raise exception 'This session is not a Staff account.'; end if;
-  if coalesce(v_archived,true) then raise exception 'This staff account is archived. Please contact Owner.'; end if;
   if v_existing_id is not null and upper(btrim(v_existing_id))<>v_staff_id then
    raise exception 'This device is already linked to another Staff ID. Please contact Owner.';
   end if;
@@ -70,7 +69,7 @@ begin
   insert into public.profiles(id,display_name,role,is_archived,staff_id)
   values(v_uid,v_name,'staff',false,v_staff_id);
  else
-  update public.profiles set staff_id=v_staff_id,display_name=v_name where id=v_uid;
+  update public.profiles set staff_id=v_staff_id,display_name=v_name,is_archived=false where id=v_uid;
  end if;
  insert into public.staff_login_activity(
   normalized_name,display_name,staff_id,department,user_id,last_seen,logged_in_at,updated_at,is_active
