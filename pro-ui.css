@@ -84,3 +84,17 @@ html body .pdk-payment-slip-overlay footer button{flex:1 1 0;min-height:46px!imp
 html body .pdk-payment-slip-overlay footer button.pro-danger:not(#_):not(#__){border:1px solid #ff8f9c!important;background:#5a2333!important;color:#ffd5da!important}
 html body .pdk-payment-slip-overlay footer button.pro-gold:not(#_):not(#__){border:1px solid #ffe3a0!important;background:linear-gradient(135deg,#ffd978,#e2a93f)!important;color:#1d2a3a!important}
 html body .pdk-payment-slip-overlay footer span:empty{display:none}
+/* Monthly fee pop-ups on the closed Staff screen */
+.pro-modal{position:fixed;inset:0;z-index:2147483646;overflow-y:auto;background:rgba(2,9,18,.94);padding:10px 10px calc(16px + env(safe-area-inset-bottom));text-align:left}
+.pro-modal[hidden]{display:none!important}
+.pro-modal .pro-sheet{margin-top:max(0px,calc((100dvh - 520px)/2))}
+.pro-fee{text-align:center}
+.pro-fee span{display:block;font-size:12.5px;color:#a9bfd3}
+.pro-fee b{display:block;margin-top:4px;font-size:28px;color:#ffe3a0}
+.pro-qr a{display:inline-block;margin-top:8px}
+html body #staffSubscriptionPaymentPanel .staff-subscription-open:not(#_){border:1px solid #ffe3a0!important;background:linear-gradient(135deg,#ffd978,#e2a93f)!important;color:#1d2a3a!important}
+/* Owner form cards */
+#pdkOwnerSharedProModal .pro-card>label:first-child{margin-top:0!important}
+#pdkOwnerSharedProModal .pro-card .subtle{margin:4px 0!important;font-size:12px!important;line-height:1.5;color:#a9bfd3!important}
+#pdkOwnerSharedProModal .owner-subscription-manual-dates h4{border:0!important;padding:0!important}
+.pro-preview[hidden]{display:none!important}

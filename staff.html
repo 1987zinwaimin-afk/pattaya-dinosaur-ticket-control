@@ -3881,8 +3881,9 @@ function renderStaffSiteAccessGate(mode,detail=''){
  if(!overlay||!message||!title||!code||!retry)return;
  if(mode==='closed'){
   title.textContent='404';
+  message.setAttribute('data-no-translate','');
   title.hidden=false;
-  message.textContent='apologize. The Staff Account is currently unavailable while maintenance is in progress. Please wait a little longer. Once access is restored, everyone will receive a notification on their phones.';
+  message.textContent=staffGateText('Sorry. The Staff Account is closed for maintenance. Please wait a little longer. Everyone will get a phone notification when it opens again.','ขออภัย บัญชีพนักงานปิดปรับปรุงอยู่ กรุณารอสักครู่ เมื่อเปิดแล้วทุกคนจะได้รับการแจ้งเตือนทางโทรศัพท์','တောင်းပန်ပါတယ်။ Staff Account ကို ပြုပြင်နေလို့ ခဏပိတ်ထားပါတယ်။ ပြန်ဖွင့်တဲ့အခါ အားလုံးရဲ့ ဖုန်းကို အကြောင်းကြားပေးပါမယ်။');
   message.hidden=false;code.hidden=true;retry.hidden=true;
   if(pay){pay.hidden=false;renderStaffSubscriptionPaymentPanel();}
  }else{
@@ -3895,67 +3896,77 @@ function renderStaffSiteAccessGate(mode,detail=''){
  overlay.hidden=false;
 }
 let staffSubscriptionInfo=null;
+function staffGateText(en,th,my){let l='en';try{l=localStorage.getItem('tctl-lang')||'en'}catch(e){}return l==='th'?th:l==='my'?my:en}
 function renderStaffSubscriptionPaymentPanel(){
  const root=document.getElementById('staffSubscriptionPaymentPanel');if(!root)return;
- const sub=staffSubscriptionInfo||{};
+ const t=staffGateText,sub=staffSubscriptionInfo||{};
  const price=Number(sub.monthly_price||0);
  const currency=sub.currency_code==='MMK'?'MMK':'THB';
  const digits=currency==='MMK'?0:2;
  const feeText=(currency==='MMK'?'K ':'฿')+price.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})+' '+currency;
  const qr=sub.promptpay_qr_data||'';
- const signature=[price,currency,qr,sub.expires_at||''].join('|');
+ const signature=[price,currency,qr,sub.expires_at||'',t('en','th','my')].join('|');
  if(root.dataset.signature===signature)return;
  root.dataset.signature=signature;
+ root.setAttribute('data-no-translate','');
+ const ready=price>0&&!!qr;
+ const title=t('Monthly Subscription','ค่าบริการรายเดือน','လစဉ်ကြေး');
+ const head=(id,text,small,which)=>'<header class="pro-head"><h2 id="'+id+'">'+text+'<small>'+small+'</small></h2><button type="button" class="pro-x" data-close-subscription="'+which+'" aria-label="Close">×</button></header>';
+ const notReady='<p class="pro-result">'+t('The fee or Bank QR is not set yet. Please contact the Owner.','ยังไม่ได้ตั้งค่าบริการหรือ QR กรุณาติดต่อเจ้าของ','လစဉ်ကြေး သို့မဟုတ် Bank QR မထည့်ရသေးပါ။ Owner ကို ဆက်သွယ်ပါ။')+'</p>';
  root.innerHTML=
-  '<button type="button" id="staffOpenSubscription" class="staff-subscription-open">Monthly Subscription</button>'+
-  '<div id="staffSubscriptionFeeModal" class="staff-subscription-modal" hidden role="dialog" aria-modal="true" aria-labelledby="staffSubscriptionFeeTitle">'+
-   '<div class="staff-subscription-modal-card">'+
-    '<div class="staff-subscription-modal-header"><h2 id="staffSubscriptionFeeTitle">Monthly Subscription</h2><button type="button" class="staff-subscription-close" data-close-subscription="fee" aria-label="Close">×</button></div>'+
-    '<div class="staff-subscription-fee-label">Monthly fee</div>'+
-    '<div class="staff-subscription-fee">'+feeText+'</div>'+
-    '<p class="staff-subscription-note">One approved payment restores access for all Staff accounts for one month.</p>'+
-    (price>0&&qr?'<button type="button" id="staffOpenPayNow" class="staff-subscription-primary">Pay Now</button>':'<p class="staff-subscription-warning">Monthly fee or Bank QR has not been configured. Please contact the Owner.</p>')+
-   '</div>'+
-  '</div>'+
-  '<div id="staffSubscriptionPayModal" class="staff-subscription-modal" hidden role="dialog" aria-modal="true" aria-labelledby="staffSubscriptionPayTitle">'+
-   '<div class="staff-subscription-modal-card staff-subscription-pay-card">'+
-    '<div class="staff-subscription-modal-header"><h2 id="staffSubscriptionPayTitle">Pay Monthly Subscription</h2><button type="button" class="staff-subscription-close" data-close-subscription="pay" aria-label="Close">×</button></div>'+
-    '<div class="staff-subscription-fee">'+feeText+'</div>'+
-    (qr?'<img class="staff-subscription-bank-qr" src="'+qr+'" alt="Bank payment QR">':'<p class="staff-subscription-warning">Bank QR has not been configured yet. Please contact the Owner.</p>')+
-    '<form id="staffSubscriptionPaymentForm">'+
-     '<label for="staffSubscriptionStaffId">Staff ID</label><input id="staffSubscriptionStaffId" required maxlength="32" autocomplete="off" placeholder="Your Staff ID">'+
-     '<label for="staffSubscriptionStaffName">Staff name</label><input id="staffSubscriptionStaffName" required maxlength="80" autocomplete="name" placeholder="Your name">'+
-     '<label for="staffSubscriptionSlip">Payment slip</label><input id="staffSubscriptionSlip" type="file" accept="image/*" required>'+
-     '<button type="submit" class="staff-subscription-primary" '+(price<=0||!qr?'disabled':'')+'>Payment Request</button>'+
-     '<p id="staffSubscriptionPaymentResult" class="staff-subscription-result" role="status"></p>'+
-    '</form>'+
-   '</div>'+
-  '</div>';
+  '<button type="button" id="staffOpenSubscription" class="staff-subscription-open">💳 '+title+'</button>'+
+  '<div id="staffSubscriptionFeeModal" class="pro-modal" hidden role="dialog" aria-modal="true" aria-labelledby="staffSubscriptionFeeTitle"><section class="pro-sheet">'+
+   head('staffSubscriptionFeeTitle','💳 '+title,t('For all Staff accounts','สำหรับพนักงานทุกบัญชี','Staff အကောင့်အားလုံးအတွက်'),'fee')+
+   '<div class="pro-body"><div class="pro-card pro-fee"><span>'+t('Fee for 1 month','ค่าบริการ 1 เดือน','၁ လ ကြေး')+'</span><b>'+feeText+'</b></div>'+
+    '<p class="pro-muted">'+t('One approved payment opens every Staff account for one month.','จ่ายครั้งเดียว เมื่ออนุมัติแล้วทุกบัญชีใช้ได้ 1 เดือน','တစ်ယောက်ပေးပြီး Owner လက်ခံရင် Staff အားလုံး ၁ လ သုံးရပါမယ်။')+'</p>'+
+    (ready?'<button type="button" id="staffOpenPayNow" class="pro-btn pro-gold">'+t('Pay now','ชำระเงิน','ငွေပေးမယ်')+' →</button>':notReady)+
+   '</div></section></div>'+
+  '<div id="staffSubscriptionPayModal" class="pro-modal" hidden role="dialog" aria-modal="true" aria-labelledby="staffSubscriptionPayTitle"><section class="pro-sheet">'+
+   head('staffSubscriptionPayTitle',t('Pay monthly fee','ชำระค่ารายเดือน','လစဉ်ကြေး ပေးရန်'),feeText,'pay')+
+   '<div class="pro-body"><div class="pro-step"><i>1</i>'+t('Pay with this QR','โอนเงินด้วย QR นี้','ဒီ QR နဲ့ ငွေလွှဲပါ')+'</div>'+
+    '<div class="pro-card pro-qr">'+(qr?'<img id="staffSubscriptionQrImage" alt="Bank payment QR"><a id="staffSubscriptionQrSave" class="pro-muted" download="Bank-QR.jpg">⬇ '+t('Save QR','บันทึก QR','QR သိမ်းမယ်')+'</a>':notReady)+'</div>'+
+    '<form id="staffSubscriptionPaymentForm" novalidate><div class="pro-step"><i>2</i>'+t('Send your payment slip','ส่งสลิปการโอน','ငွေလွှဲ slip ပို့ပါ')+'</div><div class="pro-card">'+
+     '<label class="pro-file"><span id="staffSubscriptionFileText">📎 '+t('Choose slip image','เลือกรูปสลิป','Slip ပုံ ရွေးပါ')+'</span><input id="staffSubscriptionSlip" type="file" accept="image/*"></label><img id="staffSubscriptionPreview" class="pro-preview" alt="" hidden>'+
+     '<label for="staffSubscriptionStaffId">Staff ID</label><input id="staffSubscriptionStaffId" maxlength="32" autocomplete="off">'+
+     '<label for="staffSubscriptionStaffName">'+t('Name','ชื่อ','အမည်')+'</label><input id="staffSubscriptionStaffName" maxlength="80" autocomplete="name"></div>'+
+     '<button type="submit" class="pro-btn pro-gold"'+(ready?'':' disabled')+'>'+t('Send payment request','ส่งคำขอชำระเงิน','ငွေပေးချေမှု ပို့မယ်')+'</button>'+
+     '<p id="staffSubscriptionPaymentResult" class="pro-result" role="status"></p>'+
+    '</form></div></section></div>';
  const feeModal=document.getElementById('staffSubscriptionFeeModal');
  const payModal=document.getElementById('staffSubscriptionPayModal');
+ const qrImage=document.getElementById('staffSubscriptionQrImage');
+ if(qrImage){qrImage.src=qr;document.getElementById('staffSubscriptionQrSave').href=qr;qrImage.onclick=()=>window.PDKProUI?.zoom(qr)}
  document.getElementById('staffOpenSubscription')?.addEventListener('click',()=>{feeModal.hidden=false});
  document.getElementById('staffOpenPayNow')?.addEventListener('click',()=>{feeModal.hidden=true;payModal.hidden=false});
- root.querySelectorAll('[data-close-subscription]').forEach(btn=>btn.addEventListener('click',()=>{const which=btn.dataset.closeSubscription;(which==='fee'?feeModal:payModal).hidden=true}));
- [feeModal,payModal].forEach(modal=>modal?.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true}));
- const form=document.getElementById('staffSubscriptionPaymentForm');
- if(form)form.onsubmit=async e=>{
+ root.querySelectorAll('[data-close-subscription]').forEach(btn=>btn.addEventListener('click',()=>{(btn.dataset.closeSubscription==='fee'?feeModal:payModal).hidden=true}));
+ [feeModal,payModal].forEach(modal=>modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true}));
+ const form=document.getElementById('staffSubscriptionPaymentForm'),fileInput=document.getElementById('staffSubscriptionSlip'),preview=document.getElementById('staffSubscriptionPreview');
+ fileInput.onchange=()=>{
+  const file=fileInput.files?.[0];if(preview.src)URL.revokeObjectURL(preview.src);
+  preview.hidden=!file;if(file)preview.src=URL.createObjectURL(file);else preview.removeAttribute('src');
+  document.getElementById('staffSubscriptionFileText').textContent=file?'✓ '+t('Slip selected. Tap to change','เลือกแล้ว แตะเพื่อเปลี่ยน','ရွေးပြီး၊ ပြောင်းရန် နှိပ်ပါ'):'📎 '+t('Choose slip image','เลือกรูปสลิป','Slip ပုံ ရွေးပါ');
+ };
+ form.onsubmit=async e=>{
   e.preventDefault();
-  const result=document.getElementById('staffSubscriptionPaymentResult'),btn=form.querySelector('button[type="submit"]');
+  const result=document.getElementById('staffSubscriptionPaymentResult'),btn=form.querySelector('button[type="submit"]'),label=btn.textContent;
+  if(btn.disabled)return;
+  result.textContent='';
   try{
-   btn.disabled=true;btn.textContent='Sending…';result.style.color='#d2deea';result.textContent='Uploading payment request…';
-   const file=document.getElementById('staffSubscriptionSlip').files?.[0];
-   if(!file||!file.type.startsWith('image/'))throw new Error('Please choose your bank payment slip image.');
-   if(file.size>2400000)throw new Error('Please use a slip image smaller than 2.4 MB.');
+   const file=fileInput.files?.[0];
+   if(!file||!file.type.startsWith('image/'))throw new Error(t('Please choose your payment slip image.','กรุณาเลือกรูปสลิป','Slip ပုံ ရွေးပေးပါ။'));
+   if(file.size>2400000)throw new Error(t('The slip image must be smaller than 2.4 MB.','รูปต้องเล็กกว่า 2.4 MB','ပုံက 2.4 MB ထက် ငယ်ရပါမယ်။'));
    const staffId=document.getElementById('staffSubscriptionStaffId').value.trim();
    const staffName=document.getElementById('staffSubscriptionStaffName').value.trim();
-   if(!staffId||!staffName)throw new Error('Enter your Staff ID and name.');
+   if(!staffId||!staffName)throw new Error(t('Enter your Staff ID and name.','กรอก Staff ID และชื่อ','Staff ID နဲ့ အမည် ဖြည့်ပါ။'));
+   btn.disabled=true;btn.textContent=t('Sending…','กำลังส่ง…','ပို့နေပါတယ်…');
    const slip=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Could not read the payment slip.'));reader.readAsDataURL(file)});
    const {error}=await sb.from('staff_subscription_payments').insert({staff_id:staffId,staff_name:staffName,amount:price,currency_code:currency,slip_data:slip,status:'pending'});
    if(error)throw error;
-   result.style.color='#8de2b0';result.textContent='Payment Request sent successfully. The Owner will check your slip and approve access for all Staff.';
-   form.reset();
-  }catch(err){result.style.color='#ff9aa6';result.textContent=err.message||String(err)}
-  finally{btn.disabled=price<=0||!qr;btn.textContent='Payment Request'}
+   const done=document.createElement('div');done.className='pro-done';
+   done.innerHTML='✅<b>'+t('Request sent','ส่งคำขอแล้ว','ပို့ပြီးပါပြီ')+'</b><p class="pro-muted">'+t('The Owner will check your slip and open access for all Staff.','เจ้าของจะตรวจสลิปและเปิดให้พนักงานทุกคน','Owner က slip စစ်ပြီး Staff အားလုံးအတွက် ပြန်ဖွင့်ပေးပါမယ်။')+'</p><button type="button" class="pro-btn pro-gold">'+t('OK','ตกลง','ရပါပြီ')+'</button>';
+   const body=form.parentElement;body.replaceChildren(done);
+   done.querySelector('button').onclick=()=>{payModal.hidden=true;delete root.dataset.signature;renderStaffSubscriptionPaymentPanel()};
+  }catch(err){result.textContent=err.message||String(err);btn.disabled=!ready;btn.textContent=label}
  };
 }
 async function checkStaffSiteAccess(){
@@ -8750,8 +8761,8 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 <script src="/duty-roster.js?v=20261229-3"></script>
 <script src="/pdk-ui.js?v=20261226-1" defer></script>
 <script defer src="/birthday.js?v=20261230-3"></script>
-<script defer src="/pro-ui.js?v=20261230-1"></script>
-<link rel="stylesheet" href="/pro-ui.css?v=20261230-1">
+<script defer src="/pro-ui.js?v=20261230-2"></script>
+<link rel="stylesheet" href="/pro-ui.css?v=20261230-2">
 <style id="pdk-premium-motion-system-20261224">
 /* Premium motion system — visual-only. Keeps all existing app behavior and layouts. */
 @keyframes pdkPremiumRiseIn{
