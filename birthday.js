@@ -6,8 +6,9 @@
  const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
  const user=()=>{try{return currentUser&&currentUser.id?currentUser:null}catch(e){return null}};
  const tr=(en,th,my)=>{let l='en';try{l=lang}catch(e){}return l==='th'?th:l==='my'?my:en};
- const seenKey=()=>'pdk-birthday-seen:'+lastUser+':'+today();
  const signature=()=>list.map(x=>x.staff_id).join(',');
+ // shown = what has popped up in this visit; a new visit clears it.
+ let shown='',hiddenAt=0;
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 
  const CSS=`
@@ -61,7 +62,6 @@
  function close(){
   const n=document.getElementById('pdkBirthday');if(!n)return;
   if(stopFireworks)stopFireworks();stopFireworks=null;n.remove();
-  try{localStorage.setItem(seenKey(),signature())}catch(e){}
  }
 
  function open(){
@@ -89,7 +89,7 @@
   b=el('button',null,'🎂');b.id='pdkBirthdayChip';b.type='button';b.setAttribute('aria-label','Birthday card');b.onclick=open;document.body.appendChild(b);
  }
 
- function reset(){list=[];const n=document.getElementById('pdkBirthday');if(n){if(stopFireworks)stopFireworks();stopFireworks=null;n.remove()}chip()}
+ function reset(){list=[];shown='';const n=document.getElementById('pdkBirthday');if(n){if(stopFireworks)stopFireworks();stopFireworks=null;n.remove()}chip()}
 
  async function check(force){
   const u=user();
@@ -103,8 +103,7 @@
    const next=(Array.isArray(data)?data:[]).filter(x=>x&&x.display_name);
    if(!next.length){reset();return}
    list=next;chip();
-   let seen='';try{seen=localStorage.getItem(seenKey())||''}catch(e){}
-   if(seen!==signature())open();
+   if(shown!==signature()){shown=signature();open()}
   }catch(e){lastCheck=Date.now();lastUser=u.id;console.warn('Birthday check failed:',e.message||e)}
   finally{checking=false}
  }
@@ -112,5 +111,11 @@
  const style=el('style');style.textContent=CSS;document.head.appendChild(style);
  let day=today();
  setInterval(()=>{const d=today();if(d!==day){day=d;reset();check(true)}else check(false)},3000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)check(false)});
+ // Coming back to an installed app after a while counts as entering the website again.
+ // Short trips away (share sheet, camera) do not.
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(hiddenAt&&Date.now()-hiddenAt>=60000){shown='';check(true)}else check(false);
+  hiddenAt=0;
+ });
 })();
