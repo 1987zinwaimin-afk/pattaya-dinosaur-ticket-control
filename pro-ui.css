@@ -1,0 +1,86 @@
+/* Upgraded to Pro: Owner sheet, Staff sheet, payment cards and slip viewer. */
+#pdkOwnerSharedProModal,#pdkStaffProModal{position:fixed!important;inset:0!important;display:block!important;overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgba(2,9,18,.94)!important;padding:10px 10px calc(16px + env(safe-area-inset-bottom))!important}
+#pdkOwnerSharedProModal,#pdkStaffProModal{z-index:2147483645!important}
+#pdkStaffProModal[hidden]{display:none!important}
+body:has(#pdkOwnerSharedProModal) #pdkDateTimeDock,body:has(#pdkStaffProModal:not([hidden])) #pdkDateTimeDock{visibility:hidden!important;pointer-events:none!important}
+body:has(#pdkOwnerSharedProModal) #pdkDateTimeDock *,body:has(#pdkStaffProModal:not([hidden])) #pdkDateTimeDock *{visibility:hidden!important}
+.pro-sheet{box-sizing:border-box;width:min(560px,100%);margin:0 auto;border:1px solid rgba(244,202,112,.45);border-radius:20px;background:#0d253a;color:#f3f7fb;box-shadow:0 16px 44px #0008}
+.pro-sheet *{box-sizing:border-box}
+.pro-head{position:sticky;top:-10px;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0d253a;border-bottom:1px solid #27455f;border-radius:20px 20px 0 0}
+.pro-head h2{flex:1;margin:0!important;font-size:18px!important;line-height:1.3;color:#ffdf96}
+.pro-head small{display:block;font-size:11.5px;font-weight:500;color:#a9bfd3}
+.pro-body{padding:12px}
+.pro-sheet button{font-family:inherit}
+html body .pro-sheet button.pro-x{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;border:1px solid #4b6b86!important;border-radius:12px!important;background:#163450!important;color:#fff!important;font-size:22px!important;line-height:1!important;box-shadow:none!important}
+html body .pro-sheet button.pro-btn,html body .pro-sheet .pro-body button.gold:not(#_):not(#__),html body .pro-sheet .pro-body button.red:not(#_):not(#__){display:flex!important;align-items:center;justify-content:center;gap:6px;width:100%!important;min-height:46px!important;margin:10px 0 0!important;padding:10px 12px!important;border-radius:12px!important;font-size:14px!important;font-weight:800!important;line-height:1.25!important;box-shadow:none!important;cursor:pointer}
+html body .pro-sheet button.pro-gold:not(#_):not(#__),html body .pro-sheet .pro-body button.gold:not(#_):not(#__){border:1px solid #ffe3a0!important;background:linear-gradient(135deg,#ffd978,#e2a93f)!important;color:#1d2a3a!important}
+html body .pro-sheet button.pro-ghost:not(#_):not(#__){border:1px solid #4b6b86!important;background:#163450!important;color:#eaf2f9!important}
+html body .pro-sheet button.pro-danger:not(#_):not(#__),html body .pro-sheet .pro-body button.red:not(#_):not(#__){border:1px solid #ff8f9c!important;background:#5a2333!important;color:#ffd5da!important}
+html body .pro-sheet button:disabled{opacity:.5!important;cursor:default}
+.pro-sheet label{display:block;margin:10px 0 4px!important;font-size:12.5px;font-weight:700;color:#bcd0e2}
+.pro-sheet input:not([type=file]):not([type=radio]),.pro-sheet select{width:100%;min-height:44px!important;margin:0!important;padding:9px 11px!important;border:1px solid #3c5d79!important;border-radius:11px!important;background:#091b2c!important;color:#fff!important;font-size:15px!important}
+.pro-sheet input[readonly]{opacity:.75}
+.pro-card{margin:0 0 10px;padding:12px;border:1px solid #2c4b66;border-radius:14px;background:#112e47}
+.pro-card h3,.pro-card h4{margin:0 0 6px!important;font-size:14px!important;color:#ffdf96}
+.pro-muted{margin:4px 0 0!important;font-size:12px!important;line-height:1.5;color:#a9bfd3!important}
+.pro-status{display:flex;align-items:center;gap:10px}
+.pro-status b{display:block;font-size:14.5px}
+.pro-dot{flex:0 0 12px;height:12px;border-radius:50%;background:#8aa0b4}
+.pro-status.on{border-color:#2f8f72;background:#10372f}
+.pro-status.on .pro-dot{background:#54e0a6;box-shadow:0 0 0 4px #54e0a633}
+.pro-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
+html body .pro-sheet .pro-tabs button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%!important;min-height:54px!important;margin:0!important;padding:5px 2px!important;border:1px solid #2c4b66!important;border-radius:12px!important;background:#112e47!important;color:#c3d6e7!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important;box-shadow:none!important}
+html body .pro-sheet .pro-tabs button[aria-selected=true]:not(#_):not(#__){border-color:#ffd97d!important;background:#27405a!important;color:#ffe3a0!important}
+.pro-count{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#e0457b;color:#fff;font-size:11px;line-height:18px}
+.pro-pane[hidden]{display:none!important}
+/* Existing Owner panels, restyled in place */
+html body #pdkOwnerSharedProModal #ownerStaffSubscriptionPanel,html body #pdkOwnerSharedProModal #ownerStaffProSettings{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#pdkOwnerSharedProModal #ownerStaffSubscriptionPanel>h3,#pdkOwnerSharedProModal #ownerStaffSubscriptionPanel>h3+p,#pdkOwnerSharedProModal #ownerStaffProSettings>h3,#pdkOwnerSharedProModal #ownerStaffProSettings>h3+p,#pdkOwnerSharedProModal #ownerStaffSubscriptionPanel>h4,#pdkOwnerSharedProModal #ownerStaffProSettings>h4{display:none}
+html body #pdkOwnerSharedProModal #ownerStaffSubscriptionStatus,html body #pdkOwnerSharedProModal #ownerStaffProStatus{margin:0 0 10px!important;padding:12px!important;border:1px solid #2c4b66!important;border-radius:14px!important;background:#112e47!important;font-size:13px;line-height:1.5}
+html body #pdkOwnerSharedProModal .owner-subscription-manual-dates{margin:0 0 10px!important;padding:12px!important;border:1px solid #2c4b66!important;border-radius:14px!important;background:#112e47!important}
+#pdkOwnerSharedProModal .owner-subscription-manual-dates h4{margin:0!important;font-size:14px;color:#ffdf96}
+#pdkOwnerSharedProModal .owner-subscription-manual-dates>p{margin:4px 0 0;font-size:12px;color:#a9bfd3}
+#pdkOwnerSharedProModal .owner-subscription-date-inputs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}
+#pdkOwnerSharedProModal p[role=status]:empty{display:none}
+#pdkOwnerSharedProModal #ownerStaffSubscriptionQrPreview:not([hidden]){margin:10px auto!important;max-width:190px!important;max-height:240px!important;cursor:zoom-in}
+/* Payment request cards */
+.pro-group{margin:2px 0 8px!important;font-size:13px!important;color:#ffdf96}
+.pay-card{margin:0 0 10px;padding:12px;border:1px solid #2c4b66;border-radius:14px;background:#112e47}
+.pay-card[data-status=pending]{border-color:#d9a94a}
+.pay-top{display:flex;align-items:flex-start;gap:8px}
+.pay-who{flex:1;min-width:0;font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.pay-who small,.pay-date{display:block;font-size:11.5px;font-weight:500;color:#a9bfd3}
+.pay-badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#4d3f17;color:#ffdf8a}
+.pay-badge.approved{background:#17503d;color:#98f0c8}
+.pay-badge.rejected{background:#55222f;color:#ffc0c8}
+.pay-amount{margin:6px 0 0;font-size:18px;font-weight:900;color:#ffe3a0}
+.pay-amount small{margin-left:6px;font-size:11.5px;font-weight:700;color:#a9bfd3}
+html body .pro-sheet .pay-card .actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0!important}
+html body .pro-sheet .pay-card .actions>*{margin:0!important}
+.pay-card .actions>.pay-view,.pay-card .actions>.pay-removed{grid-column:1/-1}
+.pay-removed{font-size:12px;color:#ffb5ad}
+.pro-toast{position:fixed;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;max-width:520px;margin:0 auto;padding:12px 14px;border:1px solid #ffd97d;border-radius:14px;background:#163450;color:#fff;font-size:13px;font-weight:700;text-align:center}
+/* Staff sheet */
+.pro-step{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:13.5px;font-weight:800}
+.pro-step i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffd97d;color:#1d2a3a;font-style:normal;font-size:13px}
+.pro-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body .pro-sheet .pro-plans button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%!important;min-height:104px!important;margin:0!important;padding:10px 6px!important;border:2px solid #2c4b66!important;border-radius:14px!important;background:#112e47!important;color:#eaf2f9!important;box-shadow:none!important}
+html body .pro-sheet .pro-plans button[aria-checked=true]:not(#_):not(#__){border-color:#ffd97d!important;background:#27405a!important}
+.pro-plans span{font-size:12.5px;font-weight:700}
+.pro-plans b{font-size:17px;color:#ffe3a0;line-height:1.2}
+.pro-plans em{font-style:normal;font-size:11px;color:#8ff0c6;font-weight:800}
+.pro-qr{text-align:center}
+.pro-qr img{display:block;width:min(100%,230px);max-height:300px;object-fit:contain;margin:0 auto;padding:8px;border-radius:12px;background:#fff;cursor:zoom-in}
+.pro-file{display:flex!important;align-items:center;justify-content:center;min-height:52px;margin:0!important;border:2px dashed #6b8ba6;border-radius:13px;color:#eaf2f9!important;font-size:14px!important;cursor:pointer;text-align:center;padding:8px}
+.pro-file input{position:absolute;width:1px;height:1px;opacity:0}
+.pro-preview{display:block;max-width:150px;max-height:200px;margin:8px auto 0;border-radius:10px;border:1px solid #2c4b66}
+.pro-result{margin:10px 0 0;font-size:13px;line-height:1.5;text-align:center;color:#ffc0c8}
+.pro-done{padding:28px 14px;text-align:center}
+.pro-done b{display:block;margin:8px 0;font-size:18px;color:#8ff0c6}
+.pro-zoom{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:14px;background:#000d;cursor:zoom-out}
+.pro-zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:10px}
+/* Slip viewer buttons */
+html body .pdk-payment-slip-overlay footer button{flex:1 1 0;min-height:46px!important;margin:0!important;border-radius:12px!important;font-size:14px!important;font-weight:800!important;box-shadow:none!important}
+html body .pdk-payment-slip-overlay footer button.pro-danger:not(#_):not(#__){border:1px solid #ff8f9c!important;background:#5a2333!important;color:#ffd5da!important}
+html body .pdk-payment-slip-overlay footer button.pro-gold:not(#_):not(#__){border:1px solid #ffe3a0!important;background:linear-gradient(135deg,#ffd978,#e2a93f)!important;color:#1d2a3a!important}
+html body .pdk-payment-slip-overlay footer span:empty{display:none}
