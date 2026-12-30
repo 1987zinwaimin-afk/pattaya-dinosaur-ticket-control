@@ -28,8 +28,7 @@ function navRenderWithTips(){
 }
 const oldNavRender=navRender;
 navRender=function(){oldNavRender();navRenderWithTips()};
-const oldRenderOwnerMobileTabs=renderOwnerMobileTabs;
-renderOwnerMobileTabs=function(){oldRenderOwnerMobileTabs();navRenderWithTips()};
+if(typeof renderOwnerMobileTabs==='function'){const oldRenderOwnerMobileTabs=renderOwnerMobileTabs;renderOwnerMobileTabs=function(){oldRenderOwnerMobileTabs();navRenderWithTips()}}
 const oldGo=go;
 go=function(next){if(next===PAGE_ID){if(!currentUser||!['owner','staff'].includes(currentRole)){alert(text('noPermission'));return}page=PAGE_ID;const root=document.getElementById('pageContent');if(root)delete root.dataset.uiPage;document.getElementById('side')?.classList.remove('open');document.getElementById('shade')?.classList.remove('open');render();return}return oldGo(next)};
 async function loadRows(showLoading=true){
