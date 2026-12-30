@@ -2,13 +2,17 @@
 (function(){
  'use strict';
  const CARD='/birthday-card-v1.jpg';
- let list=[],tomorrow=[],checking=false,lastCheck=0,lastUser='',stopFireworks=null;
+ let list=[],tomorrow=[],checking=false,lastCheck=0,lastUser='',stopFireworks=null,entryPending=true;
  const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
  const user=()=>{try{return currentUser&&currentUser.id?currentUser:null}catch(e){return null}};
  const tr=(en,th,my)=>{let l='en';try{l=lang}catch(e){}return l==='th'?th:l==='my'?my:en};
  const signature=()=>list.concat(tomorrow).map(x=>x.staff_id).join(',');
- // shown = what has popped up in this visit; a new visit clears it.
- let shown='',hiddenAt=0;
+ // One postcard display per scheduled Bangkok-time entry window and Staff account.
+ let hiddenAt=0;
+ const currentWindow=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const h=Number(p.find(x=>x.type==='hour')?.value||0),m=Number(p.find(x=>x.type==='minute')?.value||0),t=h*60+m;return t>=17*60?'17':t>=12*60?'12':t>=9*60?'09':null};
+ const windowKey=(id,slot)=>'pdk-birthday-shown:'+id+':'+today()+':'+slot;
+ const alreadyShown=(id,slot)=>{try{return localStorage.getItem(windowKey(id,slot))==='1'}catch(e){return false}};
+ const markShown=(id,slot)=>{try{localStorage.setItem(windowKey(id,slot),'1')}catch(e){}};
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 
  const CSS=`
@@ -175,7 +179,7 @@
   b=el('button',null,'🎂');b.id='pdkBirthdayChip';b.type='button';b.setAttribute('aria-label','Birthday card');b.onclick=open;document.body.appendChild(b);
  }
 
- function reset(){list=[];tomorrow=[];shown='';document.getElementById('pdkBirthdayNote')?.remove();const n=document.getElementById('pdkBirthday');if(n){if(stopFireworks)stopFireworks();stopFireworks=null;n.remove()}chip()}
+ function reset(){list=[];tomorrow=[];document.getElementById('pdkBirthdayNote')?.remove();const n=document.getElementById('pdkBirthday');if(n){if(stopFireworks)stopFireworks();stopFireworks=null;n.remove()}chip()}
 
  async function check(force){
   const u=user();
@@ -191,7 +195,10 @@
    const next=rows.filter(x=>x.day!=='tomorrow'),soon=rows.filter(x=>x.day==='tomorrow');
    if(!next.length&&!soon.length){reset();return}
    list=next;tomorrow=soon;chip();
-   if(shown!==signature()){shown=signature();note();open()}
+   note();
+   const slot=currentWindow();
+   if(entryPending&&slot&&!alreadyShown(u.id,slot)){markShown(u.id,slot);open()}
+   entryPending=false;
   }catch(e){lastCheck=Date.now();lastUser=u.id;console.warn('Birthday check failed:',e.message||e)}
   finally{checking=false}
  }
@@ -199,11 +206,12 @@
  const style=el('style');style.textContent=CSS;document.head.appendChild(style);
  let day=today();
  setInterval(()=>{const d=today();if(d!==day){day=d;reset();check(true)}else check(false)},3000);
- // Coming back to an installed app after a while counts as entering the website again.
- // Short trips away (share sheet, camera) do not.
+ // A fresh page load or a return after a meaningful absence counts as an entry.
+ // Reopening within the same scheduled window never repeats the postcard.
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
-  if(hiddenAt&&Date.now()-hiddenAt>=60000){shown='';check(true)}else check(false);
+  if(hiddenAt&&Date.now()-hiddenAt>=60000){entryPending=true;check(true)}else check(false);
   hiddenAt=0;
  });
+ window.addEventListener('pageshow',()=>{entryPending=true;check(true)});
 })();
