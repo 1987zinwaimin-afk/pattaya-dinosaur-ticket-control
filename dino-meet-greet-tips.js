@@ -14,7 +14,11 @@ let selectedDate=bangkokToday(),selectedMonth=selectedDate.slice(0,7),tipRows=[]
 const isOwner=()=>currentRole==='owner';
 const fmtDate=value=>{try{return new Date(value+'T00:00:00+07:00').toLocaleDateString(lang==='my'?'my-MM':lang==='th'?'th-TH':'en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Bangkok'})}catch(_){return value}};
 const fmtTime=value=>String(value||'').slice(0,5);
-const ask=async(title,value)=>window.PDKDialog?.prompt?await window.PDKDialog.prompt(title,value):window.prompt(title,value);
+// The Owner reads staff names in English. Names not listed here are shown as they were saved.
+const EN_NAMES={'มิน':'Min','เบ็น':'Ben','แก้ม':'Kaem','มินนี่':'Minnie','ฝน':'Fon','เปิ้ล':'Ple','โม':'Mo','อิศราพร':'Itsaraporn'};
+const staffName=row=>{const raw=String(row.created_by_name||'Staff').trim()||'Staff';if(!isOwner())return raw;return EN_NAMES[raw]||EN_NAMES[raw.replace(/^(อี|ไอ้|น้อง|พี่|คุณ)/,'').trim()]||raw};
+const fmtMonth=value=>{try{return new Date(value+'-01T00:00:00+07:00').toLocaleDateString(lang==='my'?'my-MM':lang==='th'?'th-TH':'en-GB',{month:'long',year:'numeric',timeZone:'Asia/Bangkok'})}catch(_){return value}};
+const groupByDay=rows=>{const days=[];rows.forEach(row=>{let day=days[days.length-1];if(!day||day.date!==row.business_date){day={date:row.business_date,rows:[],total:0};days.push(day)}day.rows.push(row);day.total+=Number(row.amount||0)});return days};
 const confirm=async message=>window.PDKDialog?.confirm?await window.PDKDialog.confirm(message,'Confirm'):window.confirm(message);
 function navRenderWithTips(){
  if(!currentUser||!['owner','staff'].includes(currentRole))return;
@@ -48,17 +52,33 @@ function drawRows(){
  if(dailyKpi)dailyKpi.textContent=money(dailyTotal);if(monthKpi)monthKpi.textContent=money(monthTotal);if(count)count.textContent=String(tipRows.length);if(remaining)remaining.textContent=String(Math.max(0,5-daily.length));
  if(!host)return;
  if(!tipRows.length){host.innerHTML='<div class="dino-tips-empty">'+text('empty')+'</div>';return}
- host.innerHTML=tipRows.map(row=>'<article class="dino-tip-row"><div class="dino-tip-main"><div class="dino-tip-date">'+fmtDate(row.business_date)+' · '+fmtTime(row.received_at)+'</div><div class="dino-tip-meta">#'+esc(row.entry_no)+' · '+text('staff')+': '+esc(row.created_by_name||'Staff')+(row.created_by_staff_id?' ('+esc(row.created_by_staff_id)+')':'')+'</div></div><strong class="dino-tip-amount">'+money(row.amount)+'</strong>'+(isOwner()?'<div class="dino-tip-actions"><button type="button" data-tip-edit="'+esc(row.id)+'">'+text('edit')+'</button><button type="button" class="danger" data-tip-delete="'+esc(row.id)+'">'+text('delete')+'</button></div>':'')+'</article>').join('');
+ host.innerHTML=groupByDay(tipRows).map(day=>'<section class="dino-tip-day"><header><span>'+fmtDate(day.date)+'</span><b>'+money(day.total)+'</b></header>'+day.rows.map(row=>'<article class="dino-tip-row"><span class="dino-tip-no">'+esc(row.entry_no)+'</span><div class="dino-tip-main"><div class="dino-tip-date">'+fmtTime(row.received_at)+'</div><div class="dino-tip-meta" data-no-translate>'+text('staff')+': '+esc(staffName(row))+(row.created_by_staff_id?' ('+esc(row.created_by_staff_id)+')':'')+'</div></div><strong class="dino-tip-amount">'+money(row.amount)+'</strong>'+(isOwner()?'<div class="dino-tip-actions"><button type="button" data-tip-edit="'+esc(row.id)+'" aria-label="'+text('edit')+'" title="'+text('edit')+'">✎</button><button type="button" class="danger" data-tip-delete="'+esc(row.id)+'" aria-label="'+text('delete')+'" title="'+text('delete')+'">🗑</button></div>':'')+'</article>').join('')+'</section>').join('');
  host.querySelectorAll('[data-tip-edit]').forEach(button=>button.onclick=()=>editRow(button.dataset.tipEdit));
  host.querySelectorAll('[data-tip-delete]').forEach(button=>button.onclick=()=>deleteRow(button.dataset.tipDelete));
 }
+function editDialog(row){
+ return new Promise(resolve=>{
+  const box=document.createElement('div');box.id='dinoTipEdit';box.setAttribute('data-no-translate','');
+  box.style.cssText='position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,9,18,.85)';
+  const field='display:block;box-sizing:border-box;width:100%;height:46px;margin:4px 0 12px;padding:8px 11px;border-radius:11px;border:1px solid #3c5d79;background:#091b2c;color:#fff;font-size:16px';
+  const button='flex:1;min-height:46px;margin:0;border-radius:12px;font-size:14px;font-weight:800;';
+  box.innerHTML='<form role="dialog" aria-modal="true" style="width:min(360px,100%);padding:16px;border-radius:18px;border:1px solid #6d6248;background:#0d253a;color:#dce8f4;font-size:13px">'+
+   '<h3 style="margin:0 0 4px;color:#ffdf96;font-size:17px">✎ '+text('edit')+'</h3><p style="margin:0 0 12px;font-size:12px;color:#a9bfd3">'+esc(fmtDate(row.business_date))+' · '+esc(staffName(row))+'</p>'+
+   '<label>'+text('time')+'<input name="time" type="time" required style="'+field+'"></label><label>'+text('amount')+'<input name="amount" type="number" inputmode="decimal" min="0" step="0.01" required style="'+field+'"></label>'+
+   '<p role="alert" style="margin:0 0 8px;color:#ffc0c8;font-size:12px"></p><div style="display:flex;gap:8px"><button type="button" data-cancel style="'+button+'border:1px solid #4b6b86!important;background:#163450!important;color:#fff!important">'+text('back')+'</button><button type="submit" style="'+button+'border:1px solid #ffe3a0!important;background:#f0bf55!important;color:#1d2a3a!important">'+text('save')+'</button></div></form>';
+  const form=box.querySelector('form'),done=value=>{box.remove();resolve(value)};
+  form.elements.time.value=fmtTime(row.received_at);form.elements.amount.value=String(row.amount);
+  box.querySelector('[data-cancel]').onclick=()=>done(null);
+  form.noValidate=true;
+  form.onsubmit=event=>{event.preventDefault();const time=form.elements.time.value,raw=form.elements.amount.value,amount=Number(raw),note=box.querySelector('[role="alert"]');
+   if(!time){note.textContent=text('badTime');return}if(!raw.trim()||!Number.isFinite(amount)||amount<0){note.textContent=text('badAmount');return}done({time,amount})};
+  document.body.appendChild(box);
+ });
+}
 async function editRow(id){
  if(!isOwner())return;const row=tipRows.find(x=>x.id===id);if(!row)return;
- const time=await ask('Received time (HH:MM)',fmtTime(row.received_at));if(time===null)return;
- if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time).trim())){alert(text('badTime'));return}
- const amount=await ask('Tip amount (THB)',String(row.amount));if(amount===null)return;
- const numeric=Number(amount);if(!String(amount??'').trim()||!Number.isFinite(numeric)||numeric<0){alert(text('badAmount'));return}
- const {data,error}=await sb.from('dino_meet_greet_tips').update({received_at:String(time).trim()+':00',amount:numeric,updated_by:currentUser.id}).eq('id',id).select('id').maybeSingle();
+ const value=await editDialog(row);if(!value)return;
+ const {data,error}=await sb.from('dino_meet_greet_tips').update({received_at:value.time+':00',amount:value.amount,updated_by:currentUser.id}).eq('id',id).select('id').maybeSingle();
  if(error||!data){alert(text('fail')+': '+(error?.message||'Permission denied'));return}
  alert(text('updated'));await loadRows(false);
 }
@@ -71,25 +91,51 @@ async function deleteRow(id){
 async function exportReportImage(){
  const rows=[...tipRows].sort((a,b)=>String(a.business_date).localeCompare(String(b.business_date))||Number(a.entry_no)-Number(b.entry_no));
  if(!rows.length){alert(text('empty'));return}
- const pages=[];for(let i=0;i<rows.length;i+=18)pages.push(rows.slice(i,i+18));
+ const dayHeight=58,rowHeight=72,maxBody=1300,pages=[[]];let used=0;
+ groupByDay(rows).forEach(day=>{
+  let needsHeader=true;
+  day.rows.forEach(row=>{
+   const need=rowHeight+(needsHeader?dayHeight:0);
+   if(used+need>maxBody){pages.push([]);used=0;needsHeader=true}
+   const list=pages[pages.length-1];
+   if(needsHeader){list.push({day});used+=dayHeight;needsHeader=false}
+   list.push({row});used+=rowHeight;
+  });
+ });
  const files=[];const total=rows.reduce((sum,row)=>sum+Number(row.amount||0),0);
  const reportHeader=new Image();reportHeader.src='/file_000000002a408207ab0d9bef49f92c89.png';
  try{await reportHeader.decode()}catch(_){throw new Error('Report header image could not be loaded')}
+ const font=(size,bold)=>(bold?'bold ':'')+size+'px system-ui, sans-serif';
  for(let pageIndex=0;pageIndex<pages.length;pageIndex++){
-  const pageRows=pages[pageIndex],width=1200,rowHeight=76,top=430,height=top+pageRows.length*rowHeight+95;
+  const items=pages[pageIndex],width=1200,top=476,body=items.reduce((sum,item)=>sum+(item.day?dayHeight:rowHeight),0),height=top+body+100;
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');
+  const write=(value,x,y,color,size,bold,align)=>{ctx.fillStyle=color;ctx.font=font(size,bold);ctx.textAlign=align||'left';ctx.fillText(value,x,y)};
+  const panel=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.fill()};
   ctx.fillStyle='#07172b';ctx.fillRect(0,0,width,height);
-  const gradient=ctx.createLinearGradient(0,0,width,top);gradient.addColorStop(0,'#173d5d');gradient.addColorStop(1,'#0b2138');ctx.fillStyle=gradient;ctx.fillRect(0,0,width,top);
   ctx.save();ctx.beginPath();ctx.roundRect(40,24,width-80,245,18);ctx.clip();ctx.drawImage(reportHeader,40,24,width-80,245);ctx.restore();
-  ctx.fillStyle='#f4ca70';ctx.font='bold 28px system-ui, sans-serif';ctx.textAlign='left';ctx.fillText(text('reportTitle'),56,315);
-  ctx.fillStyle='#dce8f4';ctx.font='24px system-ui, sans-serif';ctx.fillText(selectedMonth,56,355);
-  ctx.fillStyle='#f4ca70';ctx.font='bold 27px system-ui, sans-serif';ctx.fillText(text('reportTotal')+': '+money(total),56,395);
-  ctx.fillStyle='#dce8f4';ctx.font='21px system-ui, sans-serif';ctx.fillText(text('reportEntries')+': '+rows.length+'     '+text('reportPage')+' '+(pageIndex+1)+'/'+pages.length,600,395);
-  ctx.fillStyle='#a8bad0';ctx.font='17px system-ui, sans-serif';ctx.fillText(text('reportGenerated')+': '+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(new Date()),56,420);
-  ctx.fillStyle='#1a3a55';ctx.fillRect(40,top-35,width-80,52);ctx.fillStyle='#f4ca70';ctx.font='bold 20px system-ui, sans-serif';ctx.fillText('# / '+text('date')+' · '+text('time'),58,top);
-  ctx.textAlign='right';ctx.fillText(text('amount'),width-58,top);ctx.textAlign='left';
-  pageRows.forEach((row,index)=>{const y=top+34+index*rowHeight;if(index%2===0){ctx.fillStyle='#102943';ctx.fillRect(40,y,width-80,rowHeight)}ctx.fillStyle='#f4f7fb';ctx.font='bold 22px system-ui, sans-serif';ctx.fillText('#'+row.entry_no+'  '+fmtDate(row.business_date)+' · '+fmtTime(row.received_at),58,y+30);ctx.fillStyle='#a8bad0';ctx.font='18px system-ui, sans-serif';ctx.fillText(text('staff')+': '+String(row.created_by_name||'Staff')+(row.created_by_staff_id?' ('+row.created_by_staff_id+')':''),58,y+57);ctx.fillStyle='#f4ca70';ctx.font='bold 24px system-ui, sans-serif';ctx.textAlign='right';ctx.fillText(money(row.amount),width-58,y+45);ctx.textAlign='left'});
-  ctx.fillStyle='#a8bad0';ctx.font='16px system-ui, sans-serif';ctx.fillText('Pattaya Dinosaur Kingdom · Dino Meet & Greet',56,height-28);
+  write(text('reportTitle'),40,318,'#f4ca70',32,true);
+  write(fmtMonth(selectedMonth),width-40,318,'#dce8f4',26,true,'right');
+  panel(40,340,548,104,'#14324d');panel(612,340,548,104,'#14324d');
+  write(text('reportTotal'),62,376,'#a8bad0',20);write(money(total),62,424,'#f4ca70',38,true);
+  write(text('reportEntries'),634,376,'#a8bad0',20);write(String(rows.length),634,424,'#f4f7fb',38,true);
+  let y=top;
+  items.forEach(item=>{
+   if(item.day){
+    panel(40,y+6,width-80,46,'#1d4363');
+    write(fmtDate(item.day.date),62,y+37,'#f4f7fb',22,true);write(money(item.day.total),width-62,y+37,'#f4ca70',23,true,'right');
+    y+=dayHeight;return;
+   }
+   const row=item.row;
+   write('#'+row.entry_no,62,y+43,'#7fa4c4',21,true);
+   write(fmtTime(row.received_at),122,y+43,'#f4f7fb',24,true);
+   write(text('staff')+': '+staffName(row),240,y+43,'#c3d3e3',21);
+   write(money(row.amount),width-62,y+43,'#f4f7fb',24,true,'right');
+   ctx.fillStyle='#1c3650';ctx.fillRect(56,y+rowHeight-2,width-112,2);
+   y+=rowHeight;
+  });
+  write('Pattaya Dinosaur Kingdom',40,height-52,'#a8bad0',18,true);
+  write(text('reportGenerated')+': '+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(new Date()),40,height-24,'#7f98af',16);
+  write(text('reportPage')+' '+(pageIndex+1)+'/'+pages.length,width-40,height-24,'#7f98af',16,false,'right');
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Could not create report image');
   files.push(new File([blob],'Dino-Meet-Greet-Tips-'+selectedMonth+'-'+(pageIndex+1)+'.png',{type:'image/png'}));
  }
@@ -125,6 +171,11 @@ function renderPage(){
  '#pageContent[data-ui-page="dinotips"] .dino-tip-report{width:100%;min-height:38px;margin:4px 0 8px;padding:8px 10px;border-radius:10px;font-size:12px}'+
  '#pageContent[data-ui-page="dinotips"] .dino-tip-list-head label{margin:0;width:132px;flex:0 0 132px}'+
  '#pageContent[data-ui-page="dinotips"] .dino-tip-list-head input{height:34px;min-height:34px;padding:5px 7px;font-size:12px;border-radius:9px}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-day{margin:0 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-day>header{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:rgba(40,88,126,.55);font-size:12px;font-weight:800}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-day>header b{color:var(--gold)}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-day .dino-tip-row{padding:8px 10px}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-no{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:11px;font-weight:800}'+
  '#pageContent[data-ui-page="dinotips"] .dino-tip-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);min-width:0}'+
  '#pageContent[data-ui-page="dinotips"] .dino-tip-row:last-child{border-bottom:0}'+
  '#pageContent[data-ui-page="dinotips"] .dino-tip-main{flex:1;min-width:0}'+
@@ -132,11 +183,11 @@ function renderPage(){
  '#pageContent[data-ui-page="dinotips"] .dino-tip-meta{font-size:10px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere;line-height:1.25}'+
  '#pageContent[data-ui-page="dinotips"] .dino-tip-amount{color:var(--gold);white-space:nowrap;font-size:13px}'+
  '#pageContent[data-ui-page="dinotips"] .dino-tip-actions{display:flex;gap:4px;flex:0 0 auto}'+
- '#pageContent[data-ui-page="dinotips"] .dino-tip-actions button{padding:5px 7px;font-size:10px;line-height:1.2;min-height:29px;border-radius:8px}'+
+ '#pageContent[data-ui-page="dinotips"] .dino-tip-actions button{width:36px;min-width:36px;min-height:36px;height:36px;padding:0;margin:0;font-size:15px;line-height:1;border-radius:10px}'+
  '#pageContent[data-ui-page="dinotips"] .dino-tip-actions .danger{background:linear-gradient(135deg,#c53a63,#7f1c3a)}'+
  '#pageContent[data-ui-page="dinotips"] .dino-tips-empty{padding:18px 10px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:11px;font-size:12px}'+
  '@media(min-width:640px){#pageContent[data-ui-page="dinotips"] .dino-tip-form{grid-template-columns:1fr 1fr 1.2fr 1fr}#pageContent[data-ui-page="dinotips"] .dino-tip-form .wide{grid-column:auto}#pageContent[data-ui-page="dinotips"] .dino-tip-form .permission{grid-column:1/-1}#pageContent[data-ui-page="dinotips"] .dino-tip-kpi{padding:10px 13px}}'+
- '@media(max-width:380px){#pageContent[data-ui-page="dinotips"]>.panel{padding:10px}#pageContent[data-ui-page="dinotips"] .dino-tip-actions button{padding:5px;font-size:9px}#pageContent[data-ui-page="dinotips"] .dino-tip-amount{font-size:12px}}'+
+ '@media(max-width:380px){#pageContent[data-ui-page="dinotips"]>.panel{padding:10px}#pageContent[data-ui-page="dinotips"] .dino-tip-amount{font-size:12px}}'+
  '</style>'+
  '<section class="panel"><div class="dino-tips-heading"><div><h2>🦖 '+text('title')+'</h2><p class="subtle">'+text('desc')+'</p></div></div>'+
  '<div class="dino-tip-kpis"><div class="dino-tip-kpi"><span>'+text('daily')+' · '+fmtDate(selectedDate)+'</span><strong id="dinoTipsDaily">฿0.00</strong></div><div class="dino-tip-kpi"><span>'+text('monthly')+' · '+esc(selectedMonth)+'</span><strong id="dinoTipsMonthly">฿0.00</strong></div></div>'+
@@ -158,7 +209,7 @@ function renderPage(){
   if(!time){alert(text('badTime'));return}if(!amountRaw.trim()||!Number.isFinite(amount)||amount<0){alert(text('badAmount'));return}
   if(staff&&date!==today){alert(text('todayOnly'));return}
   if(tipRows.filter(r=>r.business_date===date).length>=5){alert(text('limit'));return}
-  button.disabled=true;button.textContent='Saving…';
+  button.disabled=true;button.textContent='…';
   try{
    const {data,error}=await sb.from('dino_meet_greet_tips').insert({business_date:date,received_at:time+':00',amount,created_by:currentUser.id}).select('id').single();
    if(error)throw error;
