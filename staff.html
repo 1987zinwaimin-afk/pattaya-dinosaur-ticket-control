@@ -8750,6 +8750,8 @@ body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat
 <script src="/duty-roster.js?v=20261229-3"></script>
 <script src="/pdk-ui.js?v=20261226-1" defer></script>
 <script defer src="/birthday.js?v=20261230-2"></script>
+<script defer src="/pro-ui.js?v=20261230-1"></script>
+<link rel="stylesheet" href="/pro-ui.css?v=20261230-1">
 <style id="pdk-premium-motion-system-20261224">
 /* Premium motion system — visual-only. Keeps all existing app behavior and layouts. */
 @keyframes pdkPremiumRiseIn{
@@ -9203,51 +9205,91 @@ button,[role="button"]{touch-action:manipulation}
  }
  async function openProModal(){
   if(!$('pdkStaffProModal'))createModal();
+  else buildForm();
+  proQr=null;
   const modal=$('pdkStaffProModal');modal.hidden=false;
   await loadProStatus();renderPlanPrices();
  }
+ let proPlan='monthly',proQr=null;
+ const tr=(en,th,my)=>window.PDKProUI.tr(en,th,my);
  function createModal(){
-  const modal=document.createElement('div');modal.id='pdkStaffProModal';modal.className='staff-subscription-modal';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
-  modal.innerHTML='<div class="staff-subscription-modal-card"><div class="staff-subscription-modal-header"><h2>⭐ Upgrade to Pro · Shared for All Staff</h2><button type="button" class="staff-subscription-close" id="pdkStaffProClose" aria-label="Close">×</button></div><p class="staff-subscription-note">One approved payment activates Pro for every Staff account. Choose a plan and send your payment slip.</p><div id="pdkStaffProPlanPrices"></div><label for="pdkStaffProPlan">Choose Pro plan</label><select id="pdkStaffProPlan"><option value="monthly">Pro Monthly · 1 month</option><option value="yearly">Pro Yearly · 1 year</option></select><div id="pdkStaffProSelectedPrice" class="staff-subscription-fee"></div><div id="pdkStaffProQrArea"></div><form id="pdkStaffProForm"><label for="pdkStaffProStaffId">Staff ID</label><input id="pdkStaffProStaffId" required maxlength="32" placeholder="Your Staff ID"><label for="pdkStaffProStaffName">Staff name</label><input id="pdkStaffProStaffName" required maxlength="80" placeholder="Your name"><label for="pdkStaffProSlip">Payment slip</label><input id="pdkStaffProSlip" type="file" accept="image/*" required><button type="submit" class="staff-subscription-primary" id="pdkStaffProSubmit">Payment Request</button><p id="pdkStaffProResult" class="staff-subscription-result" role="status"></p></form></div>';
+  const modal=document.createElement('div');modal.id='pdkStaffProModal';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('data-no-translate','');
   document.body.appendChild(modal);
-  $('pdkStaffProClose').onclick=()=>modal.hidden=true;
-  modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
-  $('pdkStaffProPlan').addEventListener('change',renderPlanPrices);
+  modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-pro-close]'))modal.hidden=true});
+  buildForm();
+ }
+ function buildForm(){
+  const modal=$('pdkStaffProModal');
+  modal.innerHTML='<section class="pro-sheet"><header class="pro-head"><h2>⭐ '+tr('Upgrade to Pro','อัปเกรดเป็น Pro','Pro အဆင့်မြှင့်ရန်')+'<small>'+tr('One payment covers every Staff account','จ่ายครั้งเดียวใช้ได้ทุกบัญชี','တစ်ယောက်ပေးရင် Staff အားလုံး သုံးရ')+'</small></h2><button type="button" class="pro-x" data-pro-close aria-label="Close">×</button></header>'+
+   '<div class="pro-body"><div id="pdkStaffProState" class="pro-card pro-status"><span class="pro-dot"></span><div><b></b><p class="pro-muted"></p></div></div>'+
+   '<form id="pdkStaffProForm" novalidate><div class="pro-step"><i>1</i>'+tr('Choose a plan','เลือกแพ็กเกจ','အစီအစဉ် ရွေးပါ')+'</div><div class="pro-plans" role="radiogroup"><button type="button" role="radio" data-plan="monthly"></button><button type="button" role="radio" data-plan="yearly"></button></div>'+
+   '<div class="pro-step"><i>2</i>'+tr('Pay with this QR','โอนเงินด้วย QR นี้','ဒီ QR နဲ့ ငွေလွှဲပါ')+'</div><div id="pdkStaffProQrArea" class="pro-card pro-qr"></div>'+
+   '<div class="pro-step"><i>3</i>'+tr('Send your payment slip','ส่งสลิปการโอน','ငွေလွှဲ slip ပို့ပါ')+'</div><div class="pro-card"><label class="pro-file"><span id="pdkStaffProFileText">📎 '+tr('Choose slip image','เลือกรูปสลิป','Slip ပုံ ရွေးပါ')+'</span><input id="pdkStaffProSlip" type="file" accept="image/*"></label><img id="pdkStaffProPreview" class="pro-preview" alt="" hidden>'+
+   '<label for="pdkStaffProStaffId">Staff ID</label><input id="pdkStaffProStaffId" maxlength="32"><label for="pdkStaffProStaffName">'+tr('Name','ชื่อ','အမည်')+'</label><input id="pdkStaffProStaffName" maxlength="80"></div>'+
+   '<button type="submit" class="pro-btn pro-gold" id="pdkStaffProSubmit"></button><p id="pdkStaffProResult" class="pro-result" role="status"></p></form></div></section>';
+  modal.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{proPlan=b.dataset.plan;renderPlanPrices()});
   $('pdkStaffProForm').onsubmit=submitProPayment;
+  $('pdkStaffProSlip').onchange=e=>{
+   const file=e.target.files?.[0],img=$('pdkStaffProPreview');
+   if(img.src)URL.revokeObjectURL(img.src);
+   img.hidden=!file;if(file)img.src=URL.createObjectURL(file);else img.removeAttribute('src');
+   $('pdkStaffProFileText').textContent=file?'✓ '+tr('Slip selected. Tap to change','เลือกแล้ว แตะเพื่อเปลี่ยน','ရွေးပြီး၊ ပြောင်းရန် နှိပ်ပါ'):'📎 '+tr('Choose slip image','เลือกรูปสลิป','Slip ပုံ ရွေးပါ');
+  };
+  try{$('pdkStaffProStaffId').value=currentStaffId||'';$('pdkStaffProStaffName').value=currentUser?.user_metadata?.display_name||document.getElementById('authName')?.value||''}catch(err){}
  }
  function renderPlanPrices(){
+  if(!$('pdkStaffProForm'))buildForm();
   const d=proConfig||{},currency=d.currency_code==='MMK'?'MMK':'THB',m=Number(d.monthly_price||0),y=Number(d.yearly_price||0);
-  $('pdkStaffProPlanPrices').innerHTML='<div class="panel" style="padding:10px;margin:8px 0;text-align:left"><b>Pro Monthly:</b> '+(m>0?money(m,currency):'Not available')+'<br><b>Pro Yearly:</b> '+(y>0?money(y,currency):'Not available')+'</div>';
-  const plan=$('pdkStaffProPlan').value,price=plan==='yearly'?y:m;
-  $('pdkStaffProSelectedPrice').textContent=price>0?money(price,currency):'This plan is not currently available';
-  $('pdkStaffProSubmit').disabled=price<=0;
-  $('pdkStaffProResult').textContent='';
-  $('pdkStaffProQrArea').innerHTML='';
-  if(price>0){
-   sb.from('staff_subscription').select('promptpay_qr_data').eq('subscription_key','normal_staff').maybeSingle().then(({data,error})=>{
-    if(error)throw error;
-    if(data?.promptpay_qr_data)$('pdkStaffProQrArea').innerHTML='<img class="staff-subscription-bank-qr" src="'+data.promptpay_qr_data+'" alt="Shared Staff Bank QR">';
-    else $('pdkStaffProQrArea').innerHTML='<p class="staff-subscription-warning">Owner has not uploaded a Bank QR yet. Please contact the Owner.</p>';
-   }).catch(e=>{$('pdkStaffProQrArea').textContent='Could not load Bank QR: '+(e.message||String(e))});
-  }
+  if(proPlan==='monthly'&&!(m>0)&&y>0)proPlan='yearly';
+  const active=!!proExpiry&&proExpiry.getTime()>Date.now(),state=$('pdkStaffProState');
+  state.classList.toggle('on',active);
+  state.querySelector('b').textContent=active?tr('Pro is active','Pro ใช้งานอยู่','Pro သုံးနေပါပြီ'):tr('Pro is not active yet','ยังไม่ได้เปิด Pro','Pro မဖွင့်ရသေးပါ');
+  state.querySelector('p').textContent=active?tr('Until ','ถึง ','ကုန်ရက် ')+proExpiry.toLocaleDateString('en-GB',{timeZone:'Asia/Bangkok'})+' · '+Math.ceil((proExpiry-Date.now())/86400000)+tr(' days left',' วัน',' ရက်ကျန်'):tr('Choose a plan below.','เลือกแพ็กเกจด้านล่าง','အောက်မှာ အစီအစဉ် ရွေးပါ။');
+  const save=m>0&&y>0&&m*12>y?Math.round((1-y/(m*12))*100):0;
+  $('pdkStaffProModal').querySelectorAll('[data-plan]').forEach(b=>{
+   const yearly=b.dataset.plan==='yearly',price=yearly?y:m;
+   b.replaceChildren(window.PDKProUI.el('span',null,yearly?tr('1 year','1 ปี','၁ နှစ်'):tr('1 month','1 เดือน','၁ လ')),window.PDKProUI.el('b',null,price>0?money(price,currency).replace(' '+currency,''):'—'),window.PDKProUI.el('em',null,price>0?(yearly&&save?tr('Save ','ประหยัด ','သက်သာ ')+save+'%':currency):tr('Not available','ยังไม่เปิด','မရသေးပါ')));
+   b.disabled=!(price>0);b.setAttribute('aria-checked',String(b.dataset.plan===proPlan&&price>0));
+  });
+  const price=proPlan==='yearly'?y:m;
+  $('pdkStaffProSubmit').disabled=!(price>0)||proBusy;
+  $('pdkStaffProSubmit').textContent=price>0?tr('Send payment request','ส่งคำขอชำระเงิน','ငွေပေးချေမှု ပို့မယ်')+' · '+money(price,currency):tr('Not available','ยังไม่เปิด','မရသေးပါ');
+  showQr();
+ }
+ async function showQr(){
+  const area=$('pdkStaffProQrArea');
+  const draw=()=>{
+   if(!proQr){area.replaceChildren(window.PDKProUI.el('p','pro-muted',tr('The Owner has not added a Bank QR yet.','เจ้าของยังไม่ได้ใส่ QR','Owner က Bank QR မထည့်ရသေးပါ။')));return}
+   const img=document.createElement('img');img.src=proQr;img.alt='Bank QR';img.onclick=()=>window.PDKProUI.zoom(proQr);
+   const save=document.createElement('a');save.href=proQr;save.download='Pro-bank-QR.jpg';save.className='pro-muted';save.style.display='inline-block';save.style.marginTop='8px';save.textContent='⬇ '+tr('Save QR','บันทึก QR','QR သိမ်းမယ်');
+   area.replaceChildren(img,save);
+  };
+  if(proQr){draw();return}
+  area.textContent=tr('Loading QR…','กำลังโหลด QR…','QR ဖွင့်နေပါတယ်…');
+  try{const {data,error}=await sb.from('staff_subscription').select('promptpay_qr_data').eq('subscription_key','normal_staff').maybeSingle();if(error)throw error;proQr=data?.promptpay_qr_data||null;draw()}
+  catch(e){area.textContent=tr('Could not load the QR.','โหลด QR ไม่ได้','QR မရပါ။')+' '+(e.message||'')}
  }
  async function submitProPayment(e){
   e.preventDefault();if(proBusy)return;
-  const result=$('pdkStaffProResult'),btn=$('pdkStaffProSubmit'),plan=$('pdkStaffProPlan').value,d=proConfig||{},currency=d.currency_code==='MMK'?'MMK':'THB',amount=Number(plan==='yearly'?d.yearly_price:d.monthly_price);
+  const result=$('pdkStaffProResult'),btn=$('pdkStaffProSubmit'),plan=proPlan,d=proConfig||{},currency=d.currency_code==='MMK'?'MMK':'THB',amount=Number(plan==='yearly'?d.yearly_price:d.monthly_price);
+  result.textContent='';
   try{
-   proBusy=true;btn.disabled=true;btn.textContent='Sending…';result.textContent='Uploading payment request…';
-   const file=$('pdkStaffProSlip').files?.[0];if(!file||!file.type.startsWith('image/'))throw new Error('Please choose your payment slip image.');
-   if(file.size>2400000)throw new Error('Please use a slip image smaller than 2.4 MB.');
+   proBusy=true;btn.disabled=true;
+   const file=$('pdkStaffProSlip').files?.[0];if(!file||!file.type.startsWith('image/'))throw new Error(tr('Please choose your payment slip image.','กรุณาเลือกรูปสลิป','Slip ပုံ ရွေးပေးပါ။'));
+   if(file.size>2400000)throw new Error(tr('The slip image must be smaller than 2.4 MB.','รูปต้องเล็กกว่า 2.4 MB','ပုံက 2.4 MB ထက် ငယ်ရပါမယ်။'));
    const staffId=$('pdkStaffProStaffId').value.trim(),staffName=$('pdkStaffProStaffName').value.trim();
-   if(!staffId||!staffName)throw new Error('Enter your Staff ID and name.');
-   if(!(amount>0))throw new Error('This Pro plan is not available yet.');
+   if(!staffId||!staffName)throw new Error(tr('Enter your Staff ID and name.','กรอก Staff ID และชื่อ','Staff ID နဲ့ အမည် ဖြည့်ပါ။'));
+   if(!(amount>0))throw new Error(tr('This plan is not available yet.','แพ็กเกจนี้ยังไม่เปิด','ဒီအစီအစဉ် မရသေးပါ။'));
+   btn.textContent=tr('Sending…','กำลังส่ง…','ပို့နေပါတယ်…');
    const slip=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Could not read the payment slip.'));reader.readAsDataURL(file)});
    const {error}=await sb.from('staff_pro_subscription_payments').insert({staff_id:staffId,staff_name:staffName,plan_type:plan,amount,currency_code:currency,slip_data:slip,status:'pending'});
    if(error)throw error;
-   result.style.color='#8de2b0';result.textContent='Payment request sent. The Owner will verify it. Once approved, Pro will be active for every Staff account.';
-   $('pdkStaffProForm').reset();
-  }catch(err){result.style.color='#ff9aa6';result.textContent=err.message||String(err)}
-  finally{proBusy=false;btn.disabled=false;btn.textContent='Payment Request'}
+   const form=$('pdkStaffProForm'),done=window.PDKProUI.el('div','pro-done');
+   done.append('✅',window.PDKProUI.el('b',null,tr('Request sent','ส่งคำขอแล้ว','ပို့ပြီးပါပြီ')),window.PDKProUI.el('p','pro-muted',tr('The Owner will check your slip. Pro starts after approval.','เจ้าของจะตรวจสลิป Pro เริ่มหลังอนุมัติ','Owner က slip စစ်ပြီး လက်ခံရင် Pro စပါမယ်။')));
+   const ok=window.PDKProUI.el('button','pro-btn pro-gold',tr('OK','ตกลง','ရပါပြီ'));ok.type='button';ok.setAttribute('data-pro-close','');done.appendChild(ok);
+   form.replaceWith(done);
+  }catch(err){result.textContent=err.message||String(err);proBusy=false;renderPlanPrices()}
+  finally{proBusy=false}
  }
  const observer=new MutationObserver(ensureProEntry);
  observer.observe(document.documentElement,{childList:true,subtree:true});
