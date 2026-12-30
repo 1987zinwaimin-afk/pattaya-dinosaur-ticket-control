@@ -73,16 +73,19 @@ async function exportReportImage(){
  if(!rows.length){alert(text('empty'));return}
  const pages=[];for(let i=0;i<rows.length;i+=18)pages.push(rows.slice(i,i+18));
  const files=[];const total=rows.reduce((sum,row)=>sum+Number(row.amount||0),0);
+ const reportHeader=new Image();reportHeader.src='/file_000000002a408207ab0d9bef49f92c89.png';
+ try{await reportHeader.decode()}catch(_){throw new Error('Report header image could not be loaded')}
  for(let pageIndex=0;pageIndex<pages.length;pageIndex++){
-  const pageRows=pages[pageIndex],width=1200,rowHeight=76,top=330,height=top+pageRows.length*rowHeight+95;
+  const pageRows=pages[pageIndex],width=1200,rowHeight=76,top=430,height=top+pageRows.length*rowHeight+95;
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');
   ctx.fillStyle='#07172b';ctx.fillRect(0,0,width,height);
   const gradient=ctx.createLinearGradient(0,0,width,top);gradient.addColorStop(0,'#173d5d');gradient.addColorStop(1,'#0b2138');ctx.fillStyle=gradient;ctx.fillRect(0,0,width,top);
-  ctx.fillStyle='#f4ca70';ctx.font='bold 38px system-ui, sans-serif';ctx.textAlign='left';ctx.fillText('🦖 '+text('reportTitle'),54,72);
-  ctx.fillStyle='#dce8f4';ctx.font='26px system-ui, sans-serif';ctx.fillText(selectedMonth,56,118);
-  ctx.fillStyle='#f4ca70';ctx.font='bold 28px system-ui, sans-serif';ctx.fillText(text('reportTotal')+': '+money(total),56,190);
-  ctx.fillStyle='#dce8f4';ctx.font='23px system-ui, sans-serif';ctx.fillText(text('reportEntries')+': '+rows.length+'     '+text('reportPage')+' '+(pageIndex+1)+'/'+pages.length,56,238);
-  ctx.fillStyle='#a8bad0';ctx.font='18px system-ui, sans-serif';ctx.fillText(text('reportGenerated')+': '+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(new Date()),56,285);
+  ctx.save();ctx.beginPath();ctx.roundRect(40,24,width-80,245,18);ctx.clip();ctx.drawImage(reportHeader,40,24,width-80,245);ctx.restore();
+  ctx.fillStyle='#f4ca70';ctx.font='bold 28px system-ui, sans-serif';ctx.textAlign='left';ctx.fillText(text('reportTitle'),56,315);
+  ctx.fillStyle='#dce8f4';ctx.font='24px system-ui, sans-serif';ctx.fillText(selectedMonth,56,355);
+  ctx.fillStyle='#f4ca70';ctx.font='bold 27px system-ui, sans-serif';ctx.fillText(text('reportTotal')+': '+money(total),56,395);
+  ctx.fillStyle='#dce8f4';ctx.font='21px system-ui, sans-serif';ctx.fillText(text('reportEntries')+': '+rows.length+'     '+text('reportPage')+' '+(pageIndex+1)+'/'+pages.length,600,395);
+  ctx.fillStyle='#a8bad0';ctx.font='17px system-ui, sans-serif';ctx.fillText(text('reportGenerated')+': '+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(new Date()),56,420);
   ctx.fillStyle='#1a3a55';ctx.fillRect(40,top-35,width-80,52);ctx.fillStyle='#f4ca70';ctx.font='bold 20px system-ui, sans-serif';ctx.fillText('# / '+text('date')+' · '+text('time'),58,top);
   ctx.textAlign='right';ctx.fillText(text('amount'),width-58,top);ctx.textAlign='left';
   pageRows.forEach((row,index)=>{const y=top+34+index*rowHeight;if(index%2===0){ctx.fillStyle='#102943';ctx.fillRect(40,y,width-80,rowHeight)}ctx.fillStyle='#f4f7fb';ctx.font='bold 22px system-ui, sans-serif';ctx.fillText('#'+row.entry_no+'  '+fmtDate(row.business_date)+' · '+fmtTime(row.received_at),58,y+30);ctx.fillStyle='#a8bad0';ctx.font='18px system-ui, sans-serif';ctx.fillText(text('staff')+': '+String(row.created_by_name||'Staff')+(row.created_by_staff_id?' ('+row.created_by_staff_id+')':''),58,y+57);ctx.fillStyle='#f4ca70';ctx.font='bold 24px system-ui, sans-serif';ctx.textAlign='right';ctx.fillText(money(row.amount),width-58,y+45);ctx.textAlign='left'});
