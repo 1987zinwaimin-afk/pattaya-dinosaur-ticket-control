@@ -20,7 +20,7 @@ function navRenderWithTips(){
  if(!currentUser||!['owner','staff'].includes(currentRole))return;
  const makeGroup=()=>{const group=document.createElement('section');group.className='pdk-nav-group';group.dataset.dinoTipsNavGroup='1';group.innerHTML='<div class="pdk-nav-group-title">DINO MEET & GREET</div><button type="button" data-page="dinotips"></button>';const button=group.querySelector('[data-page="dinotips"]');button.className=page===PAGE_ID?'active':'';button.textContent='🦖 '+text('nav');if(currentRole==='staff')button.onclick=()=>go(PAGE_ID);return group};
  const nav=document.getElementById('nav');
- if(nav){nav.querySelector('[data-dino-tips-nav-group]')?.remove();const group=makeGroup();const logout=nav.querySelector('#staffLogout');nav.insertBefore(group,logout||null)}
+ if(nav&&currentRole==='owner'){nav.querySelector('[data-dino-tips-nav-group]')?.remove();const group=makeGroup();const logout=nav.querySelector('#staffLogout');nav.insertBefore(group,logout||null)}
  if(currentRole==='owner'){
   const moreNav=document.getElementById('pdkOwnerMobileMoreNav');
   if(moreNav){moreNav.querySelector('[data-dino-tips-more-group]')?.remove();const group=makeGroup();group.dataset.dinoTipsMoreGroup='1';group.className='pdk-more-group-wrap';const title=group.querySelector('.pdk-nav-group-title');if(title)title.className='pdk-more-group';const button=group.querySelector('button[data-page="dinotips"]');button.className=page===PAGE_ID?'active':'';button.innerHTML='<span class="pdk-more-item-icon" aria-hidden="true">🦖</span><span class="pdk-more-item-label">'+esc(text('nav'))+'</span>';moreNav.appendChild(group)}
