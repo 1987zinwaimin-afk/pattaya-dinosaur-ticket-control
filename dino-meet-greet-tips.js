@@ -16,7 +16,9 @@ const fmtDate=value=>{try{return new Date(value+'T00:00:00+07:00').toLocaleDateS
 const fmtTime=value=>String(value||'').slice(0,5);
 // The Owner reads staff names in English. Names not listed here are shown as they were saved.
 const EN_NAMES={'มิน':'Min','เบ็น':'Ben','แก้ม':'Kaem','มินนี่':'Minnie','ฝน':'Fon','เปิ้ล':'Ple','โม':'Mo','อิศราพร':'Itsaraporn'};
-const staffName=row=>{const raw=String(row.created_by_name||'Staff').trim()||'Staff';if(!isOwner())return raw;const roster=rosterNameCache.find(n=>n.th===raw||n.en===raw);return roster?.en||EN_NAMES[raw]||EN_NAMES[raw.replace(/^(อี|ไอ้|น้อง|พี่|คุณ)/,'').trim()]||raw};
+const rosterPerson=row=>{const raw=String(row.created_by_name||'Staff').trim()||'Staff';return rosterNameCache.find(n=>n.th===raw||n.en===raw)||null};
+const staffName=row=>{const raw=String(row.created_by_name||'Staff').trim()||'Staff';if(!isOwner())return raw;const person=rosterPerson(row);if(person)return person.th+(person.en?' · '+person.en:'');return EN_NAMES[raw]||EN_NAMES[raw.replace(/^(อี|ไอ้|น้อง|พี่|คุณ)/,'').trim()]||raw};
+const reportStaffName=row=>{const raw=String(row.created_by_name||'Staff').trim()||'Staff';return rosterPerson(row)?.th||raw};
 const fmtMonth=value=>{try{return new Date(value+'-01T00:00:00+07:00').toLocaleDateString(lang==='my'?'my-MM':lang==='th'?'th-TH':'en-GB',{month:'long',year:'numeric',timeZone:'Asia/Bangkok'})}catch(_){return value}};
 const groupByDay=rows=>{const days=[];rows.forEach(row=>{let day=days[days.length-1];if(!day||day.date!==row.business_date){day={date:row.business_date,rows:[],total:0};days.push(day)}day.rows.push(row);day.total+=Number(row.amount||0)});return days};
 const confirm=async message=>window.PDKDialog?.confirm?await window.PDKDialog.confirm(message,'Confirm'):window.confirm(message);
@@ -130,7 +132,7 @@ async function exportReportImage(){
    const row=item.row;
    write('#'+row.entry_no,62,y+43,'#7fa4c4',21,true);
    write(fmtTime(row.received_at),122,y+43,'#f4f7fb',24,true);
-   write(text('staff')+': '+staffName(row),240,y+43,'#c3d3e3',21);
+   write(text('staff')+': '+reportStaffName(row),240,y+43,'#c3d3e3',21);
    write(money(row.amount),width-62,y+43,'#f4f7fb',24,true,'right');
    ctx.fillStyle='#1c3650';ctx.fillRect(56,y+rowHeight-2,width-112,2);
    y+=rowHeight;
