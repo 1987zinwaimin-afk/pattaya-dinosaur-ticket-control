@@ -41,7 +41,7 @@ async function loadRows(showLoading=true){
  const root=document.getElementById('pageContent');if(!root||page!==PAGE_ID||!currentUser)return;
  if(showLoading){const host=root.querySelector('#dinoTipsRows');if(host)host.innerHTML='<p class="subtle">'+text('loading')+'</p>'}
  const start=selectedMonth+'-01';const [yy,mm]=selectedMonth.split('-').map(Number);const next=new Date(Date.UTC(yy,mm,1)).toISOString().slice(0,10);
- const {data,error}=await sb.from('dino_meet_greet_tips').select('id,business_date,entry_no,received_at,amount,created_by,created_by_name,created_by_staff_id,created_at').gte('business_date',start).lt('business_date',next).order('business_date',{ascending:false}).order('entry_no',{ascending:true});
+ const {data,error}=await sb.from('dino_meet_greet_tips').select('id,business_date,entry_no,received_at,amount,holder_name,created_by,created_by_name,created_by_staff_id,created_at').gte('business_date',start).lt('business_date',next).order('business_date',{ascending:false}).order('entry_no',{ascending:true});
  if(page!==PAGE_ID)return;
  if(error){const host=root.querySelector('#dinoTipsRows');if(host)host.innerHTML='<p class="subtle" style="color:#ff9aa9">'+text('error')+': '+esc(error.message)+'</p>';return}
  try{const roster=await sb.from('daily_duty_roster_settings').select('names').eq('id','global').maybeSingle();if(!roster.error&&Array.isArray(roster.data?.names))rosterNameCache=roster.data.names.filter(n=>n&&typeof n.th==='string').map(n=>({th:n.th,en:String(n.en||'').trim()}));}catch(_){/* Keep the last successfully loaded roster names. */}
@@ -233,6 +233,11 @@ window.__PDK_DINO_TIPS_TIMER=setInterval(()=>{if(page===PAGE_ID&&document.visibi
  if(!window.__PDK_DINO_TIPS_CHANNEL){
   const channel=sb.channel('pdk-dino-meet-greet-tips-live')
    .on('postgres_changes',{event:'*',schema:'public',table:'dino_meet_greet_tips'},()=>{
+    if(page!==PAGE_ID||document.visibilityState!=='visible')return;
+    clearTimeout(window.__PDK_DINO_TIPS_REFRESH);
+    window.__PDK_DINO_TIPS_REFRESH=setTimeout(()=>loadRows(false),120);
+   })
+   .on('postgres_changes',{event:'*',schema:'public',table:'dino_meet_greet_daily_cash_holders'},()=>{
     if(page!==PAGE_ID||document.visibilityState!=='visible')return;
     clearTimeout(window.__PDK_DINO_TIPS_REFRESH);
     window.__PDK_DINO_TIPS_REFRESH=setTimeout(()=>loadRows(false),120);
