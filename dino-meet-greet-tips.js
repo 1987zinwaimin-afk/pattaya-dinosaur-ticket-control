@@ -58,6 +58,7 @@ function drawRows(){
  const dailyKpi=root.querySelector('#dinoTipsDaily'),monthKpi=root.querySelector('#dinoTipsMonthly'),count=root.querySelector('#dinoTipsCount'),remaining=root.querySelector('#dinoTipsRemaining'),host=root.querySelector('#dinoTipsRows');
  if(dailyKpi)dailyKpi.textContent=money(dailyTotal);if(monthKpi)monthKpi.textContent=money(monthTotal);if(count)count.textContent=String(daily.length);if(remaining)remaining.textContent=String(Math.max(0,5-daily.length));
  const dailySelect=root.querySelector('#dinoTipsDailyHolder');if(dailySelect){dailySelect.innerHTML=holderOptions(dailyHolderName);dailySelect.value=dailyHolderName}
+ const entryHolderSelect=root.querySelector('#dinoTipsHolder');if(entryHolderSelect){const currentHolder=entryHolderSelect.value;entryHolderSelect.innerHTML=holderOptions(currentHolder);entryHolderSelect.value=currentHolder}
  const dailyText=root.querySelector('#dinoTipsDailyHolderText');if(dailyText)dailyText.textContent=holderDisplay(dailyHolderName);
  if(!host)return;
  if(!daily.length){host.innerHTML='<div class="dino-tips-empty">'+text('empty')+'</div>';return}
