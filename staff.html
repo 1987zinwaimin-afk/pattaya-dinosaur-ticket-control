@@ -8190,7 +8190,12 @@ input:focus,select:focus{border-color:#55d6ff!important;box-shadow:0 0 0 3px rgb
   const makeMoreButton=b=>{const id=b.dataset.page,p=(PAGES||[]).find(x=>x.id===id),text=b.textContent.trim(),icon=p?.icon||pageIcons[id]||'',label=(icon&&text.startsWith(icon)?text.slice(icon.length):text).replace(/^[^\p{L}\p{N}]+/u,'').trim()||id;return '<button type="button" data-page="'+id+'" class="'+(page===id?'active':'')+'" aria-label="'+label+'" title="'+label+'"><span class="pdk-more-item-icon" aria-hidden="true">'+(p?.icon||pageIcons[id]||'◈')+'</span><span class="pdk-more-item-label">'+label+'</span></button>'};
   const grouped=new Set(moreGroups.flatMap(g=>g[1]));
   const rest=navButtons.filter(b=>!grouped.has(b.dataset.page));
-  moreNav.innerHTML=moreGroups.map(([heading,ids])=>{const items=ids.map(id=>navButtons.find(b=>b.dataset.page===id)).filter(Boolean);return items.length?'<div class="pdk-more-group" data-no-translate>'+((heading[lang]||heading.en))+'</div>'+items.map((b,i)=>i===items.length-1&&items.length%2?makeMoreButton(b).replace('<button ','<button data-wide '):makeMoreButton(b)).join(''):''}).join('')+(rest.length?'<div class="pdk-more-group" data-no-translate>'+({en:'Other Tools',th:'เครื่องมืออื่น ๆ',my:'အခြားလုပ်ဆောင်ချက်များ'}[lang]||'Other Tools')+'</div>'+rest.map(makeMoreButton).join(''):'');
+  const moreHtml=moreGroups.map(([heading,ids])=>{const items=ids.map(id=>navButtons.find(b=>b.dataset.page===id)).filter(Boolean);return items.length?'<div class="pdk-more-group" data-no-translate>'+((heading[lang]||heading.en))+'</div>'+items.map((b,i)=>i===items.length-1&&items.length%2?makeMoreButton(b).replace('<button ','<button data-wide '):makeMoreButton(b)).join(''):''}).join('')+(rest.length?'<div class="pdk-more-group" data-no-translate>'+({en:'Other Tools',th:'เครื่องมืออื่น ๆ',my:'အခြားလုပ်ဆောင်ချက်များ'}[lang]||'Other Tools')+'</div>'+rest.map(makeMoreButton).join(''):'');
+  // Rebuild only when something changed, and keep the Pro button and its status in place.
+  if(moreNav.pdkHtml!==moreHtml){
+   const keep=[moreNav.querySelector('.pdk-staff-pro-entry'),$('pdkStaffProCountdown')].filter(Boolean);
+   moreNav.innerHTML=moreHtml;moreNav.pdkHtml=moreHtml;moreNav.append(...keep);
+  }
   const sideProfile=$('sidebarProfileCard'),mobileProfile=$('pdkStaffMobileProfileCard');
   if(sideProfile&&mobileProfile)mobileProfile.innerHTML=sideProfile.innerHTML;
   $('pdkStaffMobileAlarm').textContent='🚨 '+tx('emergency');
@@ -9135,7 +9140,7 @@ button,[role="button"]{touch-action:manipulation}
 })();
 </script>
 <script src="/alarm-center.js?v=20261228-2" defer></script>
-<script src="/dino-meet-greet-tips.js?v=L20261231-5"></script>
+<script src="/dino-meet-greet-tips.js?v=20261231-more"></script>
 <style id="pdk-staff-ui-tidy-20261229">
 #pdkStaffMobileMoreNav button[data-wide]{grid-column:1/-1!important}
 #pdkStaffMobileTabs button>span:last-child{display:block;max-width:100%;white-space:normal;text-align:center;line-height:1.1;overflow-wrap:normal}
