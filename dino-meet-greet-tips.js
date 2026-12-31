@@ -3,9 +3,9 @@
 const PAGE_ID='dinotips';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const copy={
- en:{nav:'Dino Meet & Greet Tips',title:'Dino Meet & Greet · Daily Tips',desc:'Record up to five tip payments each day. Shared by Owner and Staff.',date:'Business date',time:'Received time',amount:'Tip amount (THB)',add:'＋ Add tip',daily:'Daily total',monthly:'Monthly total',entries:'Entries this month',left:'slots remaining today',empty:'No tip entries for this month yet.',staff:'Recorded by',slot:'Entry',save:'Save tip',owner:'Owner management',staffLock:'Staff can add new entries only. Editing and deleting are disabled.',loading:'Loading shared tip records…',error:'Could not load tip records',saved:'Tip entry saved.',deleted:'Tip entry deleted.',updated:'Tip entry updated.',edit:'Edit',delete:'Delete',back:'Back',todayOnly:'Staff can record tips for today only.',limit:'This date already has five entries.',confirmDelete:'Delete this tip entry permanently?',badAmount:'Enter an amount of zero or more.',report:'Save / Share report image',reportTitle:'Dino Meet & Greet · Tip Report',reportTotal:'Total tips',reportEntries:'Entries',reportPage:'Page',reportGenerated:'Generated',badTime:'Choose the time the tip was received.',fail:'Could not save the tip entry',noPermission:'Please sign in with an active Owner or Staff account.'},
- th:{nav:'เงินทิป Dino Meet & Greet',title:'Dino Meet & Greet · บันทึกเงินทิป',desc:'บันทึกเงินทิปได้สูงสุด 5 ครั้งต่อวัน และใช้ข้อมูลร่วมกันระหว่าง Owner และ Staff',date:'วันที่',time:'เวลาที่ได้รับ',amount:'จำนวนเงินทิป (บาท)',add:'＋ เพิ่มรายการ',daily:'ยอดรวมรายวัน',monthly:'ยอดรวมรายเดือน',entries:'รายการในเดือนนี้',left:'ครั้งที่เหลือวันนี้',empty:'ยังไม่มีรายการเงินทิปในเดือนนี้',staff:'บันทึกโดย',slot:'ครั้งที่',save:'บันทึก',owner:'จัดการโดย Owner',staffLock:'Staff เพิ่มรายการได้เท่านั้น ไม่สามารถแก้ไขหรือลบได้',loading:'กำลังโหลดข้อมูล…',error:'โหลดข้อมูลไม่สำเร็จ',saved:'บันทึกเงินทิปแล้ว',deleted:'ลบรายการแล้ว',updated:'แก้ไขรายการแล้ว',edit:'แก้ไข',delete:'ลบ',back:'กลับ',todayOnly:'Staff บันทึกได้เฉพาะวันนี้',limit:'วันนี้ครบ 5 รายการแล้ว',confirmDelete:'ยืนยันลบรายการนี้ถาวรหรือไม่',badAmount:'กรุณากรอกจำนวนเงินตั้งแต่ 0 บาทขึ้นไป',report:'บันทึก / แชร์รูป Report',reportTitle:'Dino Meet & Greet · รายงานเงินทิป',reportTotal:'ยอดรวมเงินทิป',reportEntries:'จำนวนรายการ',reportPage:'หน้า',reportGenerated:'สร้างเมื่อ',badTime:'กรุณาเลือกเวลาที่ได้รับเงิน',fail:'บันทึกไม่สำเร็จ',noPermission:'กรุณาเข้าสู่ระบบด้วยบัญชี Owner หรือ Staff ที่ใช้งานได้'},
- my:{nav:'Dino Meet & Greet မုန့်ဖိုး',title:'Dino Meet & Greet · နေ့စဉ် မုန့်ဖိုးစာရင်း',desc:'တစ်နေ့လျှင် အများဆုံး ၅ ကြိမ် ထည့်နိုင်ပြီး Owner နှင့် Staff အားလုံး မျှဝေကြည့်နိုင်သည်။',date:'ရက်စွဲ',time:'ရရှိသည့်အချိန်',amount:'မုန့်ဖိုးပမာဏ (ဘတ်)',add:'＋ မုန့်ဖိုးထည့်ရန်',daily:'တစ်နေ့တာ စုစုပေါင်း',monthly:'တစ်လတာ စုစုပေါင်း',entries:'ယခုလ စာရင်း',left:'ယနေ့ ကျန်ရှိသည့်အကြိမ်',empty:'ဤလအတွက် မုန့်ဖိုးစာရင်း မရှိသေးပါ။',staff:'ထည့်သွင်းသူ',slot:'အကြိမ်',save:'သိမ်းမည်',owner:'Owner စီမံခန့်ခွဲမှု',staffLock:'Staff သည် စာရင်းအသစ်ထည့်နိုင်သော်လည်း ပြင်ဆင်/ဖျက်ခွင့်မရှိပါ။',loading:'မျှဝေထားသော မုန့်ဖိုးစာရင်းကို ဖတ်နေသည်…',error:'စာရင်းဖတ်၍မရပါ',saved:'မုန့်ဖိုးစာရင်း သိမ်းပြီးပါပြီ။',deleted:'စာရင်းဖျက်ပြီးပါပြီ။',updated:'စာရင်းပြင်ပြီးပါပြီ။',edit:'ပြင်ရန်',delete:'ဖျက်ရန်',back:'နောက်သို့',todayOnly:'Staff သည် ယနေ့ရက်စွဲအတွက်သာ ထည့်နိုင်ပါသည်။',limit:'တစ်နေ့လျှင် ၅ ကြိမ် ပြည့်သွားပါပြီ။',confirmDelete:'ဤမုန့်ဖိုးစာရင်းကို အပြီးဖျက်မှာ သေချာပါသလား။',badAmount:'သုည သို့မဟုတ် သုညထက်ကြီးသော ငွေပမာဏ ထည့်ပါ။',report:'Report ပုံ သိမ်းရန် / မျှဝေရန်',reportTitle:'Dino Meet & Greet · မုန့်ဖိုး Report',reportTotal:'မုန့်ဖိုး စုစုပေါင်း',reportEntries:'စာရင်းအရေအတွက်',reportPage:'စာမျက်နှာ',reportGenerated:'ထုတ်ယူချိန်',badTime:'မုန့်ဖိုးရရှိသည့်အချိန်ကို ရွေးပါ။',fail:'မုန့်ဖိုးစာရင်း သိမ်း၍မရပါ',noPermission:'အသုံးပြုခွင့်ရှိသော Owner သို့မဟုတ် Staff ဖြင့် Login ဝင်ပါ။'}
+ en:{nav:'Dino Meet & Greet Tips',title:'Dino Meet & Greet · Daily Tips',desc:'Record up to five tip payments each day. Shared by Owner and Staff.',date:'Business date',time:'Received time',amount:'Tip amount (THB)',add:'＋ Add tip',daily:'Daily total',monthly:'Monthly total',entries:'Entries this month',left:'slots remaining today',empty:'No tip entries for this month yet.',staff:'Recorded by',slot:'Entry',save:'Save tip',owner:'Owner management',staffLock:'Staff can add new entries only. Editing and deleting are disabled.',loading:'Loading shared tip records…',error:'Could not load tip records',saved:'Tip entry saved.',deleted:'Tip entry deleted.',updated:'Tip entry updated.',edit:'Edit',delete:'Delete',back:'Back',todayOnly:'Staff can record tips for today only.',limit:'This date already has five entries.',confirmDelete:'Delete this tip entry permanently?',badAmount:'Enter an amount of zero or more.',report:'Save / Share daily report image',reportTitle:'Dino Meet & Greet · Daily Tip Report',reportTotal:'Total tips',reportEntries:'Entries',reportPage:'Page',reportGenerated:'Generated',badTime:'Choose the time the tip was received.',fail:'Could not save the tip entry',noPermission:'Please sign in with an active Owner or Staff account.'},
+ th:{nav:'เงินทิป Dino Meet & Greet',title:'Dino Meet & Greet · บันทึกเงินทิป',desc:'บันทึกเงินทิปได้สูงสุด 5 ครั้งต่อวัน และใช้ข้อมูลร่วมกันระหว่าง Owner และ Staff',date:'วันที่',time:'เวลาที่ได้รับ',amount:'จำนวนเงินทิป (บาท)',add:'＋ เพิ่มรายการ',daily:'ยอดรวมรายวัน',monthly:'ยอดรวมรายเดือน',entries:'รายการในเดือนนี้',left:'ครั้งที่เหลือวันนี้',empty:'ยังไม่มีรายการเงินทิปในเดือนนี้',staff:'บันทึกโดย',slot:'ครั้งที่',save:'บันทึก',owner:'จัดการโดย Owner',staffLock:'Staff เพิ่มรายการได้เท่านั้น ไม่สามารถแก้ไขหรือลบได้',loading:'กำลังโหลดข้อมูล…',error:'โหลดข้อมูลไม่สำเร็จ',saved:'บันทึกเงินทิปแล้ว',deleted:'ลบรายการแล้ว',updated:'แก้ไขรายการแล้ว',edit:'แก้ไข',delete:'ลบ',back:'กลับ',todayOnly:'Staff บันทึกได้เฉพาะวันนี้',limit:'วันนี้ครบ 5 รายการแล้ว',confirmDelete:'ยืนยันลบรายการนี้ถาวรหรือไม่',badAmount:'กรุณากรอกจำนวนเงินตั้งแต่ 0 บาทขึ้นไป',report:'บันทึก / แชร์รูป Report รายวัน',reportTitle:'Dino Meet & Greet · รายงานเงินทิปรายวัน',reportTotal:'ยอดรวมเงินทิป',reportEntries:'จำนวนรายการ',reportPage:'หน้า',reportGenerated:'สร้างเมื่อ',badTime:'กรุณาเลือกเวลาที่ได้รับเงิน',fail:'บันทึกไม่สำเร็จ',noPermission:'กรุณาเข้าสู่ระบบด้วยบัญชี Owner หรือ Staff ที่ใช้งานได้'},
+ my:{nav:'Dino Meet & Greet မုန့်ဖိုး',title:'Dino Meet & Greet · နေ့စဉ် မုန့်ဖိုးစာရင်း',desc:'တစ်နေ့လျှင် အများဆုံး ၅ ကြိမ် ထည့်နိုင်ပြီး Owner နှင့် Staff အားလုံး မျှဝေကြည့်နိုင်သည်။',date:'ရက်စွဲ',time:'ရရှိသည့်အချိန်',amount:'မုန့်ဖိုးပမာဏ (ဘတ်)',add:'＋ မုန့်ဖိုးထည့်ရန်',daily:'တစ်နေ့တာ စုစုပေါင်း',monthly:'တစ်လတာ စုစုပေါင်း',entries:'ယခုလ စာရင်း',left:'ယနေ့ ကျန်ရှိသည့်အကြိမ်',empty:'ဤလအတွက် မုန့်ဖိုးစာရင်း မရှိသေးပါ။',staff:'ထည့်သွင်းသူ',slot:'အကြိမ်',save:'သိမ်းမည်',owner:'Owner စီမံခန့်ခွဲမှု',staffLock:'Staff သည် စာရင်းအသစ်ထည့်နိုင်သော်လည်း ပြင်ဆင်/ဖျက်ခွင့်မရှိပါ။',loading:'မျှဝေထားသော မုန့်ဖိုးစာရင်းကို ဖတ်နေသည်…',error:'စာရင်းဖတ်၍မရပါ',saved:'မုန့်ဖိုးစာရင်း သိမ်းပြီးပါပြီ။',deleted:'စာရင်းဖျက်ပြီးပါပြီ။',updated:'စာရင်းပြင်ပြီးပါပြီ။',edit:'ပြင်ရန်',delete:'ဖျက်ရန်',back:'နောက်သို့',todayOnly:'Staff သည် ယနေ့ရက်စွဲအတွက်သာ ထည့်နိုင်ပါသည်။',limit:'တစ်နေ့လျှင် ၅ ကြိမ် ပြည့်သွားပါပြီ။',confirmDelete:'ဤမုန့်ဖိုးစာရင်းကို အပြီးဖျက်မှာ သေချာပါသလား။',badAmount:'သုည သို့မဟုတ် သုညထက်ကြီးသော ငွေပမာဏ ထည့်ပါ။',report:'တစ်ရက်စာ Report ပုံ သိမ်းရန် / မျှဝေရန်',reportTitle:'Dino Meet & Greet · တစ်ရက်စာ မုန့်ဖိုး Report',reportTotal:'မုန့်ဖိုး စုစုပေါင်း',reportEntries:'စာရင်းအရေအတွက်',reportPage:'စာမျက်နှာ',reportGenerated:'ထုတ်ယူချိန်',badTime:'မုန့်ဖိုးရရှိသည့်အချိန်ကို ရွေးပါ။',fail:'မုန့်ဖိုးစာရင်း သိမ်း၍မရပါ',noPermission:'အသုံးပြုခွင့်ရှိသော Owner သို့မဟုတ် Staff ဖြင့် Login ဝင်ပါ။'}
 };
 const text=key=>(copy[lang]||copy.en)[key]||copy.en[key]||key;
 const bangkokToday=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const m=Object.fromEntries(p.map(x=>[x.type,x.value]));return m.year+'-'+m.month+'-'+m.day};
@@ -89,43 +89,28 @@ async function deleteRow(id){
  alert(text('deleted'));await loadRows(false);
 }
 async function exportReportImage(){
- const rows=[...tipRows].sort((a,b)=>String(a.business_date).localeCompare(String(b.business_date))||Number(a.entry_no)-Number(b.entry_no));
+ const rows=tipRows.filter(row=>row.business_date===selectedDate).sort((a,b)=>Number(a.entry_no)-Number(b.entry_no));
  if(!rows.length){alert(text('empty'));return}
- const dayHeight=58,rowHeight=72,maxBody=1300,pages=[[]];let used=0;
- groupByDay(rows).forEach(day=>{
-  let needsHeader=true;
-  day.rows.forEach(row=>{
-   const need=rowHeight+(needsHeader?dayHeight:0);
-   if(used+need>maxBody){pages.push([]);used=0;needsHeader=true}
-   const list=pages[pages.length-1];
-   if(needsHeader){list.push({day});used+=dayHeight;needsHeader=false}
-   list.push({row});used+=rowHeight;
-  });
- });
- const files=[];const total=rows.reduce((sum,row)=>sum+Number(row.amount||0),0);
+ const rowHeight=72,rowsPerPage=18,pages=[];
+ for(let i=0;i<rows.length;i+=rowsPerPage)pages.push(rows.slice(i,i+rowsPerPage));
+ const files=[],total=rows.reduce((sum,row)=>sum+Number(row.amount||0),0);
  const reportHeader=new Image();reportHeader.src='/file_000000002a408207ab0d9bef49f92c89.png';
  try{await reportHeader.decode()}catch(_){throw new Error('Report header image could not be loaded')}
  const font=(size,bold)=>(bold?'bold ':'')+size+'px system-ui, sans-serif';
  for(let pageIndex=0;pageIndex<pages.length;pageIndex++){
-  const items=pages[pageIndex],width=1200,top=476,body=items.reduce((sum,item)=>sum+(item.day?dayHeight:rowHeight),0),height=top+body+100;
+  const pageRows=pages[pageIndex],width=1200,top=476,body=pageRows.length*rowHeight,height=top+body+100;
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');
   const write=(value,x,y,color,size,bold,align)=>{ctx.fillStyle=color;ctx.font=font(size,bold);ctx.textAlign=align||'left';ctx.fillText(value,x,y)};
   const panel=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.fill()};
   ctx.fillStyle='#07172b';ctx.fillRect(0,0,width,height);
   ctx.save();ctx.beginPath();ctx.roundRect(40,24,width-80,245,18);ctx.clip();ctx.drawImage(reportHeader,40,24,width-80,245);ctx.restore();
   write(text('reportTitle'),40,318,'#f4ca70',32,true);
-  write(fmtMonth(selectedMonth),width-40,318,'#dce8f4',26,true,'right');
+  write(fmtDate(selectedDate),width-40,318,'#dce8f4',26,true,'right');
   panel(40,340,548,104,'#14324d');panel(612,340,548,104,'#14324d');
   write(text('reportTotal'),62,376,'#a8bad0',20);write(money(total),62,424,'#f4ca70',38,true);
   write(text('reportEntries'),634,376,'#a8bad0',20);write(String(rows.length),634,424,'#f4f7fb',38,true);
   let y=top;
-  items.forEach(item=>{
-   if(item.day){
-    panel(40,y+6,width-80,46,'#1d4363');
-    write(fmtDate(item.day.date),62,y+37,'#f4f7fb',22,true);write(money(item.day.total),width-62,y+37,'#f4ca70',23,true,'right');
-    y+=dayHeight;return;
-   }
-   const row=item.row;
+  pageRows.forEach(row=>{
    write('#'+row.entry_no,62,y+43,'#7fa4c4',21,true);
    write(fmtTime(row.received_at),122,y+43,'#f4f7fb',24,true);
    write(text('staff')+': '+staffName(row),240,y+43,'#c3d3e3',21);
@@ -137,9 +122,9 @@ async function exportReportImage(){
   write(text('reportGenerated')+': '+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}).format(new Date()),40,height-24,'#7f98af',16);
   write(text('reportPage')+' '+(pageIndex+1)+'/'+pages.length,width-40,height-24,'#7f98af',16,false,'right');
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Could not create report image');
-  files.push(new File([blob],'Dino-Meet-Greet-Tips-'+selectedMonth+'-'+(pageIndex+1)+'.png',{type:'image/png'}));
+  files.push(new File([blob],'Dino-Meet-Greet-Daily-Tips-'+selectedDate+'-'+(pageIndex+1)+'.png',{type:'image/png'}));
  }
- if(navigator.share&&navigator.canShare?.({files})){try{await navigator.share({files,title:text('reportTitle'),text:selectedMonth})}catch(error){if(error?.name!=='AbortError')throw error}}
+ if(navigator.share&&navigator.canShare?.({files})){try{await navigator.share({files,title:text('reportTitle'),text:selectedDate})}catch(error){if(error?.name!=='AbortError')throw error}}
  else{for(const file of files){const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}}
 }
 function renderPage(){
@@ -193,7 +178,7 @@ function renderPage(){
  '<div class="dino-tip-kpis"><div class="dino-tip-kpi"><span>'+text('daily')+' · '+fmtDate(selectedDate)+'</span><strong id="dinoTipsDaily">฿0.00</strong></div><div class="dino-tip-kpi"><span>'+text('monthly')+' · '+esc(selectedMonth)+'</span><strong id="dinoTipsMonthly">฿0.00</strong></div></div>'+
  '<div class="dino-tip-summary"><span>'+text('entries')+': <b id="dinoTipsCount">0</b></span><span>'+text('left')+': <b id="dinoTipsRemaining">5</b>/5</span></div></section>'+
  '<section class="panel"><form id="dinoTipsForm" class="dino-tip-form">'+
- '<label>'+text('date')+'<input id="dinoTipsDate" type="date" value="'+esc(selectedDate)+'" '+(staff?'readonly':'')+'></label>'+
+ '<label>'+text('date')+'<input id="dinoTipsDate" type="date" value="'+esc(selectedDate)+'" '></label>'+
  '<label>'+text('time')+'<input id="dinoTipsTime" type="time" value="'+esc(now)+'" required></label>'+
  '<label class="wide">'+text('amount')+'<input id="dinoTipsAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="100.00" required></label>'+
  '<div class="wide"><button type="submit" class="gold" id="dinoTipsSubmit">'+text('add')+'</button></div>'+
