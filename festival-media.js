@@ -329,6 +329,35 @@
     return data.signedUrl;
   }
 
+  // Festival videos are several MB and every new signed URL is a new browser cache
+  // entry, so keep one copy on the device, keyed by the storage path.
+  const VIDEO_CACHE='pdk-festival-video-v1';
+  const videoSources=new Map();
+  async function videoSource(path){
+    const kept=videoSources.get(path);
+    if(kept&&(kept.startsWith('blob:')||(signedUrlCache.get(path)?.expires||0)>Date.now()))return kept;
+    const key='/__festival-video__/'+encodeURIComponent(path);
+    try{
+      const hit=window.caches&&await (await caches.open(VIDEO_CACHE)).match(key);
+      if(hit){const local=URL.createObjectURL(await hit.blob());videoSources.set(path,local);return local;}
+    }catch(_){}
+    const url=await signedUrl(path);
+    videoSources.set(path,url);
+    if(window.caches&&!navigator.connection?.saveData){
+      setTimeout(async()=>{
+        try{
+          const response=await fetch(url);
+          if(response.status!==200)return;
+          const cache=await caches.open(VIDEO_CACHE);
+          await cache.put(key,response);
+          const keys=await cache.keys();
+          await Promise.all(keys.slice(0,Math.max(0,keys.length-2)).map(k=>cache.delete(k)));
+        }catch(_){}
+      },15000);
+    }
+    return url;
+  }
+
   function activeDateAndTitle() {
     const preview = window.__pdkFestivalDateTimePreview;
     if (preview && preview.date) return {date:preview.date,title:preview.title || ''};
@@ -341,8 +370,8 @@
   function builtInVideoForEvent(event) {
     const title = String(event?.title || '').toLowerCase();
     if (title.includes('children')) return '/Thailand%20National%20Children%E2%80%99s%20Day.mp4';
-    if (title.includes('new year')) return '/Happy%20NewYear%E2%80%99s.mp4';
-    if (title.includes('loy krathong')) return '/Loy%20Krathong%20Festival.mp4';
+    if (title.includes('new year')) return '/festival-newyear-v2.mp4';
+    if (title.includes('loy krathong')) return '/festival-loykrathong-v2.mp4';
     // PDK.mp4 was removed from the current main branch. Reuse the verified
     // immutable production artifact from the last deployment that contained it.
     return '';
@@ -667,7 +696,7 @@
         return;
       }
 
-      const url = await signedUrl(row.blob_path);
+      const url = await videoSource(row.blob_path);
       applyVideoDisplaySettings(video,row.display_settings);
       ensureVideoAdjustButton(card,row,video);
       prioritizeVideoFetch(url);
@@ -1082,6 +1111,8 @@
       }
       mediaRows = mediaRows.filter(r=>r.id!==id);
       signedUrlCache.delete(row.blob_path);
+      videoSources.delete(row.blob_path);
+      try{if(window.caches)await (await caches.open(VIDEO_CACHE)).delete('/__festival-video__/'+encodeURIComponent(row.blob_path));}catch(_){}
       lastMediaFetch = Date.now();
       const card = document.getElementById('appDateTime');
       const video = card?.querySelector('.pdk-festival-video');

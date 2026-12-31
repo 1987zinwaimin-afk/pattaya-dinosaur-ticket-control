@@ -114,7 +114,7 @@ async function exportReportImage(){
   });
  });
  const files=[];const total=rows.reduce((sum,row)=>sum+Number(row.amount||0),0);
- const reportHeader=new Image();reportHeader.src='/file_000000002a408207ab0d9bef49f92c89.png';
+ const reportHeader=new Image();reportHeader.src='/header-banner-v2.webp';
  try{await reportHeader.decode()}catch(_){throw new Error('Report header image could not be loaded')}
  const font=(size,bold)=>(bold?'bold ':'')+size+'px system-ui, sans-serif';
  for(let pageIndex=0;pageIndex<pages.length;pageIndex++){
