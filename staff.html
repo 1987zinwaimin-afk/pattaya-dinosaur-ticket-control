@@ -5360,7 +5360,7 @@ function go(p){
   }).catch(error=>alert('Could not verify Event Tickets access: '+(error.message||error)));
   return;
  }
- if(STAFF_MODE&&!['myprofile','about','dashboard','chat','archive','sale','entry','playing','event','train','monthly','payroll','settings','customer-visits','roster'].includes(p))return;
+ if(STAFF_MODE&&!['myprofile','about','dashboard','chat','archive','sale','entry','playing','event','train','monthly','payroll','settings','customer-visits','roster','dinotips'].includes(p))return;
  if(STAFF_MODE&&p==='roster'&&selectedStaffDepartment!=='all')return;
  page=p;const pageRoot=document.getElementById('pageContent');if(pageRoot)delete pageRoot.dataset.uiPage;document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');render()
 }
@@ -9135,7 +9135,7 @@ button,[role="button"]{touch-action:manipulation}
 })();
 </script>
 <script src="/alarm-center.js?v=20261228-2" defer></script>
-<script src="/dino-meet-greet-tips.js?v=20261230-6"></script>
+<script src="/dino-meet-greet-tips.js?v=20261231-1"></script>
 <style id="pdk-staff-ui-tidy-20261229">
 #pdkStaffMobileMoreNav button[data-wide]{grid-column:1/-1!important}
 #pdkStaffMobileTabs button>span:last-child{display:block;max-width:100%;white-space:normal;text-align:center;line-height:1.1;overflow-wrap:normal}
