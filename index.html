@@ -12931,27 +12931,28 @@ body:has(#authScreen:not([style*="display:none"]):not([style*="display: none"]))
 }
 
 
-/* Premium Light — unified clear glass override (takes precedence over legacy theme rules) */
+/* Premium Light — remove every residual tinted/solid UI background; retain only clear glass edges and embossing. */
 body.theme-light{
  color-scheme:light!important;
- --bg:transparent!important;--panel:rgba(255,255,255,.20)!important;--panel2:rgba(255,255,255,.14)!important;
- --line:rgba(70,88,105,.16)!important;--text:#24384b!important;--muted:#53677a!important;
+ --bg:transparent!important;--panel:transparent!important;--panel2:transparent!important;
+ --line:rgba(70,88,105,.18)!important;--text:#24384b!important;--muted:#53677a!important;
  --gold:#344b60!important;--gold2:#526b82!important;
  background:transparent!important;color:#24384b!important;
 }
 html:has(body.theme-light){background:transparent!important}
-body.theme-light :where(.wrap,#pageContent){background:transparent!important;color:#24384b!important}
-body.theme-light :where(.top,.side,#side){
- background:rgba(255,255,255,.20)!important;color:#24384b!important;
- border:1px solid rgba(255,255,255,.62)!important;border-radius:18px!important;
- box-shadow:0 10px 28px rgba(30,45,60,.075),inset 0 1px 0 rgba(255,255,255,.86)!important;
- backdrop-filter:blur(24px) saturate(110%)!important;-webkit-backdrop-filter:blur(24px) saturate(110%)!important;
+body.theme-light,body.theme-light *{
+ background-color:transparent!important;
+ background-image:none!important;
 }
-body.theme-light :where(.panel,.stat,.ticket,.modalbox,.auth-card,.action-confirm-box,.popover-content,.dropdown-menu,.section-card,.summary-card,[role="dialog"],.report-kpi,.report-dept,.report-range,.report-empty,.visit-card,.customer-visit-card,#pageContent .card,#pageContent .box,#pdkButtonFeedbackSettings,#pdkFestivalCalendarVideoControls){
- background:rgba(255,255,255,.19)!important;color:#24384b!important;
- border:1px solid rgba(255,255,255,.68)!important;border-radius:16px!important;
+body.theme-light :where(.wrap,#pageContent){background:transparent!important;color:#24384b!important}
+body.theme-light :where(.top,.side,#side,.panel,.stat,.ticket,.modalbox,.auth-card,.action-confirm-box,.popover-content,.dropdown-menu,.section-card,.summary-card,[role="dialog"],.report-kpi,.report-dept,.report-range,.report-empty,.visit-card,.customer-visit-card,#pageContent .card,#pageContent .box,#pdkButtonFeedbackSettings,#pdkFestivalCalendarVideoControls){
+ background:transparent!important;
+ color:#24384b!important;
+ border:1px solid rgba(255,255,255,.72)!important;
+ border-radius:16px!important;
  box-shadow:0 9px 24px rgba(30,45,60,.075),inset 0 1px 0 rgba(255,255,255,.88)!important;
- backdrop-filter:blur(23px) saturate(110%)!important;-webkit-backdrop-filter:blur(23px) saturate(110%)!important;
+ backdrop-filter:blur(23px) saturate(110%)!important;
+ -webkit-backdrop-filter:blur(23px) saturate(110%)!important;
 }
 body.theme-light :where(p,span,small,strong,b,em,i,label,li,dt,dd,th,td,h1,h2,h3,h4,h5,h6,a,summary,legend,figcaption,caption,output,code){
  color:#263b50!important;-webkit-text-fill-color:#263b50!important;text-shadow:none!important;
@@ -12959,21 +12960,20 @@ body.theme-light :where(p,span,small,strong,b,em,i,label,li,dt,dd,th,td,h1,h2,h3
 body.theme-light :where(h1,h2,h3,h4,h5,h6){color:#203449!important;-webkit-text-fill-color:#203449!important}
 body.theme-light :where(.muted,.subtle,.hint,.help-text,.description,.secondary-text){color:#53677a!important;-webkit-text-fill-color:#53677a!important}
 body.theme-light input,body.theme-light select,body.theme-light textarea,body.theme-light #pageContent input,body.theme-light #pageContent select,body.theme-light #pageContent textarea{
- background:rgba(255,255,255,.34)!important;color:#24384b!important;-webkit-text-fill-color:#24384b!important;
- border:1px solid rgba(70,88,105,.22)!important;border-radius:11px!important;
+ background:transparent!important;color:#24384b!important;-webkit-text-fill-color:#24384b!important;
+ border:1px solid rgba(70,88,105,.24)!important;border-radius:11px!important;
  box-shadow:inset 0 2px 5px rgba(30,45,60,.045)!important;
 }
 body.theme-light input::placeholder,body.theme-light textarea::placeholder{color:#718296!important;-webkit-text-fill-color:#718296!important;opacity:1!important}
-body.theme-light option{background:#fff!important;color:#24384b!important}
-/* One quiet neutral glass treatment for every button, including mobile More and injected controls. */
+body.theme-light option{background:transparent!important;color:#24384b!important}
 body.theme-light button,body.theme-light .nav button,body.theme-light #pdkStaffMobileMoreNav button,
 body.theme-light #pdkStaffMobileMorePanel button,body.theme-light #pdkFestivalCalendarVideoControls button,
 body.theme-light #pdkButtonFeedbackSettings button,body.theme-light button.gold,body.theme-light button.blue,
 body.theme-light button.red,body.theme-light .gold,body.theme-light .blue,body.theme-light .red,
 body.theme-light .nav button.active{
- background:rgba(255,255,255,.25)!important;background-image:none!important;
+ background:transparent!important;background-image:none!important;
  color:#24384b!important;-webkit-text-fill-color:#24384b!important;
- border:1px solid rgba(255,255,255,.74)!important;border-radius:12px!important;
+ border:1px solid rgba(255,255,255,.76)!important;border-radius:12px!important;
  box-shadow:0 5px 13px rgba(30,45,60,.075),inset 0 1px 0 rgba(255,255,255,.92)!important;
  text-shadow:none!important;transition:transform .16s ease,box-shadow .16s ease!important;
 }
@@ -12982,18 +12982,18 @@ body.theme-light #pdkStaffMobileMorePanel button *,body.theme-light #pdkFestival
 body.theme-light #pdkButtonFeedbackSettings button *{color:#24384b!important;-webkit-text-fill-color:#24384b!important}
 body.theme-light button:active,body.theme-light .nav button:active{transform:translateY(1px) scale(.985)!important;box-shadow:0 2px 6px rgba(30,45,60,.06),inset 0 2px 4px rgba(30,45,60,.045)!important}
 body.theme-light button:disabled{opacity:.48!important}
-body.theme-light table{background:rgba(255,255,255,.16)!important;color:#263b50!important;border-color:rgba(70,88,105,.14)!important}
-body.theme-light thead,body.theme-light th{background:rgba(255,255,255,.25)!important;color:#263b50!important}
-body.theme-light td,body.theme-light tbody tr:nth-child(even) td{background:rgba(255,255,255,.14)!important;color:#263b50!important;border-color:rgba(70,88,105,.12)!important}
+body.theme-light table,body.theme-light thead,body.theme-light th,body.theme-light td,body.theme-light tbody tr:nth-child(even) td{
+ background:transparent!important;color:#263b50!important;border-color:rgba(70,88,105,.14)!important;
+}
 body.theme-light .notice,body.theme-light .price,body.theme-light .ticket-quantity-highlight{
- background:rgba(255,255,255,.24)!important;background-image:none!important;color:#263b50!important;-webkit-text-fill-color:#263b50!important;
- border:1px solid rgba(255,255,255,.65)!important;box-shadow:0 4px 10px rgba(30,45,60,.045),inset 0 1px 0 rgba(255,255,255,.88)!important;
+ background:transparent!important;background-image:none!important;color:#263b50!important;-webkit-text-fill-color:#263b50!important;
+ border:1px solid rgba(255,255,255,.68)!important;box-shadow:0 4px 10px rgba(30,45,60,.045),inset 0 1px 0 rgba(255,255,255,.88)!important;
 }
 body.theme-light .notice *,body.theme-light .price *,body.theme-light .ticket-quantity-highlight *{color:#263b50!important;-webkit-text-fill-color:#263b50!important}
 body.theme-light .success,body.theme-light .status-success{color:#17633c!important;-webkit-text-fill-color:#17633c!important}
 body.theme-light .warning,body.theme-light .status-warning{color:#80520b!important;-webkit-text-fill-color:#80520b!important}
 body.theme-light .danger,body.theme-light .status-danger{color:#a51f32!important;-webkit-text-fill-color:#a51f32!important}
-body.theme-light .modal{background:rgba(30,45,60,.16)!important;backdrop-filter:blur(8px)!important}
+body.theme-light .modal{background:transparent!important;backdrop-filter:blur(8px)!important}
 body.theme-light :focus-visible{outline:2px solid rgba(65,94,120,.55)!important;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){body.theme-light button{transition:none!important}}
 
