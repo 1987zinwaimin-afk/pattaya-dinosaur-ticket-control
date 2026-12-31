@@ -64,21 +64,21 @@ function editDialog(row){
   const button='flex:1;min-height:46px;margin:0;border-radius:12px;font-size:14px;font-weight:800;';
   box.innerHTML='<form role="dialog" aria-modal="true" style="width:min(360px,100%);padding:16px;border-radius:18px;border:1px solid #6d6248;background:#0d253a;color:#dce8f4;font-size:13px">'+
    '<h3 style="margin:0 0 4px;color:#ffdf96;font-size:17px">✎ '+text('edit')+'</h3><p style="margin:0 0 12px;font-size:12px;color:#a9bfd3">'+esc(fmtDate(row.business_date))+' · '+esc(staffName(row))+'</p>'+
-   '<label>'+text('time')+'<input name="time" type="time" required style="'+field+'"></label><label>'+text('amount')+'<input name="amount" type="number" inputmode="decimal" min="0" step="0.01" required style="'+field+'"></label>'+
+   '<label>'+text('staff')+'<input name="creatorName" type="text" maxlength="120" required style="'+field+'"></label><label>'+text('time')+'<input name="time" type="time" required style="'+field+'"></label><label>'+text('amount')+'<input name="amount" type="number" inputmode="decimal" min="0" step="0.01" required style="'+field+'"></label>'+
    '<p role="alert" style="margin:0 0 8px;color:#ffc0c8;font-size:12px"></p><div style="display:flex;gap:8px"><button type="button" data-cancel style="'+button+'border:1px solid #4b6b86!important;background:#163450!important;color:#fff!important">'+text('back')+'</button><button type="submit" style="'+button+'border:1px solid #ffe3a0!important;background:#f0bf55!important;color:#1d2a3a!important">'+text('save')+'</button></div></form>';
   const form=box.querySelector('form'),done=value=>{box.remove();resolve(value)};
-  form.elements.time.value=fmtTime(row.received_at);form.elements.amount.value=String(row.amount);
+  form.elements.creatorName.value=String(row.created_by_name||'Staff');form.elements.time.value=fmtTime(row.received_at);form.elements.amount.value=String(row.amount);
   box.querySelector('[data-cancel]').onclick=()=>done(null);
   form.noValidate=true;
-  form.onsubmit=event=>{event.preventDefault();const time=form.elements.time.value,raw=form.elements.amount.value,amount=Number(raw),note=box.querySelector('[role="alert"]');
-   if(!time){note.textContent=text('badTime');return}if(!raw.trim()||!Number.isFinite(amount)||amount<0){note.textContent=text('badAmount');return}done({time,amount})};
+  form.onsubmit=event=>{event.preventDefault();const creatorName=form.elements.creatorName.value.trim(),time=form.elements.time.value,raw=form.elements.amount.value,amount=Number(raw),note=box.querySelector('[role="alert"]');
+   if(!creatorName){note.textContent=text('staff')+': required';return}if(!time){note.textContent=text('badTime');return}if(!raw.trim()||!Number.isFinite(amount)||amount<0){note.textContent=text('badAmount');return}done({creatorName,time,amount})};
   document.body.appendChild(box);
  });
 }
 async function editRow(id){
  if(!isOwner())return;const row=tipRows.find(x=>x.id===id);if(!row)return;
  const value=await editDialog(row);if(!value)return;
- const {data,error}=await sb.from('dino_meet_greet_tips').update({received_at:value.time+':00',amount:value.amount,updated_by:currentUser.id}).eq('id',id).select('id').maybeSingle();
+ const {data,error}=await sb.from('dino_meet_greet_tips').update({created_by_name:value.creatorName,received_at:value.time+':00',amount:value.amount,updated_by:currentUser.id}).eq('id',id).select('id').maybeSingle();
  if(error||!data){alert(text('fail')+': '+(error?.message||'Permission denied'));return}
  alert(text('updated'));await loadRows(false);
 }
