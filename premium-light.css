@@ -1,0 +1,219 @@
+/* Premium Light — one clear glass look for Owner and Staff. Loaded last. */
+html body.theme-light.theme-light:not(#_){--bg:#e9f1fa;--panel:#ffffff;--panel2:#f3f8fd;--line:#c3d3e4;--gold:#7a4d05;--gold2:#a86d12;--text:#10243a;--muted:#40566e;
+--ui-bg:#e9f1fa;--ui-card:#fff;--ui-card2:#f3f8fd;--ui-text:#10243a;--ui-muted:#40566e;--ui-heading:#7a4d05;--ui-border:#c3d3e4;
+--lg-ink:#10243a;--lg-glass:linear-gradient(160deg,rgba(255,255,255,.96),rgba(255,255,255,.72) 55%,rgba(236,245,255,.82));
+--lg-raise:inset 0 1px 0 #fff,inset 0 -3px 6px rgba(78,120,165,.10),0 1px 2px rgba(31,66,102,.10),0 8px 20px rgba(31,66,102,.13);
+color:var(--lg-ink)!important;background:radial-gradient(90% 45% at 0% 0%,#d6ebff 0,transparent 70%),radial-gradient(80% 40% at 100% 18%,#fff0cd 0,transparent 70%),radial-gradient(90% 45% at 30% 100%,#e4ddff 0,transparent 70%),#eef4fb!important;background-attachment:fixed!important}
+html body.theme-light.theme-light:not(#_) .panel,
+html body.theme-light.theme-light:not(#_) .card,
+html body.theme-light.theme-light:not(#_) .cards>div,
+html body.theme-light.theme-light:not(#_) .ticket-card,
+html body.theme-light.theme-light:not(#_) .actions.ticket-toolbar,
+html body.theme-light.theme-light:not(#_) .actions.staff-dept-toolbar,
+html body.theme-light.theme-light:not(#_) .panel .actions,
+html body.theme-light.theme-light:not(#_) .section-title>.actions,
+html body.theme-light.theme-light:not(#_) .report-actions,
+html body.theme-light.theme-light:not(#_) .pdk-ro-sticky,
+html body.theme-light.theme-light:not(#_) .pdk-ro-card,
+html body.theme-light.theme-light:not(#_) .my-profile-photo-area,
+html body.theme-light.theme-light:not(#_) .team-chat-shell,
+html body.theme-light.theme-light:not(#_) .team-chat-sidebar,
+html body.theme-light.theme-light:not(#_) .team-chat-main,
+html body.theme-light.theme-light:not(#_) .pdk-fc-upcoming-item,
+html body.theme-light.theme-light:not(#_) .pdk-fc-month,
+html body.theme-light.theme-light:not(#_) .pdk-fc-summary>div,
+html body.theme-light.theme-light:not(#_) #visitHistory,
+html body.theme-light.theme-light:not(#_) #staffCvHistory,
+html body.theme-light.theme-light:not(#_) .dino-tip-kpi,
+html body.theme-light.theme-light:not(#_) .staff-dash-kpi,
+html body.theme-light.theme-light:not(#_) .pdk-app-toast,
+html body.theme-light.theme-light:not(#_) #pdkMoreProfileCard,
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileProfileCard,
+html body.theme-light.theme-light:not(#_) .soldrow,
+html body.theme-light.theme-light:not(#_) .side{background:var(--lg-glass)!important;border:1px solid rgba(255,255,255,.95)!important;outline:1px solid rgba(116,152,190,.22);outline-offset:-1px;box-shadow:var(--lg-raise)!important;color:var(--lg-ink)!important}
+html body.theme-light.theme-light:not(#_) :is(.panel,.card,.cards>div,.ticket-card,.actions.ticket-toolbar,.actions.staff-dept-toolbar,.panel .actions,.section-title>.actions,.report-actions,.pdk-ro-sticky,.pdk-ro-card,.my-profile-photo-area,.team-chat-shell,.team-chat-sidebar,.team-chat-main,.pdk-fc-upcoming-item,.pdk-fc-month,.pdk-fc-summary>div,#visitHistory,#staffCvHistory,.dino-tip-kpi,.staff-dash-kpi,.pdk-app-toast,#pdkMoreProfileCard,#pdkStaffMobileProfileCard,.soldrow,.side,#pageContent,#pdkOwnerMobileMorePanel,#pdkStaffMobileMorePanel) :is(h1,h2,h3,h4,h5,p,span,small,strong,b,em,label,li,td,th,summary,legend,div,time):not(button,button *,a.button *,.pdk-ro-badge,.badge,.price,.app-datetime,.app-datetime *,#eventLocationChooserModal *){color:var(--lg-ink)!important;-webkit-text-fill-color:currentColor;text-shadow:none!important;opacity:1}
+html body.theme-light.theme-light:not(#_) :is(.panel,.card,.cards>div,.ticket-card,.actions.ticket-toolbar,.actions.staff-dept-toolbar,.panel .actions,.section-title>.actions,.report-actions,.pdk-ro-sticky,.pdk-ro-card,.my-profile-photo-area,.team-chat-shell,.team-chat-sidebar,.team-chat-main,.pdk-fc-upcoming-item,.pdk-fc-month,.pdk-fc-summary>div,#visitHistory,#staffCvHistory,.dino-tip-kpi,.staff-dash-kpi,.pdk-app-toast,#pdkMoreProfileCard,#pdkStaffMobileProfileCard,.soldrow,.side,#pageContent,#pdkOwnerMobileMorePanel,#pdkStaffMobileMorePanel) :is(.subtle,small,.muted):not(button *){color:#40566e!important}
+html body.theme-light.theme-light:not(#_) :is(.panel,.card,.cards>div,.ticket-card,.actions.ticket-toolbar,.actions.staff-dept-toolbar,.panel .actions,.section-title>.actions,.report-actions,.pdk-ro-sticky,.pdk-ro-card,.my-profile-photo-area,.team-chat-shell,.team-chat-sidebar,.team-chat-main,.pdk-fc-upcoming-item,.pdk-fc-month,.pdk-fc-summary>div,#visitHistory,#staffCvHistory,.dino-tip-kpi,.staff-dash-kpi,.pdk-app-toast,#pdkMoreProfileCard,#pdkStaffMobileProfileCard,.soldrow,.side,#pageContent,#pdkOwnerMobileMorePanel,#pdkStaffMobileMorePanel) :is(h1,h2,h3,.pdk-more-group,.eyebrow):not(button *){color:#7a4d05!important}
+html body.theme-light.theme-light:not(#_) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not(#authScreen *),
+html body.theme-light.theme-light:not(#_) select:not(#authScreen *),
+html body.theme-light.theme-light:not(#_) textarea:not(#authScreen *){background:rgba(255,255,255,.94)!important;color:#10243a!important;-webkit-text-fill-color:#10243a;border:1px solid #a9bfd6!important;box-shadow:inset 0 2px 4px rgba(31,66,102,.10),0 1px 0 #fff!important}
+html body.theme-light.theme-light:not(#_) input::placeholder,
+html body.theme-light.theme-light:not(#_) textarea::placeholder{color:#5b7088!important;-webkit-text-fill-color:#5b7088;opacity:1!important}
+html body.theme-light.theme-light:not(#_) button,
+html body.theme-light.theme-light:not(#_) label.my-profile-upload{text-shadow:none!important}
+html body.theme-light.theme-light:not(#_) button.blue,
+html body.theme-light.theme-light:not(#_) label.my-profile-upload,
+html body.theme-light.theme-light:not(#_) .actions button.blue,
+html body.theme-light.theme-light:not(#_) .pdk-nav-group button.active{background:linear-gradient(180deg,#1878c9,#0b5ea8)!important;color:#fff!important;-webkit-text-fill-color:#fff;border:1px solid #0a548f!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 6px rgba(0,30,70,.22),0 6px 14px rgba(20,90,160,.24)!important}
+html body.theme-light.theme-light:not(#_) button.red,
+html body.theme-light.theme-light:not(#_) .actions button.red{background:linear-gradient(180deg,#c92f55,#a31f42)!important;color:#fff!important;-webkit-text-fill-color:#fff;border:1px solid #8d1a39!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px rgba(160,30,70,.22)!important}
+html body.theme-light.theme-light:not(#_) button.blue *,
+html body.theme-light.theme-light:not(#_) button.red *,
+html body.theme-light.theme-light:not(#_) label.my-profile-upload *,
+html body.theme-light.theme-light:not(#_) .pdk-nav-group button.active *{color:#fff!important;-webkit-text-fill-color:#fff}
+html body.theme-light.theme-light:not(#_) #pdkOwnerMobileTabs,
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileTabs,
+html body.theme-light.theme-light:not(#_) #pdkOwnerMobileMorePanel,
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileMorePanel{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(233,243,253,.97))!important;border-color:#fff!important;box-shadow:0 -8px 26px rgba(31,66,102,.18),inset 0 1px 0 #fff!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#10243a!important}
+html body.theme-light.theme-light:not(#_) #pdkOwnerMobileTabs button,
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileTabs button,
+html body.theme-light.theme-light:not(#_) #pdkOwnerMobileMoreNav button,
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileMoreNav button,
+html body.theme-light.theme-light:not(#_) #pdkOwnerMoreUtilityActions button:not(.red),
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileMorePanel button.pdk-more-action:not(.red),
+html body.theme-light.theme-light:not(#_) .pdk-staff-pro-entry button,
+html body.theme-light.theme-light:not(#_) #pdkOwnerMobileMoreClose,
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileMoreClose{background:var(--lg-glass)!important;color:#10243a!important;-webkit-text-fill-color:#10243a;border:1px solid #c6d7e9!important;box-shadow:var(--lg-raise)!important}
+html body.theme-light.theme-light:not(#_) #pdkOwnerMobileTabs button *,
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileTabs button *,
+html body.theme-light.theme-light:not(#_) #pdkOwnerMobileMoreNav button *,
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileMoreNav button *,
+html body.theme-light.theme-light:not(#_) #pdkOwnerMoreUtilityActions button:not(.red) *,
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileMorePanel button.pdk-more-action:not(.red) *,
+html body.theme-light.theme-light:not(#_) .pdk-staff-pro-entry button *,
+html body.theme-light.theme-light:not(#_) #pdkOwnerMobileMoreClose *,
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileMoreClose *{color:#10243a!important;-webkit-text-fill-color:#10243a}
+html body.theme-light.theme-light:not(#_) #pdkOwnerMobileTabs button.active,
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileTabs button.active,
+html body.theme-light.theme-light:not(#_) #pdkOwnerMobileMoreNav button.active,
+html body.theme-light.theme-light:not(#_) #pdkStaffMobileMoreNav button.active{background:linear-gradient(180deg,#ffe8a8,#f3c65c)!important;border-color:#c8922a!important}
+html body.theme-light.theme-light:not(#_) #pdkDateTimeDock,
+html body.theme-light.theme-light:not(#_) #pdkStaffDateTimeDock,
+html body.theme-light.theme-light:not(#_) #StaffDateTimeDock{background:rgba(240,247,255,.92)!important;box-shadow:0 6px 18px rgba(31,66,102,.14)!important}
+
+/* exceptions */
+html body.theme-light.theme-light:not(#_) #pageContent input#search.search.search,
+html body.theme-light.theme-light:not(#_) #pageContent input.search,
+html body.theme-light.theme-light:not(#_) .pdk-step input.qty,
+html body.theme-light.theme-light:not(#_) #pageContent .pdk-step input.qty{background:#fff!important;color:#10243a!important;-webkit-text-fill-color:#10243a}
+html body.theme-light.theme-light:not(#_) .side-profile-avatar,
+html body.theme-light.theme-light:not(#_) .my-profile-avatar,
+html body.theme-light.theme-light:not(#_) .side-profile-avatar *,
+html body.theme-light.theme-light:not(#_) .my-profile-avatar *,
+html body.theme-light.theme-light:not(#_) .pdk-fc-year,
+html body.theme-light.theme-light:not(#_) .pdk-fc-year-tools .pdk-fc-year,
+html body.theme-light.theme-light:not(#_) .pdk-fc-upcoming-item .pdk-fc-upcoming-date,
+html body.theme-light.theme-light:not(#_) .pdk-fc-upcoming-date *,
+html body.theme-light.theme-light:not(#_) .my-profile-photo-actions label.my-profile-upload,
+html body.theme-light.theme-light:not(#_) #pageContent .my-profile-photo-actions label.my-profile-upload{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body.theme-light.theme-light:not(#_) .pdk-fc-year-tools .pdk-fc-year,
+html body.theme-light.theme-light:not(#_) .pdk-fc-upcoming-item .pdk-fc-upcoming-date{background:#8a580f!important}
+html body.theme-light.theme-light:not(#_) .chat-avatar,
+html body.theme-light.theme-light:not(#_) .chat-avatar-wrap .chat-avatar{color:#10243a!important;-webkit-text-fill-color:#10243a}
+html body.theme-light.theme-light:not(#_) #pageContent #visitSingleForm.panel,
+html body.theme-light.theme-light:not(#_) #pageContent #staffCvForm.panel,
+html body.theme-light.theme-light:not(#_) #pageContent .staff-dash-head .staff-dash-date,
+html body.theme-light.theme-light:not(#_) #pageContent .staff-dash-head,
+html body.theme-light.theme-light:not(#_) #pageContent #payrollAutoSaveStatus,
+html body.theme-light.theme-light:not(#_) #pageContent #staffThemeSavedStatus,
+html body.theme-light.theme-light:not(#_) #pageContent .soldrow,
+html body.theme-light.theme-light:not(#_) #pageContent .ticket-quantity-highlight,
+html body.theme-light.theme-light:not(#_) #pageContent .train-depart-card,
+html body.theme-light.theme-light:not(#_) #pageContent #trainHistory{background:var(--lg-glass)!important;color:#10243a!important;opacity:1!important}
+html body.theme-light.theme-light:not(#_) #pageContent .ticket-quantity-highlight *,
+html body.theme-light.theme-light:not(#_) #pageContent .soldrow *,
+html body.theme-light.theme-light:not(#_) #pageContent #visitSingleForm :is(b,span,label),
+html body.theme-light.theme-light:not(#_) #pageContent #staffCvForm :is(b,span,label):not(button *){color:#10243a!important;-webkit-text-fill-color:#10243a}
+html body.theme-light.theme-light:not(#_) .pdk-today button.blue,
+html body.theme-light.theme-light:not(#_) .pdk-today button.blue small{background-color:#0b5ea8!important}
+html body.theme-light.theme-light:not(#_) .pdk-today button.blue{background:linear-gradient(180deg,#146cb4,#0a558f)!important}
+html body.theme-light.theme-light:not(#_) #pageContent .actions::before,
+html body.theme-light.theme-light:not(#_) #pageContent .actions.ticket-toolbar::before,
+html body.theme-light.theme-light:not(#_) #pageContent .actions.staff-dept-toolbar::before{color:#7a4d05!important;-webkit-text-fill-color:#7a4d05;text-shadow:none!important}
+html body.theme-light.theme-light:not(#_) #pageContent span.pdk-cv-elapsed,
+html body.theme-light.theme-light:not(#_) #pageContent #visitHistory span.subtle,
+html body.theme-light.theme-light:not(#_) #pageContent #staffCvHistory span.subtle{color:#40566e!important}
+
+html body.theme-light.theme-light:not(#_) #ticketCards .ticket .ticket-quantity-highlight :is(strong,span,small){color:#10243a!important;-webkit-text-fill-color:#10243a}
+html body.theme-light.theme-light:not(#_) #ticketCards .pdk-step input.qty{background:#fff!important;color:#10243a!important;-webkit-text-fill-color:#10243a}
+html body.theme-light.theme-light:not(#_) #visitHistory span,
+html body.theme-light.theme-light:not(#_) #staffCvHistory span{color:#7a4d05!important;-webkit-text-fill-color:#7a4d05}
+
+/* pop-ups */
+html body.theme-light.theme-light:not(#_) .ticket-more-dialog,
+html body.theme-light.theme-light:not(#_) .pdk-ro-box,
+html body.theme-light.theme-light:not(#_) .pdk-dialog-card,
+html body.theme-light.theme-light:not(#_) .pro-sheet,
+html body.theme-light.theme-light:not(#_) .pro-modal .pro-sheet,
+html body.theme-light.theme-light:not(#_) .emergency-alarm-card,
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre .ac-card,
+html body.theme-light.theme-light:not(#_) #entryCounterModal,
+html body.theme-light.theme-light:not(#_) .pdk-fc-dialog,
+html body.theme-light.theme-light:not(#_) .modalbox,
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .team-chat-shell{background:linear-gradient(160deg,#ffffff,#f4f9ff 60%,#eaf3fd)!important;color:#10243a!important;border:1px solid #fff!important;box-shadow:0 0 0 1px rgba(116,152,190,.28),inset 0 1px 0 #fff,0 22px 48px rgba(10,30,55,.35)!important}
+html body.theme-light.theme-light:not(#_) .pro-head,
+html body.theme-light.theme-light:not(#_) .pro-card,
+html body.theme-light.theme-light:not(#_) .pro-pay,
+html body.theme-light.theme-light:not(#_) .pro-req,
+html body.theme-light.theme-light:not(#_) .pro-box,
+html body.theme-light.theme-light:not(#_) .entry-counter-head,
+html body.theme-light.theme-light:not(#_) #entryCounterDock,
+html body.theme-light.theme-light:not(#_) .modal-actions,
+html body.theme-light.theme-light:not(#_) #imageHint,
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre .ac-card section,
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre .ac-card label,
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre .ac-card article,
+html body.theme-light.theme-light:not(#_) .pro-sheet article,
+html body.theme-light.theme-light:not(#_) .pro-sheet section,
+html body.theme-light.theme-light:not(#_) .pdk-ro-box label{background:var(--lg-glass)!important;color:#10243a!important;border-color:#c6d7e9!important}
+html body.theme-light.theme-light:not(#_) :is(.ticket-more-dialog,.pdk-ro-box,.pdk-dialog-card,.pro-sheet,.pro-modal .pro-sheet,.emergency-alarm-card,#pdkAlarmCentre .ac-card,#entryCounterModal,.pdk-fc-dialog,.modalbox,#teamChatOverlay .team-chat-shell) :is(h1,h2,h3,h4,h5,p,span,small,strong,b,em,label,li,td,th,summary,legend,div,pre):not(button,button *,.pdk-fc-hero,.pdk-fc-hero *,.emergency-alarm-symbol,.emergency-alarm-symbol *,.pro-count,.action-confirm-icon,.action-confirm-icon *){color:#10243a!important;-webkit-text-fill-color:currentColor;text-shadow:none!important;opacity:1}
+html body.theme-light.theme-light:not(#_) :is(.ticket-more-dialog,.pdk-ro-box,.pdk-dialog-card,.pro-sheet,.pro-modal .pro-sheet,.emergency-alarm-card,#pdkAlarmCentre .ac-card,#entryCounterModal,.pdk-fc-dialog,.modalbox,#teamChatOverlay .team-chat-shell) :is(h1,h2,h3):not(.pdk-fc-hero *){color:#7a4d05!important}
+html body.theme-light.theme-light:not(#_) :is(.ticket-more-dialog,.pdk-ro-box,.pdk-dialog-card,.pro-sheet,.pro-modal .pro-sheet,.emergency-alarm-card,#pdkAlarmCentre .ac-card,#entryCounterModal,.pdk-fc-dialog,.modalbox,#teamChatOverlay .team-chat-shell) .subtle{color:#40566e!important}
+html body.theme-light.theme-light:not(#_) :is(.ticket-more-dialog,.pdk-ro-box,.pdk-dialog-card,.pro-sheet,.pro-modal .pro-sheet,.emergency-alarm-card,#pdkAlarmCentre .ac-card,#entryCounterModal,.pdk-fc-dialog,.modalbox,#teamChatOverlay .team-chat-shell) button:not(.blue):not(.red):not(.primary):not(.gold):not(.active){color:#10243a}
+html body.theme-light.theme-light:not(#_) .pro-count{background:#b4235a!important;color:#fff!important;-webkit-text-fill-color:#fff}
+
+html body.theme-light.theme-light:not(#_) #pdkOwnerSharedProModal .pro-card,
+html body.theme-light.theme-light:not(#_) #pdkOwnerSharedProModal .pro-card button:not(.pro-ok):not(.pro-no):not(.blue):not(.red),
+html body.theme-light.theme-light:not(#_) .pro-sheet .pro-card,
+html body.theme-light.theme-light:not(#_) .pro-modal .pro-card,
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre .ac-item,
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre .ac-check,
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre .ac-card>*>section,
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre section:not(.ac-card),
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre details,
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre fieldset,
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre article{background:var(--lg-glass)!important;color:#10243a!important;border:1px solid #c6d7e9!important;box-shadow:var(--lg-raise)!important}
+html body.theme-light.theme-light:not(#_) #pdkOwnerSharedProModal .pro-card :is(h3,h4,p,span,small,strong,b,div,label):not(button *,.pro-wait,.pro-status),
+html body.theme-light.theme-light:not(#_) #pdkOwnerSharedProModal .pro-card .subtle,
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre .ac-card :is(h3,h4,p,span,small,strong,b,div,label):not(button *,.ac-pill){color:#10243a!important;-webkit-text-fill-color:#10243a;opacity:1!important}
+html body.theme-light.theme-light:not(#_) #pdkAlarmCentre .ac-card button:not(.ac-primary):not(.ac-close):not([aria-selected=true]){background:var(--lg-glass)!important;color:#10243a!important;border:1px solid #a9bfd6!important}
+html body.theme-light.theme-light:not(#_) .pdk-fc-hero small,
+html body.theme-light.theme-light:not(#_) .pdk-fc-hero h2,
+html body.theme-light.theme-light:not(#_) .pdk-fc-hero .pdk-fc-hero-copy h2#pdkFcTitle.pdk-fc-hero-title,
+html body.theme-light.theme-light:not(#_) .pdk-fc-hero-copy h2,
+html body.theme-light.theme-light:not(#_) .pdk-fc-hero-copy small{color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+html body.theme-light.theme-light:not(#_) .pro-sheet .pay-card,
+html body.theme-light.theme-light:not(#_) .pro-sheet .pro-status{background:var(--lg-glass)!important;color:#10243a!important;border:1px solid #c6d7e9!important;box-shadow:var(--lg-raise)!important}
+html body.theme-light.theme-light:not(#_) .pro-sheet .pay-card :is(div,span,small,b,strong,p):not(.pay-badge,button *),
+html body.theme-light.theme-light:not(#_) .pro-sheet .pro-status :is(div,span,small,b,strong,p){color:#10243a!important;-webkit-text-fill-color:#10243a;opacity:1!important}
+html body.theme-light.theme-light:not(#_) .pro-sheet .pay-card .pay-badge{background:#ffe9ae!important;color:#5c3900!important;-webkit-text-fill-color:#5c3900}
+html body.theme-light.theme-light:not(#_) .pro-sheet .pay-card .pay-badge.approved{background:#cdf3e2!important;color:#07573c!important;-webkit-text-fill-color:#07573c}
+html body.theme-light.theme-light:not(#_) .pro-sheet .pay-card .pay-badge.rejected{background:#ffd9e0!important;color:#8d1a39!important;-webkit-text-fill-color:#8d1a39}
+html body.theme-light.theme-light:not(#_) .pro-sheet button.pro-ghost:not(#_):not(#__),
+html body.theme-light.theme-light:not(#_) .pdk-fc-dialog button:not(.blue):not(.red):not(.primary){background:var(--lg-glass)!important;color:#10243a!important;border:1px solid #a9bfd6!important}
+html body.theme-light.theme-light:not(#_) #emergencyAlarmDialog.emergency-alarm-overlay button.emergency-alarm-send,
+html body.theme-light.theme-light:not(#_) #emergencyAlarmDialog button.emergency-alarm-send *{background:linear-gradient(180deg,#c92f55,#a31f42)!important;color:#fff!important;-webkit-text-fill-color:#fff}
+
+/* team chat */
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .team-chat-conversation,
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .team-chat-messages,
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .chat-empty-state{background:#eaf2fb!important;color:#10243a!important}
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .team-chat-conversation>header,
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .team-chat-peer,
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .team-chat-title,
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .team-chat-compose,
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .chat-compose-row{background:rgba(255,255,255,.96)!important;color:#10243a!important;border-color:#c6d7e9!important}
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .chat-bubble{background:#fff!important;color:#10243a!important;border:1px solid #c6d7e9!important;box-shadow:0 3px 8px rgba(31,66,102,.12)!important}
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .team-chat-conversation :is(div,span,small,strong,b,p,h2,h3,h4,time):not(button *,.chat-avatar,.chat-unread){color:#10243a!important;-webkit-text-fill-color:#10243a;text-shadow:none!important;opacity:1}
+html body.theme-light.theme-light:not(#_) #teamChatOverlay button.chat-attach{background:#fff!important;color:#10243a!important;border:1px solid #a9bfd6!important}
+/* small status text */
+html body.theme-light.theme-light:not(#_) #staffEmergencyPushStatus,
+html body.theme-light.theme-light:not(#_) #staffVoiceStatus{background:#fff!important;color:#40566e!important;-webkit-text-fill-color:#40566e;opacity:1!important}
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .chat-compose-row .chat-attach,
+html body.theme-light.theme-light:not(#_) #teamChatOverlay .chat-attach{background:#fff!important;color:#10243a!important;-webkit-text-fill-color:#10243a;border:1px solid #a9bfd6!important}
+/* Staff ticket cards */
+html body.theme-light.theme-light #pageContent#pageContent#pageContent #ticketCards#ticketCards > .ticket.ticket .ticket-quantity-highlight strong,
+html body.theme-light.theme-light #pageContent#pageContent#pageContent #ticketCards#ticketCards > .ticket.ticket .ticket-quantity-highlight :is(span,small){color:#10243a!important;-webkit-text-fill-color:#10243a!important}
+html body.theme-light.theme-light #pageContent#pageContent#pageContent #ticketCards#ticketCards > .ticket.ticket input.qty{background:#fff!important;color:#10243a!important;-webkit-text-fill-color:#10243a!important}
+html.pdk-staff body.theme-light.theme-light #pageContent#pageContent#pageContent .staff-dept-toolbar > :is(#ticketArchiveOpen,#ticketRangeCalcBtn,#saveBtn,#shareBtn){background:linear-gradient(180deg,#1878c9,#0b5ea8)!important;color:#fff!important}
