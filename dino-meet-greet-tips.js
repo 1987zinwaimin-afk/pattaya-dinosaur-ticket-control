@@ -187,7 +187,7 @@ function renderPage(){
  const dateEl=root.querySelector('#dinoTipsDate'),monthEl=root.querySelector('#dinoTipsMonth');
  root.querySelector('#dinoTipsExport').onclick=async()=>{const button=root.querySelector('#dinoTipsExport');if(button.disabled)return;button.disabled=true;const label=button.textContent;button.textContent='…';try{await exportReportImage()}catch(error){alert(text('fail')+': '+(error?.message||error))}finally{button.disabled=false;button.textContent=label}};
  dateEl.onchange=()=>{if(!dateEl.value)return;selectedDate=dateEl.value;selectedMonth=selectedDate.slice(0,7);monthEl.value=selectedMonth;loadRows(true)};
- monthEl.onchange=()=>{if(!monthEl.value)return;selectedMonth=monthEl.value;loadRows(true)};
+ monthEl.onchange=()=>{if(!monthEl.value)return;selectedMonth=monthEl.value;selectedDate=selectedMonth+'-01';dateEl.value=selectedDate;loadRows(true)};
  root.querySelector('#dinoTipsForm').onsubmit=async event=>{
   event.preventDefault();const button=root.querySelector('#dinoTipsSubmit');if(button.disabled)return;
   const date=dateEl.value,time=root.querySelector('#dinoTipsTime').value,amountRaw=root.querySelector('#dinoTipsAmount').value,amount=Number(amountRaw);
