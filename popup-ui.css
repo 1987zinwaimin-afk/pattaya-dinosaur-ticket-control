@@ -17,3 +17,5 @@ html body .pdk-ro-sheet .pdk-ro-pick input[type=checkbox]{width:20px!important;h
  html body #pdkThailandFestivalModal .pdk-fc-hero:not(#_):not(#__){min-height:190px!important;height:190px!important;flex:0 0 190px!important;aspect-ratio:auto!important}
  html body #pdkThailandFestivalModal .pdk-fc-dialog{height:auto!important;max-height:calc(100dvh - 20px);overflow-y:auto}
 }
+/* The festival video forces itself visible, so fade the whole bar: a child cannot override its parent's opacity. */
+body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat-overlay,.chat-modal-backdrop,.event-location-modal-backdrop,#customerVisitEditModal,#customerVisitQrModal,#customerVisitPerformanceModal,#customerVisitScanModal,#pdkCvHourAlertModal,#pdkDateTimeVideoPopup,.pdk-fc-modal.open,.pdk-ro-sheet,.pdk-dialog-overlay.open,.pdk-payment-slip-overlay,.emergency-alarm-overlay.is-visible,#pdkAlarmCentre.open,#pdkOwnerSharedProModal,#entryCounterModal.open,#dinoTipEdit,.pro-zoom,#pdkBirthday,#pdkFestivalVideoViewer,#pdkFestivalManagedPreview,#pdkNormalDayVideoModal.open,#pdkVideoAdjuster) #pdkDateTimeDock{opacity:0!important}
