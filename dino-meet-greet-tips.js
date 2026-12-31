@@ -10,13 +10,13 @@ const copy={
 const text=key=>(copy[lang]||copy.en)[key]||copy.en[key]||key;
 const bangkokToday=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const m=Object.fromEntries(p.map(x=>[x.type,x.value]));return m.year+'-'+m.month+'-'+m.day};
 const money=value=>'฿'+Number(value||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-let selectedDate=bangkokToday(),selectedMonth=selectedDate.slice(0,7),tipRows=[],loading=false;
+let selectedDate=bangkokToday(),selectedMonth=selectedDate.slice(0,7),tipRows=[],loading=false,rosterNameCache=[];
 const isOwner=()=>currentRole==='owner';
 const fmtDate=value=>{try{return new Date(value+'T00:00:00+07:00').toLocaleDateString(lang==='my'?'my-MM':lang==='th'?'th-TH':'en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Bangkok'})}catch(_){return value}};
 const fmtTime=value=>String(value||'').slice(0,5);
 // The Owner reads staff names in English. Names not listed here are shown as they were saved.
 const EN_NAMES={'มิน':'Min','เบ็น':'Ben','แก้ม':'Kaem','มินนี่':'Minnie','ฝน':'Fon','เปิ้ล':'Ple','โม':'Mo','อิศราพร':'Itsaraporn'};
-const staffName=row=>{const raw=String(row.created_by_name||'Staff').trim()||'Staff';if(!isOwner())return raw;return EN_NAMES[raw]||EN_NAMES[raw.replace(/^(อี|ไอ้|น้อง|พี่|คุณ)/,'').trim()]||raw};
+const staffName=row=>{const raw=String(row.created_by_name||'Staff').trim()||'Staff';if(!isOwner())return raw;const roster=rosterNameCache.find(n=>n.th===raw||n.en===raw);return roster?.en||EN_NAMES[raw]||EN_NAMES[raw.replace(/^(อี|ไอ้|น้อง|พี่|คุณ)/,'').trim()]||raw};
 const fmtMonth=value=>{try{return new Date(value+'-01T00:00:00+07:00').toLocaleDateString(lang==='my'?'my-MM':lang==='th'?'th-TH':'en-GB',{month:'long',year:'numeric',timeZone:'Asia/Bangkok'})}catch(_){return value}};
 const groupByDay=rows=>{const days=[];rows.forEach(row=>{let day=days[days.length-1];if(!day||day.date!==row.business_date){day={date:row.business_date,rows:[],total:0};days.push(day)}day.rows.push(row);day.total+=Number(row.amount||0)});return days};
 const confirm=async message=>window.PDKDialog?.confirm?await window.PDKDialog.confirm(message,'Confirm'):window.confirm(message);
@@ -42,6 +42,7 @@ async function loadRows(showLoading=true){
  const {data,error}=await sb.from('dino_meet_greet_tips').select('id,business_date,entry_no,received_at,amount,created_by,created_by_name,created_by_staff_id,created_at').gte('business_date',start).lt('business_date',next).order('business_date',{ascending:false}).order('entry_no',{ascending:true});
  if(page!==PAGE_ID)return;
  if(error){const host=root.querySelector('#dinoTipsRows');if(host)host.innerHTML='<p class="subtle" style="color:#ff9aa9">'+text('error')+': '+esc(error.message)+'</p>';return}
+ try{const roster=await sb.from('daily_duty_roster_settings').select('names').eq('id','global').maybeSingle();if(!roster.error&&Array.isArray(roster.data?.names))rosterNameCache=roster.data.names.filter(n=>n&&typeof n.th==='string').map(n=>({th:n.th,en:String(n.en||'').trim()}));}catch(_){/* Keep the last successfully loaded roster names. */}
  tipRows=Array.isArray(data)?data:[];
  drawRows();
 }
@@ -56,7 +57,7 @@ function drawRows(){
  host.querySelectorAll('[data-tip-edit]').forEach(button=>button.onclick=()=>editRow(button.dataset.tipEdit));
  host.querySelectorAll('[data-tip-delete]').forEach(button=>button.onclick=()=>deleteRow(button.dataset.tipDelete));
 }
-function editDialog(row){
+function editDialog(row,names){
  return new Promise(resolve=>{
   const box=document.createElement('div');box.id='dinoTipEdit';box.setAttribute('data-no-translate','');
   box.style.cssText='position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,9,18,.85)';
@@ -64,10 +65,10 @@ function editDialog(row){
   const button='flex:1;min-height:46px;margin:0;border-radius:12px;font-size:14px;font-weight:800;';
   box.innerHTML='<form role="dialog" aria-modal="true" style="width:min(360px,100%);padding:16px;border-radius:18px;border:1px solid #6d6248;background:#0d253a;color:#dce8f4;font-size:13px">'+
    '<h3 style="margin:0 0 4px;color:#ffdf96;font-size:17px">✎ '+text('edit')+'</h3><p style="margin:0 0 12px;font-size:12px;color:#a9bfd3">'+esc(fmtDate(row.business_date))+' · '+esc(staffName(row))+'</p>'+
-   '<label>'+text('staff')+'<input name="creatorName" type="text" maxlength="120" required style="'+field+'"></label><label>'+text('time')+'<input name="time" type="time" required style="'+field+'"></label><label>'+text('amount')+'<input name="amount" type="number" inputmode="decimal" min="0" step="0.01" required style="'+field+'"></label>'+
+   '<label>'+text('staff')+'<select name="creatorName" required style="'+field+'"><option value="">'+esc(text('staff'))+' —</option>'+names.map(n=>'<option value="'+esc(n.th)+'">'+esc(n.th+(n.en?' · '+n.en:''))+'</option>').join('')+'</select></label><label>'+text('time')+'<input name="time" type="time" required style="'+field+'"></label><label>'+text('amount')+'<input name="amount" type="number" inputmode="decimal" min="0" step="0.01" required style="'+field+'"></label>'+
    '<p role="alert" style="margin:0 0 8px;color:#ffc0c8;font-size:12px"></p><div style="display:flex;gap:8px"><button type="button" data-cancel style="'+button+'border:1px solid #4b6b86!important;background:#163450!important;color:#fff!important">'+text('back')+'</button><button type="submit" style="'+button+'border:1px solid #ffe3a0!important;background:#f0bf55!important;color:#1d2a3a!important">'+text('save')+'</button></div></form>';
   const form=box.querySelector('form'),done=value=>{box.remove();resolve(value)};
-  form.elements.creatorName.value=String(row.created_by_name||'Staff');form.elements.time.value=fmtTime(row.received_at);form.elements.amount.value=String(row.amount);
+  const existingName=String(row.created_by_name||'').trim();const matched=names.find(n=>n.th===existingName||n.en===existingName);if(matched)form.elements.creatorName.value=matched.th;else{const option=document.createElement('option');option.value=existingName;option.textContent=existingName+' · '+text('staff');option.selected=true;form.elements.creatorName.insertBefore(option,form.elements.creatorName.options[1]||null)}form.elements.time.value=fmtTime(row.received_at);form.elements.amount.value=String(row.amount);
   box.querySelector('[data-cancel]').onclick=()=>done(null);
   form.noValidate=true;
   form.onsubmit=event=>{event.preventDefault();const creatorName=form.elements.creatorName.value.trim(),time=form.elements.time.value,raw=form.elements.amount.value,amount=Number(raw),note=box.querySelector('[role="alert"]');
@@ -77,7 +78,8 @@ function editDialog(row){
 }
 async function editRow(id){
  if(!isOwner())return;const row=tipRows.find(x=>x.id===id);if(!row)return;
- const value=await editDialog(row);if(!value)return;
+ if(!rosterNameCache.length){const roster=await sb.from('daily_duty_roster_settings').select('names').eq('id','global').maybeSingle();if(!roster.error&&Array.isArray(roster.data?.names))rosterNameCache=roster.data.names.filter(n=>n&&typeof n.th==='string').map(n=>({th:n.th,en:String(n.en||'').trim()}));}
+ const value=await editDialog(row,rosterNameCache);if(!value)return;
  const {data,error}=await sb.from('dino_meet_greet_tips').update({created_by_name:value.creatorName,received_at:value.time+':00',amount:value.amount,updated_by:currentUser.id}).eq('id',id).select('id').maybeSingle();
  if(error||!data){alert(text('fail')+': '+(error?.message||'Permission denied'));return}
  alert(text('updated'));await loadRows(false);
