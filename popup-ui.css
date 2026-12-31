@@ -1,0 +1,19 @@
+/* Owner pop-ups: nothing from the Date/Time bar may sit over them, and controls stay compact. */
+body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat-overlay,.chat-modal-backdrop,.event-location-modal-backdrop,#customerVisitEditModal,#customerVisitQrModal,#customerVisitPerformanceModal,#customerVisitScanModal,#pdkCvHourAlertModal,#pdkDateTimeVideoPopup,.pdk-fc-modal.open,.pdk-ro-sheet,.pdk-dialog-overlay.open,.pdk-payment-slip-overlay,.emergency-alarm-overlay.is-visible,#pdkAlarmCentre.open,#pdkOwnerSharedProModal,#entryCounterModal.open,#dinoTipEdit,.pro-zoom,#pdkBirthday,#pdkFestivalVideoViewer,#pdkFestivalManagedPreview,#pdkNormalDayVideoModal.open,#pdkVideoAdjuster) #pdkDateTimeDock,
+body:has(.modal.open,.ticket-image-lightbox.open,.ticket-more-overlay,.team-chat-overlay,.chat-modal-backdrop,.event-location-modal-backdrop,#customerVisitEditModal,#customerVisitQrModal,#customerVisitPerformanceModal,#customerVisitScanModal,#pdkCvHourAlertModal,#pdkDateTimeVideoPopup,.pdk-fc-modal.open,.pdk-ro-sheet,.pdk-dialog-overlay.open,.pdk-payment-slip-overlay,.emergency-alarm-overlay.is-visible,#pdkAlarmCentre.open,#pdkOwnerSharedProModal,#entryCounterModal.open,#dinoTipEdit,.pro-zoom,#pdkBirthday,#pdkFestivalVideoViewer,#pdkFestivalManagedPreview,#pdkNormalDayVideoModal.open,#pdkVideoAdjuster) #pdkDateTimeDock *{visibility:hidden!important;pointer-events:none!important}
+/* A tall pop-up scrolls inside the screen. */
+#customerVisitEditModal>*,#customerVisitQrModal>*,#customerVisitPerformanceModal>*{max-height:calc(100dvh - 24px);overflow-y:auto}
+/* Action buttons sit side by side. */
+html body .modal.open .modalbox .modal-actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px!important}
+html body .modal.open .modalbox .modal-actions button{flex:1 1 0!important;width:auto!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:8px 10px!important;line-height:1.25!important}
+/* Entry ticket counter */
+html body #entryCounterModal .entry-counter-head button{white-space:nowrap;flex:0 0 auto}
+/* Duty roster name picker */
+html body .pdk-ro-sheet .pdk-ro-pick{min-height:38px;padding:2px}
+html body .pdk-ro-sheet .pdk-ro-pick input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;flex:0 0 20px}
+/* Festival calendar */
+@media(max-width:600px){
+ html body #pdkThailandFestivalModal .pdk-fc-hero{min-height:190px!important;height:190px!important}
+ html body #pdkThailandFestivalModal .pdk-fc-hero:not(#_):not(#__){min-height:190px!important;height:190px!important;flex:0 0 190px!important;aspect-ratio:auto!important}
+ html body #pdkThailandFestivalModal .pdk-fc-dialog{height:auto!important;max-height:calc(100dvh - 20px);overflow-y:auto}
+}
