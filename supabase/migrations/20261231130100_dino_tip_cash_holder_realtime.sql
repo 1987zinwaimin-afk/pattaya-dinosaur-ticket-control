@@ -1,0 +1,1 @@
+alter publication supabase_realtime add table public.dino_meet_greet_daily_cash_holders;
