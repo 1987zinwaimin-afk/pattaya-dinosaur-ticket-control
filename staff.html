@@ -5436,12 +5436,19 @@ function staffCvElapsedDisplay(entryAt){const mins=staffCvElapsedMinutes(entryAt
 function staffCvElapsedColor(entryAt){const mins=staffCvElapsedMinutes(entryAt);return mins>=60?'#ff5b62':mins>=30?'#ffb020':'#f5d48b'}
 function applyStaffCvElapsedStyle(el){
  if(!document.getElementById('pdk-staff-cv-pending-wave-v1')){const style=document.createElement('style');style.id='pdk-staff-cv-pending-wave-v1';style.textContent='@keyframes pdkCvPendingWave{0%,100%{background:#ffca45;border-color:#a85b00;box-shadow:0 2px 8px #ffb02066;transform:translateX(0)}25%{background:#ff9f35;border-color:#c65a00;transform:translateX(-1px)}50%{background:#ef4444;border-color:#b71c1c;color:#fff;box-shadow:0 2px 12px #ef444488;transform:translateX(1px)}75%{background:#ff9f35;border-color:#c65a00;transform:translateX(-1px)}}@keyframes pdkCvUrgentPulse{0%,100%{background:#d32f2f;box-shadow:0 2px 8px #d32f2f66}50%{background:#a91520;box-shadow:0 2px 14px #ff334488}}@media(prefers-reduced-motion:reduce){[data-staff-cv-elapsed-entry]{animation:none!important}}';document.head.appendChild(style)}
- const mins=staffCvElapsedMinutes(el.dataset.staffCvElapsedEntry),urgent=mins!==null&&mins>=60,warning=mins!==null&&mins>=30;
- const css=warning
-  ?(urgent?'display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:3px 10px;border-radius:8px;border:2px solid #b71c1c;background:#d32f2f;color:#fff;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #d32f2f66;animation:pdkCvUrgentPulse 1s ease-in-out infinite'
-  :'display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:3px 10px;border-radius:8px;border:2px solid #a85b00;background:#ffb020;color:#241500;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #ffb02066;animation:pdkCvPendingWave 1.4s ease-in-out infinite')
+ const mins=staffCvElapsedMinutes(el.dataset.staffCvElapsedEntry),tier=mins===null?'unknown':mins>=60?'urgent':mins>=30?'warning':'normal';
+ const minute=mins===null?'—':String(mins),renderKey=tier+'|'+minute;
+ if(el.dataset.staffCvElapsedRenderKey===renderKey)return;
+ el.dataset.staffCvElapsedRenderKey=renderKey;
+ el.textContent=staffCvElapsedDisplay(el.dataset.staffCvElapsedEntry);
+ if(el.dataset.staffCvElapsedTier===tier)return;
+ el.dataset.staffCvElapsedTier=tier;
+ const css=tier==='urgent'
+  ?'display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:3px 10px;border-radius:8px;border:2px solid #b71c1c;background:#d32f2f;color:#fff;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #d32f2f66;animation:pdkCvUrgentPulse 1s ease-in-out infinite'
+  :tier==='warning'
+  ?'display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:3px 10px;border-radius:8px;border:2px solid #a85b00;background:#ffb020;color:#241500;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #ffb02066;animation:pdkCvPendingWave 1.4s ease-in-out infinite'
   :'display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#f5d48b;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap';
- el.textContent=staffCvElapsedDisplay(el.dataset.staffCvElapsedEntry);el.setAttribute('style',css.split(';').map(x=>x+' !important').join(';'));
+ el.setAttribute('style',css.split(';').map(x=>x+' !important').join(';'));
 }
 function checkStaffCvHourAlerts(rows){
  if(!document.getElementById('staffCvHistory'))return;
@@ -5462,7 +5469,7 @@ async function pollStaffCvHourAlerts(){
  if(!document.getElementById('staffCvHistory')||document.hidden)return;
  try{const {data,error}=await sb.from('customer_visit_logs').select('id,group_number,total_visitors,visitor_type,entry_at,status').eq('status','pending');if(error)throw error;checkStaffCvHourAlerts(data||[])}catch(e){console.warn('Staff Customer Visit one-hour alert check failed:',e?.message||e)}
 }
-function startStaffCvElapsedTicker(){if(window.__pdkStaffCvElapsedTicker)return;window.__pdkStaffCvElapsedTicker=setInterval(()=>{document.querySelectorAll('[data-staff-cv-elapsed-entry]').forEach(applyStaffCvElapsedStyle);if(Date.now()-(window.__pdkCvHourAlertLastPoll||0)>=60000){window.__pdkCvHourAlertLastPoll=Date.now();pollStaffCvHourAlerts()}},5000)}
+function startStaffCvElapsedTicker(){if(window.__pdkStaffCvElapsedTicker)return;window.__pdkStaffCvElapsedTicker=setInterval(()=>{const host=document.getElementById('staffCvHistory');if(!host||document.hidden)return;host.querySelectorAll('[data-staff-cv-elapsed-entry]').forEach(applyStaffCvElapsedStyle);if(Date.now()-(window.__pdkCvHourAlertLastPoll||0)>=60000&&!window.__pdkCvHourAlertInFlight){window.__pdkCvHourAlertLastPoll=Date.now();window.__pdkCvHourAlertInFlight=true;pollStaffCvHourAlerts().finally(()=>{window.__pdkCvHourAlertInFlight=false})}},60000)}
 let staffCvCache=null,staffCvCacheSeq=0;
 /* Pending summary: groups and the people in those same groups, for the chosen date. */
 function pdkPendingSummary(dayRows,allPending){
