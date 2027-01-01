@@ -8880,12 +8880,19 @@ function customerVisitElapsedText(entryAt){const mins=customerVisitElapsedMinute
 function customerVisitElapsedDisplay(entryAt){const mins=customerVisitElapsedMinutes(entryAt);return (mins>=30?'⚠ ':'')+customerVisitElapsedText(entryAt)}
 function customerVisitElapsedColor(entryAt){const mins=customerVisitElapsedMinutes(entryAt);return mins>=60?'#ff5b62':mins>=30?'#ffb020':'#f5d48b'}
 function applyCustomerVisitElapsedStyle(el){
- const mins=customerVisitElapsedMinutes(el.dataset.cvElapsedEntry),urgent=mins!==null&&mins>=60,warning=mins!==null&&mins>=30;
- const css=warning
-  ?(urgent?'display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:3px 10px;border-radius:8px;border:2px solid #b71c1c;background:#d32f2f;color:#fff;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #d32f2f66;animation:pdkOwnerCvUrgentPulse 1s ease-in-out infinite'
-  :'display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:3px 10px;border-radius:8px;border:2px solid #a85b00;background:#ffb020;color:#241500;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #ffb02066;animation:pdkOwnerCvPendingWave 1.4s ease-in-out infinite')
+ const mins=customerVisitElapsedMinutes(el.dataset.cvElapsedEntry),tier=mins===null?'unknown':mins>=60?'urgent':mins>=30?'warning':'normal';
+ const minute=mins===null?'—':String(mins),renderKey=tier+'|'+minute;
+ if(el.dataset.cvElapsedRenderKey===renderKey)return;
+ el.dataset.cvElapsedRenderKey=renderKey;
+ el.textContent=customerVisitElapsedDisplay(el.dataset.cvElapsedEntry);
+ if(el.dataset.cvElapsedTier===tier)return;
+ el.dataset.cvElapsedTier=tier;
+ const css=tier==='urgent'
+  ?'display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:3px 10px;border-radius:8px;border:2px solid #b71c1c;background:#d32f2f;color:#fff;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #d32f2f66;animation:pdkOwnerCvUrgentPulse 1s ease-in-out infinite'
+  :tier==='warning'
+  ?'display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:3px 10px;border-radius:8px;border:2px solid #a85b00;background:#ffb020;color:#241500;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #ffb02066;animation:pdkOwnerCvPendingWave 1.4s ease-in-out infinite'
   :'display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#f5d48b;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap';
- el.textContent=customerVisitElapsedDisplay(el.dataset.cvElapsedEntry);el.setAttribute('style',css.split(';').map(x=>x+' !important').join(';'));
+ el.setAttribute('style',css.split(';').map(x=>x+' !important').join(';'));
 }
 function checkCustomerVisitHourAlerts(rows){
  if(!document.getElementById('visitHistory'))return;
@@ -8905,7 +8912,7 @@ async function pollCustomerVisitHourAlerts(){
  if(!document.getElementById('visitHistory')||document.hidden)return;
  try{const {data,error}=await sb.from('customer_visit_logs').select('id,group_number,total_visitors,visitor_type,entry_at,status').eq('status','pending');if(error)throw error;checkCustomerVisitHourAlerts(data||[])}catch(e){console.warn('Customer Visit one-hour alert check failed:',e?.message||e)}
 }
-function startCustomerVisitElapsedTicker(){if(window.__pdkCustomerVisitElapsedTicker)return;window.__pdkCustomerVisitElapsedTicker=setInterval(()=>{document.querySelectorAll('[data-cv-elapsed-entry]').forEach(applyCustomerVisitElapsedStyle);if(Date.now()-(window.__pdkCvHourAlertLastPoll||0)>=60000){window.__pdkCvHourAlertLastPoll=Date.now();pollCustomerVisitHourAlerts()}},5000)}
+function startCustomerVisitElapsedTicker(){if(window.__pdkCustomerVisitElapsedTicker)return;window.__pdkCustomerVisitElapsedTicker=setInterval(()=>{const host=document.getElementById('visitHistory');if(!host||document.hidden)return;host.querySelectorAll('[data-cv-elapsed-entry]').forEach(applyCustomerVisitElapsedStyle);if(Date.now()-(window.__pdkCvHourAlertLastPoll||0)>=60000&&!window.__pdkCvHourAlertInFlight){window.__pdkCvHourAlertLastPoll=Date.now();window.__pdkCvHourAlertInFlight=true;pollCustomerVisitHourAlerts().finally(()=>{window.__pdkCvHourAlertInFlight=false})}},60000)}
 let customerVisitCache=null,customerVisitCacheSeq=0;
 /* Pending summary: groups and the people in those same groups, for the chosen date. */
 function pdkPendingSummary(dayRows,allPending){
@@ -8957,7 +8964,7 @@ async function loadCustomerVisits(fromCache){
   const filterText=(document.getElementById('visitSearch')?.value||'').trim().toLowerCase(),filterType=document.getElementById('visitTypeFilter')?.value||'all';
   host.querySelectorAll('[data-visit-card]').forEach(card=>{const hay=(card.dataset.visitSearch||'').toLowerCase();card.style.display=(!filterText||hay.includes(filterText))&&(filterType==='all'||filterType===card.dataset.visitType)?'':'none'});
   startCustomerVisitElapsedTicker();
-  host.querySelectorAll('[data-visit-status-page]').forEach(btn=>btn.onclick=async()=>{host.dataset.statusPage=btn.dataset.visitStatusPage;await loadCustomerVisits(true);loadCustomerVisits()});
+  host.querySelectorAll('[data-visit-status-page]').forEach(btn=>btn.onclick=async()=>{host.dataset.statusPage=btn.dataset.visitStatusPage;await loadCustomerVisits(true)});
   host.querySelectorAll('[data-visit-print]').forEach(btn=>btn.onclick=async()=>{const row=customerVisitRows.find(x=>String(x.id)===btn.dataset.visitPrint);if(row)try{await showCustomerVisitQr(row)}catch(e){alert(e.message||e)}});
   host.querySelectorAll('[data-visit-checkout]').forEach(btn=>btn.onclick=async()=>{if(!(await window.PDKDialog.confirm(reportText('Mark this group as Completed and set Exit time to now?','ဤအဖွဲ့ကို Completed လုပ်ပြီး လက်ရှိအချိန်ကို Exit Time အဖြစ် မှတ်တမ်းတင်မလား။'),'Complete customer visit?')))return;btn.disabled=true;try{const row=customerVisitRows.find(x=>String(x.id)===String(btn.dataset.visitCheckout));if(!row)throw new Error('Customer Visit record not found. Please refresh and try again.');const exitAt=new Date().toISOString();const {error}=await sb.from('customer_visit_logs').update({status:'completed',exit_at:exitAt}).eq('id',btn.dataset.visitCheckout);if(error)throw error;await loadCustomerVisits()}catch(e){btn.disabled=false;alert(e.message||e)}});
 
@@ -12936,3 +12943,32 @@ body:has(#authScreen:not([style*="display:none"]):not([style*="display: none"]))
  display:none!important;
 }
 </style>
+
+
+<style id="pdk-cv-scroll-stability">
+html.pdk-cv-scrolling #pageContent[data-ui-page="customervisits"] [data-cv-elapsed-entry],
+html.pdk-cv-scrolling #pageContent[data-ui-page="customer-visits"] [data-staff-cv-elapsed-entry]{
+ animation:none!important;transform:none!important;transition:none!important;
+}
+</style>
+<style id="pdk-cv-offscreen-render-v1">
+/* Let the browser defer painting Customer Visits cards outside the viewport. */
+#pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card],
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory>article[data-staff-cv-card]{
+ content-visibility:auto;
+ contain-intrinsic-size:auto 112px;
+}
+</style>
+<script id="pdk-cv-scroll-stability-script">
+(function(){
+ var timer=0;
+ window.addEventListener('scroll',function(){
+  var root=document.getElementById('pageContent');
+  var page=root&&root.dataset?root.dataset.uiPage:'';
+  if(page!=='customervisits'&&page!=='customer-visits')return;
+  document.documentElement.classList.add('pdk-cv-scrolling');
+  clearTimeout(timer);
+  timer=setTimeout(function(){document.documentElement.classList.remove('pdk-cv-scrolling')},180);
+ },{passive:true});
+})();
+</script>
