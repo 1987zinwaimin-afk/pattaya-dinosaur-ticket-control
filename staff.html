@@ -11032,3 +11032,24 @@ body:has(#authScreen:not([style*="display:none"]):not([style*="display: none"]))
   #pdkStaffMobileMoreNav button{padding:8px 7px!important;column-gap:6px!important;font-size:11px!important}
 }
 </style>
+
+
+<style id="pdk-cv-scroll-stability">
+html.pdk-cv-scrolling #pageContent[data-ui-page="customervisits"] [data-cv-elapsed-entry],
+html.pdk-cv-scrolling #pageContent[data-ui-page="customer-visits"] [data-staff-cv-elapsed-entry]{
+ animation:none!important;transform:none!important;transition:none!important;
+}
+</style>
+<script id="pdk-cv-scroll-stability-script">
+(function(){
+ var timer=0;
+ window.addEventListener('scroll',function(){
+  var root=document.getElementById('pageContent');
+  var page=root&&root.dataset?root.dataset.uiPage:'';
+  if(page!=='customervisits'&&page!=='customer-visits')return;
+  document.documentElement.classList.add('pdk-cv-scrolling');
+  clearTimeout(timer);
+  timer=setTimeout(function(){document.documentElement.classList.remove('pdk-cv-scrolling')},180);
+ },{passive:true});
+})();
+</script>
