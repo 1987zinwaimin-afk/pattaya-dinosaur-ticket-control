@@ -1,0 +1,6 @@
+/* Customer Visits: no live blur or entrance animation. Stacked backdrop blur makes Android
+   Chrome flash while scrolling or while the keyboard opens. Loaded last. */
+html body:has(#pageContent[data-ui-page^="customer"]) #pageContent#pageContent#pageContent,
+html body:has(#pageContent[data-ui-page^="customer"]) #pageContent#pageContent#pageContent *,
+html body:has(#pageContent[data-ui-page^="customer"]) :is(#pdkOwnerMobileTabs,#pdkStaffMobileTabs){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body:has(#pageContent[data-ui-page^="customer"]) #pageContent#pageContent#pageContent .panel{animation:none!important;transition:none!important}
