@@ -5690,7 +5690,7 @@ async function startCloudSession(session){
   // Customer Visits is independent of ticket loading. Reveal its Owner page as soon as
   // the authenticated profile role is confirmed, rather than waiting for loadCloud().
   if(currentRole==='owner'&&page==='customervisits')renderCustomerVisits();
-  (async()=>{try{const {data:themeRow,error:themeError}=await sb.from('theme_preferences').select('theme').eq('preference_key','owner:'+requestedUserId).maybeSingle();if(themeError)throw themeError;if(themeRow?.theme){theme=themeRow.theme;localStorage.setItem('tctl-theme-owner',theme);applyTheme()}}catch(themeLoadError){console.warn('Owner theme could not be loaded:',themeLoadError)}})();
+  (async()=>{try{const {data:themeRow,error:themeError}=await sb.from('theme_preferences').select('theme').eq('preference_key','owner:'+requestedUserId).maybeSingle();if(themeError)throw themeError;if(localStorage.getItem('tctl-theme-owner-unsaved'))await saveThemeChoice(theme,requestedUserId);else if(themeRow?.theme){theme=themeRow.theme;localStorage.setItem('tctl-theme-owner',theme);applyTheme()}}catch(themeLoadError){console.warn('Owner theme could not be loaded:',themeLoadError)}})();
   if(currentRole!=='owner'){currentUser=null;document.getElementById('authScreen').style.display='grid';throw new Error('This account is not marked as Owner. Please use the existing Owner account; do not create another account.')}
   // Hide the legacy banner immediately after Owner verification, before the Date & Time dock mounts.
   // This prevents a one-frame overlap while Cloud data and the first Dashboard render are loading.
@@ -7606,7 +7606,7 @@ function renderSettings(){
   const language=root.querySelector('#ownerSettingsLanguage');
   const themeSelect=root.querySelector('#ownerSettingsTheme');
   if(language){language.value=lang;language.addEventListener('change',()=>{lang=language.value;localStorage.setItem('tctl-lang',lang);render(true);applyUILanguage()});}
-  if(themeSelect){themeSelect.value=theme;themeSelect.addEventListener('change',()=>{theme=themeSelect.value;localStorage.setItem('tctl-theme-owner',theme);applyTheme()});}
+  if(themeSelect){themeSelect.value=theme;themeSelect.addEventListener('change',()=>{theme=themeSelect.value;localStorage.setItem('tctl-theme-owner',theme);applyTheme();if(currentUser?.id)saveThemeChoice(theme,currentUser.id).catch(error=>console.warn('Owner theme cloud save failed:',error))});}
   const passwordForm=root.querySelector('#ownerChangePasswordForm');
   if(passwordForm)passwordForm.addEventListener('submit',async event=>{
    event.preventDefault();
@@ -9370,6 +9370,10 @@ function showCreatedOwnerCredentials(email,password){
  overlay.querySelector('#copyCreatedOwnerPassword').onclick=()=>{passwordInput.type='text';passwordInput.select();document.execCommand('copy');passwordInput.type='password'};
  overlay.querySelector('#toggleCreatedOwnerPassword').onclick=e=>{passwordInput.type=passwordInput.type==='password'?'text':'password';e.currentTarget.textContent=passwordInput.type==='password'?'Show':'Hide'};
  overlay.querySelector('#closeCreatedOwnerCredentials').onclick=()=>{passwordInput.value='';overlay.remove()};
+}
+function saveThemeChoice(value,userId){
+ localStorage.setItem('tctl-theme-owner-unsaved','1');
+ return sb.from('theme_preferences').upsert({preference_key:'owner:'+userId,theme:value,updated_at:new Date().toISOString()},{onConflict:'preference_key'}).then(({error})=>{if(error)throw error;if(theme===value)localStorage.removeItem('tctl-theme-owner-unsaved')});
 }
 function applyTheme(){['dark','light','emerald','midnight','luxury'].forEach(name=>document.body.classList.toggle('theme-'+name,theme===name));document.body.dataset.theme=theme}
 document.getElementById('language').onchange=e=>{lang=e.target.value;localStorage.setItem('tctl-lang',lang);render();applyUILanguage()};document.getElementById('ownerLogout').onclick=async()=>{
