@@ -5527,7 +5527,7 @@ async function loadStaffCustomerVisits(fromCache){
   const filterText=(document.getElementById('staffCvSearch')?.value||'').trim().toLowerCase(),filterType=document.getElementById('staffCvTypeFilter')?.value||'all';
   host.querySelectorAll('[data-staff-cv-card]').forEach(card=>{const hay=(card.dataset.staffCvSearch||'').toLowerCase();card.style.display=(!filterText||hay.includes(filterText))&&(filterType==='all'||filterType===card.dataset.staffCvType)?'':'none'});
   startStaffCvElapsedTicker();
-  host.querySelectorAll('[data-staff-cv-view]').forEach(btn=>btn.onclick=async()=>{staffCustomerVisitStatusView=btn.dataset.staffCvView;await loadStaffCustomerVisits(true);loadStaffCustomerVisits()});
+  host.querySelectorAll('[data-staff-cv-view]').forEach(btn=>btn.onclick=async()=>{staffCustomerVisitStatusView=btn.dataset.staffCvView;await loadStaffCustomerVisits(true)});
   host.querySelectorAll('[data-staff-cv-qr]').forEach(btn=>btn.onclick=async()=>{const row=staffCustomerVisitRows.find(r=>String(r.id)===btn.dataset.staffCvQr);if(row)try{await showStaffCvQr(row)}catch(e){alert(e.message||e)}});
   host.querySelectorAll('[data-staff-cv-out]').forEach(btn=>btn.onclick=async()=>{
    if(!(await window.PDKDialog.confirm(t('Mark this group completed and set exit time to now?','ยืนยันเช็กเอาต์กลุ่มนี้และบันทึกเวลาปัจจุบันหรือไม่?','ဤအဖွဲ့ကို Completed အဖြစ်သတ်မှတ်ပြီး လက်ရှိအချိန်ကို ထွက်ချိန်အဖြစ် မှတ်မလား။'),'Complete customer visit?')))return;
