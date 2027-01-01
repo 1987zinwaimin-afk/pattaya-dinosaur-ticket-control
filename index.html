@@ -12944,3 +12944,19 @@ body:has(#authScreen:not([style*="display:none"]):not([style*="display: none"]))
  display:none!important;
 }
 </style>
+
+<style id="pdk-datetime-remove-empty-underbar-v1">
+/* The transparent Date-Time dock must not reserve a blank strip below the video card.
+   Keep the existing Menu/Alarm controls functional; let any visible controls overflow naturally. */
+html.pdk-owner-hide-brand-header #pdkDateTimeDock .pdk-datetime-controlbar,
+#pdkStaffDateTimeDock .pdk-datetime-controlbar{
+  height:0!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+</style>
