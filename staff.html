@@ -11040,6 +11040,14 @@ html.pdk-cv-scrolling #pageContent[data-ui-page="customer-visits"] [data-staff-c
  animation:none!important;transform:none!important;transition:none!important;
 }
 </style>
+<style id="pdk-cv-offscreen-render-v1">
+/* Let the browser defer painting Customer Visits cards outside the viewport. */
+#pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card],
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory>article[data-staff-cv-card]{
+ content-visibility:auto;
+ contain-intrinsic-size:auto 112px;
+}
+</style>
 <script id="pdk-cv-scroll-stability-script">
 (function(){
  var timer=0;
