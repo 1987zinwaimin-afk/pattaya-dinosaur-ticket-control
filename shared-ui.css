@@ -578,3 +578,15 @@ html body:not(.theme-light):not(#_) :is(#pdkMoreLogout,#pdkStaffMobileLogout,#ow
 .pdk-who small{opacity:.75;font-size:12px}
 .pdk-who ul{list-style:none;margin:0;padding:0 0 6px}
 .pdk-who li{display:flex;justify-content:space-between;padding:3px 0;border-top:1px dashed rgba(148,170,196,.35)}
+
+/* Customer Visits and ticket pages: readable buttons and totals */
+#pageContent[data-ui-page="customervisits"] #visitHistory>article[data-visit-card] button,
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory button[data-staff-cv-edit],
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory button[data-staff-cv-del]{height:40px!important;min-height:40px!important;min-width:40px!important}
+#visitSaveReport,#visitShareReport,#visitStaffPerformance,#staffCvNow{height:auto!important;min-height:44px!important;line-height:1.5!important;white-space:normal!important;overflow:visible!important}
+#pageContent[data-ui-page="customervisits"] .cards>.panel:last-child:nth-child(odd),
+#pageContent[data-ui-page="customer-visits"] .cards>.panel:last-child:nth-child(odd){grid-column:1/-1}
+#stats .stat{padding-left:8px!important;padding-right:8px!important}
+#stats .stat strong{white-space:nowrap!important;overflow-wrap:normal!important;font-size:clamp(11px,3.7vw,1.1rem)!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvHistory>article[data-staff-cv-card] button:not(#_){height:40px!important;min-height:40px!important;min-width:40px!important}
+#pageContent[data-ui-page="customer-visits"] #staffCvForm #staffCvNow:not(#_){white-space:normal!important;height:auto!important;min-width:0!important;overflow:visible!important;padding-left:6px!important;padding-right:6px!important;font-size:11px!important}
