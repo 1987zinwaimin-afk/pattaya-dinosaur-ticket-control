@@ -8705,7 +8705,7 @@ async function renderReportLog(){
  try{
   let timer;
   const queries=tab==='report'
-   ?[sb.from('report_activity').select('id,created_at,user_name,staff_id,role,action,report_title,period_label').gte('created_at',start).lt('created_at',end).order('created_at',{ascending:false}).limit(500)]
+   ?[sb.from('report_activity').select('id,created_at,user_name,staff_id,role,action,report_title,period_label').gte('created_at',start).lt('created_at',end).order('created_at',{ascending:false}).limit(500),sb.from('profiles').select('id,display_name,personal_name,staff_id,role')]
    :tab==='ticket'
     ?[reportLogDate<new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'})
        /* past days: tickets are reset at midnight, so read the saved daily figures */
@@ -8720,17 +8720,18 @@ async function renderReportLog(){
   const failed=results.find(r=>r.error);if(failed)throw failed.error;
   if(tab==='report'){
    const data=results[0].data||[];
-   host.innerHTML=data.length?data.map(r=>card(r.user_name||unknown,time(r.created_at),(r.role==='owner'?'Owner':'Staff')+(r.staff_id?' · '+esc(r.staff_id):'')+' · '+(r.action==='share'?'📤 Share':'💾 Save'),esc(r.report_title)+(r.period_label?' · '+esc(r.period_label):''),r.id)).join(''):'<p class="subtle">'+t('No records for this date.','ไม่มีประวัติในวันที่เลือก','ရွေးထားသောရက်တွင် မှတ်တမ်းမရှိပါ။')+'</p>';
+   const reportPeople=new Map((results[1].data||[]).map(p=>[String(p.staff_id||'').trim(),p]));
+   host.innerHTML=data.length?data.map(r=>{const p=reportPeople.get(String(r.staff_id||'').trim())||{};const thai=p.personal_name||r.user_name||unknown;const english=p.display_name||'';const bilingual=english&&String(english).trim()!==String(thai).trim()?esc(thai)+' <span style=\"color:var(--muted);font-weight:500\">('+esc(english)+')</span>':esc(thai);return card(bilingual,time(r.created_at),(r.role==='owner'?'Owner':'Staff')+(r.staff_id?' · '+esc(r.staff_id):'')+' · '+(r.action==='share'?'📤 Share':'💾 Save'),esc(r.report_title)+(r.period_label?' · '+esc(r.period_label):''),r.id)}).join(''):'<p class="subtle">'+t('No records for this date.','ไม่มีประวัติในวันที่เลือก','ရွေးထားသောရက်တွင် မှတ်တမ်းမရှိပါ။')+'</p>';
    return;
   }
   if(tab==='roster'){
    const people=new Map((results[1].data||[]).map(p=>[p.id,p]));
    const data=results[0].data||[];
-   host.innerHTML=data.length?data.map(r=>{const p=people.get(r.changed_by)||{};const name=p.personal_name||p.display_name||unknown;const role=p.role==='owner'?'Owner':p.role==='staff'?'Staff':'—';const staff=p.staff_id?' · '+esc(p.staff_id):'';const action=r.action==='created'?t('Created roster','สร้างตารางเวร','တာဝန်စာရင်းဖန်တီး'):r.action==='existing_latest'?t('Latest saved record','บันทึกล่าสุด','နောက်ဆုံးသိမ်းထားသောမှတ်တမ်း'):t('Updated roster','แก้ไขตารางเวร','တာဝန်စာရင်းပြင်ဆင်');return card(name,time(r.changed_at),role+staff+' · '+esc(action),t('Roster date: ','วันที่ตารางเวร: ','တာဝန်ရက်စွဲ: ')+esc(day(r.roster_date+'T12:00:00+07:00')),null)}).join(''):'<p class="subtle">'+t('No roster activity recorded for this date.','ไม่มีประวัติตารางเวรในวันที่เลือก','ရွေးထားသောရက်တွင် တာဝန်စာရင်းမှတ်တမ်းမရှိပါ။')+'</p>';
+   host.innerHTML=data.length?data.map(r=>{const p=people.get(r.changed_by)||{};const thai=p.personal_name||p.display_name||unknown;const english=p.display_name||'';const name=english&&String(english).trim()!==String(thai).trim()?esc(thai)+' <span style=\"color:var(--muted);font-weight:500\">('+esc(english)+')</span>':esc(thai);const role=p.role==='owner'?'Owner':p.role==='staff'?'Staff':'—';const staff=p.staff_id?' · '+esc(p.staff_id):'';const action=r.action==='created'?t('Created roster','สร้างตารางเวร','တာဝန်စာရင်းဖန်တီး'):r.action==='existing_latest'?t('Latest saved record','บันทึกล่าสุด','နောက်ဆုံးသိမ်းထားသောမှတ်တမ်း'):t('Updated roster','แก้ไขตารางเวร','တာဝန်စာရင်းပြင်ဆင်');return card(name,time(r.changed_at),role+staff+' · '+esc(action),t('Roster date: ','วันที่ตารางเวร: ','တာဝန်ရက်စွဲ: ')+esc(day(r.roster_date+'T12:00:00+07:00')),null)}).join(''):'<p class="subtle">'+t('No roster activity recorded for this date.','ไม่มีประวัติตารางเวรในวันที่เลือก','ရွေးထားသောရက်တွင် တာဝန်စာရင်းမှတ်တမ်းမရှိပါ။')+'</p>';
    return;
   }
   const people=new Map((results[1].data||[]).map(p=>[p.id,p]));
-  const who=id=>{const p=people.get(id)||{};return {name:p.personal_name||p.display_name||unknown,meta:(p.role==='owner'?'Owner':p.role==='staff'?'Staff':'—')+(p.staff_id?' · '+esc(p.staff_id):'')}};
+  const who=id=>{const p=people.get(id)||{};const thai=p.personal_name||p.display_name||unknown;const english=p.display_name||'';const name=english&&String(english).trim()!==String(thai).trim()?esc(thai)+' <span style=\"color:var(--muted);font-weight:500\">('+esc(english)+')</span>':esc(thai);return {name,meta:(p.role==='owner'?'Owner':p.role==='staff'?'Staff':'—')+(p.staff_id?' · '+esc(p.staff_id):'')}};
   const dept=id=>{const d=DEPTS.find(x=>x.id===id);return d?(d[lang]||d.en):id};
   const line=(r,name,qty)=>esc(dept(r.department))+' · '+esc(name)+' · <b>'+t('Qty','จำนวน','အရေအတွက်')+' '+Number(qty||0).toLocaleString('en-US')+'</b>';
   const current=(results[0].data||[]).filter(r=>Number(r.quantity)>0);
