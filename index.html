@@ -8734,8 +8734,14 @@ async function renderReportLog(){
   const directory=new Map((results[3]?.data||[]).map(p=>[String(p.staff_id||'').trim().toUpperCase(),p]));
   const who=id=>{const key=String(id||'').trim();const p=people.get(key)||[...people.values()].find(x=>String(x.staff_id||'').trim().toUpperCase()===key.toUpperCase())||directory.get(key.toUpperCase())||{};const thai=p.personal_name||p.display_name||unknown;const english=p.display_name||'';const name=english&&String(english).trim()!==String(thai).trim()?esc(thai)+' <span style=\"color:var(--muted);font-weight:500\">('+esc(english)+')</span>':esc(thai);return {name,meta:(p.role==='owner'?'Owner':p.role==='staff'?'Staff':'—')+(p.staff_id?' · '+esc(p.staff_id):'')}};
   const dept=id=>{const d=DEPTS.find(x=>x.id===id);return d?(d[lang]||d.en):id};
-  const activityEnglishName=value=>{let out=String(value??'').trim();if(!out)return '';const rows=(UI_LANGUAGE_ROWS||[]).filter(x=>x[1]&&x[0]&&x[1]!==x[0]).sort((a,b)=>b[1].length-a[1].length);for(const pair of rows)out=out.split(pair[1]).join(pair[0]);return out};
-  const bilingualTicketName=value=>{const thai=String(value??'').trim();const english=activityEnglishName(thai);return english&&english!==thai?esc(thai)+' <span style=\"color:var(--muted);font-weight:500\">('+esc(english)+')</span>':esc(thai)};
+  const bilingualTicketName=value=>{
+   const original=String(value??'').trim();if(!original)return '';
+   const rows=(UI_LANGUAGE_ROWS||[]).filter(x=>x[0]&&x[1]&&x[0]!==x[1]).sort((a,b)=>Math.max(String(b[0]).length,String(b[1]).length)-Math.max(String(a[0]).length,String(a[1]).length));
+   for(const pair of rows){const en=String(pair[0]),th=String(pair[1]);if(original===th)return esc(th)+' <span style="color:var(--muted);font-weight:500">('+esc(en)+')</span>';if(original===en)return esc(th)+' <span style="color:var(--muted);font-weight:500">('+esc(en)+')</span>'}
+   let thai=original,english=original,matched=false;
+   for(const pair of rows){const en=String(pair[0]),th=String(pair[1]);if(thai.includes(th)){thai=thai.split(th).join(en);english=thai;thai=original;matched=true}else if(thai.includes(en)){thai=thai.split(en).join(th);english=original;matched=true}}
+   return matched&&thai!==english?esc(thai)+' <span style="color:var(--muted);font-weight:500">('+esc(english)+')</span>':esc(original);
+  };
   const line=(r,name,qty)=>esc(dept(r.department))+' · '+bilingualTicketName(name)+' · <b>'+t('Qty','จำนวน','အရေအတွက်')+' '+Number(qty||0).toLocaleString('en-US')+'</b>';
   const current=(results[0].data||[]).filter(r=>Number(r.quantity)>0);
   const missed=(results[2].data||[]).filter(r=>Number(r.quantity)>0);
