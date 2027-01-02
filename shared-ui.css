@@ -555,3 +555,16 @@ html body input#showRemovedPayrollAccounts{width:24px!important;height:24px!impo
 html body label:has(>#showRemovedPayrollAccounts){min-height:44px;display:flex;align-items:center;gap:8px}
 html body #pageContent a[href^="tel:"]{display:inline-flex;align-items:center;min-height:40px}
 html body :is(#pageContent,#_#_#_) :is(.subtle,th,td,small,.pdk-fc-summary span,#refreshStaffApprovalRequests,[data-staff-db-section="approval"] .actions>button,:is(#visitHistory,#staffCvHistory) article.panel :is(div.subtle,span,button),#ticketArchiveOpen){font-size:max(11px,.6875rem)!important}
+
+/* Staff Database layout */
+html body :is(#staffActivityList,#_#_#_) div[style*="grid-template-columns:88px"]{grid-template-columns:72px minmax(0,1fr)!important;gap:12px!important}
+html body :is(#staffActivityList,#_#_#_) div[style*="grid-template-columns:88px"]>:first-child{width:72px!important;height:72px!important;min-width:0!important;max-width:72px!important}
+html body :is(#staffActivityToolbar,#_#_#_){grid-template-columns:minmax(0,1fr)!important}
+html body :is(#staffActivityToolbar,#_#_#_) :is(#normalStaffActivityActions,#eventStaffActivityActions){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch}
+html body :is(#staffActivityToolbar,#_#_#_) :is(#normalStaffActivityActions,#eventStaffActivityActions)[style*="none"]{display:none!important}
+html body :is(#staffActivityToolbar,#_#_#_) #eventStaffActivityActions{grid-template-columns:minmax(0,1fr)}
+html body :is(#staffActivityToolbar,#_#_#_) button{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important}
+html body :is(#visitPeopleCount,#staffCvPeople,#_#_#_){flex:1 1 auto!important;min-width:0!important;width:100%!important}
+html body:not(.theme-light):not(#_) :is(.chat-avatar,.chat-avatar-wrap .chat-avatar,.pdk-fc-year){color:#10243a!important;-webkit-text-fill-color:#10243a!important;text-shadow:none!important}
+html body:not(.theme-light):not(#_) .pdk-fc-year{background:linear-gradient(180deg,#ffe39a,#e2ac45)!important}
+html body:not(.theme-light):not(#_) :is(#pdkMoreLogout,#pdkStaffMobileLogout,#ownerLogout){background:linear-gradient(180deg,#b32b4d,#8a1f3b)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}

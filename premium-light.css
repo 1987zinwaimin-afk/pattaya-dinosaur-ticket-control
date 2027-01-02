@@ -262,3 +262,8 @@ html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) #staffActivity
 html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) :is(#staffActivityList,#eventStaffAccountsList){background:#eef5fd!important}
 html body :is(#staffActivityList,#_#_#_) :is(button.edit-staff-profile,button.delete-staff-activity){flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:40px!important;white-space:nowrap!important;font-size:13px!important}
 html body :is(#staffActivityList,#_#_#_) div:has(>button.edit-staff-profile){flex-wrap:wrap!important;justify-content:flex-end;margin-left:auto;max-width:100%}
+
+/* Audit fixes */
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) #eventStaffAccountsList button.red,html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) #eventStaffAccountsList button.red *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) #pageContent div:has(>label[for=ownerHistoryNewEventName]){background:#fff!important;border-color:#c3d3e4!important}
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) .pdk-fc-upcoming-date{min-width:64px}
