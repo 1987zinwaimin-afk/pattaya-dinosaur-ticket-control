@@ -54,17 +54,30 @@
   .map(card=>({card,id:card.querySelector('[data-qty]')?.dataset.qty})).filter(x=>x.id);
  const active=()=>typeof page!=='undefined'&&(page==='playing'||page==='entry')&&typeof currentRole!=='undefined'&&currentRole==='owner'&&!(typeof backdateEntryDate!=='undefined'&&backdateEntryDate);
 
+ // Card layout: one line per staff member with the tickets still counted; tap for the history.
+ function markup(people,quantity,open){
+  const held=new Map(holdings(people,quantity).map(p=>[p.name,p.count])),unit=L('tickets','ใบ','စောင်');
+  const rows=people.map(p=>{
+   const count=held.get(p.name)||0,first=Array.from(p.name.trim())[0]||'?';
+   return '<details data-name="'+safe(p.name)+'"'+(open.has(p.name)?' open':'')+'><summary><i>'+safe(first.toUpperCase())+'</i><span><strong>'+safe(p.name)+'</strong><small>'+L('Last','ล่าสุด','နောက်ဆုံး')+' '+clock(p.last)+'</small></span><b>'+count.toLocaleString()+' <em>'+unit+'</em></b></summary><ul>'
+    +p.entries.slice().reverse().map(e=>'<li'+(e.delta<0?' class="less"':'')+'><span>'+clock(e.at)+'</span><b>'+signed(e.delta)+'</b></li>').join('')+'</ul></details>';
+  }).join('');
+  const rest=Number(quantity||0)-[...held.values()].reduce((a,b)=>a+b,0);
+  return '<div class="pdk-who-head">👥 '+L('Added by staff','พนักงานที่บันทึก','ဝန်ထမ်းအလိုက် ထည့်ထားမှု')+'</div>'+rows
+   +(rest>0?'<div class="pdk-who-rest"><span>'+L('No record','ไม่มีบันทึก','မှတ်တမ်းမရှိ')+'</span><b>'+rest.toLocaleString()+' '+unit+'</b></div>':'');
+ }
+
  function paint(){
   for(const {card,id} of cards()){
    let box=card.querySelector('.pdk-who');
    const people=(cache[id]||[]);
    if(!people.length){box?.remove();continue}
-   const html=people.map(p=>'<details data-name="'+safe(p.name)+'"><summary><span>👤 '+safe(p.name)+'</span><b>'+signed(p.total)+'</b><small>'+clock(p.last)+'</small></summary><ul>'+p.entries.slice().reverse().map(e=>'<li><span>'+clock(e.at)+'</span><b>'+signed(e.delta)+'</b></li>').join('')+'</ul></details>').join('');
-   if(!box){box=document.createElement('div');box.className='pdk-who';const row=card.querySelector('.soldrow');row?row.after(box):card.querySelector('.ticket-body')?.append(box)}
+   const quantity=(typeof tickets!=='undefined'?tickets.find(x=>String(x.id)===String(id)):null)?.quantity||0;
+   const open=new Set(box?[...box.querySelectorAll('details[open]')].map(d=>d.dataset.name):[]);
+   const html=markup(people,quantity,new Set());
+   if(!box){box=document.createElement('div');box.className='pdk-who';box.setAttribute('data-no-translate','');card.append(box)}
    if(box.dataset.html===html)continue;
-   const open=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.name));
-   box.dataset.html=html;box.innerHTML=html;
-   box.querySelectorAll('details').forEach(d=>{if(open.has(d.dataset.name))d.open=true});
+   box.dataset.html=html;box.innerHTML=markup(people,quantity,open);
   }
  }
 
