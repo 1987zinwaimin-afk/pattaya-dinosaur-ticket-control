@@ -248,3 +248,17 @@ html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) .pro-sheet .pr
 html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) .pro-sheet .pro-tabs button[aria-selected=true] :not(em,i){color:#10243a;-webkit-text-fill-color:#10243a}
 html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) .pro-sheet .pro-no{background:linear-gradient(180deg,#c92f55,#a31f42)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#8d1a39!important}
 html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) .pro-sheet .pro-tabs button .pro-count{color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+/* Staff Database activity cards and Pro subscription panels */
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) :is(#staffActivityList,#eventStaffAccountsList)>div,
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) :is(#ownerStaffSubscriptionStatus,#ownerStaffProStatus,.owner-subscription-manual-dates){background:#fff!important;border:1px solid #c3d3e4!important;box-shadow:0 4px 14px rgba(31,66,102,.12)!important}
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) :is(#staffActivityList,#eventStaffAccountsList)>div :is(div,section,article):not([class*=avatar]){background:transparent!important;border-color:#d3e0ee!important;box-shadow:none!important}
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) :is(#staffActivityList,#eventStaffAccountsList,#ownerStaffSubscriptionStatus,#ownerStaffProStatus,.owner-subscription-manual-dates) :is(div,span,strong,b,small,p,h3,h4,label):not(button *,[class*=avatar],[class*=avatar] *),
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) :is(#ownerStaffSubscriptionStatus,#ownerStaffProStatus){color:#10243a!important;-webkit-text-fill-color:#10243a!important;text-shadow:none!important;opacity:1!important}
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) :is(#ownerStaffSubscriptionStatus,.owner-subscription-manual-dates) :is(.owner-subscription-days,.owner-subscription-period-grid>*){background:#eef5fd!important;border-color:#c3d3e4!important}
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) .owner-subscription-manual-dates input{background:#fff!important;color:#10243a!important;-webkit-text-fill-color:#10243a!important}
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) #staffActivityList button.delete-staff-activity{background:linear-gradient(180deg,#c92f55,#a31f42)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;min-width:76px}
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) #staffActivityList button.delete-staff-activity *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body.theme-light.theme-light.theme-light:not(#_):not(#a#b#c) :is(#staffActivityList,#eventStaffAccountsList){background:#eef5fd!important}
+html body :is(#staffActivityList,#_#_#_) :is(button.edit-staff-profile,button.delete-staff-activity){flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:40px!important;white-space:nowrap!important;font-size:13px!important}
+html body :is(#staffActivityList,#_#_#_) div:has(>button.edit-staff-profile){flex-wrap:wrap!important;justify-content:flex-end;margin-left:auto;max-width:100%}
