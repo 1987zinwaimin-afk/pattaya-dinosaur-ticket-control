@@ -543,3 +543,15 @@ body #pageContent [role="button"][aria-disabled="true"]{filter:saturate(.55);opa
   box-shadow:0 5px 13px rgba(217,166,75,.16)!important;
  }
 }
+
+/* Readable text and easier tapping */
+@media(max-width:560px){
+ html body .pdk-fc-months{grid-template-columns:minmax(0,1fr)!important}
+ html body .pdk-fc-day{min-height:42px}
+}
+html body :is(.pdk-fc-day,.pdk-fc-day *,.pdk-fc-month h3 small,.pdk-fc-video-control,.report-eyebrow,.report-range span,.report-kpi span,.chat-live-dot,.chat-contact-presence,.my-profile-photo-actions small,.dino-tip-permission,.staff-dash-kpi span,#ticketArchiveOpen){font-size:11px!important}
+html body #pageContent :is(small,.subtle,th,td,.actions button){font-size:max(11px,1em)}
+html body input#showRemovedPayrollAccounts{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;flex:0 0 24px}
+html body label:has(>#showRemovedPayrollAccounts){min-height:44px;display:flex;align-items:center;gap:8px}
+html body #pageContent a[href^="tel:"]{display:inline-flex;align-items:center;min-height:40px}
+html body :is(#pageContent,#_#_#_) :is(.subtle,th,td,small,.actions>button,.pdk-fc-summary span,#ticketArchiveOpen,#refreshStaffApprovalRequests,article.panel div.subtle,article.panel span,article.panel button){font-size:max(11px,.6875rem)!important}
