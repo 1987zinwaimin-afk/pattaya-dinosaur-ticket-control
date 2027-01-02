@@ -12944,3 +12944,22 @@ body:has(#authScreen:not([style*="display:none"]):not([style*="display: none"]))
  display:none!important;
 }
 </style>
+
+
+<style id="pdk-owner-datetime-remove-mobile-white-strip-v1">
+/* Mobile Owner: remove the empty quick-control row beneath the Date & Time card.
+   The same controls remain available from the Owner More menu. */
+@media(max-width:760px){
+ body.pdk-owner-mobile-tabs-active #pdkDateTimeDock .pdk-datetime-controlbar{
+  display:none!important;height:0!important;min-height:0!important;max-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;background:transparent!important;
+  background-color:transparent!important;background-image:none!important;box-shadow:none!important;
+  overflow:hidden!important;
+ }
+ body.pdk-owner-mobile-tabs-active #pdkDateTimeDock{
+  gap:0!important;margin:0!important;padding:0!important;border:0!important;
+  background:transparent!important;background-color:transparent!important;
+  background-image:none!important;box-shadow:none!important;
+ }
+}
+</style>
