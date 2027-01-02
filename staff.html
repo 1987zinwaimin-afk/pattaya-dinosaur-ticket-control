@@ -3888,9 +3888,15 @@ const SUPABASE_URL = "https://tlefnqzpilajeuyysujb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_7A7k-Dh3I7r3Gxk7EaakOQ_GLDon5wm";
 window.__PDK_DATABASE_ENV__ = PDK_IS_PRODUCTION ? 'production' : 'production-preview-full-access';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'ticket-control-staff-auth-v1'}});
+window.sb=sb;
 // Ask the browser to preserve this installed app's local session storage where supported.
 try{if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}catch(storageError){console.warn('Persistent storage request unavailable:',storageError)}
 let authMode="signin",currentUser=null,currentRole="staff",currentStaffId=null,cloudReady=false,cloudChannel=null;
+/* Expose stable app globals for separately loaded legacy feature scripts. */
+try{Object.defineProperty(window,'currentUser',{configurable:true,get:function(){return currentUser},set:function(value){currentUser=value}})}catch(_){window.currentUser=currentUser}
+try{Object.defineProperty(window,'currentRole',{configurable:true,get:function(){return currentRole},set:function(value){currentRole=value}})
+}catch(_){window.currentRole=currentRole}
+
 
 let staffSiteAccessOpen=null,staffSiteAccessCheckPromise=null,staffSiteAccessPollTimer=null;
 function renderStaffSiteAccessGate(mode,detail=''){
@@ -5374,6 +5380,8 @@ function navRender(){
  document.querySelectorAll('#nav [data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
  document.getElementById('staffLogout').onclick=async()=>{const btn=document.getElementById('staffLogout');if(btn.disabled)return;btn.disabled=true;const label=btn.innerHTML,restore=()=>{btn.disabled=false;btn.innerHTML=label};if(!(await window.PDKDialog.confirm('Log out of Staff Ticket Control?','Log out?'))){restore();return}btn.textContent='Logging out…';const limit=(p,ms)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error('timed out')),ms)})]).finally(()=>clearTimeout(t))};try{localStorage.removeItem('pdk-staff-layout-v1')}catch(_){}try{await limit(recordStaffActivity(false,false),4000)}catch(e){console.warn('Could not mark Staff inactive before logout:',e)}try{await limit(sendStaffOwnerNotification('logout'),3000)}catch(e){console.warn('Logout notification could not be sent:',e)}try{if(!sb)throw new Error('Authentication service is unavailable');const {error:signOutError}=await limit(sb.auth.signOut({scope:'local'}),12000);if(signOutError)throw signOutError}catch(e){console.error('Sign out failed',e);alert('Logout could not be completed. Your session is still active. Please check your connection and try again.');restore();return}restore();if(window.staffActivityTimer){clearInterval(window.staffActivityTimer);window.staffActivityTimer=null}currentUser=null;currentRole=null;cloudReady=false;if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}document.getElementById('authName').value='';document.getElementById('authError').textContent='';document.getElementById('authScreen').style.display='grid';document.getElementById('side').classList.remove('open');document.getElementById('shade').classList.remove('open');document.getElementById('pageContent').innerHTML='';document.getElementById('stats').innerHTML='';selectedStaffDepartment='sale';staffEventTicketsAllowed=false;page='sale';navRender();document.getElementById('pageTitle').textContent='Staff Ticket Control';};
 }
+
+window.navRender=navRender;
 function go(p){
  if(p==='event'){
   ensureStaffEventTicketsAccess(true).then(allowed=>{
@@ -5551,7 +5559,7 @@ async function loadStaffCustomerVisits(fromCache){
   host.querySelectorAll('[data-staff-cv-qr]').forEach(btn=>btn.onclick=async()=>{const row=staffCustomerVisitRows.find(r=>String(r.id)===btn.dataset.staffCvQr);if(row)try{await showStaffCvQr(row)}catch(e){alert(e.message||e)}});
   host.querySelectorAll('[data-staff-cv-out]').forEach(btn=>btn.onclick=async()=>{
    if(!(await window.PDKDialog.confirm(t('Mark this group completed and set exit time to now?','ยืนยันเช็กเอาต์กลุ่มนี้และบันทึกเวลาปัจจุบันหรือไม่?','ဤအဖွဲ့ကို Completed အဖြစ်သတ်မှတ်ပြီး လက်ရှိအချိန်ကို ထွက်ချိန်အဖြစ် မှတ်မလား။'),'Complete customer visit?')))return;
-   btn.disabled=true;try{const {error}=await sb.from('customer_visit_logs').update({status:'completed',exit_at:new Date().toISOString()}).eq('id',btn.dataset.staffCvOut).eq('status','pending');if(error)throw error;await loadStaffCustomerVisits()}catch(e){btn.disabled=false;alert(e.message||e)}
+   btn.disabled=true;try{const {error}=await sb.from('customer_visit_logs').update({status:'completed',exit_at:new Date().toISOString()}).eq('id',btn.dataset.staffCvOut).eq('status','pending');if(error)throw error;const completedRow=staffCustomerVisitRows.find(r=>String(r.id)===String(btn.dataset.staffCvOut));await loadStaffCustomerVisits();showStaffCustomerVisitSuccessPopup(completedRow?.group_number)}catch(e){btn.disabled=false;alert(e.message||e)}
   });
   host.querySelectorAll('[data-staff-cv-edit]').forEach(btn=>btn.onclick=()=>openStaffCustomerVisitEditor(staffCustomerVisitRows.find(r=>String(r.id)===btn.dataset.staffCvEdit)));
   host.querySelectorAll('[data-staff-cv-del]').forEach(btn=>btn.onclick=async()=>{
@@ -9349,6 +9357,21 @@ button,[role="button"]{touch-action:manipulation}
  document.addEventListener('DOMContentLoaded',ensureProEntry);
  setTimeout(ensureProEntry,900);
 })();
+</script>
+
+
+<script id="pdk-staff-customer-visit-success-popup-v1">
+function showStaffCustomerVisitSuccessPopup(groupNumber){
+ const old=document.getElementById('pdkStaffCustomerVisitSuccessPopup');if(old)old.remove();
+ const my=typeof lang!=='undefined'&&lang==='my';
+ const overlay=document.createElement('div');overlay.id='pdkStaffCustomerVisitSuccessPopup';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Customer visit completed');
+ overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:rgba(3,12,24,.68);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:pdkCvSuccessFade .18s ease-out';
+ overlay.innerHTML='<style>@keyframes pdkCvSuccessFade{from{opacity:0}to{opacity:1}}@keyframes pdkCvSuccessPop{0%{transform:scale(.72);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}@keyframes pdkCvSuccessProgress{from{transform:scaleX(1)}to{transform:scaleX(0)}}</style><section style="position:relative;width:min(100%,390px);box-sizing:border-box;padding:26px 22px 20px;border-radius:25px;background:linear-gradient(160deg,#fff 0%,#f7fbff 100%);color:#14263a;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.9);animation:pdkCvSuccessPop .34s cubic-bezier(.2,.8,.2,1)"><div style="width:82px;height:82px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#dcfce7,#bbf7d0);box-shadow:inset 0 0 0 1px #86efac"><div style="width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#22c55e,#15803d);color:#fff;font-size:35px;font-weight:900;box-shadow:0 7px 18px #16a34a55">✓</div></div><div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#16a34a;margin-bottom:7px">CUSTOMER VISITS</div><h2 style="font-size:23px;line-height:1.2;margin:0 0 9px;color:#14532d">Successfully Completed!</h2><p style="font-size:14px;line-height:1.6;color:#526174;margin:0 0 17px">'+(my?'Customer Visit ကို အောင်မြင်စွာ ပြီးဆုံးသွားပါပြီ။':'The customer visit has been completed successfully.')+'</p><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:18px;border-radius:14px;background:#f0fdf4;border:1px solid #bbf7d0"><span style="font-size:13px;color:#64748b">Customer Group</span><strong style="font-size:16px;color:#166534">#'+String(groupNumber??'')+'</strong></div><button type="button" data-pdk-cv-success-done style="width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#16a34a,#15803d);color:white;font-size:15px;font-weight:800;box-shadow:0 7px 18px #16a34a35;cursor:pointer">'+(my?'Done · ပိတ်ရန်':'Done')+'</button><div style="height:3px;margin:14px 4px 0;border-radius:8px;background:#dcfce7;overflow:hidden"><div style="height:100%;background:#22c55e;transform-origin:left;animation:pdkCvSuccessProgress 4s linear forwards"></div></div><div style="font-size:11px;color:#94a3b8;margin-top:7px">'+(my?'၄ စက္ကန့်အကြာ အလိုအလျောက် ပိတ်ပါမည်':'Closes automatically in 4 seconds')+'</div></section>';
+ const close=()=>{if(overlay.__timer)clearTimeout(overlay.__timer);overlay.remove()};
+ overlay.querySelector('[data-pdk-cv-success-done]').onclick=close;
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ document.body.appendChild(overlay);overlay.__timer=setTimeout(close,4000);
+}
 </script>
 
 </body></html>
