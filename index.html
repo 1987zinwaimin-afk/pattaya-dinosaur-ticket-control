@@ -8731,9 +8731,34 @@ async function renderReportLog(){
    host.innerHTML=data.length?data.map(r=>{const p=people.get(String(r.changed_by))||{};const thai=p.personal_name||p.display_name||unknown;const english=p.display_name||'';const name=english&&String(english).trim()!==String(thai).trim()?esc(thai)+' <span style=\"color:var(--muted);font-weight:500\">('+esc(english)+')</span>':bilingualText(thai);const role=p.role==='owner'?'Owner':p.role==='staff'?'Staff':'—';const staff=p.staff_id?' · '+esc(p.staff_id):'';const action=r.action==='created'?t('Created roster','สร้างตารางเวร','တာဝန်စာရင်းဖန်တီး'):r.action==='existing_latest'?t('Latest saved record','บันทึกล่าสุด','နောက်ဆုံးသိမ်းထားသောမှတ်တမ်း'):t('Updated roster','แก้ไขตารางเวร','တာဝန်စာရင်းပြင်ဆင်');return card(name,time(r.changed_at),role+staff+' · '+esc(action),t('Roster date: ','วันที่ตารางเวร: ','တာဝန်ရက်စွဲ: ')+esc(day(r.roster_date+'T12:00:00+07:00')),null)}).join(''):'<p class="subtle">'+t('No roster activity recorded for this date.','ไม่มีประวัติตารางเวรในวันที่เลือก','ရွေးထားသောရက်တွင် တာဝန်စာရင်းမှတ်တမ်းမရှိပါ။')+'</p>';
    return;
   }
-  const people=new Map((results[1].data||[]).map(p=>[String(p.id),p]));
-  const directory=new Map((results[3]?.data||[]).map(p=>[String(p.staff_id||'').trim().toUpperCase(),p]));
-  const who=id=>{const key=String(id||'').trim();const p=people.get(key)||[...people.values()].find(x=>String(x.staff_id||'').trim().toUpperCase()===key.toUpperCase())||directory.get(key.toUpperCase())||{};const thai=p.personal_name||p.display_name||unknown;const english=p.display_name||'';const name=english&&String(english).trim()!==String(thai).trim()?esc(thai)+' <span style=\"color:var(--muted);font-weight:500\">('+esc(english)+')</span>':esc(thai);return {name,meta:(p.role==='owner'?'Owner':p.role==='staff'?'Staff':'—')+(p.staff_id?' · '+esc(p.staff_id):'')}};
+  const profiles=results[1].data||[];
+  const directoryRows=results[3]?.data||[];
+  const normalizeStaffKey=value=>String(value??'').normalize('NFKC').replace(/[\\s\\u200B-\\u200D\\uFEFF]+/g,' ').trim().toLocaleLowerCase();
+  const peopleById=new Map(),peopleByStaffId=new Map(),peopleByName=new Map(),directoryByStaffId=new Map(),directoryByName=new Map();
+  profiles.forEach(p=>{
+   if(p.id)peopleById.set(normalizeStaffKey(p.id),p);
+   if(p.staff_id)peopleByStaffId.set(normalizeStaffKey(p.staff_id),p);
+   [p.display_name,p.personal_name].filter(Boolean).forEach(name=>{const key=normalizeStaffKey(name);if(key&&!peopleByName.has(key))peopleByName.set(key,p)});
+  });
+  directoryRows.forEach(p=>{
+   if(p.staff_id)directoryByStaffId.set(normalizeStaffKey(p.staff_id),p);
+   if(p.display_name){const key=normalizeStaffKey(p.display_name);if(key&&!directoryByName.has(key))directoryByName.set(key,p)}
+  });
+  const who=value=>{
+   const raw=String(value??'').trim(),key=normalizeStaffKey(raw);
+   let p=peopleById.get(key)||peopleByStaffId.get(key)||peopleByName.get(key)||null;
+   if(!p){
+    const directory=directoryByStaffId.get(key)||directoryByName.get(key);
+    if(directory)p=peopleByStaffId.get(normalizeStaffKey(directory.staff_id))||peopleByName.get(normalizeStaffKey(directory.display_name))||null;
+   }
+   const thai=p?.personal_name||'';
+   const english=p?.display_name||directoryByStaffId.get(key)?.display_name||directoryByName.get(key)?.display_name||'';
+   const primary=thai||english||raw||unknown;
+   const hasEnglish=english&&normalizeStaffKey(english)!==normalizeStaffKey(primary);
+   const name=hasEnglish?esc(primary)+' <span style=\"color:var(--muted);font-weight:500\">('+esc(english)+')</span>':esc(primary);
+   const role=p?.role||'';
+   return {name,meta:(role==='owner'?'Owner':role==='staff'?'Staff':'—')+(p?.staff_id?' · '+esc(p.staff_id):'')};
+  };
   const dept=id=>{const d=DEPTS.find(x=>x.id===id);return d?esc(d.th)+' <span style="color:var(--muted);font-weight:500">('+esc(d.en)+')</span>':bilingualText(id)};
   const bilingualTicketName=value=>bilingualText(value);
   const line=(r,name,qty)=>esc(dept(r.department))+' · '+bilingualTicketName(name)+' · <b>'+t('Qty','จำนวน','အရေအတွက်')+' '+Number(qty||0).toLocaleString('en-US')+'</b>';
