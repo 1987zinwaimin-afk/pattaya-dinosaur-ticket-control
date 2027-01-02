@@ -23,12 +23,25 @@
   return out;
  }
 
- // Lines printed under a ticket on the Save / Share report image.
+ // Who the tickets still counted belong to. A reduction comes off the same
+ // person first; any other excess comes off whoever added most recently.
+ function holdings(people,quantity){
+  const held=people.map(p=>{let count=0,at='';for(const e of p.entries){if(e.delta>0){count+=e.delta;at=e.at}else count=Math.max(0,count+e.delta)}return {name:p.name,count,at}});
+  let extra=held.reduce((s,p)=>s+p.count,0)-Number(quantity||0);
+  for(const p of held.slice().sort((a,b)=>new Date(b.at||0)-new Date(a.at||0))){
+   if(extra<=0)break;
+   const cut=Math.min(p.count,extra);p.count-=cut;extra-=cut;
+  }
+  return held.filter(p=>p.count>0);
+ }
+
+ // Lines printed under a ticket on the Save / Share report image (no +/−).
  function reportLines(people,quantity){
   if(!people||!people.length)return [];
-  const lines=people.filter(p=>p.total!==0).map(p=>'👤 '+p.name+'  '+signed(p.total)+'  ('+clock(p.last)+')');
-  const rest=Number(quantity||0)-people.reduce((s,p)=>s+p.total,0);
-  if(rest&&lines.length)lines.push(L('No record','ไม่มีบันทึก','မှတ်တမ်းမရှိ')+'  '+signed(rest));
+  const held=holdings(people,quantity),unit=L('tickets','ใบ','စောင်');
+  const lines=held.map(p=>'👤 '+p.name+'  '+p.count.toLocaleString()+' '+unit+'  ('+clock(p.at)+')');
+  const rest=Number(quantity||0)-held.reduce((s,p)=>s+p.count,0);
+  if(rest>0&&lines.length)lines.push(L('No record','ไม่มีบันทึก','မှတ်တမ်းမရှိ')+'  '+rest.toLocaleString()+' '+unit);
   return lines;
  }
 
