@@ -568,3 +568,13 @@ html body :is(#visitPeopleCount,#staffCvPeople,#_#_#_){flex:1 1 auto!important;m
 html body:not(.theme-light):not(#_) :is(.chat-avatar,.chat-avatar-wrap .chat-avatar,.pdk-fc-year){color:#10243a!important;-webkit-text-fill-color:#10243a!important;text-shadow:none!important}
 html body:not(.theme-light):not(#_) .pdk-fc-year{background:linear-gradient(180deg,#ffe39a,#e2ac45)!important}
 html body:not(.theme-light):not(#_) :is(#pdkMoreLogout,#pdkStaffMobileLogout,#ownerLogout){background:linear-gradient(180deg,#b32b4d,#8a1f3b)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+/* Who added each ticket (Owner) */
+.pdk-who{display:grid;gap:4px;margin:6px 0;font-size:13px;grid-column:1/-1}
+.pdk-who details{border:1px solid rgba(216,182,95,.4);border-radius:10px;padding:0 9px}
+.pdk-who summary{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;list-style:none}
+.pdk-who summary::-webkit-details-marker{display:none}
+.pdk-who summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdk-who small{opacity:.75;font-size:12px}
+.pdk-who ul{list-style:none;margin:0;padding:0 0 6px}
+.pdk-who li{display:flex;justify-content:space-between;padding:3px 0;border-top:1px dashed rgba(148,170,196,.35)}
