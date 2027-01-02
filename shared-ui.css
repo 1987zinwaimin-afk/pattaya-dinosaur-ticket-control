@@ -554,4 +554,4 @@ html body #pageContent :is(small,.subtle,th,td,.actions button){font-size:max(11
 html body input#showRemovedPayrollAccounts{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;flex:0 0 24px}
 html body label:has(>#showRemovedPayrollAccounts){min-height:44px;display:flex;align-items:center;gap:8px}
 html body #pageContent a[href^="tel:"]{display:inline-flex;align-items:center;min-height:40px}
-html body :is(#pageContent,#_#_#_) :is(.subtle,th,td,small,.actions>button,.pdk-fc-summary span,#ticketArchiveOpen,#refreshStaffApprovalRequests,article.panel div.subtle,article.panel span,article.panel button){font-size:max(11px,.6875rem)!important}
+html body :is(#pageContent,#_#_#_) :is(.subtle,th,td,small,.pdk-fc-summary span,#refreshStaffApprovalRequests,[data-staff-db-section="approval"] .actions>button,:is(#visitHistory,#staffCvHistory) article.panel :is(div.subtle,span,button),#ticketArchiveOpen){font-size:max(11px,.6875rem)!important}
