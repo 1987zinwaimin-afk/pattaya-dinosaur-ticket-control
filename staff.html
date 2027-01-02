@@ -3888,14 +3888,15 @@ const SUPABASE_URL = "https://tlefnqzpilajeuyysujb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_7A7k-Dh3I7r3Gxk7EaakOQ_GLDon5wm";
 window.__PDK_DATABASE_ENV__ = PDK_IS_PRODUCTION ? 'production' : 'production-preview-full-access';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'ticket-control-staff-auth-v1'}});
-/* Expose stable app globals for separately loaded legacy feature scripts. */
 window.sb=sb;
-try{Object.defineProperty(window,'currentUser',{configurable:true,get:function(){return currentUser},set:function(value){currentUser=value}})}catch(_){window.currentUser=currentUser}
-try{Object.defineProperty(window,'currentRole',{configurable:true,get:function(){return currentRole},set:function(value){currentRole=value}})}catch(_){window.currentRole=currentRole}
-
 // Ask the browser to preserve this installed app's local session storage where supported.
 try{if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}catch(storageError){console.warn('Persistent storage request unavailable:',storageError)}
 let authMode="signin",currentUser=null,currentRole="staff",currentStaffId=null,cloudReady=false,cloudChannel=null;
+/* Expose stable app globals for separately loaded legacy feature scripts. */
+try{Object.defineProperty(window,'currentUser',{configurable:true,get:function(){return currentUser},set:function(value){currentUser=value}})}catch(_){window.currentUser=currentUser}
+try{Object.defineProperty(window,'currentRole',{configurable:true,get:function(){return currentRole},set:function(value){currentRole=value}})
+}catch(_){window.currentRole=currentRole}
+
 
 let staffSiteAccessOpen=null,staffSiteAccessCheckPromise=null,staffSiteAccessPollTimer=null;
 function renderStaffSiteAccessGate(mode,detail=''){
