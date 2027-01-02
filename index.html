@@ -8832,22 +8832,39 @@ async function renderCustomerVisits(){
  await loadCustomerVisits();
 }
 
-async function showCustomerVisitStaffPerformance(){
+async function showCustomerVisitStaffPerformance(pickedDate){
  if(currentRole!=='owner')throw new Error('Owner access only.');
- const date=document.getElementById('visitDateFilter')?.value||customerVisitBangkokDate();
- const {data:rows,error}=await sb.from('customer_visit_logs').select('created_by,total_visitors,entry_at,exit_at,duration_minutes,status').eq('visit_date',date);
+ const t=(en,th,my)=>lang==='th'?th:lang==='my'?my:en;
+ const date=pickedDate||document.getElementById('visitDateFilter')?.value||customerVisitBangkokDate();
+ const {data,error}=await sb.from('customer_visit_logs').select('created_by,group_number,group_name,total_visitors,visitor_type,entry_at,exit_at,duration_minutes,status').eq('visit_date',date).order('entry_at',{ascending:true});
  if(error)throw error;
- const ids=[...new Set((rows||[]).map(r=>r.created_by).filter(Boolean))];
- let profiles=[];
- if(ids.length){const result=await sb.from('profiles').select('id,display_name,role').in('id',ids);if(result.error)throw result.error;profiles=result.data||[]}
- const names=new Map(profiles.map(p=>[p.id,{name:p.display_name||p.role||'Staff',role:p.role||'staff'}]));
+ const rows=data||[],ids=[...new Set(rows.map(r=>r.created_by).filter(Boolean))],names=new Map();
+ if(ids.length){
+  const [pr,ac]=await Promise.all([sb.from('profiles').select('id,display_name,personal_name,role').in('id',ids),sb.from('staff_login_activity').select('user_id,display_name').in('user_id',ids)]);
+  if(pr.error)throw pr.error;
+  (pr.data||[]).forEach(p=>names.set(p.id,p.personal_name||p.display_name||p.role||'Staff'));
+  (ac.data||[]).forEach(a=>{if(a.display_name)names.set(a.user_id,a.display_name)});
+ }
  const stats=new Map();
- (rows||[]).forEach(r=>{const id=r.created_by||'unassigned',profile=names.get(id),name=profile?.name||(id==='unassigned'?'Unassigned':'Unknown staff');if(!stats.has(id))stats.set(id,{name,groups:0,people:0,completed:0,durations:[]});const x=stats.get(id);x.groups++;x.people+=Number(r.total_visitors)||0;if(r.status==='completed'){x.completed++;const stored=Number(r.duration_minutes),mins=Number.isFinite(stored)&&stored>0?stored:(r.exit_at&&r.entry_at?Math.max(0,Math.floor((Date.parse(r.exit_at)-Date.parse(r.entry_at))/60000)):null);if(mins!==null)x.durations.push(mins)}});
- const fmt=n=>n<60?n+' Min':Math.floor(n/60)+' Hr '+String(n%60).padStart(2,'0')+' Min';
+ rows.forEach(r=>{const id=r.created_by||'unassigned';if(!stats.has(id))stats.set(id,{name:names.get(id)||(id==='unassigned'?'Unassigned':'Unknown staff'),people:0,list:[]});const x=stats.get(id);x.people+=Number(r.total_visitors)||0;x.list.push(r)});
+ const clock=v=>v?new Date(v).toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'}):'—';
+ const num=v=>(Number(v)||0).toLocaleString('en-US');
+ const kind=v=>v==='thai'?t('Thai','ไทย','ထိုင်း'):v==='foreign'?t('Foreign','ต่างชาติ','နိုင်ငံခြား'):v==='review'?t('Review','รีวิว','Review'):'';
+ const average=list=>{const m=list.filter(r=>r.status==='completed').map(r=>Number(r.duration_minutes)>0?Number(r.duration_minutes):(r.exit_at&&r.entry_at?Math.max(0,Math.floor((Date.parse(r.exit_at)-Date.parse(r.entry_at))/60000)):null)).filter(v=>v!==null);if(!m.length)return '—';const n=Math.round(m.reduce((a,b)=>a+b,0)/m.length);return n<60?n+' Min':Math.floor(n/60)+' Hr '+String(n%60).padStart(2,'0')+' Min'};
+ const groups=t('Groups','กลุ่ม','အဖွဲ့'),persons=t('People','คน','လူဦးရေ');
  const entries=[...stats.values()].sort((a,b)=>b.people-a.people);
- const modal=document.createElement('div');modal.id='customerVisitPerformanceModal';modal.style.cssText='position:fixed;inset:0;z-index:10080;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px';
- modal.innerHTML='<section class="panel" style="width:min(100%,620px);max-height:88vh;overflow:auto;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0;color:var(--gold)">'+reportText('Staff Performance','ဝန်ထမ်းစွမ်းဆောင်ရည်')+'</h3><button type="button" class="blue" id="cvPerfClose">✕</button></div><p class="subtle" style="margin:5px 0 10px">'+reportText('Date: ','ရက်စွဲ: ')+esc(date)+' · '+reportText('Based on Customer Visits created by each account','အကောင့်တစ်ခုချင်းစီက မှတ်တမ်းတင်ထားသော Customer Visits အပေါ် အခြေခံထားသည်')+'</p><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px"><div class="panel" style="padding:8px"><small>'+reportText('Groups','အဖွဲ့')+'</small><b style="display:block">'+(rows||[]).length+'</b></div><div class="panel" style="padding:8px"><small>'+reportText('Visitors','ဧည့်သည်')+'</small><b style="display:block">'+(rows||[]).reduce((n,r)=>n+(Number(r.total_visitors)||0),0)+'</b></div><div class="panel" style="padding:8px"><small>'+reportText('Accounts','အကောင့်')+'</small><b style="display:block">'+entries.length+'</b></div></div>'+(entries.length?entries.map(x=>'<article class="panel" style="padding:9px;margin:6px 0"><b>'+esc(x.name)+'</b><div class="subtle" style="font-size:12px;margin-top:4px">'+reportText('Groups: ','အဖွဲ့: ')+x.groups+' · '+reportText('Visitors: ','ဧည့်သည်: ')+x.people+' · '+reportText('Completed: ','ပြီးဆုံး: ')+x.completed+' · '+reportText('Avg. service: ','ပျမ်းမျှဝန်ဆောင်ချိန်: ')+(x.durations.length?fmt(Math.round(x.durations.reduce((a,b)=>a+b,0)/x.durations.length)):'—')+'</div></article>').join(''):'<p class="subtle">'+reportText('No Customer Visits for this date.','ဤရက်စွဲအတွက် Customer Visits မရှိပါ။')+'</p>')+'</section>';
- document.body.appendChild(modal);document.getElementById('cvPerfClose').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
+ const box=(label,value)=>'<div class="panel" style="padding:8px"><small>'+label+'</small><b style="display:block;font-size:18px">'+value+'</b></div>';
+ const table=x=>'<div class="pdk-cvp-head"><span>'+t('Group','กลุ่ม','Group')+'</span><span>'+persons+'</span><span>'+t('In','เข้า','ဝင်ချိန်')+'</span><span>'+t('Out','ออก','ထွက်ချိန်')+'</span></div>'+x.list.map(r=>'<div class="pdk-cvp-row"><span><b>#'+esc(r.group_number||r.group_name||'—')+'</b> <small>'+kind(r.visitor_type)+'</small></span><span><b>'+num(r.total_visitors)+'</b></span><span>'+clock(r.entry_at)+'</span><span>'+(r.status==='completed'?clock(r.exit_at):'⏳')+'</span></div>').join('');
+ document.getElementById('customerVisitPerformanceModal')?.remove();
+ const modal=document.createElement('div');modal.id='customerVisitPerformanceModal';modal.style.cssText='position:fixed;inset:0;z-index:10080;background:#000b;display:flex;align-items:center;justify-content:center;padding:10px';
+ modal.innerHTML='<style>.pdk-cvp-head,.pdk-cvp-row{display:grid;grid-template-columns:minmax(0,1.6fr) .8fr .8fr .8fr;gap:6px;align-items:center;padding:7px 2px;font-size:13px}.pdk-cvp-head{opacity:.75;font-size:11px}.pdk-cvp-row{border-top:1px solid #8884}.pdk-cvp-row small{font-size:11px;opacity:.75}</style><section class="panel" style="width:min(100%,620px);max-height:88vh;overflow:auto;padding:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0;color:var(--gold)">'+t('Staff Performance','ผลงานพนักงาน','ဝန်ထမ်းစွမ်းဆောင်ရည်')+'</h3><button type="button" class="blue" id="cvPerfClose">✕</button></div>'
+  +'<input type="date" id="cvPerfDate" value="'+esc(date)+'" style="width:100%;margin:8px 0">'
+  +'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px">'+box(groups,num(rows.length))+box(persons,num(rows.reduce((n,r)=>n+(Number(r.total_visitors)||0),0)))+box(t('Staff','พนักงาน','ဝန်ထမ်း'),entries.length)+'</div>'
+  +(entries.length?entries.map(x=>'<details class="panel" open style="padding:9px;margin:6px 0"><summary style="cursor:pointer"><b>👤 '+esc(x.name)+'</b><div class="subtle" style="font-size:12px;margin-top:3px">'+groups+' '+num(x.list.length)+' · '+persons+' '+num(x.people)+' · '+t('Completed','เสร็จสิ้น','ပြီးဆုံး')+' '+num(x.list.filter(r=>r.status==='completed').length)+' · '+t('Avg. service','เวลาเฉลี่ย','ပျမ်းမျှကြာချိန်')+' '+average(x.list)+'</div></summary>'+table(x)+'</details>').join(''):'<p class="subtle">'+t('No Customer Visits for this date.','ไม่มีลูกค้าในวันที่เลือก','ဤရက်စွဲအတွက် Customer Visits မရှိပါ။')+'</p>')+'</section>';
+ document.body.appendChild(modal);
+ document.getElementById('cvPerfClose').onclick=()=>modal.remove();
+ document.getElementById('cvPerfDate').onchange=e=>{if(e.target.value)showCustomerVisitStaffPerformance(e.target.value).catch(err=>alert(t('Could not load staff performance: ','โหลดข้อมูลไม่ได้: ','ဝန်ထမ်းစွမ်းဆောင်ရည် မဖတ်နိုင်ပါ: ')+(err.message||err)))};
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
 }
 async function getCustomerVisitReportData(){
  const date=document.getElementById('visitDateFilter')?.value||customerVisitBangkokDate();
