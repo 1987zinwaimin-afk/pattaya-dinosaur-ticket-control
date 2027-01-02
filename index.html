@@ -8733,7 +8733,7 @@ async function renderReportLog(){
   }
   const profiles=results[1].data||[];
   const directoryRows=results[3]?.data||[];
-  const normalizeStaffKey=value=>String(value??'').normalize('NFKC').replace(/[\\s\\u200B-\\u200D\\uFEFF]+/g,' ').trim().toLocaleLowerCase();
+  const normalizeStaffKey=value=>String(value??'').normalize('NFKC').replace(/[\s\u200B-\u200D\uFEFF]+/g,' ').trim().toLocaleLowerCase();
   const peopleById=new Map(),peopleByStaffId=new Map(),peopleByName=new Map(),directoryByStaffId=new Map(),directoryByName=new Map();
   profiles.forEach(p=>{
    if(p.id)peopleById.set(normalizeStaffKey(p.id),p);
